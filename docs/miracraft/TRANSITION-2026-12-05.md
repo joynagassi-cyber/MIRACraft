@@ -1,7 +1,7 @@
 # Transition — 2026-12-05
 
 **Objet :** permettre à un autre agent de reprendre sans relire toute la conversation.
-**État de `main` :** à mettre à jour avec le hash du merge de ce document.
+**État de `main` :** voir `git log -1` ; ce document a été mergé en `--no-ff`.
 
 ## Prompt à coller
 
