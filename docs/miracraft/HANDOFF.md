@@ -213,8 +213,21 @@ Le secret `GITHUB_PROJECT_TOKEN` (classic PAT, scope `project`) est présent. Le
 - 64 tâches livrables rattachées à leur vague, chacune avec une preuve vérifiable ;
 - l'issue #6 rattachée comme suivi.
 
-Champs : **Status** (À faire / En cours / Terminé / En revue / Bloqué), **Vague**, **Porte**,
-**Durée**, **Preuve**. Un seul champ de statut : ne pas recréer un « Statut » en doublon.
+Champs : **Status** (À faire / En cours / En revue / Terminé / Bloqué), **Vague**, **Nature**
+(Vague/Porte/Chantier/Tâche/Suivi), **Porte**, **Revue**, **Validation**, **HITL**, **Durée**,
+**Preuve**, **Cible** (date). Un seul champ de statut : ne pas recréer un « Statut » en doublon, et
+ne pas créer de champ « Type » (nom réservé par GitHub).
+
+Six vues : `Toutes les tâches` (table), `Kanban — livraison` (board groupé par Status), `Revue — à
+relire` (board, `status:"En revue"`), `HITL — validations humaines` (table), `Bloqués` (table),
+`Roadmap des vagues` (roadmap, `nature:Vague`). Détail et procédure de recréation :
+[`process/BOARD-VUES.md`](process/BOARD-VUES.md).
+
+**Politique de revue et de validation** : [`process/REVUE-VALIDATION.md`](process/REVUE-VALIDATION.md).
+Elle dit qui relit, qui valide, où l'humain doit s'arrêter (HITL), la définition de prêt et de
+terminé, et ce que l'agent ne fait jamais seul. Les 13 vagues, 6 portes et 5 chantiers y sont
+classés ; les tâches sensibles (licences, import, suppression, auth, release) exigent un HITL même
+hors porte.
 
 Règle de travail : tout travail en cours a un item, passé à « En cours » avant de commencer et à
 « Terminé » seulement quand sa preuve est exécutée. Un jalon livré met à jour la vague et ses
@@ -224,5 +237,7 @@ L'API REST classique des Projects est retirée : passer par GraphQL (`createProj
 `addProjectV2DraftIssue`, `updateProjectV2ItemFieldValue`, `updateProjectV2Field`,
 `deleteProjectV2Field`).
 
-Suite immédiate : V1 — crate `mira-engine-figcraft-wasm`, worker, `--describe` dans le navigateur,
-puis mesures G1.
+Suite immédiate : V1 — crate `mira-engine-figcraft-wasm`, worker, `describe()` dans le navigateur,
+puis mesures G1. Plan d'exécution détaillé, arborescence, protocole worker, points durs, budgets,
+découpage en 4 semaines et checklist de sortie :
+[`integration/v1-wasm-plan.md`](integration/v1-wasm-plan.md).
