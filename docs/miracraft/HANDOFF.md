@@ -205,9 +205,24 @@ transport WASM (§5).
 
 Le secret `GITHUB_PROJECT_TOKEN` (classic PAT, scope `project`) est présent. Le Project
 « MIRACraft — Développement » existe : https://github.com/users/joynagassi-cyber/projects/4
-(36 éléments : 13 vagues, 6 portes, 5 chantiers, 12 tâches des 30 jours ; champs Vague, Statut,
-Porte, Durée, Preuve ; issue #6 rattachée). L'API REST classique des Projects est retirée : passer
-par GraphQL (`createProjectV2`, `addProjectV2DraftIssue`, `updateProjectV2ItemFieldValue`).
+
+**Le board est le plan de référence.** 90 éléments au 2026-12-05 :
+
+- 13 vagues V0–V12 et 6 portes G1–G6 ;
+- 5 chantiers transverses (CI/qualité, assets/droits, agent, sécurité/observabilité, docs/ADR) ;
+- 64 tâches livrables rattachées à leur vague, chacune avec une preuve vérifiable ;
+- l'issue #6 rattachée comme suivi.
+
+Champs : **Status** (À faire / En cours / Terminé / En revue / Bloqué), **Vague**, **Porte**,
+**Durée**, **Preuve**. Un seul champ de statut : ne pas recréer un « Statut » en doublon.
+
+Règle de travail : tout travail en cours a un item, passé à « En cours » avant de commencer et à
+« Terminé » seulement quand sa preuve est exécutée. Un jalon livré met à jour la vague et ses
+tâches dans le même mouvement que le merge.
+
+L'API REST classique des Projects est retirée : passer par GraphQL (`createProjectV2`,
+`addProjectV2DraftIssue`, `updateProjectV2ItemFieldValue`, `updateProjectV2Field`,
+`deleteProjectV2Field`).
 
 Suite immédiate : V1 — crate `mira-engine-figcraft-wasm`, worker, `--describe` dans le navigateur,
 puis mesures G1.
