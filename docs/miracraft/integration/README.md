@@ -18,6 +18,7 @@ Ce dossier contient les contrats et plans qui appliquent la décision : FigCraft
 | [poc/FIGCRAFT-HEADLESS-POC.md](poc/FIGCRAFT-HEADLESS-POC.md) | Preuve headless : compilation, scénario complet, exports, réserves |
 | [v0-baseline-2026-12-05.md](v0-baseline-2026-12-05.md) | Contrôles de départ rejoués : TS, Render, gateway Rust, docs, SBOM |
 | [supabase-projects.md](supabase-projects.md) | Schéma Supabase des projets, RLS, rejeu des 18 contrôles |
+| [v1-wasm-plan.md](v1-wasm-plan.md) | Plan d'exécution V1 : transport WASM, worker, polices, budgets G1 |
 
 ## Frontière
 
