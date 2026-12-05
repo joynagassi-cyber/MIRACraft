@@ -187,3 +187,6 @@ document d'intégration).
 
 Reste ouvert : brancher l'authentification et le stockage cloud dans l'interface (§6.4), puis le
 transport WASM (§5).
+
+Suite immédiate : [`TRANSITION-2026-12-05.md`](TRANSITION-2026-12-05.md) — plan V0–V12 consigné
+dans l'issue #6, board GitHub Projects en attente du secret `GITHUB_PROJECT_TOKEN`.
