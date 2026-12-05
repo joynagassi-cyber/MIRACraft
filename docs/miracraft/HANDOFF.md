@@ -112,7 +112,8 @@ de craft-libs, sinon `craft-pdf` échoue.
   écrits ; specs 02/06/30/45/52/56/57 amendées ; feuille de route moteurs réécrite en V0–V12 ;
   Animation et Music affichés « Maquette ». Détail et empreintes :
   [`integration/v0-baseline-2026-12-05.md`](integration/v0-baseline-2026-12-05.md).
-  **La CI n'a pas encore tourné sur GitHub** : le fichier existe, l'exécution reste à constater.
+  CI **exécutée et verte sur GitHub** (run [47573104533](https://github.com/joynagassi-cyber/MIRACraft/actions/runs/47573104533),
+  3/3 jobs : `web` 58 s, `render` 43 s, `rust` 4 min 13 s).
 
 ## 5. Ce qui n'est PAS prouvé
 
