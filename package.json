@@ -14,7 +14,9 @@
     "test": "node --test",
     "lint": "eslint .",
     "check:registry": "node scripts/check-registry.mjs",
-    "verify:supabase": "node scripts/verify-supabase.mjs"
+    "verify:supabase": "node scripts/verify-supabase.mjs",
+    "check:render": "node scripts/check-render.mjs",
+    "sbom": "node scripts/sbom.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "3.0.145",

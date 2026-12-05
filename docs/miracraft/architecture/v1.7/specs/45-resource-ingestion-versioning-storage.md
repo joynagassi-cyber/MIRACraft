@@ -191,3 +191,21 @@ Chaque événement doit porter un identifiant, un type/version de schéma, l'hor
 
 - `RES-026` Une URL signée n'est jamais utilisée comme identifiant permanent ; son TTL et son cacheControl sont définis par profil de sensibilité.
 - `RES-027` La révocation d'un membre et le retrait urgent d'un fichier respectent les limites de Supabase Storage : les URLs signées individuelles ne sont pas révocables ; toute procédure d'urgence indique l'impact sur les caches CDN.
+
+
+## Amendement du 2026-12-05 — ressources adressées par contenu
+
+Les sections 4 (versions) et 5 (stockage) sont précisées par [ADR-034](../adr/ADR-034.md).
+
+- **Nommage** : un asset est nommé par son SHA-256 ; le nom d'origine devient une métadonnée. Un
+  conteneur de projet est stocké en `<projectId>/<sha256>.miracraft`.
+- **Intégrité** : toute lecture recalcule l'empreinte et refuse un objet qui ne correspond pas
+  (`src/engines/project-store-supabase.ts`).
+- **Provenance et licence** : obligatoires avant publication ; un asset sans licence déclarée est
+  marqué « inconnue » et ne peut pas être publié.
+- **Suppression** : logique d'abord (référence), physique ensuite (refcount). Un objet partagé par
+  plusieurs projets n'est jamais supprimé sous un projet qui le référence.
+- **Bucket réel** : `miracraft-projects`, privé, avec quatre politiques `storage.objects` fondées
+  sur `owner = auth.uid()`.
+- **Non prouvé** : le refcount, la provenance et l'import d'assets côté navigateur ne sont pas
+  implémentés ; seuls l'adressage par contenu et l'intégrité en lecture sont testés.

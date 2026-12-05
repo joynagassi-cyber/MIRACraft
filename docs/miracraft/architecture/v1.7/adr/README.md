@@ -17,3 +17,8 @@ Les ADR enregistrent les choix et leurs preuves. Un ADR proposé n'est pas une d
 | 029 | Renderer Graphic et graphe de scène | Remplacé pour Graphic par ADR-031 |
 | 030 | Ordre de livraison Web, mobile, desktop | Accepté |
 | 031 | FigCraft socle, PhotoCraft raster, VectorCraft vecteur | Accepté — POC headless FigCraft GO WITH RESERVES |
+| 032 | Transport WebAssembly de FigCraft vers le navigateur | Proposé — à confirmer par la porte G1 |
+| 033 | Journal de projet append-only et undo par moteur | Proposé |
+| 034 | Assets adressés par contenu, provenance et licences | Accepté — appliqué au stockage Supabase |
+| 035 | Cache d'aperçus indexé par document, révision, paramètres et version moteur | Proposé |
+| 036 | Gel du format prototype et import one-way vers FigCraft | Accepté |

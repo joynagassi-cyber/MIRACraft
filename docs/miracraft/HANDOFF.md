@@ -7,7 +7,7 @@ Tu reprends MIRACraft (https://github.com/joynagassi-cyber/MIRACraft), suite cr�
 React/TypeScript dont le moteur de composition est FigCraft (Rust). Réponds en français.
 
 1. Clone le dépôt et lis docs/miracraft/HANDOFF.md en entier : c'est le briefing de passation.
-2. Installe et vérifie AVANT de coder : npm install (pas npm ci), puis npm test (76 tests),
+2. Installe et vérifie AVANT de coder : npm ci, puis npm test (76 tests),
    npm run lint, npm run build, npm run check:registry, et
    python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py.
    Si un de ces contrôles échoue, répare-le d'abord et dis-le-moi.
@@ -49,7 +49,7 @@ Format de projet : [`integration/project-format.md`](integration/project-format.
 
 ```bash
 git clone https://github.com/joynagassi-cyber/MIRACraft && cd MIRACraft
-npm install                     # PAS npm ci (voir §7)
+npm ci                          # lockfile complet ; npm install si tu modifies les dépendances
 npm test                        # 76 tests, doit être entièrement vert
 npm run lint && npm run build
 npm run dev                     # application, vue Projets = #/projects
@@ -85,6 +85,9 @@ de craft-libs, sinon `craft-pdf` échoue.
 | `src/engines/project-file.ts` | Ouverture/retéléchargement d'un fichier `.miracraft` côté navigateur |
 | `src/components/ui/ProjectContainerPanel.tsx` | Panneau d'inspection dans la vue Projets |
 | `scripts/verify-supabase.mjs` | Aller-retour réel contre une instance Supabase (18 contrôles) |
+| `scripts/check-render.mjs` | Garde-fou du contrat Render (devDependencies sous `NODE_ENV=production`) |
+| `scripts/sbom.mjs` | SBOM SPDX 2.3 déterministe des dépendances npm |
+| `.github/workflows/ci.yml` | CI : TS, reproduction du build Render, gateway Rust, docs, SBOM |
 | `engines/mira-engine-figcraft/` | Gateway Rust (lib + binaire stdio), versionné ici |
 | `supabase/migrations/` | Schéma des projets sur Supabase (RLS + bucket) |
 | `tools/figcraft-poc/` | Hôte de rejeu du POC headless |
@@ -104,6 +107,12 @@ de craft-libs, sinon `craft-pdf` échoue.
   RLS anonyme (lecture vide, écriture refusée). Base laissée vide : 0 ligne, 0 objet.
 - **Interface** : panneau d'ouverture vérifié au navigateur sur un conteneur réel de 10 916 octets.
 - **Total** : 76 tests TS, lint 0, build 0, vérificateur docs 0 erreur / 0 lien cassé.
+- **V0 (2026-12-05)** : CI versionnée (`.github/workflows/ci.yml` — jobs `web`, `render`, `rust`) ;
+  `render.yaml` corrigé et rejoué (`npm ci --include=dev`, build, `/healthz` → 200) ; ADR-032 à 036
+  écrits ; specs 02/06/30/45/52/56/57 amendées ; feuille de route moteurs réécrite en V0–V12 ;
+  Animation et Music affichés « Maquette ». Détail et empreintes :
+  [`integration/v0-baseline-2026-12-05.md`](integration/v0-baseline-2026-12-05.md).
+  **La CI n'a pas encore tourné sur GitHub** : le fichier existe, l'exécution reste à constater.
 
 ## 5. Ce qui n'est PAS prouvé
 
@@ -147,7 +156,10 @@ document d'intégration).
 
 ## 7. Pièges
 
-- `npm ci` échoue (lockfile sans binaires optionnels de plateforme). Utiliser `npm install`.
+- `npm ci` fonctionne (vérifié sur clone neuf le 2026-12-05). Le vrai piège Render :
+  `NODE_ENV=production` fait **omettre les devDependencies** par `npm ci`, donc `tsc` et `vite`
+  manquent et le build échoue (exit 127). D'où `npm ci --include=dev` dans `render.yaml`,
+  contrôlé par `npm run check:render`.
 - Pas de toolchain Rust préinstallée : `rustup --profile minimal --default-toolchain 1.95.0`.
 - Build Rust : `CARGO_PROFILE_DEV_DEBUG=0` et `-j 2`, sinon la cible atteint 10-15 Go et sature
   le disque. Lancer en arrière-plan avec un log (`nohup … > build.log 2>&1 &`) : un `cargo build`
@@ -188,5 +200,13 @@ document d'intégration).
 Reste ouvert : brancher l'authentification et le stockage cloud dans l'interface (§6.4), puis le
 transport WASM (§5).
 
-Suite immédiate : [`TRANSITION-2026-12-05.md`](TRANSITION-2026-12-05.md) — plan V0–V12 consigné
-dans l'issue #6, board GitHub Projects en attente du secret `GITHUB_PROJECT_TOKEN`.
+## 10. GitHub Projects (fait le 2026-12-05)
+
+Le secret `GITHUB_PROJECT_TOKEN` (classic PAT, scope `project`) est présent. Le Project
+« MIRACraft — Développement » existe : https://github.com/users/joynagassi-cyber/projects/4
+(36 éléments : 13 vagues, 6 portes, 5 chantiers, 12 tâches des 30 jours ; champs Vague, Statut,
+Porte, Durée, Preuve ; issue #6 rattachée). L'API REST classique des Projects est retirée : passer
+par GraphQL (`createProjectV2`, `addProjectV2DraftIssue`, `updateProjectV2ItemFieldValue`).
+
+Suite immédiate : V1 — crate `mira-engine-figcraft-wasm`, worker, `--describe` dans le navigateur,
+puis mesures G1.

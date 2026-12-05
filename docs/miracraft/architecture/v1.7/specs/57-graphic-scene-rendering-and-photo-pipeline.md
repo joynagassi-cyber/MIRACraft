@@ -126,3 +126,20 @@ Un export signale l'aplatissement, la fonte manquante, l'effet non pris en charg
 ---
 
 **Limite :** ce document définit les mécanismes nécessaires. Leur faisabilité et leur performance sur les appareils ciblés restent à établir par POC ; aucune parité avec Photoshop ou Illustrator n'est prétendue à ce stade.
+
+## Amendement du 2026-12-05 — renderer FigCraft et pipeline photo non prouvé
+
+ADR-031 et [ADR-032](../adr/ADR-032.md) remplacent la partie « rendu Graphic » de ce document.
+
+- **Rendu Graphic** : la projection interne décrite plus haut existe dans FigCraft, et non dans un
+  renderer MIRACraft. Le renderer CPU de FigCraft sert le canvas, les aperçus et les exports ; il
+  reste reconstructible et n'est jamais la source de vérité.
+- **Séparation conservée** : éditeur, système de commandes, géométrie et historique restent
+  indépendants du renderer — cette règle est satisfaite par le gateway, qui n'expose que du JSON.
+- **Ce qui tombe** : le POC comparatif CanvasKit/Skia contre Fabric.js, et le rôle de Paper.js comme
+  géométrie de production. Ces travaux ne doivent pas être relancés pour Graphic.
+- **Pipeline photo** : la chaîne raster décrite ici relève de PhotoCraft. Aucun binding headless
+  PhotoCraft n'est prouvé au 2026-12-05 ; la porte G2 décidera GO/NO-GO. Tant qu'elle n'est pas
+  prononcée, le raster reste un asset lié dans FigCraft, pas un moteur intégré.
+- **Polices** : le scan système natif n'existe pas dans un navigateur ; un sous-ensemble embarqué et
+  licencié est requis (ADR-032). Le comportement des polices en WASM n'est pas mesuré.

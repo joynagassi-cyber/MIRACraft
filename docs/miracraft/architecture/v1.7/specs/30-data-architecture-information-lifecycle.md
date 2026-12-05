@@ -94,3 +94,23 @@ Technologie transactionnelle, stockage objet, stratégie multi-région, chiffrem
 - Définir un propriétaire/source de vérité par domaine sans exiger une base de données séparée par domaine. Les transactions qui doivent être atomiques restent dans une frontière transactionnelle commune au début.
 - Les index de recherche, caches et analytics sont des copies dérivées, reconstruisibles et filtrées par permissions.
 - Le journal d'opérations n'implique pas d'adopter Event Sourcing pour l'ensemble de la plateforme.
+
+
+## Amendement du 2026-12-05 — le projet `.miracraft` comme source de vérité persistée
+
+La section 3 (« source de vérité et duplication ») est précisée par ADR-031 et par le schéma
+réellement appliqué sur Supabase.
+
+- **Unité de persistance** : le conteneur `.miracraft` — manifeste versionné, documents natifs par
+  moteur, liens, aperçus. La géométrie vit dans le document natif du nœud ; le manifeste ne la
+  duplique jamais.
+- **Objets adressés par contenu** : chaque état durable d'un projet est un objet immuable nommé
+  `<projectId>/<sha256>.miracraft` ; la ligne de base porte l'empreinte, la taille et la révision.
+  Voir [ADR-034](../adr/ADR-034.md).
+- **Point de commit** : la ligne `public.miracraft_projects` est le point de commit ; l'objet de
+  stockage est immuable. Une écriture concurrente est refusée par comparaison de `updated_at`
+  (CAS), pas par écrasement.
+- **Journal** : l'historique d'actions n'est pas un document natif ; c'est un journal append-only
+  ([ADR-033](../adr/ADR-033.md)), distinct des révisions persistées.
+- **Ce qui n'est pas décidé ici** : partitionnement, archivage à grande échelle, index de recherche.
+  Les domaines de données de la section 2 restent la cible, non un état livré.

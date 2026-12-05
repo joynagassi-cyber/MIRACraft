@@ -94,3 +94,18 @@ Les détails et preuves attendues sont dans `specs/56-supabase-backend-integrati
 - Les spécifications 02, 06, 30, 45, 52, 56 et 57 doivent être alignées à leur prochaine révision.
 - Preuve disponible : `docs/miracraft/integration/poc/FIGCRAFT-HEADLESS-POC.md` — `figcraft-engine` compile sans egui, scénario complet création/sauvegarde/réouverture/exports en 602 ms, décision **GO WITH RESERVES**.
 - Risques bloquants restants : bindings headless PhotoCraft et VectorCraft, export inter-moteurs, undo atomique multi-moteurs, poids des trois modules WASM.
+
+## Révision v1.7 — ADR-032 à ADR-036 (2026-12-05)
+
+| ADR | Sujet | Statut | Décision |
+|---|---|---|---|
+| ADR-032 | Transport WASM FigCraft → navigateur | Proposé | Crate `mira-engine-figcraft-wasm` réutilisant le `Gateway`, Web Worker, JSON par message, blobs en `ArrayBuffer` transférable, polices embarquées, feature flag ; budgets figés avant mesure ; repli worker Rust same-origin si G1 est NO-GO |
+| ADR-033 | Journal et undo | Proposé | Undo/redo par moteur via le gateway, sans atomicité inter-moteurs ; journal de projet append-only idempotent pour reprise et audit |
+| ADR-034 | Assets | Accepté | Adressage par contenu SHA-256 (`<projectId>/<sha256>.miracraft`), vérification à la lecture, provenance et licence obligatoires avant publication, suppression par référence puis refcount |
+| ADR-035 | Cache d'aperçus | Proposé | Clé `(documentId, révision, paramètres, version moteur, profil couleur)` ; l'export ne lit jamais le cache ; cache jetable |
+| ADR-036 | Prototype Graphic | Accepté | Gel de `GraphicDocument`/`ArtboardPage` ; import one-way idempotent vers `.miracraft` avec rapport de pertes ; aucune synchronisation retour |
+
+Les ADR-032, 033 et 035 sont des décisions de direction, pas des capacités livrées : aucune mesure
+WASM, aucun journal et aucun cache d'aperçus n'existent au 2026-12-05. ADR-034 et ADR-036
+s'appuient respectivement sur le stockage Supabase vérifié et sur la règle de gel du prototype ;
+l'import one-way lui-même reste à écrire.

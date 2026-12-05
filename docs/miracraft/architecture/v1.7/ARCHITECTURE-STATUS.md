@@ -10,7 +10,7 @@
 - Web en premier ; Capacitor ensuite uniquement pour iOS/Android ; Electron desktop plus tard (ADR-030).
 - Quatre studios prioritaires : Graphic, Brand, Animation, Product Design.
 - Brand réutilise le Graphic Engine pour dessin/rendu ; pas de renderer Brand séparé.
-- `GraphicDocument` reste indépendant des bibliothèques ; graphe spatial Graphic distinct du modèle temps/rig Animation.
+- ~~`GraphicDocument` reste indépendant des bibliothèques~~ : remplacé par ADR-031 — le document de composition est le document natif FigCraft, rendu par son renderer CPU unique. Le modèle temps/rig Animation reste distinct.
 - Fond UI OLED `#000000`, couleurs de marque issues exclusivement du papillon ; boutons dark/light contextuels avec gradient conique du logo.
 
 ## Stack proposée — pas encore acceptée en bloc
@@ -21,7 +21,7 @@
 - Workers externes : libvips/Sharp, FFmpeg et calculs CPU/GPU lourds ; pas d'exécution média lourde dans Edge Functions.
 - SQL migrations + Supabase CLI : source de vérité du schéma ; `config.jsonc` pour les nouveaux projets CLI 3.4.0+, TOML existant pris en charge.
 - Workers conteneurisés externes pour libvips/Sharp, FFmpeg, rendu lourd et inférence CPU/GPU.
-- CanvasKit/Skia, Paper.js, Fabric.js : rôles à comparer dans le POC Graphic ; aucune pile combinée n'est acceptée.
+- ~~CanvasKit/Skia, Paper.js, Fabric.js : rôles à comparer dans le POC Graphic~~ : sans objet pour Graphic depuis ADR-031 (renderer FigCraft). Paper.js/Fabric.js ne sont plus candidats.
 - PixiJS WebGL/WebGL2 : candidat preview Animation ; WebGPU n'est pas le prérequis production.
 - React Flow : graphes et user flows. Penpot : application complète à intégrer ou comparer avec un UI editor natif.
 
@@ -51,7 +51,12 @@ Preuve disponible : POC headless FigCraft — `figcraft-engine` compile sans egu
 - ADR-028 — Supabase : accepté dans son périmètre, POC obligatoire.
 - ADR-030 — ordre de plateformes : accepté.
 - ADR-019 — React/TypeScript/Vite : framework proposé, POC de la surface Web encore requis.
-- ADR-023/029 — renderer et graphe de scène Graphic : proposés, POC comparatif obligatoire.
+- ADR-023/029 — remplacés pour Graphic par ADR-031 ; plus de POC comparatif de renderer.
+- ADR-032 — transport WASM FigCraft : proposé, à confirmer par G1.
+- ADR-033 — journal append-only et undo par moteur : proposé.
+- ADR-034 — assets adressés par contenu : accepté.
+- ADR-035 — cache d'aperçus : proposé.
+- ADR-036 — gel du prototype et import one-way : accepté.
 - ADR-024 — Brand réutilise Graphic : proposition à confirmer par POC vertical.
 - ADR-025 — Animation : PixiJS/FFmpeg et modèle natif à prouver.
 - ADR-026 — Penpot intégré contre UI native : ouvert.
@@ -69,7 +74,7 @@ Preuve disponible : POC headless FigCraft — `figcraft-engine` compile sans egu
 ## Ordre de preuve
 
 1. POC-01 Supabase backend vertical slice et tests RLS/Storage/Queues.
-2. POC-02 renderer Graphic + interaction + document round-trip.
+2. POC-02 (remplacé) — gateway FigCraft natif prouvé ; transport WASM et surface navigateur à prouver (G1).
 3. POC-03 photo pipeline avec détourage corrigible.
 4. POC-05 Brand sur Graphic.
 5. POC-04 Animation motion design.
@@ -85,7 +90,22 @@ Aucun dépôt applicatif MIRACraft, projet Supabase réel, configuration du plan
 
 - Supabase est le backend managé principal dans le périmètre ADR-028 ; le socle ne duplique pas Auth/CRUD/API/job queue avec NestJS, Drizzle, BullMQ ou Valkey par défaut.
 - Les nouvelles clés Supabase et Edge Function handlers suivent le modèle `@supabase/server`. `verify_jwt = false` seul n'est jamais considéré comme une protection.
-- Graphic utilise un `GraphicDocument` spatial unifié ; renderer, éditeur, géométrie, effets et système d'opérations restent des responsabilités distinctes.
-- CanvasKit/Skia reste le candidat de rendu ; Paper.js évalue la géométrie ; Fabric.js est un comparatif interaction ; PixiJS sert le preview Animation. Ne pas empiler les quatre sans preuve.
+- Graphic compose sur le document natif FigCraft derrière le `MiraEngineGateway` ; MIRACraft ne désérialise jamais ce document. Le prototype `GraphicDocument` est gelé et destiné à un import one-way (ADR-036).
+- Le renderer Graphic est celui de FigCraft ; CanvasKit/Paper.js/Fabric.js ne sont plus candidats pour Graphic. PixiJS reste un candidat de preview pour Animation.
 - Brand délègue toute édition visuelle à Graphic ; Animation conserve modèle temporel/rig séparé qui référence les assets Graphic ; Product Design conserve `UIScreen` DOM/CSS distinct du canvas graphique.
 - Plateformes : Web d'abord ; Capacitor seulement pour iOS/Android ensuite ; Electron desktop après.
+
+## Amendement du 2026-12-05 — V0, ADR-032 à ADR-036
+
+- CI GitHub Actions versionnée (`.github/workflows/ci.yml`) : TS (install, tests, lint, build,
+  registry, docs, SBOM), reproduction du build Render sous `NODE_ENV=production`, Rust (rustup 1.95,
+  clone FigCraft épinglé, 13 tests unitaires + 12 de contrat, binaire stdio).
+- `render.yaml` corrigé : `npm ci --include=dev`, `NODE_VERSION` épinglé. Cause racine reproduite :
+  `NODE_ENV=production` faisait omettre les devDependencies, `tsc` et `vite` manquaient (exit 127).
+- Décisions écrites : ADR-032 (transport WASM), ADR-033 (journal/undo), ADR-034 (assets),
+  ADR-035 (cache d'aperçus), ADR-036 (gel/import du prototype).
+- Spécifications 02, 06, 30, 45, 52, 56 et 57 amendées pour ADR-031 et pour l'état réel du dépôt.
+- État affiché des studios aligné : Animation et Music passent en « maquette » explicite.
+- Ce qui n'est pas prouvé reste : transport WASM, édition navigateur, auth dans l'interface,
+  bindings PhotoCraft/VectorCraft, export inter-moteurs, undo atomique multi-moteurs, polices WASM,
+  profil release.
