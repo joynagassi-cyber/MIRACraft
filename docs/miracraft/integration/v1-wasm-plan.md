@@ -44,6 +44,11 @@ web/
 
 ## 4. Points durs identifiés (à traiter dans les 3 premiers jours)
 
+> **Spike du 2026-12-05 : risque n°1 levé.** `cargo check` et `cargo build --release` passent pour
+> `wasm32-unknown-unknown` (1 min 12 / 7 min 17), le module n'importe rien hors wasm-bindgen et un
+> scénario complet s'exécute (24 capacités, aperçu, exports à empreintes stables). Taille : 10,29 Mo
+> gzip. Détail et rejeu : [`poc/WASM-SPIKE-2026-12-05.md`](poc/WASM-SPIKE-2026-12-05.md).
+
 1. **`wasm32-unknown-unknown` et `std::fs`** — `figcraft_text` contient des appels `std::fs`
    (indexation des polices). Le crate amont indique que le scan système est inopérant sur le web ;
    la compilation doit être tentée **immédiatement** : si le crate ne compile pas sans `fs`, la
