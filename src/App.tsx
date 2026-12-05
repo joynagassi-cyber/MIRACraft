@@ -6,15 +6,15 @@ import { createWorkspaceDocument, getWorkspaceDocuments, subscribeWorkspaceDocum
 import './miracraft.css'
 
 type StudioId = 'graphic' | 'brand' | 'animation' | 'music' | '3d' | 'product' | 'code'
-type Studio = { id: StudioId; label: string; icon: string; status: 'ready' | 'planned'; desc: string; surface: string }
+type Studio = { id: StudioId; label: string; icon: string; status: 'ready' | 'demo' | 'planned'; desc: string; surface: string }
 type Prefs = { theme: 'system' | 'light' | 'dark'; text: 'md' | 'lg' | 'xl'; contrast: 'normal' | 'high'; motion: 'normal' | 'reduce' }
 type TodoProps = { label: string; children: React.ReactNode; className?: string; onTodo: (label: string) => void }
 
 const studios: Studio[] = [
   { id: 'graphic', label: 'Graphic', icon: 'graphic', status: 'ready', desc: 'Affiches, visuels et illustrations.', surface: 'Canvas · pages · calques' },
   { id: 'brand', label: 'Brand', icon: 'brand', status: 'ready', desc: 'Identités, logos et chartes.', surface: 'Canvas partagé · kit de marque' },
-  { id: 'animation', label: 'Animation', icon: 'animation', status: 'ready', desc: 'Motion et séquences animées.', surface: 'Timeline · scène · images clés' },
-  { id: 'music', label: 'Music', icon: 'music', status: 'ready', desc: 'Composition, pistes et mixage.', surface: 'Timeline audio · pistes · console' },
+  { id: 'animation', label: 'Animation', icon: 'animation', status: 'demo', desc: 'Motion et séquences animées — maquette, aucun moteur branché.', surface: 'Timeline · scène · images clés' },
+  { id: 'music', label: 'Music', icon: 'music', status: 'demo', desc: 'Composition, pistes et mixage — maquette, aucun moteur branché.', surface: 'Timeline audio · pistes · console' },
   { id: '3d', label: 'Invention & 3D', icon: 'cube', status: 'planned', desc: 'Objets, scènes et prototypes.', surface: 'Scène 3D · hiérarchie · inspecteur' },
   { id: 'product', label: 'Product Design', icon: 'product', status: 'planned', desc: 'Conception de produits.', surface: 'Plans · composants · propriétés' },
   { id: 'code', label: 'Code', icon: 'code', status: 'planned', desc: 'Applications et scripts.', surface: 'Éditeur · arborescence · terminal' },
@@ -67,7 +67,7 @@ export function App() {
   const createButtonRef = useRef<HTMLButtonElement>(null)
   const prefsButtonRef = useRef<HTMLButtonElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
-  const readyStudios = studios.filter((item) => item.status === 'ready')
+  const navigableStudios = studios.filter((item) => item.status !== 'planned')
   const workspaceProjects = useSyncExternalStore(subscribeWorkspaceDocuments, getWorkspaceDocuments, getWorkspaceDocuments)
   const studioId = route.match(/^#\/studio\/([\w-]+)/)?.[1] ?? ''
   const projectId = new URLSearchParams(route.split('?')[1] ?? '').get('project') ?? 'miracraft-demo-project'
@@ -149,7 +149,7 @@ export function App() {
   const chipsKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const delta = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[event.key]
     if (!delta) return
-    const list = ['auto', ...readyStudios.map((item) => item.id)]
+    const list = ['auto', ...navigableStudios.map((item) => item.id)]
     const next = (list.indexOf(selectedStudio) + delta + list.length) % list.length
     setSelectedStudio(list[next]); (event.currentTarget.querySelector(`[data-studio="${list[next]}"]`) as HTMLButtonElement | null)?.focus(); event.preventDefault()
   }
@@ -202,7 +202,7 @@ export function App() {
                   <Todo label="Ajout de contexte ou de média" className="attach" onTodo={notify}><Icon name="plus" /></Todo>
                   <div className="chips" role="radiogroup" aria-label="Studio" id="chips" data-c="StudioChips" onKeyDown={chipsKeyDown}>
                     <button type="button" className="chip" role="radio" data-studio="auto" aria-checked={selectedStudio === 'auto'} tabIndex={selectedStudio === 'auto' ? 0 : -1} onClick={() => setSelectedStudio('auto')}>Auto</button>
-                    {readyStudios.map((item) => <button key={item.id} type="button" className="chip" role="radio" data-studio={item.id} aria-checked={selectedStudio === item.id} tabIndex={selectedStudio === item.id ? 0 : -1} onClick={() => setSelectedStudio(item.id)}>{item.label}</button>)}
+                    {navigableStudios.map((item) => <button key={item.id} type="button" className="chip" role="radio" data-studio={item.id} aria-checked={selectedStudio === item.id} tabIndex={selectedStudio === item.id ? 0 : -1} onClick={() => setSelectedStudio(item.id)}>{item.label}</button>)}
                   </div>
                   <button type="submit" className="send" id="send" aria-label="Lancer la création" aria-disabled={!prompt.trim()}><Icon name="send" className="i i-send" /><Icon name="spinner" className="i spin" /></button>
                 </div>
@@ -210,7 +210,7 @@ export function App() {
               {proposal && <Proposal title="Proposition de l'assistant" id="h-proposal" list={currentProposal} onRefuse={() => setProposal(false)} onAccept={acceptHomeProposal} />}
             </section>
             <section className="section" aria-labelledby="h-start"><h2 className="sr" id="h-start">Points de départ</h2><div className="starts" id="starts">
-              {starts.filter((item) => readyStudios.some((studio) => studio.id === item.studio)).map((item, index) => <button key={`${item.studio}-${index}`} type="button" className="start" data-c="StartChip" onClick={() => chooseStart(item.studio, item.text)}>{item.text}</button>)}
+              {starts.filter((item) => navigableStudios.some((studio) => studio.id === item.studio)).map((item, index) => <button key={`${item.studio}-${index}`} type="button" className="start" data-c="StartChip" onClick={() => chooseStart(item.studio, item.text)}>{item.text}</button>)}
             </div></section>
             <section className="section" aria-labelledby="h-recent"><h2 id="h-recent">Continuez à créer</h2><div className="grid" id="recent">
               {workspaceProjects.slice(0, 4).map((project) => <a key={project.id} className="card" href={`#/studio/graphic?project=${encodeURIComponent(project.id)}`} data-c="ProjectCard">
@@ -224,8 +224,8 @@ export function App() {
             <ProjectContainerPanel />
           </div>}
           {currentView === 'studios' && <div data-view="studios"><div className="page-head"><h1 id="h-studios" tabIndex={-1} ref={titleRef}>Studios</h1><p>Chaque studio a ses propres outils. Brand et Graphic partagent le même espace d’édition.</p></div>
-            <div className="studio-grid" id="studioGrid">{studios.map((item) => { const count = recentByStudio[item.id] ?? 0; return <a key={item.id} className="studio" href={item.status === 'ready' ? `#/studio/${item.id}` : '#'} data-c="StudioCard" onClick={(event) => { if (item.status !== 'ready') { event.preventDefault(); notify(`Espace de création ${item.label} — écran non prototypé`) } }}>
-              <div className="studio-head"><span className="tile"><Icon name={item.icon} /></span><h2>{item.label}</h2>{item.status === 'planned' && <span className="pill">Bientôt</span>}</div><p>{item.desc}</p>
+            <div className="studio-grid" id="studioGrid">{studios.map((item) => { const count = recentByStudio[item.id] ?? 0; return <a key={item.id} className="studio" href={item.status !== 'planned' ? `#/studio/${item.id}` : '#'} data-c="StudioCard" data-status={item.status} onClick={(event) => { if (item.status === 'planned') { event.preventDefault(); notify(`Espace de création ${item.label} — écran non prototypé`) } }}>
+              <div className="studio-head"><span className="tile"><Icon name={item.icon} /></span><h2>{item.label}</h2>{item.status === 'planned' && <span className="pill">Bientôt</span>}{item.status === 'demo' && <span className="pill" title="Surface de démonstration : aucun moteur branché">Maquette</span>}</div><p>{item.desc}</p>
               <dl><dt>Espace de création</dt><dd>{item.surface}</dd><dt>Vos projets</dt><dd>{count ? `${count} projet${count > 1 ? 's' : ''}` : "Aucun pour l'instant"}</dd></dl>
             </a> })}</div>
           </div>}
@@ -264,7 +264,7 @@ export function App() {
       items[(index + direction + items.length) % items.length]?.focus(); event.preventDefault()
     }}>
       <button className="menu-item" role="menuitem" onClick={() => chooseStudio('auto')}><Icon name="auto" />Laisser l'assistant choisir</button><div className="menu-sep" role="separator" />
-      {readyStudios.map((item) => <button key={item.id} className="menu-item" role="menuitem" onClick={() => chooseStudio(item.id)}><Icon name={item.icon} />{item.label}</button>)}
+      {navigableStudios.map((item) => <button key={item.id} className="menu-item" role="menuitem" onClick={() => chooseStudio(item.id)}><Icon name={item.icon} />{item.label}</button>)}
     </div></>}
     {openMenu === 'prefs' && <><button className="popover-scrim" aria-label="Fermer les préférences" onClick={() => setOpenMenu(null)} /><div className="menu" id="prefs" role="dialog" aria-label="Affichage et accessibilité" data-c="PrefsPopover">
       {settingGroup('Thème', 'theme', themeOptions)}{settingGroup('Taille du texte', 'text', textOptions)}

@@ -1,7 +1,7 @@
 # Intégration des moteurs — dossier de travail
 
 **Statut :** décision enregistrée (ADR-031) ; POC headless FigCraft validé (GO WITH RESERVES) ; gateway natif validé ; transport Web non validé
-**Dernière revue :** 2026-12-04
+**Dernière revue :** 2026-12-05
 **Propriétaire :** architecture produit MIRACraft
 
 Ce dossier contient les contrats et plans qui appliquent la décision : FigCraft comme socle de composition, PhotoCraft comme moteur raster, VectorCraft comme moteur vectoriel, une seule interface MIRACraft.
@@ -16,6 +16,8 @@ Ce dossier contient les contrats et plans qui appliquent la décision : FigCraft
 | [d-pater.md](d-pater.md) | Composition d'affiches déterministe, score et porte qualité |
 | [verification-2026-12-04.md](verification-2026-12-04.md) | Faits vérifiés, corrections et points non vérifiés |
 | [poc/FIGCRAFT-HEADLESS-POC.md](poc/FIGCRAFT-HEADLESS-POC.md) | Preuve headless : compilation, scénario complet, exports, réserves |
+| [v0-baseline-2026-12-05.md](v0-baseline-2026-12-05.md) | Contrôles de départ rejoués : TS, Render, gateway Rust, docs, SBOM |
+| [supabase-projects.md](supabase-projects.md) | Schéma Supabase des projets, RLS, rejeu des 18 contrôles |
 
 ## Frontière
 

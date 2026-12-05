@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: TypeScript, tests et documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - name: Installer (lockfile verrouillé)
+        run: npm ci
+      - name: Tests unitaires et de contrat
+        run: npm test
+      - name: Lint
+        run: npm run lint
+      - name: Build de production
+        run: npm run build
+      - name: Registre des studios et formats
+        run: npm run check:registry
+      - name: Contrat de déploiement Render
+        run: npm run check:render
+      - name: Vérificateur documentaire v1.7
+        run: python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py
+      - name: SBOM npm
+        run: npm run sbom
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-npm
+          path: artifacts/sbom-npm.json
+
+  render:
+    name: Reproduction du build Render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+      # Même environnement que Render : NODE_ENV=production, sans devDependencies
+      # explicites, `tsc` et `vite` manquent et le build échoue.
+      - name: npm ci --include=dev sous NODE_ENV=production
+        run: NODE_ENV=production npm ci --include=dev
+      - name: npm run build sous NODE_ENV=production
+        run: NODE_ENV=production npm run build
+      - name: Démarrage et sonde /healthz
+        run: |
+          PORT=3999 NODE_ENV=production npm start &
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:3999/healthz; then exit 0; fi
+            sleep 1
+          done
+          echo "healthz injoignable" >&2
+          exit 1
+
+  rust:
+    name: Gateway Rust et contrat
+    runs-on: ubuntu-latest
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      FIGCRAFT_REV: 113ad665e38b
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.95.0
+      # Le crate gateway référence ../../../engines/figcraft : le clone doit
+      # vivre à côté du dépôt, pas dedans.
+      - name: Cloner FigCraft au commit épinglé
+        run: |
+          git clone --filter=blob:none https://github.com/joynagassi-cyber/miracraft-figcraft "$GITHUB_WORKSPACE/../engines/figcraft"
+          git -C "$GITHUB_WORKSPACE/../engines/figcraft" checkout "$FIGCRAFT_REV"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ${{ github.workspace }}/../engines/figcraft/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('engines/mira-engine-figcraft/Cargo.lock', 'engines/mira-engine-figcraft/Cargo.toml') }}
+          restore-keys: cargo-${{ runner.os }}-
+      - name: Tests (13 unitaires + 12 de contrat)
+        working-directory: engines/mira-engine-figcraft
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/../engines/figcraft/target
+        run: cargo test -j 2
+      - name: Binaire stdio
+        working-directory: engines/mira-engine-figcraft
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/../engines/figcraft/target
+        run: cargo build -j 2 --bin mira-engine-figcraft-stdio

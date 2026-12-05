@@ -191,3 +191,24 @@ Les critères `SUP-001` à `SUP-015` sont maintenus dans `51-platform-technical-
 ---
 
 **Limite :** le présent document définit l'intégration cible ; il ne prouve pas le comportement sur le plan Supabase, les régions, quotas et volumes réels de MIRACraft. Le POC backend est obligatoire avant les premières données privées en production.
+
+
+## Amendement du 2026-12-05 — schéma appliqué et vérifié
+
+La migration `supabase/migrations/20261205163858_miracraft_projects.sql` est appliquée sur le projet
+`frhwxttcziluwwnnptnr` sous la version `20261205163858`.
+
+- **Table** `public.miracraft_projects` : `id` (`prj_…`), `owner` (défaut `auth.uid()`), `title`,
+  `updated_at` (jeton CAS), `revision`, `object_path`, `bytes`, `sha256`, `manifest` JSONB,
+  `created_at`. RLS activée, quatre politiques propriétaire (`select`, `insert`, `update`,
+  `delete`).
+- **Bucket** `miracraft-projects` privé, quatre politiques `storage.objects` fondées sur `owner`.
+- **Preuve réelle** (2026-12-05, session authentifiée, `@supabase/supabase-js` 2.120.0) : 18 contrôles
+  verts — sauvegarde, relecture à empreinte identique, seconde révision, CAS périmé refusé par la
+  base avec ligne inchangée, liste, suppression, RLS anonyme (lecture vide, écriture refusée). Base
+  laissée vide : 0 ligne, 0 objet. Rejeu : `npm run verify:supabase`.
+- **Ce qui n'est pas prouvé** : isolation entre deux comptes authentifiés (seul l'écart
+  anonyme/authentifié a été mesuré) ; authentification et stockage cloud dans l'interface
+  (`VITE_SUPABASE_*` n'est pas branché) ; quotas et comportement à l'échelle.
+- Les schémas logiques `app`, `creative`, `assets`, `collaboration`, `jobs`, `audit` restent une
+  cible ; seul `public.miracraft_projects` existe.

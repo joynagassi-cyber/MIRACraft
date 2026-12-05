@@ -12,3 +12,5 @@ coverage/
 .openhands/
 
 supabase/.temp/
+
+artifacts/

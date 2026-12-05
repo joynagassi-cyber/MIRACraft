@@ -2,10 +2,14 @@ services:
   - type: web
     name: miracraft-web
     runtime: node
-    buildCommand: npm ci && npm run build
+    # NODE_ENV=production fait omettre les devDependencies par npm ci : sans
+    # --include=dev, `tsc -b` et `vite` sont absents et le build échoue (exit 127).
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /healthz
     envVars:
+      - key: NODE_VERSION
+        value: 24.22.3
       - key: NODE_ENV
         value: production
       - key: AGNES_API_KEY

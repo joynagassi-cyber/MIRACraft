@@ -159,3 +159,28 @@ Les contrats communs restent agnostiques : le moteur est propriétaire de son mo
 C4 Model (vues d’architecture) ; JSON Schema 2020-12 (validation des manifestes/charges JSON).
 
 Ces références guident la conception et les tests. Leur mention ne constitue ni une déclaration de conformité ni une certification. Voir `../INDUSTRY-STANDARDS-REGISTER.md` pour leur portée, version et limites.
+
+
+## Amendement du 2026-12-05 — contrat de moteur réalisé (ADR-031)
+
+Le contrat commun de la section 1 est désormais incarné par un artefact précis, et non plus par une
+liste conceptuelle.
+
+- **Frontière réelle** : `MiraEngineGateway` 1.0.0, JSON versionné, neuf opérations —
+  `create_document`, `open_document`, `execute_command`, `inspect_document`, `render_preview`,
+  `import_asset`, `export_asset`, `undo`, `redo`. Spécification :
+  [`engine-gateway.md`](../../../integration/engine-gateway.md).
+- **Ce qui ne traverse jamais** : aucun type Rust d'un moteur (`NodeId`, structures serde). Le
+  gateway traduit en nœuds MIRACraft normalisés (GW-007).
+- **Découverte des capacités** : `--describe` du binaire stdio renvoie le catalogue curaté
+  (24 commandes) avec identifiant, risque, réversibilité et version. La plateforme n'énumère pas
+  les 697 commandes FigCraft.
+- **Engine Manifest** : la section 1.1 reste valable comme structure ; les champs « capacités » et
+  « opérations » sont alimentés par `--describe`, pas écrits à la main.
+- **Implémentation de référence** : `engines/mira-engine-figcraft` (lib + binaire stdio), 13 tests
+  unitaires et 12 tests de contrat verts au 2026-12-05.
+- **Révisions** : `execute_command` accepte une révision attendue ; une révision périmée est
+  refusée par un code typé, ce qui rend le CAS testable côté moteur.
+
+Ce qui reste non prouvé : le transport navigateur (ADR-032), l'édition dans un worker, et le
+comportement des moteurs PhotoCraft et VectorCraft derrière le même contrat.

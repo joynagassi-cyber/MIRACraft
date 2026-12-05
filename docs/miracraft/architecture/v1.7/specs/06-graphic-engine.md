@@ -128,3 +128,27 @@ Portée exacte du raster editing ; vector feature parity ; typographie avancée 
 ## Architecture technique complémentaire
 
 Voir `52-graphic-engine-technical-design.md` pour la proposition d'architecture, les bibliothèques candidates et les tests comparatifs Fabric.js / Paper.js / PixiJS. Voir ADR-023. Aucun renderer n'est encore accepté.
+
+
+## Amendement du 2026-12-05 — le document de composition est le document natif FigCraft
+
+ADR-031 remplace le modèle de composition décrit plus haut pour Graphic.
+
+- **Source de vérité** : le document natif FigCraft, produit et validé par `figcraft-engine`. Le
+  `GraphicDocument` décrit dans ce document devient le format du **prototype**, gelé et destiné à un
+  import one-way ([ADR-036](../adr/ADR-036.md)).
+- **Correspondance des entités** : `Page/Artboard` → page et cadre racine FigCraft ; `Layer`,
+  `Group`, `GraphicObject`, `Path`, `TextObject`, `RasterObject` → nœuds FigCraft ; `StyleRef`,
+  `EffectStack` → propriétés et effets du nœud ; `ResourceRef` → asset adressé par contenu
+  ([ADR-034](../adr/ADR-034.md)).
+- **Renderer** : le renderer CPU unique de FigCraft sert le canvas, les aperçus et les exports. La
+  phrase « avant de choisir le renderer » n'a plus d'objet pour Graphic ; CanvasKit, Paper.js et
+  Fabric.js ne sont plus candidats.
+- **MIRACraft ne désérialise jamais** le document natif : il le traite comme un blob opaque
+  (`open_document`, `export_asset` format `figcraft`) et n'en lit que les vues normalisées
+  (`inspect_document`).
+- **Historique** : undo/redo par moteur, plus un journal de projet append-only
+  ([ADR-033](../adr/ADR-033.md)).
+
+Non prouvé : l'édition dans le navigateur, la fidélité d'un import depuis le prototype, et les
+capacités raster/vecteur (PhotoCraft, VectorCraft).

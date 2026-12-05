@@ -1,86 +1,190 @@
-# MIRACraft — Feuille de route technique des quatre moteurs v1.7
+# MIRACraft — Feuille de route technique des moteurs (V0–V12)
 
-**Revue documentaire :** 3 décembre 2026
-**Statut :** ordre de réalisation proposé ; composants et frameworks créatifs restent soumis aux POC.  
-**Backend :** Supabase, décision utilisateur ADR-028.  
-**Plateformes :** Web → Capacitor iOS/Android → Electron desktop (ADR-030).
+**Version :** réécrite le 2026-12-05
+**Remplace :** la feuille de route « quatre moteurs v1.7 » (phases 0–10), périmée pour Graphic.
+**Décisions qui gouvernent :** [ADR-031](adr/ADR-031.md), [ADR-032](adr/ADR-032.md),
+[ADR-033](adr/ADR-033.md), [ADR-034](adr/ADR-034.md), [ADR-035](adr/ADR-035.md),
+[ADR-036](adr/ADR-036.md). Backend : ADR-028. Plateformes : ADR-030.
+
+## Pourquoi cette réécriture
+
+L'ancienne feuille de route construisait un `GraphicDocument` MIRACraft puis choisissait un
+renderer (CanvasKit/Skia, Paper.js, Fabric.js) par POC comparatif. ADR-031 supprime cette étape :
+FigCraft est le socle de composition, PhotoCraft le raster, VectorCraft le vecteur. Les phases 1 à 4
+de l'ancien document — « GraphicDocument indépendant du renderer », « POC renderer », « Graphic
+vectoriel », « Graphic photo » — ne doivent plus être exécutées. Les phases 5 à 10 sont reprises,
+réordonnées et conditionnées par des portes GO/NO-GO.
+
+## Constats de départ (2026-12-05, vérifiés)
+
+| Élément | État réel |
+|---|---|
+| Gateway FigCraft natif | 13 tests unitaires + 12 de contrat verts ; binaire stdio ; aller-retour déterministe (PNG/SVG/PDF/figcraft, empreintes identiques sur deux exécutions) |
+| Transport navigateur | inexistant — aucun WASM, aucune édition dans le navigateur |
+| Conteneur `.miracraft` | pack/unpack, stockage local et Supabase vérifiés |
+| Supabase | migration `20261205163858` appliquée, 18 contrôles réels verts, base vide |
+| Authentification dans l'interface | absente |
+| CI | versionnée en V0 (TS, Render, Rust, docs, SBOM) |
+| PhotoCraft / VectorCraft | aucun binding headless prouvé |
+| Export inter-moteurs | non prouvé |
+| Prototype Graphic | `GraphicDocument` gelé, import one-way à écrire (ADR-036) |
 
 ## Principes de livraison
 
-- Construire une tranche verticale complète avant d'étendre un moteur.
-- Un moteur doit rester utile manuellement avant d'être piloté par IA.
-- Le document natif MIRACraft est la source de vérité ; le renderer est interchangeable.
-- Un job lourd ne bloque pas l'éditeur ; il rend un résultat versionné et vérifiable.
-- Les décisions de dépendances sont prises à partir de POC, pas de préférences ou de tableaux de fonctionnalités seuls.
+- Une tranche verticale complète avant d'étendre un moteur.
+- Une seule source de vérité par document ; MIRACraft ne désérialise jamais un document natif.
+- Commandes curatées uniquement (24 aujourd'hui), jamais les 697 commandes FigCraft.
+- Aucun undo atomique multi-moteurs : undo par moteur + journal append-only.
+- Aucun LLM ne dessine : D-PATER est déterministe, l'humain accepte les variantes.
+- Porte GO/NO-GO avant toute promesse sur PhotoCraft, VectorCraft et l'export inter-moteurs.
+- 58 specs exactement ; on amende, on n'ajoute pas.
+- Chaque merge : tests, lint, build, registry, vérificateur docs, `--no-ff`, push.
 
-## Phase 0 — Supabase et application Web minimale
+## Vagues
 
-Créer le projet Web React/TypeScript/Vite candidat ; établir Supabase Auth, PostgreSQL, RLS, Storage, Realtime, Edge Functions et Queues/pgmq ; versionner migrations SQL ; configurer les buckets privés ; déployer un worker externe.
+| Vague | Résultat observable | Preuve de sortie | Durée | Dépend de |
+|---|---|---|---|---|
+| V0 | Le dépôt se livre et se vérifie seul | CI verte sur PR ; build Render depuis clone neuf ; specs alignées ; ADR-032 à 036 | 2 sem. | — |
+| V1 | FigCraft édite dans le navigateur | create→edit→preview→export→reopen dans un worker, empreinte identique, mesures | 4 sem. | V0 |
+| V2 | Un vrai éditeur Graphic remplace la maquette | A4 20+ objets, 10 min d'édition, sauvegarde/réouverture/export, e2e | 8 sem. | V1 |
+| V3 | Comptes et projets cloud réels | 2 comptes isolés, CAS, reprise sur autre appareil, suppression vérifiée | 4 sem. | V2 |
+| V4 | Un brief produit des affiches éditables | DP-001 à DP-012, A4 + 1080×1350, plan identique au bit près | 6 sem. | V2 |
+| V5 | PhotoCraft traite le raster sans UI | `.pcraft` ouvert/modifié/exporté via gateway ; image liée dans FigCraft | 8 sem. | V2, G2 |
+| V6 | VectorCraft traite le vecteur sans UI | tracé créé/édité/booléen/exporté ; aperçu lié | 8 sem. | V2, G3 |
+| V7 | Export commercial multi-moteurs | PF-006/007/009 ; A4 300 DPI + social ; rapport de pertes | 5 sem. | V5, V6 |
+| V8 | Brand réutilise Graphic | release dans un flyer et un écran ; dépendances révélées | 8 sem. | V2, V3 |
+| V9 | Animation motion design | logo motion + promo éditables ; MP4 reproductible | 10 sem. | V2, V3 |
+| V10 | Product Design du brief au prototype | brief→exigences→flux→écrans→prototype traçable ; a11y ; handoff | 10 sem. | V2, V3 |
+| V11 | Collaboration, publication, échelle | bêta externe ; SLO ; revue sécurité ; facturation sandbox | 12 sem. | V7–V10 |
+| V12 | Mobile puis desktop | Capacitor iOS/Android ; Electron isolé ; POC-07 | 8 sem. | V11 |
 
-**Sortie :** l'utilisateur crée un projet, sauvegarde un document JSON versionné, importe un fichier, déclenche une miniature, suit le job et rouvre le projet. Le compte non membre ne peut rien lire. Les POC RLS, key exposure, TUS et idempotence passent.
+Chemin critique : **V0 → V1 → V2 → V3 → V4 → V5 → V6 → V7**. Ordre de grandeur : 9–12 mois pour le
+premier parcours commercial, 18–24 mois pour l'ensemble. Le suivi détaillé vit dans le GitHub
+Project « MIRACraft — Développement » (plan issu de l'issue #6).
 
-## Phase 1 — GraphicDocument indépendant du renderer
+## Détail des vagues
 
-Définir schéma versionné, pages/artboards, groupes/calques, shapes, paths, textes, images, références d'assets, masques, pile d'effets, unités et profil couleur. Ajouter serialization, migration et fixtures.
+### V0 — Socle de livraison et décisions (2 semaines)
 
-**Sortie :** save/close/reopen ne perd ni ordre, ni géométrie, ni références d'assets.
+CI GitHub Actions (TS, Render, Rust, docs, SBOM), correction de `render.yaml`/lockfile, épinglage
+Node/Rust, ADR-032 transport WASM, ADR-033 journal/undo, ADR-034 assets, ADR-035 cache d'aperçus,
+ADR-036 gel/import du prototype, alignement des specs 02/06/30/45/52/56/57, réécriture de la
+feuille de route moteurs, alignement de l'état affiché des studios.
 
-## Phase 2 — POC renderer et interaction Graphic
+**Sortie :** CI verte, déploiement reproductible, décisions écrites, aucune ambiguïté sur les mocks.
 
-Comparer CanvasKit/Skia à Fabric.js sur les mêmes fixtures ; tester Paper.js pour les paths booléens ; mesurer gestion mémoire WASM/GPU. PixiJS ne fait pas partie de ce comparatif Graphic, il est évalué pour Animation.
+### V1 — FigCraft dans le navigateur (4 semaines) — G1
 
-**Sortie :** ADR-029 accepté après preuve de rendu, sélection, édition, import/export, mémoire et performance sur appareils définis.
+Crate `mira-engine-figcraft-wasm` réutilisant le `Gateway`, sans egui ; worker JSON, file de
+requêtes, annulation, `ArrayBuffer` transférable ; polices embarquées et manifeste déterministe ;
+surface minimale derrière un flag ; mesures taille, cold start, mémoire et export sur Chrome,
+Firefox, Safari et un Android milieu de gamme.
 
-## Phase 3 — Graphic vectoriel, typographie et documents
+**Sortie :** A4 avec texte, rectangle, image, déplacement/redimensionnement, aperçu, export
+PNG/SVG, sauvegarde `.figcraft`, réouverture, empreinte identique.
 
-Construire outils de sélection, déplacement, transformation, alignement, guides, snapping, groupes, paths, texte et styles. Ajouter les modèles documentaires : flyer, poster, carte, CV, brochure, carrousel social et document multipage. Construire `SlideDeckDocument` séparé pour présentations et tester PPTX export.
+### V2 — Éditeur Graphic réel (8 semaines)
 
-**Sortie :** chaque type prioritaire reste éditable après fermeture/réouverture et passe ses profils d'export.
+Remplacer `workspace/StudioWorkspace` par une surface pilotée par le gateway : sélection,
+déplacement, resize, rotation, texte, rectangle, ellipse, ligne, polygone, image, tracé ; calques,
+pages, plans de travail, guides, alignement, ordre, verrouillage ; undo/redo par moteur + journal ;
+autosave CAS et conflit explicite ; pack/unpack `.miracraft` navigateur ; assets adressés par
+contenu ; aperçus ; import one-way des projets `GraphicDocument` ; e2e Playwright.
 
-## Phase 4 — Graphic photo non destructif
+**Sortie :** A4 20+ objets, 10 min d'édition, fermeture/réouverture/exports PNG/SVG/PDF sans perte.
 
-Conserver l'original, générer proxy/tiles, construire masks et pile d'effets, réglages colorimétriques, blending, textures, détourage via adaptateur et correction manuelle. Les jobs lourds libvips/Sharp sont dans un worker.
+### V3 — Auth et cloud multi-utilisateur (4 semaines) — G5
 
-**Sortie :** la source est intacte ; preview et export rejouent la même recette ; qualité du masque est mesurée.
+Supabase Auth dans l'interface, clé publishable uniquement ; liste cloud, création/renommage/
+suppression, autosave, CAS, UX de conflit, URLs signées, quotas ; tests négatifs avec deux comptes
+et un anonyme ; migration locale→cloud explicite et one-way.
 
-## Phase 5 — Brand sur Graphic
+**Sortie :** deux comptes isolés, conflit sans perte, projet sur un autre appareil, suppression
+vérifiée en base et dans Storage.
 
-Créer Brand Brief, sources, hypothèses, directions, logo master/variants, palettes, typographies, guidelines et BrandRelease. Réutiliser Graphic pour la création vectorielle et Asset Management pour versions/dépendances.
+### V4 — D-PATER v1 (6 semaines)
 
-**Sortie :** une release de marque est réutilisée dans un flyer et un écran Product Design ; une nouvelle release révèle les dépendances sans les modifier automatiquement.
+BriefInterpreter, DesignRecipeEngine, LayoutConstraintEngine, TypographyEngine,
+VisualAssetAnalyzer local, CompositionVariantEngine (PRNG seedé), CompositionScorer,
+DesignQualityGate (débordement, chevauchement, zone de sécurité, contraste 4.5:1, DPI),
+CommandPlanner ; UI comparer/accepter/corriger ; tests golden ; aucun réseau ni horloge.
 
-## Phase 6 — Animation Motion Design et promotion
+### V5 — PhotoCraft headless (8 semaines) — G2
 
-Construire modèle projet/scène/plan, timeline, timebase rationnelle, tracks, clips, texte, formes, images, keyframes, transitions, audio, caméra simple et preview PixiJS. FFmpeg worker pour rendu/encodage de référence ; évaluer WebCodecs + Mediabunny en option.
+Spike de 2 semaines : compiler les crates moteur sans egui et exposer les neuf opérations. Sans API
+headless atteignable, G2 = NO-GO et le raster reste un asset lié. Si GO : import original,
+proxy/tuiles, masques, réglages, filtres, blending, retouche, `.pcraft`, export cible ; aperçu lié
+dans FigCraft ; mesures de qualité de masque, écart aperçu/export, RAM/VRAM, taille WASM.
 
-**Sortie :** produire un logo motion et une vidéo promo courte éditables, reproductibles depuis une révision épinglée.
+### V6 — VectorCraft headless (8 semaines) — G3
 
-## Phase 7 — Animation narrative et manga/cartoon
+Même méthode : spike headless, puis tracés, Bézier, booléens, contours, effets, import/export SVG,
+aperçu lié ; tests de fidélité géométrie/couleurs/épaisseurs/booléens.
 
-Étendre épisodes, séquences, scènes, plans, storyboards, animatics, personnages, pivots, rigs, squelettes, poses, expressions, morphing, lip-sync, FX procéduraux et compositing. Chaque capacité avancée a son propre POC.
+### V7 — Orchestration et export commercial (5 semaines) — G4
 
-**Sortie :** plusieurs plans réutilisent un même personnage et ses assets sans aplatir le projet en vidéo finale.
+Journal inter-moteurs append-only (commandes idempotentes, compensation, reprise) ; cycle de vie des
+liens ; orchestrateur d'export (résolution cible, aperçus remplacés par les rendus haute
+résolution, export FigCraft, rapport de pertes) ; cache d'aperçus indexé par document, révision,
+paramètres et version moteur (ADR-035).
 
-## Phase 8 — Product Definition
+### V8 — Brand (8 semaines)
 
-Brief, sources, recherches, observations, hypothèses, exigences, critères d'acceptation, use cases, architecture de l'information, décisions et liens de traçabilité. Les résultats IA ne sont pas qualifiés de recherche utilisateur réelle sans preuve externe.
+Brief de marque, sources/observations/hypothèses, directions, logo master/variantes, palettes,
+typographies, guidelines, `BrandRelease` immuable, graphe de dépendances ; réutilisation dans
+Graphic et Product Design ; aucune mise à jour silencieuse.
 
-**Sortie :** exigences reliées aux cas d'utilisation et aux flows, avec sources identifiables.
+### V9 — Animation (10 semaines)
 
-## Phase 9 — Product UX/UI et prototypes
+Projet/scène/plan, timebase rationnelle, timeline, pistes/clips, keyframes, texte/formes/images,
+transitions, audio, caméra simple ; preview PixiJS/WebGL2 ; rendu FFmpeg en worker séparé ; jobs
+idempotents, annulation, reprise ; rendu depuis une révision épinglée.
 
-Diagrammes/user flows via React Flow ; wireframes, écrans, composants, variantes et prototypage DOM/CSS natif ou Penpot intégré après POC. Vérifier responsive, clavier, accessibilité, liens et états d'interaction.
+### V10 — Product Design (10 semaines)
 
-**Sortie :** un brief est traçable jusqu'à prototype navigable et package de handoff.
+Exigences, cas d'usage, hypothèses, flux, diagrammes React Flow (graphes uniquement), wireframes,
+écrans, composants, variantes, prototype DOM/CSS natif ; Penpot seulement après POC et ADR-026 ;
+responsive, clavier, accessibilité, états.
 
-## Phase 10 — Plateformes secondaires
+### V11 — Collaboration, publication, échelle (12 semaines)
 
-Après la maturité Web : Capacitor iOS/Android et plugins Swift/Kotlin si besoin natif démontré. Electron desktop ensuite ; pas de Capacitor desktop. Electron doit utiliser context isolation, sandbox, Node integration désactivée, CSP stricte et IPC validé.
+Présence/commentaires/review/handoff (specs 43/44), versions/snapshots, recherche (34),
+notifications (35), publication (20–22), QA/validation (23–25), metering/billing (33),
+admin/support (42), observabilité (32), sécurité (31), accessibilité/i18n (36), IP/provenance (41).
 
-## Garde-fous
+### V12 — Plateformes (8 semaines)
 
-- Aucun objectif 60 FPS sans appareils, scènes et mesures établis.
-- Aucun engagement de parité Photoshop/Illustrator avant profils de capacité et tests de régression.
-- Aucun rendu lourd dans Edge Functions.
-- Pas d'empilement automatique de plusieurs bibliothèques canvas.
-- Les licences des packages, fonts, modèles, codecs et binaires sont vérifiées séparément.
+Capacitor iOS/Android après maturité Web ; Electron ensuite avec context isolation, sandbox, Node
+integration désactivée, CSP stricte, IPC validé ; POC-07.
+
+## Portes GO/NO-GO
+
+| Porte | Après | Critère GO | Si NO-GO |
+|---|---|---|---|
+| G1 | V1 | FigCraft WASM tient les budgets taille, cold start, mémoire et polices sur appareils nommés | Repli worker Rust same-origin ou prototype SVG ; ADR |
+| G2 | V5 | PhotoCraft headless ouvre/modifie/exporte sans egui | Raster en asset lié, pas de moteur intégré |
+| G3 | V6 | VectorCraft headless ouvre/modifie/exporte sans egui | Vecteur en aperçu/asset lié |
+| G4 | V7 | Export inter-moteurs fidèle avec rapport de pertes | Limiter les promesses (PDF vectoriel, profils) |
+| G5 | V3 | Deux comptes authentifiés isolés, CAS, suppression | Corriger RLS/stockage avant toute bêta |
+| G6 | V11 | Bêta externe : sécurité, SLO, coûts, support | Repousser la bêta |
+
+Budgets à figer avant mesure : cold start < 3 s desktop / < 6 s mobile ; module par moteur ≤ 10 Mo
+gzip en chargement paresseux ; session 10 min < 1 Go ; aperçu A4 < 200 ms ; export A4 300 DPI
+< 10 s ; 60 FPS uniquement sur scène et appareil de référence.
+
+## Hors périmètre engagé
+
+Music, 3D, Code, marketplace/extensions, édition simultanée persistante avant journal et ADR-005,
+PDF vectoriel inter-moteurs garanti, mobile/desktop avant maturité Web, offline-first. Chacun exige
+un nouvel ADR ou une décision de moteur.
+
+## Correspondance avec l'ancienne feuille de route
+
+| Ancienne phase | Sort |
+|---|---|
+| Phase 0 — Supabase et application Web minimale | absorbée par V0/V3 |
+| Phase 1 — `GraphicDocument` indépendant du renderer | **abandonnée** ; prototype gelé, import one-way (ADR-036) |
+| Phase 2 — POC renderer et interaction | **abandonnée** pour Graphic ; remplacée par V1 (transport WASM) |
+| Phase 3 — Graphic vectoriel, typographie, documents | remplacée par V2 (éditeur réel) |
+| Phase 4 — Graphic photo non destructif | déplacée en V5 (PhotoCraft headless) |
+| Phases 5–10 | reprises, réordonnées en V8–V12 |
