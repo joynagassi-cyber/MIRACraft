@@ -1,0 +1,79 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>MIRACraft — smoke wasm</title>
+<script type="module">
+  const started = performance.now();
+  let counter = 0;
+  const call = (operation, documentId, payload, extra = {}) => {
+    const body = {
+      contractVersion: '1.0.0',
+      requestId: `smoke_${String(++counter).padStart(3, '0')}`,
+      engine: 'figcraft',
+      operation,
+      payload,
+      ...extra,
+    };
+    if (documentId) body.documentId = documentId;
+    return JSON.parse(engine.handle(JSON.stringify(body)));
+  };
+
+  let engine;
+  try {
+    const glue = await import('/engine/pkg/mira_engine_figcraft_wasm.js');
+    const imported = performance.now();
+    await glue.default();
+    const instantiated = performance.now();
+    engine = glue;
+
+    const descriptor = JSON.parse(engine.describe());
+    const described = performance.now();
+
+    call('create_document', 'doc_smoke', { title: 'Affiche', width: 640, height: 400, unit: 'px', colorProfile: 'srgb' });
+    call('execute_command', 'doc_smoke', {
+      commandId: 'shape.rectangle',
+      params: { x: 10, y: 10, width: 100, height: 60, props: { fill: '#2563EB' } },
+    }, { expectedRevision: 0 });
+    const text = call('execute_command', 'doc_smoke', {
+      commandId: 'text.create',
+      params: { x: 20, y: 120, text: 'MIRACraft', props: { fontSize: 32, fill: '#111827' } },
+    }, { expectedRevision: 1 });
+    const tree = call('inspect_document', 'doc_smoke', { view: 'tree', depth: 4 });
+    const preview = call('render_preview', 'doc_smoke', { maxWidth: 320, maxHeight: 200, format: 'png', background: '#FFFFFF' });
+    const svg = call('export_asset', 'doc_smoke', { format: 'svg' });
+    const finished = performance.now();
+
+    const findText = (node) => {
+      if (node.type === 'text') return node.bounds;
+      for (const child of node.children ?? []) {
+        const hit = findText(child);
+        if (hit) return hit;
+      }
+      return null;
+    };
+
+    window.__result = {
+      ok: text.status === 'ok' && preview.status === 'ok' && svg.status === 'ok',
+      contractVersion: descriptor.contractVersion,
+      capabilities: descriptor.capabilities.length,
+      fontFamilies: JSON.parse(engine.font_families()),
+      textBounds: findText(tree.result.root),
+      preview: preview.status === 'ok' ? `${preview.result.width}x${preview.result.height}` : preview.error,
+      svgBytes: svg.result?.blob?.bytes,
+      svgSha256: svg.result?.blob?.sha256?.slice(0, 16),
+      wasmBytes: performance.getEntriesByType('resource')
+        .filter((entry) => entry.name.endsWith('.wasm'))
+        .map((entry) => entry.encodedBodySize || entry.transferSize)[0] ?? null,
+      timingMs: {
+        import: +(imported - started).toFixed(1),
+        instantiate: +(instantiated - imported).toFixed(1),
+        describe: +(described - instantiated).toFixed(1),
+        scenario: +(finished - described).toFixed(1),
+        total: +(finished - started).toFixed(1),
+      },
+      heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null,
+      userAgent: navigator.userAgent,
+    };
+  } catch (error) {
+    window.__result = { ok: false, error: String(error), stack: error?.stack ?? null };
+  }
+</script>
