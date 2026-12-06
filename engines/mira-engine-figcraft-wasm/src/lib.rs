@@ -5,6 +5,8 @@
 
 use std::cell::RefCell;
 
+pub mod fonts;
+
 use mira_engine_figcraft::Gateway;
 use wasm_bindgen::prelude::*;
 
@@ -20,7 +22,10 @@ pub fn start() {
 fn with_gateway<R>(f: impl FnOnce(&mut Gateway) -> R) -> R {
     GATEWAY.with(|cell| {
         let mut slot = cell.borrow_mut();
-        f(slot.get_or_insert_with(Gateway::new))
+        f(slot.get_or_insert_with(|| {
+            fonts::install();
+            Gateway::new()
+        }))
     })
 }
 
@@ -31,6 +36,12 @@ pub fn describe() -> String {
         serde_json::to_string(&gateway.descriptor())
             .unwrap_or_else(|error| format!(r#"{{"status":"error","message":"{error}"}}"#))
     })
+}
+
+/// Familles chargées depuis les polices embarquées (vide = repli du moteur).
+#[wasm_bindgen]
+pub fn font_families() -> String {
+    serde_json::to_string(&fonts::install()).unwrap_or_else(|_| "[]".to_string())
 }
 
 /// Une requête gateway, une réponse gateway. Ne panique pas : une requête invalide
