@@ -210,3 +210,25 @@ le schéma TS et le moteur Rust s'accordent sur `formats`, `limits` et les 24 ca
 
 Les 5 tests unitaires du client utilisent un double de `Worker` — l'API n'existe pas sous Node ;
 le chemin réel est couvert par le smoke Chromium ci-dessus.
+
+## 12. Banc moteur dans l'application
+
+Route `#/engine` (lien « Banc moteur » depuis Studios) : `src/pages/EngineLab.tsx`.
+
+- Au montage, un `FigcraftWasmClient` sur worker réel appelle `describe()` ; si `public/engine`
+  manque, la page affiche « Moteur wasm absent : lancez `npm run build:wasm` » au lieu de planter.
+- Actions : nouveau document, ajout de texte, ajout de rectangle, export SVG téléchargé, aperçu
+  PNG re-rendu après chaque commande, journal des réponses et révision courante.
+- Toutes les requêtes passent par `parseGatewayRequest` / `parseGatewayResponse` : la page ne peut
+  pas envoyer un corps hors contrat.
+
+Parcours vérifié en navigateur (`npm run smoke:lab`, `scripts/smoke/engine-lab-smoke.mjs`) :
+
+```
+état : ready | moteur 0.19.0 (24 capacités) | polices DejaVu Sans
+aperçu vide 2 626 car. → après text.create 5 750 car. (révision 1)
+journal : create_document → ok, render_preview → ok, text.create → ok, render_preview → ok
+```
+
+Les scripts de smoke lancent Vite par son API JS (`createServer`), ce qui évite le verrou
+`vite:command-lock` laissé par un serveur tué brutalement.
