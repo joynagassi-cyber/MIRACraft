@@ -16,7 +16,10 @@
     "check:registry": "node scripts/check-registry.mjs",
     "verify:supabase": "node scripts/verify-supabase.mjs",
     "check:render": "node scripts/check-render.mjs",
-    "sbom": "node scripts/sbom.mjs"
+    "sbom": "node scripts/sbom.mjs",
+    "build:wasm": "bash scripts/build-wasm.sh",
+    "smoke:wasm": "node scripts/smoke/wasm-browser-smoke.mjs",
+    "smoke:worker": "node scripts/smoke/worker-browser-smoke.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "3.0.145",

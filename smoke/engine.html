@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>MIRACraft — worker smoke</title>
+<script type="module">
+  import { createFigcraftWorker, FigcraftWasmClient } from '/src/engines/wasm/client.ts';
+
+  const started = performance.now();
+  const client = new FigcraftWasmClient(createFigcraftWorker(), 300_000);
+  let counter = 0;
+  const request = (operation, payload, extra = {}) => {
+    counter += 1;
+    return {
+      contractVersion: '1.0.0',
+      requestId: `worker_${String(counter).padStart(3, '0')}`,
+      engine: 'figcraft',
+      operation,
+      payload,
+      ...extra,
+    };
+  };
+
+  try {
+    const descriptor = await client.describe();
+    const ready = performance.now();
+    const fonts = await client.fontFamilies();
+    const created = await client.request(request('create_document', {
+      title: 'Affiche', width: 640, height: 400, unit: 'px', colorProfile: 'srgb',
+    }, { documentId: 'doc_worker' }));
+    const text = await client.request(request('execute_command', {
+      commandId: 'text.create',
+      params: { x: 20, y: 120, text: 'MIRACraft', props: { fontSize: 32, fill: '#111827' } },
+    }, { documentId: 'doc_worker', expectedRevision: 0 }));
+    const preview = await client.request(request('render_preview', {
+      maxWidth: 320, maxHeight: 200, format: 'png', background: '#FFFFFF',
+    }, { documentId: 'doc_worker' }));
+    const finished = performance.now();
+
+    window.__result = {
+      ok: created.status === 'ok' && text.status === 'ok' && preview.status === 'ok',
+      capabilities: descriptor.capabilities.length,
+      engineVersion: descriptor.engineVersion,
+      descriptor,
+      fonts,
+      preview: preview.status === 'ok' ? `${preview.result.width}x${preview.result.height}` : preview.error,
+      timingMs: {
+        describe: +(ready - started).toFixed(1),
+        scenario: +(finished - ready).toFixed(1),
+        total: +(finished - started).toFixed(1),
+      },
+    };
+  } catch (error) {
+    window.__result = { ok: false, error: String(error), stack: error?.stack ?? null };
+  } finally {
+    client.dispose();
+  }
+</script>
