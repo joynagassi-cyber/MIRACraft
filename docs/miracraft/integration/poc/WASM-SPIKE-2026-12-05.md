@@ -99,3 +99,56 @@ node scripts/spike-wasm.mjs /tmp/mira-pkg/mira_engine_figcraft_wasm.js
 
 **GO technique, budget sous surveillance.** La chaîne compile et ne dépend d'aucun hôte ; la taille
 est le seul point qui pourrait faire échouer G1, et `wasm-opt` n'a pas encore été appliqué.
+
+## 9. Complément : optimisation de taille et polices embarquées
+
+### 9.1 `wasm-opt -Oz` (binaryen 132, via npm)
+
+| État | Brut | gzip -9 |
+|---|---|---|
+| sortie `cargo build --release` | 35 019 260 o | 10 287 508 o (10,29 Mo) |
+| après `wasm-opt -Oz` | **26 436 076 o** (−24,5 %) | **9 383 188 o** (−8,8 %) = **9,38 Mo** |
+
+Le budget de 10 Mo est tenu **en décimal** après optimisation (9,38 Mo, 6 % de marge). Le module
+optimisé a été ré-instancié et a rejoué le scénario complet : `wasm-opt` ne casse rien.
+
+### 9.2 Polices embarquées
+
+Le scan système est inopérant en wasm. Sous-ensemble produit avec `fontTools` :
+
+```bash
+python3 -m fontTools.subset DejaVuSans.ttf \
+  --unicodes="U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+0160-0161,U+0178,U+017D-017E,U+2010-2027,U+2030,U+20AC,U+2122" \
+  --layout-features="kern,liga" --no-hinting --desubroutinize \
+  --output-file=engines/mira-engine-figcraft-wasm/fonts/DejaVuSans-subset.ttf
+```
+
+**34 780 octets** (contre 759 720 pour la police complète), licence Bitstream Vera jointe dans
+`fonts/LICENSE-DejaVu.txt`. Chargé par `figcraft_text::load_font_bytes` avant la première `Gateway`.
+
+### 9.3 Effet mesuré sur le texte
+
+| Mesure | Sans police | Avec le sous-ensemble |
+|---|---|---|
+| `font_families()` | `[]` | `["DejaVu Sans"]` |
+| bounds de « MIRACraft » à 32 px | `width: 1, height: 38` | **`width: 158, height: 37`** |
+| export SVG | 357 o | **3 400 o** (glyphes vectorisés en `<path>`) |
+| export PNG ×2 | 5 931 o | **10 358 o** |
+
+Le passage de 357 à 3 400 octets de SVG montre que les contours des glyphes sont réellement
+produits : sans police, le texte n'était qu'un rectangle vide.
+
+### 9.4 Taille finale du module
+
+35 054 535 o brut (police incluse), 26 468 502 o après `wasm-opt`, **9402814 o gzip** (mesure `gzip -9 -n`, sans en-tête de date) — soit 9,40 Mo, sous le budget de 10 Mo.
+
+### 9.5 Tests ajoutés
+
+`engines/mira-engine-figcraft-wasm/tests/fonts.rs` — deux tests exécutés sur la cible native, donc
+sans aucun scan système :
+
+- `embedded_subset_loads_as_dejavu_sans` : le sous-ensemble se charge sous le nom « DejaVu Sans » ;
+- `embedded_subset_measures_text` : `width > 50` pour « MIRACraft » à 32 px.
+
+**Toujours non prouvé** : le rendu dans un navigateur, le cold start et la mémoire d'une session
+réelle. Les chiffres ci-dessus sont Node/V8.
