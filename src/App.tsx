@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Icon, MiracraftSprite } from './miracraft-icons'
 import { StudioWorkspace } from './workspace/StudioWorkspace'
 import { ProjectContainerPanel } from './components/ui/ProjectContainerPanel'
+import { EngineLab } from './pages/EngineLab'
 import { createWorkspaceDocument, getWorkspaceDocuments, subscribeWorkspaceDocuments } from './workspace/repository'
 import './miracraft.css'
 
@@ -73,7 +74,7 @@ export function App() {
   const projectId = new URLSearchParams(route.split('?')[1] ?? '').get('project') ?? 'miracraft-demo-project'
   const activeStudio = studios.find((item) => item.id === studioId)
   const studioConfig = activeStudio ? studioTools[activeStudio.id] : undefined
-  const currentView = studioId && activeStudio && studioConfig ? 'studio' : route === '#/projects' ? 'projects' : route.startsWith('#/studios') ? 'studios' : 'home'
+  const currentView = studioId && activeStudio && studioConfig ? 'studio' : route === '#/projects' ? 'projects' : route === '#/engine' ? 'engine' : route.startsWith('#/studios') ? 'studios' : 'home'
   const recentByStudio = useMemo(() => workspaceProjects.reduce<Record<string, number>>((acc, item) => {
     for (const mode of new Set(item.pages.map((page) => page.mode))) acc[mode] = (acc[mode] ?? 0) + 1
     return acc
@@ -101,7 +102,7 @@ export function App() {
     return () => systemLight.removeEventListener('change', onSystemChange)
   }, [prefs])
   useEffect(() => {
-    document.title = currentView === 'home' ? 'MIRACraft — Accueil' : currentView === 'studios' ? 'MIRACraft — Studios' : currentView === 'projects' ? 'MIRACraft — Projets' : `MIRACraft — ${activeStudio?.label ?? 'Studio'}`
+    document.title = currentView === 'home' ? 'MIRACraft — Accueil' : currentView === 'studios' ? 'MIRACraft — Studios' : currentView === 'projects' ? 'MIRACraft — Projets' : currentView === 'engine' ? 'MIRACraft — Banc moteur' : `MIRACraft — ${activeStudio?.label ?? 'Studio'}`
     if (route !== '#/' && route !== '') {
       titleRef.current?.focus()
       window.scrollTo({ top: 0 })
@@ -218,12 +219,13 @@ export function App() {
               </a>)}
             </div></section>
           </div>}
+          {currentView === 'engine' && <EngineLab />}
           {currentView === 'projects' && <div data-view="projects">
             <div className="page-head"><h1 id="h-projects" tabIndex={-1} ref={titleRef}>Projets</h1><p>Vos créations Brand et Graphic restent réunies dans un même projet.</p><button type="button" className="btn primary" onClick={createLocalProject}><Icon name="plus" />Créer un projet</button></div>
             <div className="grid">{workspaceProjects.map((project) => <a key={project.id} className="card" href={`#/studio/brand?project=${encodeURIComponent(project.id)}`}><div className="thumb"><span className="badge">Démonstration locale</span><Icon name="brand" /></div><div className="card-body"><div className="card-title">{project.title}</div><div className="card-meta">Enregistré sur cet appareil · {project.pages.length} pages</div></div></a>)}</div>
             <ProjectContainerPanel />
           </div>}
-          {currentView === 'studios' && <div data-view="studios"><div className="page-head"><h1 id="h-studios" tabIndex={-1} ref={titleRef}>Studios</h1><p>Chaque studio a ses propres outils. Brand et Graphic partagent le même espace d’édition.</p></div>
+          {currentView === 'studios' && <div data-view="studios"><div className="page-head"><h1 id="h-studios" tabIndex={-1} ref={titleRef}>Studios</h1><p>Chaque studio a ses propres outils. Brand et Graphic partagent le même espace d’édition.</p><a className="btn" href="#/engine">Banc moteur</a></div>
             <div className="studio-grid" id="studioGrid">{studios.map((item) => { const count = recentByStudio[item.id] ?? 0; return <a key={item.id} className="studio" href={item.status !== 'planned' ? `#/studio/${item.id}` : '#'} data-c="StudioCard" data-status={item.status} onClick={(event) => { if (item.status === 'planned') { event.preventDefault(); notify(`Espace de création ${item.label} — écran non prototypé`) } }}>
               <div className="studio-head"><span className="tile"><Icon name={item.icon} /></span><h2>{item.label}</h2>{item.status === 'planned' && <span className="pill">Bientôt</span>}{item.status === 'demo' && <span className="pill" title="Surface de démonstration : aucun moteur branché">Maquette</span>}</div><p>{item.desc}</p>
               <dl><dt>Espace de création</dt><dd>{item.surface}</dd><dt>Vos projets</dt><dd>{count ? `${count} projet${count > 1 ? 's' : ''}` : "Aucun pour l'instant"}</dd></dl>
