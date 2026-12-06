@@ -181,3 +181,32 @@ Deux enseignements :
 
 Ce que ces chiffres ne disent pas : la mémoire du module (`usedJSHeapSize` ne compte pas la mémoire
 linéaire wasm), le cold start sur un vrai réseau, ni Safari/Firefox.
+
+## 11. Worker et client typés
+
+Le module est désormais atteint depuis l'application par un Web Worker, jamais depuis le fil
+principal.
+
+| Fichier | Rôle |
+|---|---|
+| `src/engines/wasm/protocol.ts` | enveloppe `{id, operation, body}` ; opérations `handle`, `describe`, `fonts` |
+| `src/engines/wasm/figcraft.worker.ts` | charge le glue, sérialise les requêtes dans une chaîne de promesses (Gateway non réentrante), renvoie `{id, ok, body}` |
+| `src/engines/wasm/client.ts` | `FigcraftWasmClient` : corrélation d'identifiants, délai configurable (30 s), validation Zod des réponses, `dispose()` |
+
+**Piège résolu** : Vite réécrit un `import()` dynamique de chemin absolu en `/engine/pkg/…?import`
+et le chargement échoue dans le worker (`net::ERR_ABORTED`). Passer par
+`new URL(ENGINE_GLUE_URL, self.location.href).href` produit une URL complète que Vite ne réécrit
+plus.
+
+Preuve réelle (`npm run smoke:worker`, Vite + Chromium, `smoke/engine.html`) :
+
+```
+ok: true | 24 capacités | engineVersion 0.19.0 | polices ["DejaVu Sans"]
+aperçu 320x200 | describe 244,7 ms | scénario 100,1 ms | total 344,8 ms
+```
+
+Le descripteur renvoyé par le worker est validé par `parseEngineDescriptor` du contrat TypeScript :
+le schéma TS et le moteur Rust s'accordent sur `formats`, `limits` et les 24 capacités.
+
+Les 5 tests unitaires du client utilisent un double de `Worker` — l'API n'existe pas sous Node ;
+le chemin réel est couvert par le smoke Chromium ci-dessus.
