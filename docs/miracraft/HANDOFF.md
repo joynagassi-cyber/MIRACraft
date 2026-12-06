@@ -106,7 +106,7 @@ de craft-libs, sinon `craft-pdf` échoue.
   identique, seconde révision, CAS périmé refusé par la base (ligne inchangée), liste, suppression,
   RLS anonyme (lecture vide, écriture refusée). Base laissée vide : 0 ligne, 0 objet.
 - **Interface** : panneau d'ouverture vérifié au navigateur sur un conteneur réel de 10 916 octets.
-- **Total** : 76 tests TS, lint 0, build 0, vérificateur docs 0 erreur / 0 lien cassé.
+- **Total** : 81 tests TS, lint 0, build 0, vérificateur docs 0 erreur / 0 lien cassé.
 - **V0 (2026-12-05)** : CI versionnée (`.github/workflows/ci.yml` — jobs `web`, `render`, `rust`) ;
   `render.yaml` corrigé et rejoué (`npm ci --include=dev`, build, `/healthz` → 200) ; ADR-032 à 036
   écrits ; specs 02/06/30/45/52/56/57 amendées ; feuille de route moteurs réécrite en V0–V12 ;
@@ -114,6 +114,19 @@ de craft-libs, sinon `craft-pdf` échoue.
   [`integration/v0-baseline-2026-12-05.md`](integration/v0-baseline-2026-12-05.md).
   CI **exécutée et verte sur GitHub** (run [47573104533](https://github.com/joynagassi-cyber/MIRACraft/actions/runs/47573104533),
   3/3 jobs : `web` 58 s, `render` 43 s, `rust` 4 min 13 s).
+
+- **V1 (2026-12-05)** : moteur FigCraft **exécuté dans Chromium** via un Web Worker.
+  - `engines/mira-engine-figcraft-wasm` (cdylib wasm-bindgen, `describe`/`handle`) : 20 imports
+    tous `__wbindgen_*`, aucun WASI/fs/socket/thread ; 2 tests Rust natifs sur les polices.
+  - Taille : 26 468 502 o brut, **9 402 814 o gzip** (`gzip -9 -n`), budget 10 Mo tenu.
+  - Polices : sous-ensemble DejaVu Sans de 34 780 o embarqué ; métrique de texte 1 → 158 px.
+  - Navigateur (Chromium 156 headless, `npm run smoke:wasm`) : cold start **1 030 ms** dont
+    908 ms d'instanciation, scénario 119 ms, texte 158 px, **empreinte SVG identique à Node**.
+  - Worker + client typés (`src/engines/wasm/`) : `npm run smoke:worker` (Vite + Chromium),
+    descripteur validé par `parseEngineDescriptor` du contrat TS, 24 capacités.
+  - **Banc moteur** `#/engine` (`src/pages/EngineLab.tsx`) : `npm run smoke:lab` crée un document,
+    insère du texte et vérifie que l'aperçu change (2 626 → 5 750 caractères).
+  - Rejeu complet : `npm run build:wasm` puis `smoke:wasm`, `smoke:worker`, `smoke:lab`.
 
 ## 5. Ce qui n'est PAS prouvé
 
@@ -123,10 +136,15 @@ de craft-libs, sinon `craft-pdf` échoue.
   `owner = auth.uid()`, mais seul l'écart anonyme / authentifié a été mesuré.
 - **Aucune authentification dans l'application** : `VITE_SUPABASE_*` n'est pas branché, le stockage
   cloud n'est pas accessible depuis l'interface.
-- **Aucun moteur dans le navigateur** : pas de transport WASM. L'application ouvre, inspecte et
-  retélécharge un projet, mais ne l'édite pas.
+- **Le moteur n'est branché que sur le banc moteur** : `#/engine` édite un document FigCraft en
+  mémoire, mais rien n'est encore relié au stockage de projets, à l'undo applicatif, ni aux studios.
+- **Navigateur** : Chromium 156 headless uniquement. Safari et Firefox non testés ; cold start sur
+  un vrai réseau non mesuré ; mémoire du module wasm non mesurée (`usedJSHeapSize` l'exclut) ;
+  export PDF/WebP non exercé dans le navigateur.
+- **Polices** : un seul sous-ensemble (DejaVu Sans, latin). Pas de manifeste de polices, pas de
+  police utilisateur, pas de CJK.
 - PhotoCraft et VectorCraft n'ont aucune liaison headless.
-- Undo atomique multi-moteurs, export inter-moteurs, polices en WASM, profil release : non traités.
+- Undo atomique multi-moteurs, export inter-moteurs, profil release : non traités.
 
 ## 6. Supabase (fait le 2026-12-05)
 
