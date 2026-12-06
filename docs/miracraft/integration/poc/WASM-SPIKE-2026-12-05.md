@@ -152,3 +152,32 @@ sans aucun scan système :
 
 **Toujours non prouvé** : le rendu dans un navigateur, le cold start et la mémoire d'une session
 réelle. Les chiffres ci-dessus sont Node/V8.
+
+## 10. Navigateur réel (Chromium 156, headless)
+
+Rejeu : `scripts/build-wasm.sh` puis `node scripts/smoke/wasm-browser-smoke.mjs`. Le script sert
+`public/` avec compression gzip, lance Chromium (`/usr/bin/chromium`), exécute le scénario complet
+dans la page et échoue si la métrique de texte, les polices ou l'aperçu sont faux.
+
+| Mesure | Valeur |
+|---|---|
+| import du glue | 27,1 ms |
+| instanciation du wasm | 202,6 ms sans compression / **908,2 ms avec gzip** |
+| `describe()` | 9,3 ms |
+| scénario create → texte → inspect → aperçu → SVG | 118,6 ms |
+| **cold start total** (localhost, gzip) | **1 030 ms** |
+| octets `.wasm` transférés (gzip) | 9 584 010 (9,58 Mo) |
+| largeur du texte | **158 px** (identique à Node) |
+| empreinte SVG | `87d0539ae7367405` (identique à Node) |
+| `usedJSHeapSize` | 2,2 Mo |
+
+Deux enseignements :
+
+1. **Le rendu navigateur reproduit exactement Node**, empreinte SVG comprise : le renderer CPU ne
+   dépend ni de l'hôte ni de la plateforme.
+2. **Le coût est dans l'instanciation**, pas dans le scénario : 908 ms pour compiler 26 Mo de wasm
+   compressé, contre 119 ms pour tout le travail utile. C'est le levier de la porte G1 (streaming
+   compilation, module plus petit, worker préchauffé).
+
+Ce que ces chiffres ne disent pas : la mémoire du module (`usedJSHeapSize` ne compte pas la mémoire
+linéaire wasm), le cold start sur un vrai réseau, ni Safari/Firefox.
