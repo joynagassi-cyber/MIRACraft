@@ -1,4 +1,5 @@
 import { parseEngineDescriptor, parseGatewayResponse, type EngineDescriptor, type GatewayRequest, type GatewayResponse } from '../contract.ts';
+import { parseFontManifest, type FontManifest } from './font-manifest.ts';
 import type { WorkerOperation, WorkerRequest, WorkerResponse } from './protocol.ts';
 
 export interface WorkerLike {
@@ -40,6 +41,10 @@ export class FigcraftWasmClient {
     const families = await this.send('fonts', undefined, timeoutMs);
     if (!Array.isArray(families)) throw new Error('liste de polices invalide');
     return families.map(String);
+  }
+
+  async fontManifest(timeoutMs = this.timeoutMs): Promise<FontManifest> {
+    return parseFontManifest(await this.send('fontsManifest', undefined, timeoutMs));
   }
 
   private send(operation: WorkerOperation, body: unknown, timeoutMs: number): Promise<unknown> {

@@ -6,6 +6,7 @@ interface GlueModule {
   handle: (request: string) => string;
   describe: () => string;
   font_families: () => string;
+  fonts_manifest: () => string;
 }
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
@@ -37,7 +38,9 @@ scope.onmessage = (event: MessageEvent<WorkerRequest>) => {
           ? JSON.parse(glue.describe())
           : operation === 'fonts'
             ? JSON.parse(glue.font_families())
-            : JSON.parse(glue.handle(JSON.stringify(body)));
+            : operation === 'fontsManifest'
+              ? JSON.parse(glue.fonts_manifest())
+              : JSON.parse(glue.handle(JSON.stringify(body)));
       response = { id, ok: true, body: result };
     } catch (error) {
       response = { id, ok: false, error: error instanceof Error ? error.message : String(error) };

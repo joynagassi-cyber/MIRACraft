@@ -3,6 +3,8 @@
 //
 //   scripts/build-wasm.sh
 //   node scripts/smoke/worker-browser-smoke.mjs
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
@@ -37,6 +39,15 @@ try {
   if (!result.ok) failures.push(`scénario en échec : ${result.error ?? 'statut non ok'}`);
   if (!descriptor) failures.push('descripteur absent ou hors contrat TS');
   if (!result.fonts?.includes('DejaVu Sans')) failures.push(`polices : ${JSON.stringify(result.fonts)}`);
+  const manifest = result.manifest?.fonts?.[0];
+  if (!manifest) failures.push('manifeste de polices absent');
+  else {
+    const sha = manifest.sha256;
+    const bytes = await readFile(new URL(`../../engines/mira-engine-figcraft-wasm/fonts/${manifest.file}`, import.meta.url));
+    if (bytes.length !== manifest.bytes) failures.push(`manifeste : ${bytes.length} octets réels vs ${manifest.bytes} déclarés`);
+    if (createHash('sha256').update(bytes).digest('hex') !== sha) failures.push('manifeste : empreinte SHA-256 divergente');
+    if (!manifest.license || !manifest.licenseFile) failures.push('manifeste : licence manquante');
+  }
   if (failures.length) {
     console.error(failures.join('\n'));
     process.exitCode = 1;
