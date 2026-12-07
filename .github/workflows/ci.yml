@@ -101,3 +101,70 @@ jobs:
         env:
           CARGO_TARGET_DIR: ${{ github.workspace }}/../engines/figcraft/target
         run: cargo build -j 2 --bin mira-engine-figcraft-stdio
+
+  wasm:
+    name: WASM, budget et preuves navigateur
+    runs-on: ubuntu-latest
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      FIGCRAFT_REV: 113ad665e38b
+      WASM_BINDGEN_VERSION: 0.2.130
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Cloner FigCraft au commit épinglé
+        run: |
+          git clone --filter=blob:none https://github.com/joynagassi-cyber/miracraft-figcraft "$GITHUB_WORKSPACE/../engines/figcraft"
+          git -C "$GITHUB_WORKSPACE/../engines/figcraft" checkout "$FIGCRAFT_REV"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ${{ github.workspace }}/../engines/figcraft/target
+          key: cargo-wasm-${{ runner.os }}-${{ hashFiles('engines/mira-engine-figcraft-wasm/Cargo.lock', 'engines/mira-engine-figcraft-wasm/Cargo.toml') }}
+          restore-keys: |
+            cargo-wasm-${{ runner.os }}-
+            cargo-${{ runner.os }}-
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/wasm-bindgen
+          key: wasm-bindgen-${{ runner.os }}-${{ env.WASM_BINDGEN_VERSION }}
+      - name: Installer wasm-bindgen-cli épinglé
+        run: |
+          if ! command -v wasm-bindgen >/dev/null; then
+            cargo install wasm-bindgen-cli --version "$WASM_BINDGEN_VERSION" --locked
+          fi
+          wasm-bindgen --version
+      - name: Tests du crate wasm (2 unitaires + 2 intégration)
+        working-directory: engines/mira-engine-figcraft-wasm
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/../engines/figcraft/target
+        run: cargo test -j 2
+      - name: Dépendances npm (binaryen, playwright-core)
+        run: npm ci
+      - name: Construire le module et vérifier le budget
+        run: npm run build:wasm
+      - name: Contrôler les imports et le budget du module
+        run: npm run check:wasm
+      - name: Installer Chromium pour Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Smokes navigateur (wasm, worker, banc, import)
+        run: |
+          npm run smoke:wasm
+          npm run smoke:worker
+          npm run smoke:lab
+          npm run smoke:import
+      - uses: actions/upload-artifact@v4
+        with:
+          name: miracraft-engine-wasm
+          path: |
+            public/engine/mira_engine_figcraft_wasm.wasm
+            public/engine/pkg/
+          if-no-files-found: error

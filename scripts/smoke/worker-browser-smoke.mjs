@@ -6,7 +6,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { chromium } from 'playwright-core';
+import { launchChromium } from './chromium.mjs';
 import { createServer } from 'vite';
 import { parseEngineDescriptor } from '../../src/engines/contract.ts';
 
@@ -20,10 +20,7 @@ await server.listen();
 const { port } = server.httpServer.address();
 
 try {
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
-    args: ['--no-sandbox'],
-  });
+  const browser = await launchChromium();
   const page = await browser.newPage();
   page.on('pageerror', (error) => console.log('[pageerror]', error.message));
   await page.goto(`http://127.0.0.1:${port}/smoke/engine.html`);

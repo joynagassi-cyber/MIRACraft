@@ -52,6 +52,9 @@ export class FigcraftWasmClient {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
+        // Le message est déjà dans la file du worker : sans cette annulation, la
+        // commande s'exécuterait après le rejet et muterait le document en silence.
+        this.worker.postMessage({ id: this.nextId++, operation: 'cancel', body: { target: id } });
         reject(new EngineTimeoutError(`pas de réponse du moteur après ${timeoutMs} ms`));
       }, timeoutMs);
       this.pending.set(id, {

@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { ENGINE_GLUE_URL, type WorkerRequest, type WorkerResponse } from './protocol.ts';
+import { WorkerQueue } from './worker-core.ts';
 
 interface GlueModule {
   default: () => Promise<void>;
@@ -23,28 +24,35 @@ function load(): Promise<GlueModule> {
   return loading;
 }
 
+async function run(operation: WorkerRequest['operation'], body: unknown): Promise<unknown> {
+  const glue = await load();
+  if (operation === 'describe') return JSON.parse(glue.describe());
+  if (operation === 'fonts') return JSON.parse(glue.font_families());
+  if (operation === 'fontsManifest') return JSON.parse(glue.fonts_manifest());
+  return JSON.parse(glue.handle(JSON.stringify(body)));
+}
+
 // Une seule requête à la fois : `handle` est synchrone et la Gateway n'est pas
-// réentrante, la chaîne garantit l'ordre d'arrivée.
-let queue: Promise<void> = Promise.resolve();
+// réentrante. `cancel` double la file pour être traité immédiatement.
+const queue = new WorkerQueue();
 
 scope.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const { id, operation, body } = event.data;
-  queue = queue.then(async () => {
-    let response: WorkerResponse;
-    try {
-      const glue = await load();
-      const result =
-        operation === 'describe'
-          ? JSON.parse(glue.describe())
-          : operation === 'fonts'
-            ? JSON.parse(glue.font_families())
-            : operation === 'fontsManifest'
-              ? JSON.parse(glue.fonts_manifest())
-              : JSON.parse(glue.handle(JSON.stringify(body)));
-      response = { id, ok: true, body: result };
-    } catch (error) {
-      response = { id, ok: false, error: error instanceof Error ? error.message : String(error) };
-    }
+  if (operation === 'cancel') {
+    const target = Number((body as { target?: number } | undefined)?.target);
+    const accepted = queue.cancel(target);
+    scope.postMessage({ id, ok: true, body: { cancelled: accepted } } satisfies WorkerResponse);
+    return;
+  }
+  void queue.push(id, () => run(operation, body)).then((outcome) => {
+    const response: WorkerResponse =
+      outcome.status === 'done'
+        ? { id, ok: true, body: outcome.body }
+        : {
+            id,
+            ok: false,
+            error: outcome.status === 'cancelled' ? 'requête annulée avant exécution' : outcome.error,
+          };
     scope.postMessage(response);
   });
 };

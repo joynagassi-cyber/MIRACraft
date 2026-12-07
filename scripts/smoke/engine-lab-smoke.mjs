@@ -3,7 +3,7 @@
 //   scripts/build-wasm.sh
 //   node scripts/smoke/engine-lab-smoke.mjs
 import { resolve } from 'node:path';
-import { chromium } from 'playwright-core';
+import { launchChromium } from './chromium.mjs';
 import { createServer } from 'vite';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -16,10 +16,7 @@ await server.listen();
 const { port } = server.httpServer.address();
 
 try {
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
-    args: ['--no-sandbox'],
-  });
+  const browser = await launchChromium();
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   page.on('pageerror', (error) => console.log('[pageerror]', error.message));
   await page.goto(`http://127.0.0.1:${port}/#/engine`);

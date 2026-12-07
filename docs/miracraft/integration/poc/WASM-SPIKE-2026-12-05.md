@@ -142,6 +142,11 @@ produits : sans police, le texte n'était qu'un rectangle vide.
 
 35 054 535 o brut (police incluse), 26 468 502 o après `wasm-opt`, **9402814 o gzip** (mesure `gzip -9 -n`, sans en-tête de date) — soit 9,40 Mo, sous le budget de 10 Mo.
 
+> Chronologie des tailles, pour lever une ambiguïté relevée en revue : 9 402 814 o = état **avant**
+> manifeste de polices ; 9 411 377 o = état **après** (§13, vérifié par `npm run check:wasm`) ;
+> 9 584 010 o (§10) = octets réellement transférés par le serveur de dev, avec l'encodeur du serveur
+> et non `gzip -9 -n` : les trois chiffres ne sont pas comparables entre eux.
+
 ### 9.5 Tests ajoutés
 
 `engines/mira-engine-figcraft-wasm/tests/fonts.rs` — deux tests exécutés sur la cible native, donc
@@ -166,7 +171,7 @@ dans la page et échoue si la métrique de texte, les polices ou l'aperçu sont 
 | `describe()` | 9,3 ms |
 | scénario create → texte → inspect → aperçu → SVG | 118,6 ms |
 | **cold start total** (localhost, gzip) | **1 030 ms** |
-| octets `.wasm` transférés (gzip) | 9 584 010 (9,58 Mo) |
+| octets `.wasm` transférés (gzip, encodeur du serveur de dev) | 9 584 010 (9,58 Mo) |
 | largeur du texte | **158 px** (identique à Node) |
 | empreinte SVG | `87d0539ae7367405` (identique à Node) |
 | `usedJSHeapSize` | 2,2 Mo |
