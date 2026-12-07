@@ -142,6 +142,11 @@ produits : sans police, le texte n'était qu'un rectangle vide.
 
 35 054 535 o brut (police incluse), 26 468 502 o après `wasm-opt`, **9402814 o gzip** (mesure `gzip -9 -n`, sans en-tête de date) — soit 9,40 Mo, sous le budget de 10 Mo.
 
+> Reproductibilité du binaire (mesurée le 2026-12-07) : build local 26 486 698 o / 9 411 377 o gzip,
+> build CI 26 491 328 o / 9 410 987 o gzip, exports identiques. Le module n'est donc **pas**
+> reproductible bit-à-bit ; le rendu l'est. Cause non tranchée (wasm-opt, ordre des sections,
+> métadonnées du producteur).
+
 > Chronologie des tailles, pour lever une ambiguïté relevée en revue : 9 402 814 o = état **avant**
 > manifeste de polices ; 9 411 377 o = état **après** (§13, vérifié par `npm run check:wasm`) ;
 > 9 584 010 o (§10) = octets réellement transférés par le serveur de dev, avec l'encodeur du serveur

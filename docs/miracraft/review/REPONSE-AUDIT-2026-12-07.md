@@ -16,8 +16,29 @@ l'audit a **mal interprété**.
 | **Écart doc** — trois tailles wasm | Ce n'était pas une contradiction mais une absence de datation : 9 402 814 o (avant manifeste), 9 411 377 o (après), 9 584 010 o (transfert HTTP, encodeur du serveur). Désormais datés et déclarés non comparables | `WASM-SPIKE-2026-12-05.md`, encadré « Chronologie des tailles » |
 
 État après traitement : **91 tests TS**, lint, build, registry et vérificateur docs verts, 4 smokes
-verts en local, `check:wasm` vert. Le job `wasm` de la CI doit être **observé vert sur GitHub** avant
-d'être compté comme preuve — c'est la règle que la revue a rappelée.
+verts en local, `check:wasm` vert.
+
+### Job `wasm` observé vert sur GitHub
+
+Run [47936354192](https://github.com/joynagassi-cyber/MIRACraft/actions/runs/47936354192), SHA
+`7dc02fe`, 4/4 jobs `success` (23:03:26Z). Dans ce job : `cargo test` du crate wasm, `build:wasm`,
+`check:wasm`, installation Chromium, puis **4 smokes verts** (`smoke:wasm`, `smoke:worker`,
+`smoke:lab`, `smoke:import`, chacun `"ok": true`), et l'artefact du module est publié. Les preuves
+navigateur sont donc désormais **reproductibles par un tiers**, ce qu'elles n'étaient pas.
+
+### Ce que la CI a révélé : le binaire n'est pas reproductible bit-à-bit (A14)
+
+| Environnement | Brut | gzip (`-9 -n`) |
+|---|---:|---:|
+| Local | 26 486 698 o | 9 411 377 o |
+| CI (run ci-dessus) | 26 491 328 o | 9 410 987 o |
+
+Les hash d'exports sont identiques (`85c4988ada41af5e`), donc ce n'est ni le crate ni wasm-bindgen.
+La cause n'est **pas tranchée** : candidats = nondéterminisme de `wasm-opt -Oz`, ordre des sections,
+métadonnées du producteur. Conséquence assumée : **le rendu est déterministe (empreinte SVG
+identique Node/navigateur), le binaire ne l'est pas**. Le budget est tenu dans les deux cas. Un
+`SOURCE_DATE_EPOCH` / `--deterministic` de wasm-opt reste à essayer ; l'audit A14 n'est donc que
+partiellement clos.
 
 ## Constats acceptés et non traités
 
