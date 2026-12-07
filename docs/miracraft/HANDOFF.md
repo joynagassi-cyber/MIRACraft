@@ -119,7 +119,8 @@ de craft-libs, sinon `craft-pdf` échoue.
   - `engines/mira-engine-figcraft-wasm` (cdylib wasm-bindgen, `describe`/`handle`) : 20 imports
     tous `__wbindgen_*`, aucun WASI/fs/socket/thread ; 2 tests Rust natifs sur les polices.
   - Taille : 26 468 502 o brut, **9 402 814 o gzip** (`gzip -9 -n`), budget 10 Mo tenu.
-  - Polices : sous-ensemble DejaVu Sans de 34 780 o embarqué ; métrique de texte 1 → 158 px.
+  - Polices : sous-ensemble DejaVu Sans de 34 780 o embarqué, manifeste adressé par contenu
+    (`fonts/manifest.json`, SHA-256 vérifié en Rust et dans le smoke) ; métrique de texte 1 → 158 px.
   - Navigateur (Chromium 156 headless, `npm run smoke:wasm`) : cold start **1 030 ms** dont
     908 ms d'instanciation, scénario 119 ms, texte 158 px, **empreinte SVG identique à Node**.
   - Worker + client typés (`src/engines/wasm/`) : `npm run smoke:worker` (Vite + Chromium),
@@ -141,8 +142,9 @@ de craft-libs, sinon `craft-pdf` échoue.
 - **Navigateur** : Chromium 156 headless uniquement. Safari et Firefox non testés ; cold start sur
   un vrai réseau non mesuré ; mémoire du module wasm non mesurée (`usedJSHeapSize` l'exclut) ;
   export PDF/WebP non exercé dans le navigateur.
-- **Polices** : un seul sous-ensemble (DejaVu Sans, latin). Pas de manifeste de polices, pas de
-  police utilisateur, pas de CJK.
+- **Polices** : un seul sous-ensemble (DejaVu Sans, latin) avec manifeste adressé par contenu.
+  Pas de police utilisateur, pas de CJK, pas de variantes (gras/italique) : le moteur synthétise
+  ou se rabat.
 - PhotoCraft et VectorCraft n'ont aucune liaison headless.
 - Undo atomique multi-moteurs, export inter-moteurs, profil release : non traités.
 

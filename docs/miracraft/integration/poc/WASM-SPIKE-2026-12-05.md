@@ -232,3 +232,24 @@ journal : create_document → ok, render_preview → ok, text.create → ok, ren
 
 Les scripts de smoke lancent Vite par son API JS (`createServer`), ce qui évite le verrou
 `vite:command-lock` laissé par un serveur tué brutalement.
+
+## 13. Manifeste de polices (ADR-034)
+
+Le sous-ensemble n'était qu'un fichier : il devient un **asset adressé par contenu**, avec
+provenance et licence, comme l'exige l'ADR-034.
+
+- `engines/mira-engine-figcraft-wasm/fonts/manifest.json` : `schemaVersion: 1`, une entrée
+  `DejaVu Sans` (poids 400, style normal, `bytes`, `sha256`, licence + fichier de licence,
+  plages Unicode couvertes, recette de sous-ensemble `fontTools.subset`).
+- Le crate l'embarque (`include_str!`) et le re-sérialise de façon canonique :
+  `fonts_manifest()` → JSON sans mise en forme, ordre de champs fixe, identique à chaque appel.
+- Deux tests Rust : l'empreinte déclarée est recalculée sur les octets embarqués (sha2), et la
+  sérialisation canonique se relit à l'identique. Deux tests TS : le schéma Zod accepte le
+  manifeste versionné et refuse un manifeste hors contrat.
+- Côté navigateur, le worker expose `fontsManifest` ; le client le valide par Zod
+  (`src/engines/wasm/font-manifest.ts`). `npm run smoke:worker` recalcule le SHA-256 du fichier
+  réel et refuse un écart ; la page `#/engine` affiche famille, poids, taille, empreinte et licence.
+
+Preuve : `npm run smoke:worker` → `polices : DejaVu Sans`, manifeste conforme ; `npm run smoke:lab`
+→ `DejaVu Sans 400 · 34 780 o · 28ad03c1… · Bitstream Vera Fonts License (DejaVu)`.
+Taille du module après ajout : 26 486 698 o brut, **9 411 377 o gzip** (budget 10 Mo tenu).

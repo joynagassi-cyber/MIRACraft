@@ -44,6 +44,13 @@ pub fn font_families() -> String {
     serde_json::to_string(&fonts::install()).unwrap_or_else(|_| "[]".to_string())
 }
 
+/// Manifeste des polices embarquées (famille, poids, empreinte, licence, recette
+/// de sous-ensemble), adressé par contenu comme tout asset (ADR-034).
+#[wasm_bindgen]
+pub fn fonts_manifest() -> String {
+    fonts::manifest_json()
+}
+
 /// Une requête gateway, une réponse gateway. Ne panique pas : une requête invalide
 /// devient une réponse `INVALID_REQUEST`.
 #[wasm_bindgen]

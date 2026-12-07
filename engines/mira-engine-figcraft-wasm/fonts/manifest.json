@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "fonts": [
+    {
+      "family": "DejaVu Sans",
+      "weight": 400,
+      "style": "normal",
+      "file": "DejaVuSans-subset.ttf",
+      "bytes": 34780,
+      "sha256": "28ad03c160035efbf78397da532d3ee4b61543590e4f7de422a5e47b47c7a482",
+      "license": "Bitstream Vera Fonts License (DejaVu)",
+      "licenseFile": "LICENSE-DejaVu.txt",
+      "unicodeRanges": [
+        "U+0020-007E",
+        "U+00A0-00FF",
+        "U+0131",
+        "U+0152-0153",
+        "U+0160-0161",
+        "U+0178",
+        "U+017D-017E",
+        "U+2010-2027",
+        "U+2030",
+        "U+20AC",
+        "U+2122"
+      ],
+      "subset": {
+        "tool": "fontTools.subset",
+        "layoutFeatures": [
+          "kern",
+          "liga"
+        ],
+        "hinting": false,
+        "desubroutinize": true
+      }
+    }
+  ]
+}

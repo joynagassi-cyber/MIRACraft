@@ -2545,7 +2545,9 @@ dependencies = [
  "console_error_panic_hook",
  "figcraft-text",
  "mira-engine-figcraft",
+ "serde",
  "serde_json",
+ "sha2",
  "wasm-bindgen",
 ]
 

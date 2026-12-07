@@ -23,6 +23,7 @@
     const descriptor = await client.describe();
     const ready = performance.now();
     const fonts = await client.fontFamilies();
+    const manifest = await client.fontManifest();
     const created = await client.request(request('create_document', {
       title: 'Affiche', width: 640, height: 400, unit: 'px', colorProfile: 'srgb',
     }, { documentId: 'doc_worker' }));
@@ -41,6 +42,7 @@
       engineVersion: descriptor.engineVersion,
       descriptor,
       fonts,
+      manifest,
       preview: preview.status === 'ok' ? `${preview.result.width}x${preview.result.height}` : preview.error,
       timingMs: {
         describe: +(ready - started).toFixed(1),

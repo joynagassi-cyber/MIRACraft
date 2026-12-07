@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createFigcraftWorker, FigcraftWasmClient } from '../engines/wasm/client'
 import { parseGatewayRequest, type GatewayResponse } from '../engines/contract'
+import type { FontManifest } from '../engines/wasm/font-manifest'
 import './engine-lab.css'
 
 type Status = 'idle' | 'loading' | 'ready' | 'unavailable'
@@ -16,17 +17,17 @@ export function EngineLab() {
   const [preview, setPreview] = useState<{ src: string; width: number; height: number } | null>(null)
   const [log, setLog] = useState<string[]>([])
   const [text, setText] = useState('MIRACraft')
-  const [fonts, setFonts] = useState<string[]>([])
+  const [manifest, setManifest] = useState<FontManifest | null>(null)
   const [engineVersion, setEngineVersion] = useState<string | null>(null)
 
   useEffect(() => {
     const client = new FigcraftWasmClient(createFigcraftWorker(), 120_000)
     clientRef.current = client
     setStatus('loading')
-    client.describe().then(
-      (descriptor) => {
+    Promise.all([client.describe(), client.fontManifest()]).then(
+      ([descriptor, fonts]) => {
         setEngineVersion(`${descriptor.engineVersion} (${descriptor.capabilities.length} capacités)`)
-        setFonts([])
+        setManifest(fonts)
         setStatus('ready')
       },
       (cause: unknown) => {
@@ -74,14 +75,11 @@ export function EngineLab() {
       setDocumentId(id)
       setRevision(0)
       setPreview(null)
-      if (fonts.length === 0 && clientRef.current) {
-        setFonts(await clientRef.current.fontFamilies())
-      }
       await refreshPreview(id)
     } finally {
       setBusy(false)
     }
-  }, [send, refreshPreview, fonts.length])
+  }, [send, refreshPreview])
 
   const addText = useCallback(async () => {
     if (!documentId || !text.trim()) return
@@ -154,7 +152,9 @@ export function EngineLab() {
             <span>état : {status}{busy ? ' · requête en cours' : ''}</span>
             <span>moteur : {engineVersion ?? '—'}</span>
             <span>document : {documentId ?? '—'} · révision {revision ?? '—'}</span>
-            <span>polices : {fonts.length ? fonts.join(', ') : '—'}</span>
+            <span>polices : {manifest
+              ? manifest.fonts.map((font) => `${font.family} ${font.weight} · ${font.bytes.toLocaleString('fr-FR')} o · ${font.sha256.slice(0, 8)}… · ${font.license}`).join(' | ')
+              : '—'}</span>
           </div>
 
           <div className="engine-lab__row">
