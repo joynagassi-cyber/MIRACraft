@@ -79,10 +79,14 @@ describe('FigcraftWasmClient', () => {
     client.dispose();
   });
 
-  it('échoue proprement au-delà du délai', async () => {
+  it('échoue proprement au-delà du délai et annule la requête côté worker', async () => {
     const worker = new TestWorker();
     const client = new FigcraftWasmClient(worker, 20);
     await assert.rejects(client.request(request), EngineTimeoutError);
+
+    const cancel = worker.received.find((message) => message.operation === 'cancel');
+    assert.ok(cancel, 'un message cancel doit suivre le timeout');
+    assert.deepEqual(cancel.body, { target: worker.received[0].id }, 'l’annulation doit cibler la requête expirée');
     client.dispose();
   });
 

@@ -106,7 +106,8 @@ de craft-libs, sinon `craft-pdf` échoue.
   identique, seconde révision, CAS périmé refusé par la base (ligne inchangée), liste, suppression,
   RLS anonyme (lecture vide, écriture refusée). Base laissée vide : 0 ligne, 0 objet.
 - **Interface** : panneau d'ouverture vérifié au navigateur sur un conteneur réel de 10 916 octets.
-- **Total** : 81 tests TS, lint 0, build 0, vérificateur docs 0 erreur / 0 lien cassé.
+- **Total** : 91 tests TS (état au 2026-12-07 : 81 au moment de la vague V1, +2 manifeste de polices,
+  +5 import Graphic, +3 file d'annulation du worker), lint 0, build 0, vérificateur docs 0 erreur / 0 lien cassé.
 - **V0 (2026-12-05)** : CI versionnée (`.github/workflows/ci.yml` — jobs `web`, `render`, `rust`) ;
   `render.yaml` corrigé et rejoué (`npm ci --include=dev`, build, `/healthz` → 200) ; ADR-032 à 036
   écrits ; specs 02/06/30/45/52/56/57 amendées ; feuille de route moteurs réécrite en V0–V12 ;
@@ -119,6 +120,8 @@ de craft-libs, sinon `craft-pdf` échoue.
   - `engines/mira-engine-figcraft-wasm` (cdylib wasm-bindgen, `describe`/`handle`) : 20 imports
     tous `__wbindgen_*`, aucun WASI/fs/socket/thread ; 2 tests Rust natifs sur les polices.
   - Taille : 26 468 502 o brut, **9 402 814 o gzip** (`gzip -9 -n`), budget 10 Mo tenu.
+    Mesure prise **avant** l'ajout du manifeste de polices ; l'état courant est 26 486 698 o brut /
+    **9 411 377 o gzip** (`npm run check:wasm`, reproductible).
   - Polices : sous-ensemble DejaVu Sans de 34 780 o embarqué, manifeste adressé par contenu
     (`fonts/manifest.json`, SHA-256 vérifié en Rust et dans le smoke) ; métrique de texte 1 → 158 px.
   - Navigateur (Chromium 156 headless, `npm run smoke:wasm`) : cold start **1 030 ms** dont

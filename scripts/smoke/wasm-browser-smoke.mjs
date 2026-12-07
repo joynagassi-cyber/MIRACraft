@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { chromium } from 'playwright-core';
+import { launchChromium } from './chromium.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const publicDir = join(root, 'public');
@@ -33,11 +33,7 @@ const server = createServer(async (req, res) => {
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const { port } = server.address();
 
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
-  args: ['--no-sandbox'],
-  headless: !process.argv.includes('--headful'),
-});
+const browser = await launchChromium({ headless: !process.argv.includes('--headful') });
 const page = await browser.newPage();
 page.on('console', (message) => console.log('[page]', message.type(), message.text()));
 page.on('pageerror', (error) => console.log('[pageerror]', error.message));
