@@ -20,7 +20,8 @@
     "build:wasm": "bash scripts/build-wasm.sh",
     "smoke:wasm": "node scripts/smoke/wasm-browser-smoke.mjs",
     "smoke:worker": "node scripts/smoke/worker-browser-smoke.mjs",
-    "smoke:lab": "node scripts/smoke/engine-lab-smoke.mjs"
+    "smoke:lab": "node scripts/smoke/engine-lab-smoke.mjs",
+    "smoke:import": "node scripts/smoke/import-browser-smoke.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "3.0.145",

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Import Graphic → FigCraft</title></head>
+<body>
+<script type="module">
+  import { FigcraftWasmClient, createFigcraftWorker } from '/src/engines/wasm/client.ts';
+  import { executeGraphicImport, planGraphicImport } from '/src/engines/import/graphic-import.ts';
+
+  const started = performance.now();
+  const client = new FigcraftWasmClient(createFigcraftWorker(), 120_000);
+  let sequence = 0;
+  const request = (operation, payload, extra = {}) => ({
+    contractVersion: '1.0.0', requestId: `imp_${String(++sequence).padStart(4, '0')}`,
+    engine: 'figcraft', operation, payload, ...extra,
+  });
+
+  const graphic = {
+    id: 'doc_import_smoke', title: 'Import de référence', revision: 1,
+    updatedAt: '2026-12-05T00:00:00.000Z',
+    pages: [
+      { id: 'p1', name: 'Affiche', mode: 'graphic', width: 595, height: 842, unit: 'px', dpi: 300,
+        background: '#F5F5F5', objects: [
+          { id: 'r1', name: 'Bloc', kind: 'rect', x: 40, y: 40, width: 240, height: 120, fill: '#2563EB', stroke: '', strokeWidth: 0, visible: true, locked: false },
+          { id: 'e1', name: 'Pastille', kind: 'ellipse', x: 320, y: 40, width: 120, height: 120, fill: '#F59E0B', stroke: '', strokeWidth: 0, visible: true, locked: true },
+          { id: 't1', name: 'Titre', kind: 'text', x: 40, y: 220, width: 400, height: 60, fill: '#111827', stroke: '', strokeWidth: 0, text: 'MIRACraft', fontSize: 48, visible: true, locked: false },
+          { id: 'h1', name: 'Masqué', kind: 'rect', x: 40, y: 320, width: 100, height: 40, fill: '#94A3B8', stroke: '', strokeWidth: 0, visible: false, locked: false },
+          { id: 'pth', name: 'Tracé', kind: 'path', x: 0, y: 0, width: 10, height: 10, fill: '', stroke: '', strokeWidth: 0, visible: true, locked: false },
+        ] },
+      { id: 'p2', name: 'Détail', mode: 'graphic', width: 300, height: 300, unit: 'px', dpi: 96,
+        background: '#FFFFFF', objects: [
+          { id: 't2', name: 'Note', kind: 'text', x: 10, y: 10, width: 200, height: 40, fill: '#111827', stroke: '', strokeWidth: 0, text: 'Annexe', fontSize: 24, visible: true, locked: false },
+        ] },
+    ],
+    brand: { brief: 'b', directions: [], palette: [], typography: [], releaseId: 'r', releaseLabel: 'Aurora' },
+  };
+
+  try {
+    await client.describe();
+    const plan = planGraphicImport(graphic);
+    const documentId = 'doc_import';
+    const created = await client.request(request('create_document', plan.createDocument, { documentId }));
+    if (created.status !== 'ok') throw new Error(`create_document : ${created.error.message}`);
+
+    const report = await executeGraphicImport(
+      plan,
+      async (commandId, params) => {
+        const response = await client.request(request('execute_command', { commandId, params }, { documentId }));
+        if (response.status !== 'ok') throw new Error(`${commandId} : ${response.error.message}`);
+        return { changedNodeIds: response.result.changedNodeIds };
+      },
+      { root: created.result.documentRef.rootFrameId },
+    );
+
+    const summary = await client.request(request('inspect_document', { view: 'summary' }, { documentId }));
+    const preview = await client.request(request('render_preview', { maxWidth: 400, maxHeight: 600, format: 'png', background: '#FFFFFF' }, { documentId }));
+    const finished = performance.now();
+
+    window.__result = {
+      ok: summary.status === 'ok' && preview.status === 'ok' && report.failures.length === 0,
+      plan: { stats: plan.stats, losses: plan.losses.map((loss) => loss.code) },
+      failures: report.failures,
+      variables: Object.keys(report.variables),
+      summary: summary.status === 'ok'
+        ? { pageCount: summary.result.pageCount, nodeCount: summary.result.nodeCount }
+        : summary.error,
+      preview: preview.status === 'ok' ? `${preview.result.width}x${preview.result.height}` : preview.error,
+      timingMs: +(finished - started).toFixed(1),
+    };
+  } catch (error) {
+    window.__result = { ok: false, error: String(error), stack: error?.stack ?? null };
+  } finally {
+    client.dispose();
+  }
+</script>
+</body>
+</html>
