@@ -121,10 +121,12 @@ function objectCommands(
       return [];
   }
 
+  // L'épaisseur de trait est une propriété de nœud (`strokeWeight`), pas du paint :
+  // `stroke.set` n'accepte que ids/index/paint/color/opacity/visible/blend.
   if (object.stroke && object.strokeWidth > 0) {
     commands.push({
-      commandId: 'stroke.set',
-      params: { ids: ['${last}'], index: 0, color: object.stroke, width: object.strokeWidth },
+      commandId: 'node.set',
+      params: { ids: ['${last}'], props: { stroke: object.stroke, strokeWeight: object.strokeWidth } },
     });
   }
   if (!object.visible) {

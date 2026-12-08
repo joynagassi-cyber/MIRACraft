@@ -54,3 +54,26 @@ test ne sont pas émises (aucun contour déclaré), d'où `failures: []`.
   packagé reste à faire (V2).
 - Idempotence : `importKey` est calculée et testée, mais aucun registre de clés déjà importées
   n'existe encore côté application.
+
+## Incrément 2 (2026-12-07) : conteneur, idempotence, contour et image réels
+
+Les quatre réserves ci-dessus sont levées **pour le jeu de test du smoke**, avec mesures :
+
+| Élément | Preuve mesurée (`npm run smoke:import`, Chromium réel) |
+|---|---|
+| Contour | `stroke.set` **rejette** `width` (« unknown parameter ») ; l'épaisseur est une propriété de nœud : `node.set {ids, props:{stroke, strokeWeight}}`. Le SVG exporté du document **rouvert** contient `stroke="#111827" stroke-width="3"`. |
+| Image réelle | PNG 8×8 produit par `canvas.toDataURL()` puis transporté par `image.place` ; le nœud `Photo` figure dans l'arbre du document rouvert. |
+| Conteneur `.miracraft` | 8 346 o, aperçu `previews/composition-001.png` 362×512, composition `composition/main.figcraft` avec SHA-256 vérifié ; `openProjectContainer` le relit, `open_document` le rouvre. |
+| Réouverture | 2 pages, **9 nœuds** avant comme après réouverture, `failures: []`. |
+| Idempotence | Second import de la même source → `status: 'skipped'`, même `projectId` (`prj_import-d44c7c62`). Registre `ImportRegistry` (mémoire ou `localStorage`). |
+
+Durée du scénario complet (import, conteneur, réouverture, SVG) : **425 ms** dans Chromium.
+
+Limites constatées, non contournées :
+
+- Le contrat 1.0 n'expose **aucune lecture de propriétés** (`node.get` passe par `execute_command` et
+  ne renvoie que `changedNodeIds`) : la vérification du contour passe donc par l'export SVG.
+- `inspect_document {view:'tree'}` n'expose que la **première page** ; la page 2 n'est vérifiée que par
+  `pageCount` et `nodeCount`.
+- Les objets `path` restent non importés (`PATH_GEOMETRY_MISSING`) : la géométrie de tracé n'est pas
+  dans le modèle Graphic, seul l'emplacement l'est.

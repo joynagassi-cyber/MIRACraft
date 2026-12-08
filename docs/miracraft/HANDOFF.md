@@ -106,8 +106,9 @@ de craft-libs, sinon `craft-pdf` échoue.
   identique, seconde révision, CAS périmé refusé par la base (ligne inchangée), liste, suppression,
   RLS anonyme (lecture vide, écriture refusée). Base laissée vide : 0 ligne, 0 objet.
 - **Interface** : panneau d'ouverture vérifié au navigateur sur un conteneur réel de 10 916 octets.
-- **Total** : 91 tests TS (état au 2026-12-07 : 81 au moment de la vague V1, +2 manifeste de polices,
-  +5 import Graphic, +3 file d'annulation du worker), lint 0, build 0, vérificateur docs 0 erreur / 0 lien cassé.
+- **Total** : 98 tests TS (état au 2026-12-07 : 81 au moment de la vague V1, +2 manifeste de polices,
+  +5 import Graphic, +3 file d'annulation du worker, +4 conteneur importé, +3 registre d'import),
+  lint 0, build 0, vérificateur docs 0 erreur / 0 lien cassé.
 - **V0 (2026-12-05)** : CI versionnée (`.github/workflows/ci.yml` — jobs `web`, `render`, `rust`) ;
   `render.yaml` corrigé et rejoué (`npm ci --include=dev`, build, `/healthz` → 200) ; ADR-032 à 036
   écrits ; specs 02/06/30/45/52/56/57 amendées ; feuille de route moteurs réécrite en V0–V12 ;
