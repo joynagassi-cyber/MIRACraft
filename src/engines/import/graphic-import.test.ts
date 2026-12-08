@@ -93,13 +93,15 @@ test("l'exécuteur capture les ids créés et transforme un échec en rapport", 
       const created = `n${++counter}`;
       if (commandId === 'page.add') pageNode = created;
       seen.push(`${commandId}:${String(params.parent ?? '')}`);
-      if (commandId === 'stroke.set') throw new Error('contour refusé');
+      const isStroke = commandId === 'node.set' && (params.props as { strokeWeight?: number } | undefined)?.strokeWeight !== undefined;
+      if (isStroke) throw new Error('contour refusé');
       return { changedNodeIds: [created] };
     },
     { root: 'n2' },
   );
   assert.equal(report.failures.length, 1);
-  assert.equal(report.failures[0].commandId, 'stroke.set');
+  assert.equal(report.failures[0].commandId, 'node.set');
+  assert.match(report.failures[0].message, /contour refusé/);
   assert.ok(seen.includes('shape.rectangle:n2'));
   assert.ok(pageNode, 'page.add doit capturer un nœud');
   assert.ok(seen.includes(`frame.create:${pageNode}`), 'le cadre de la page 2 doit être créé sous la page capturée');

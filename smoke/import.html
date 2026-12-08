@@ -1,17 +1,26 @@
 <!doctype html>
 <html lang="fr">
-<head><meta charset="utf-8"><title>Import Graphic → FigCraft</title></head>
+<head><meta charset="utf-8"><title>Import Graphic → .miracraft</title></head>
 <body>
 <script type="module">
   import { FigcraftWasmClient, createFigcraftWorker } from '/src/engines/wasm/client.ts';
-  import { executeGraphicImport, planGraphicImport } from '/src/engines/import/graphic-import.ts';
+  import { importGraphicProject } from '/src/engines/import/import-project.ts';
+  import { ImportRegistry, memoryStore } from '/src/engines/import/import-registry.ts';
+  import { openProjectContainer } from '/src/engines/project-file.ts';
+
+  // Vrai PNG produit par le navigateur : l'import doit transporter de vrais octets.
+  const canvas = document.createElement('canvas');
+  canvas.width = 8; canvas.height = 8;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#2563EB';
+  context.fillRect(0, 0, 8, 8);
+  const png = canvas.toDataURL('image/png');
 
   const started = performance.now();
   const client = new FigcraftWasmClient(createFigcraftWorker(), 120_000);
   let sequence = 0;
-  const request = (operation, payload, extra = {}) => ({
-    contractVersion: '1.0.0', requestId: `imp_${String(++sequence).padStart(4, '0')}`,
-    engine: 'figcraft', operation, payload, ...extra,
+  const call = (body) => client.request({
+    contractVersion: '1.0.0', requestId: `smoke_${String(++sequence).padStart(4, '0')}`, engine: 'figcraft', ...body,
   });
 
   const graphic = {
@@ -20,10 +29,10 @@
     pages: [
       { id: 'p1', name: 'Affiche', mode: 'graphic', width: 595, height: 842, unit: 'px', dpi: 300,
         background: '#F5F5F5', objects: [
-          { id: 'r1', name: 'Bloc', kind: 'rect', x: 40, y: 40, width: 240, height: 120, fill: '#2563EB', stroke: '', strokeWidth: 0, visible: true, locked: false },
+          { id: 'r1', name: 'Bloc', kind: 'rect', x: 40, y: 40, width: 240, height: 120, fill: '#2563EB', stroke: '#111827', strokeWidth: 3, visible: true, locked: false },
           { id: 'e1', name: 'Pastille', kind: 'ellipse', x: 320, y: 40, width: 120, height: 120, fill: '#F59E0B', stroke: '', strokeWidth: 0, visible: true, locked: true },
           { id: 't1', name: 'Titre', kind: 'text', x: 40, y: 220, width: 400, height: 60, fill: '#111827', stroke: '', strokeWidth: 0, text: 'MIRACraft', fontSize: 48, visible: true, locked: false },
-          { id: 'h1', name: 'Masqué', kind: 'rect', x: 40, y: 320, width: 100, height: 40, fill: '#94A3B8', stroke: '', strokeWidth: 0, visible: false, locked: false },
+          { id: 'i1', name: 'Photo', kind: 'image', x: 40, y: 320, width: 120, height: 120, fill: '', stroke: '', strokeWidth: 0, imageData: png, visible: true, locked: false },
           { id: 'pth', name: 'Tracé', kind: 'path', x: 0, y: 0, width: 10, height: 10, fill: '', stroke: '', strokeWidth: 0, visible: true, locked: false },
         ] },
       { id: 'p2', name: 'Détail', mode: 'graphic', width: 300, height: 300, unit: 'px', dpi: 96,
@@ -35,35 +44,62 @@
   };
 
   try {
-    await client.describe();
-    const plan = planGraphicImport(graphic);
-    const documentId = 'doc_import';
-    const created = await client.request(request('create_document', plan.createDocument, { documentId }));
-    if (created.status !== 'ok') throw new Error(`create_document : ${created.error.message}`);
+    const descriptor = await client.describe();
+    const engine = { version: descriptor.engineVersion, commit: descriptor.commit, craftLibsRev: 'd45308b704a4c60e3538c38294b911ba6fa514f0' };
+    const registry = new ImportRegistry(memoryStore());
 
-    const report = await executeGraphicImport(
-      plan,
-      async (commandId, params) => {
-        const response = await client.request(request('execute_command', { commandId, params }, { documentId }));
-        if (response.status !== 'ok') throw new Error(`${commandId} : ${response.error.message}`);
-        return { changedNodeIds: response.result.changedNodeIds };
-      },
-      { root: created.result.documentRef.rootFrameId },
-    );
+    const first = await importGraphicProject(graphic, call, { registry, engine, documentId: 'doc_import', now: '2026-12-07T00:00:00Z' });
+    if (first.status !== 'imported') throw new Error(`import inattendu : ${first.status}`);
 
-    const summary = await client.request(request('inspect_document', { view: 'summary' }, { documentId }));
-    const preview = await client.request(request('render_preview', { maxWidth: 400, maxHeight: 600, format: 'png', background: '#FFFFFF' }, { documentId }));
+    const second = await importGraphicProject(graphic, call, { registry, engine, documentId: 'doc_import_2' });
+
+    const container = openProjectContainer(first.project.bytes);
+    if (!container.ok) throw new Error(`conteneur illisible : ${container.errors.join(', ')}`);
+    const native = container.project.files.get('composition/main.figcraft');
+    const reopened = await call({
+      operation: 'open_document', documentId: 'doc_reopen',
+      payload: { blob: { kind: 'base64', mimeType: 'application/x-figcraft', data: btoa(String.fromCharCode(...native)), bytes: native.length } },
+    });
+    const summary = reopened.status === 'ok'
+      ? await call({ operation: 'inspect_document', documentId: 'doc_reopen', payload: { view: 'summary' } })
+      : reopened;
+    const tree = summary.status === 'ok'
+      ? await call({ operation: 'inspect_document', documentId: 'doc_reopen', payload: { view: 'tree', depth: 6 } })
+      : summary;
+
+    const flat = [];
+    const walk = (node) => {
+      if (!node) return;
+      flat.push(node);
+      (node.children ?? []).forEach(walk);
+    };
+    if (tree.status === 'ok' && tree.result.root) walk(tree.result.root);
+    const block = flat.find((node) => node.name === 'Bloc');
+    const photo = flat.find((node) => node.name === 'Photo');
+    // Le contrat 1.0 n'expose pas de lecture de propriétés : le SVG exporté est
+    // la preuve observable que le contour a bien été appliqué.
+    const svg = await call({ operation: 'export_asset', documentId: 'doc_reopen', payload: { format: 'svg' } });
+    const svgText = svg.status === 'ok' ? atob(svg.result.blob.data) : '';
+    const strokeMatch = /stroke-width="([\d.]+)"[^>]*stroke="([^"]+)"/.exec(svgText)
+      ?? /stroke="([^"]+)"[^>]*stroke-width="([\d.]+)"/.exec(svgText);
+
     const finished = performance.now();
-
     window.__result = {
-      ok: summary.status === 'ok' && preview.status === 'ok' && report.failures.length === 0,
-      plan: { stats: plan.stats, losses: plan.losses.map((loss) => loss.code) },
-      failures: report.failures,
-      variables: Object.keys(report.variables),
-      summary: summary.status === 'ok'
-        ? { pageCount: summary.result.pageCount, nodeCount: summary.result.nodeCount }
-        : summary.error,
-      preview: preview.status === 'ok' ? `${preview.result.width}x${preview.result.height}` : preview.error,
+      ok: reopened.status === 'ok' && summary.status === 'ok' && first.failures.length === 0,
+      plan: { stats: first.plan.stats, losses: first.losses.map((loss) => loss.code) },
+      failures: first.failures,
+      summary: summary.status === 'ok' ? { pageCount: summary.result.pageCount, nodeCount: summary.result.nodeCount } : summary,
+      reopen: summary.status === 'ok' ? { pageCount: summary.result.pageCount, nodeCount: summary.result.nodeCount } : summary.error,
+      tree: tree.status === 'ok' ? { names: flat.map((node) => node.name) } : tree,
+      svgStroke: strokeMatch ? { first: strokeMatch[1], second: strokeMatch[2], widths: [...svgText.matchAll(/stroke-width="([\d.]+)"/g)].map((m) => m[1]) } : null,
+      photo: photo ? { id: photo.id, type: photo.type } : null,
+      project: {
+        fileName: first.project.fileName,
+        bytes: first.project.bytes.byteLength,
+        projectId: first.projectId,
+        preview: first.preview ? `${first.preview.width}x${first.preview.height}` : null,
+      },
+      idempotent: second.status === 'skipped' && second.projectId === first.projectId,
       timingMs: +(finished - started).toFixed(1),
     };
   } catch (error) {

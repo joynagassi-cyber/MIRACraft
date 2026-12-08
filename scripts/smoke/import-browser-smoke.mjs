@@ -29,6 +29,11 @@ try {
   if (!result.ok) failures.push(`import en échec : ${result.error ?? JSON.stringify(result.failures)}`);
   if (result.summary?.pageCount !== 2) failures.push(`pages : ${JSON.stringify(result.summary)}`);
   if (result.summary?.nodeCount !== 9) failures.push(`nœuds : ${JSON.stringify(result.summary)} (9 attendus)`);
+  if (!result.tree?.names?.includes('Photo')) failures.push(`image absente de l’arbre : ${JSON.stringify(result.tree)}`);
+  if (!result.svgStroke?.widths?.includes('3')) failures.push(`contour absent du SVG : ${JSON.stringify(result.svgStroke)}`);
+  if (result.reopen?.nodeCount !== result.summary?.nodeCount) failures.push(`réouverture : ${JSON.stringify(result.reopen)}`);
+  if (!result.project?.bytes) failures.push('conteneur .miracraft absent');
+  if (result.idempotent !== true) failures.push('second import non ignoré');
   if (!result.plan?.losses?.includes('PATH_GEOMETRY_MISSING')) failures.push('perte du tracé non rapportée');
   if (!result.plan?.losses?.includes('DPI_NOT_REPRESENTED')) failures.push('perte du dpi non rapportée');
   if (failures.length) {
