@@ -106,8 +106,9 @@ de craft-libs, sinon `craft-pdf` échoue.
   identique, seconde révision, CAS périmé refusé par la base (ligne inchangée), liste, suppression,
   RLS anonyme (lecture vide, écriture refusée). Base laissée vide : 0 ligne, 0 objet.
 - **Interface** : panneau d'ouverture vérifié au navigateur sur un conteneur réel de 10 916 octets.
-- **Total** : 98 tests TS (état au 2026-12-07 : 81 au moment de la vague V1, +2 manifeste de polices,
-  +5 import Graphic, +3 file d'annulation du worker, +4 conteneur importé, +3 registre d'import),
+- **Total** : 103 tests TS (état au 2026-12-10 : 81 au moment de la vague V1, +2 manifeste de polices,
+  +5 import Graphic, +3 file d'annulation du worker, +4 conteneur importé, +3 registre d'import,
+  +5 service d'import UI),
   lint 0, build 0, vérificateur docs 0 erreur / 0 lien cassé.
 - **V0 (2026-12-05)** : CI versionnée (`.github/workflows/ci.yml` — jobs `web`, `render`, `rust`) ;
   `render.yaml` corrigé et rejoué (`npm ci --include=dev`, build, `/healthz` → 200) ; ADR-032 à 036
@@ -141,8 +142,10 @@ de craft-libs, sinon `craft-pdf` échoue.
   `owner = auth.uid()`, mais seul l'écart anonyme / authentifié a été mesuré.
 - **Aucune authentification dans l'application** : `VITE_SUPABASE_*` n'est pas branché, le stockage
   cloud n'est pas accessible depuis l'interface.
-- **Le moteur n'est branché que sur le banc moteur** : `#/engine` édite un document FigCraft en
-  mémoire, mais rien n'est encore relié au stockage de projets, à l'undo applicatif, ni aux studios.
+- **Le moteur n'est branché que sur deux surfaces** : le banc moteur `#/engine` édite un document
+  FigCraft en mémoire, et l'export du studio Graphic propose un import one-way vers `.miracraft`.
+  L'édition Graphic, le stockage de projets, l'undo applicatif et les autres studios ne sont pas
+  reliés au moteur.
 - **Navigateur** : Chromium 156 headless uniquement. Safari et Firefox non testés ; cold start sur
   un vrai réseau non mesuré ; mémoire du module wasm non mesurée (`usedJSHeapSize` l'exclut) ;
   export PDF/WebP non exercé dans le navigateur.
