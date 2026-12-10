@@ -143,3 +143,9 @@ test('le document de démonstration de l’atelier Graphic s’importe', async (
   assert.equal(result.plan.stats.converted, 6);
   assert.ok(result.losses.some((loss) => loss.code === 'BRAND_METADATA_NOT_IMPORTED'));
 });
+
+test('l’import ne mute jamais le document source', async () => {
+  const before = structuredClone(document);
+  await runGraphicImport({ document, client: new FakeEngine() });
+  assert.deepEqual(document, before);
+});

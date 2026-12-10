@@ -7,7 +7,7 @@ Tu reprends MIRACraft (https://github.com/joynagassi-cyber/MIRACraft), suite cr�
 React/TypeScript dont le moteur de composition est FigCraft (Rust). Réponds en français.
 
 1. Clone le dépôt et lis docs/miracraft/HANDOFF.md en entier : c'est le briefing de passation.
-2. Installe et vérifie AVANT de coder : npm ci, puis npm test (103 tests),
+2. Installe et vérifie AVANT de coder : npm ci, puis npm test (104 tests),
    npm run lint, npm run build, npm run check:registry, et
    python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py.
    Si un de ces contrôles échoue, répare-le d'abord et dis-le-moi.
@@ -50,7 +50,7 @@ Format de projet : [`integration/project-format.md`](integration/project-format.
 ```bash
 git clone https://github.com/joynagassi-cyber/MIRACraft && cd MIRACraft
 npm ci                          # lockfile complet ; npm install si tu modifies les dépendances
-npm test                        # 103 tests, doit être entièrement vert
+npm test                        # 104 tests, doit être entièrement vert
 npm run lint && npm run build
 npm run dev                     # application, vue Projets = #/projects
 ```
@@ -106,9 +106,9 @@ de craft-libs, sinon `craft-pdf` échoue.
   identique, seconde révision, CAS périmé refusé par la base (ligne inchangée), liste, suppression,
   RLS anonyme (lecture vide, écriture refusée). Base laissée vide : 0 ligne, 0 objet.
 - **Interface** : panneau d'ouverture vérifié au navigateur sur un conteneur réel de 10 916 octets.
-- **Total** : 103 tests TS (état au 2026-12-10 : 81 au moment de la vague V1, +2 manifeste de polices,
+- **Total** : 104 tests TS (état au 2026-12-10 : 81 au moment de la vague V1, +2 manifeste de polices,
   +5 import Graphic, +3 file d'annulation du worker, +4 conteneur importé, +3 registre d'import,
-  +5 service d'import UI),
+  +6 service d'import UI),
   lint 0, build 0, vérificateur docs 0 erreur / 0 lien cassé.
 - **V0 (2026-12-05)** : CI versionnée (`.github/workflows/ci.yml` — jobs `web`, `render`, `rust`) ;
   `render.yaml` corrigé et rejoué (`npm ci --include=dev`, build, `/healthz` → 200) ; ADR-032 à 036
