@@ -5,6 +5,9 @@ import messages from '../registry/studio-workspace.i18n.json'
 import { clone, convertDimension, createAgentPatch, displayDimensionInPx, formatPresets, makeId } from './model'
 import type { AgentEvent, AgentProposal, ArtboardPage, CanvasObject, GraphicDocument, HistoryEntry, StudioMode, ToolId, Unit } from './model'
 import { duplicateWorkspaceDocument, getWorkspaceDocument, saveWorkspaceDocument } from './repository'
+import { FigcraftWasmClient, createFigcraftWorker } from '../engines/wasm/client'
+import { ImportRegistry, localStorageStore } from '../engines/import/import-registry'
+import { runGraphicImport } from '../engines/import/import-service'
 import './studio-workspace.css'
 
 type Lang = 'fr' | 'en'
@@ -28,6 +31,12 @@ type WorkspaceProps = {
 }
 
 type Message = { id: string; role: 'user' | 'agent'; text: string }
+type MiracraftExportState =
+  | { status: 'idle' }
+  | { status: 'running' }
+  | { status: 'skipped' }
+  | { status: 'done'; fileName: string; pages: number; converted: number; losses: string[]; failures: string[]; alreadyImported: boolean }
+  | { status: 'error'; message: string }
 type PageMenuState = { id: string; x: number; y: number } | null
 type NumberControlProps = { label: string; value: number; unit?: string; onCommit: (value: number) => void; min?: number; max?: number; step?: number }
 
@@ -191,6 +200,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
   const [shareOpen, setShareOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
+  const [miracraftExport, setMiracraftExport] = useState<MiracraftExportState>({ status: 'idle' })
   const [propertiesOpen, setPropertiesOpen] = useState(false)
   const [draggedPage, setDraggedPage] = useState<string | null>(null)
   const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null)
@@ -689,6 +699,45 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     notify(t('exportReady'))
   }
 
+  async function exportMiracraft() {
+    setMiracraftExport({ status: 'running' })
+    let client: FigcraftWasmClient | null = null
+    try {
+      client = new FigcraftWasmClient(createFigcraftWorker(), 120_000)
+      const store = localStorageStore()
+      const registry = store ? new ImportRegistry(store) : undefined
+      let result = await runGraphicImport({ document: documentRef.current, client, registry })
+      const alreadyImported = result.status === 'skipped'
+      // Le registre évite un doublon de projet, mais l'utilisateur qui exporte veut
+      // son fichier : on régénère sans registre, le projectId reste identique.
+      if (alreadyImported) result = await runGraphicImport({ document: documentRef.current, client })
+      if (result.status !== 'imported') {
+        setMiracraftExport({ status: 'skipped' })
+        return
+      }
+      const url = URL.createObjectURL(new Blob([result.project.bytes as BlobPart], { type: 'application/zip' }))
+      const anchor = window.document.createElement('a')
+      anchor.href = url
+      anchor.download = result.project.fileName
+      anchor.click()
+      URL.revokeObjectURL(url)
+      setMiracraftExport({
+        status: 'done',
+        fileName: result.project.fileName,
+        pages: result.plan.stats.pages,
+        converted: result.plan.stats.converted,
+        losses: result.losses.map((loss) => loss.message),
+        failures: result.failures.map((failure) => `${failure.commandId} : ${failure.message}`),
+        alreadyImported,
+      })
+      notify(t('miracraftImportDone', { file: result.project.fileName, pages: result.plan.stats.pages, objects: result.plan.stats.converted }))
+    } catch (error) {
+      setMiracraftExport({ status: 'error', message: error instanceof Error ? error.message : String(error) })
+    } finally {
+      client?.dispose()
+    }
+  }
+
   keyboardActionsRef.current = { undo: undoDocument, redo: redoDocument, reorder: reorderPage }
   const ghost = proposedPage()
   const overlay = proposal?.state === 'awaiting_approval' && ghost && !showOriginal
@@ -726,7 +775,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
         <span className={`mc-save-state is-${saveState}`} role="status" aria-live="polite" aria-label={statusText} title={statusText}><i aria-hidden="true" />{statusText}</span>
         <button type="button" className="mc-icon-button mc-properties-toggle" aria-label={t('properties')} title={t('properties')} aria-expanded={propertiesOpen} onClick={() => setPropertiesOpen((open) => !open)}><Icon name="sliders" /><span className="mc-properties-label">{t('properties')}</span></button>
         <button type="button" className="mc-button mc-button--secondary mc-share-button" aria-label={t('share')} title={t('share')} onClick={() => setShareOpen(true)}><Icon name="x-share" /><span>{t('share')}</span></button>
-        <button type="button" className="mc-button mc-button--action mc-export-button" aria-label={t('export')} title={t('export')} onClick={() => setExportOpen(true)}><Icon name="x-dl" /><span className="mc-export-label">{t('export')}</span></button>
+        <button type="button" className="mc-button mc-button--action mc-export-button" aria-label={t('export')} title={t('export')} onClick={() => { setMiracraftExport({ status: 'idle' }); setExportOpen(true) }}><Icon name="x-dl" /><span className="mc-export-label">{t('export')}</span></button>
       </div>
       {historyOpen && <div className="mc-history-popover" role="dialog" aria-label={t('objects')}>
         <div className="mc-popover-heading"><strong>{t('objects')}</strong><button className="mc-icon-button" aria-label={t('close')} onClick={() => setHistoryOpen(false)}><Icon name="x-back" /></button></div>
@@ -853,7 +902,28 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
 
       {deletePageId && <div className="mc-modal-scrim" role="presentation"><section className="mc-dialog" role="alertdialog" aria-modal="true" aria-labelledby="mc-delete-title" aria-describedby="mc-delete-copy"><h2 id="mc-delete-title">{t('pageDeleteConfirm')}</h2><p id="mc-delete-copy">{t('deletePageBody')}</p><div className="mc-dialog-actions"><button type="button" className="mc-button mc-button--secondary" onClick={() => setDeletePageId(null)}>{t('cancel')}</button><button type="button" className="mc-button mc-button--action" onClick={confirmDeletePage}>{t('confirmDelete')}</button></div>{pageToDelete && <small>{pageToDelete.name}</small>}</section></div>}
       {shareOpen && <div className="mc-modal-scrim" role="presentation"><section className="mc-dialog" role="dialog" aria-modal="true" aria-labelledby="mc-share-title"><h2 id="mc-share-title">{t('shareTitle')}</h2><p>{t('shareBody')}</p><button type="button" className="mc-button mc-button--secondary" onClick={() => setShareOpen(false)}>{t('close')}</button></section></div>}
-      {exportOpen && <div className="mc-modal-scrim" role="presentation"><section className="mc-dialog" role="dialog" aria-modal="true" aria-labelledby="mc-export-title"><h2 id="mc-export-title">{t('export')} · JSON</h2><p>{t('mockNotice')}</p><div className="mc-dialog-actions"><button type="button" className="mc-button mc-button--secondary" onClick={() => setExportOpen(false)}>{t('cancel')}</button><button type="button" className="mc-button mc-button--action" onClick={exportDocument}>{t('export')}</button></div></section></div>}
+      {exportOpen && <div className="mc-modal-scrim" role="presentation"><section className="mc-dialog" role="dialog" aria-modal="true" aria-labelledby="mc-export-title">
+        <h2 id="mc-export-title">{t('export')}</h2>
+        <div className="mc-export-option">
+          <h3>{t('exportJsonTitle')}</h3>
+          <p>{t('mockNotice')}</p>
+          <button type="button" className="mc-button mc-button--secondary" onClick={exportDocument}>{t('exportJsonAction')}</button>
+        </div>
+        <div className="mc-export-option">
+          <h3>{t('exportMiracraftTitle')}</h3>
+          <p>{t('exportMiracraftHint')}</p>
+          <button type="button" className="mc-button mc-button--action" onClick={exportMiracraft} disabled={miracraftExport.status === 'running'}>{miracraftExport.status === 'running' ? t('miracraftImportRunning') : t('exportMiracraftAction')}</button>
+          {miracraftExport.status === 'done' && <div className="mc-export-report" role="status">
+            <p>{t('miracraftImportDone', { file: miracraftExport.fileName, pages: miracraftExport.pages, objects: miracraftExport.converted })}</p>
+            {miracraftExport.alreadyImported && <p className="mc-field-hint">{t('miracraftImportRegenerated')}</p>}
+            {miracraftExport.losses.length > 0 && <><strong>{t('miracraftImportLosses')}</strong><ul>{miracraftExport.losses.map((loss, index) => <li key={`loss-${index}`}>{loss}</li>)}</ul></>}
+            {miracraftExport.failures.length > 0 && <><strong>{t('miracraftImportFailures')}</strong><ul>{miracraftExport.failures.map((failure, index) => <li key={`failure-${index}`}>{failure}</li>)}</ul></>}
+          </div>}
+          {miracraftExport.status === 'skipped' && <p className="mc-field-hint" role="status">{t('miracraftImportSkipped')}</p>}
+          {miracraftExport.status === 'error' && <p className="mc-inline-error" role="alert">{t('miracraftImportUnavailable', { message: miracraftExport.message })}</p>}
+        </div>
+        <div className="mc-dialog-actions"><button type="button" className="mc-button mc-button--secondary" onClick={() => setExportOpen(false)}>{t('close')}</button></div>
+      </section></div>}
       {saveState === 'failed' && <button type="button" className="mc-save-retry" onClick={() => { setSaveState('saving'); try { saveWorkspaceDocument(documentRef.current); setSaveState('saved'); setLastSaveError('') } catch { setSaveState('failed') } }}>{t('saveRetryAction')}</button>}
       {lastSaveError && <span className="mc-sr-only" role="alert">{lastSaveError}</span>}
       {toast && <div className="mc-toast" role="status" aria-live="polite">{toast}</div>}
