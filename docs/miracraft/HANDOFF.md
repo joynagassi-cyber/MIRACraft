@@ -7,7 +7,7 @@ Tu reprends MIRACraft (https://github.com/joynagassi-cyber/MIRACraft), suite cr�
 React/TypeScript dont le moteur de composition est FigCraft (Rust). Réponds en français.
 
 1. Clone le dépôt et lis docs/miracraft/HANDOFF.md en entier : c'est le briefing de passation.
-2. Installe et vérifie AVANT de coder : npm ci, puis npm test (76 tests),
+2. Installe et vérifie AVANT de coder : npm ci, puis npm test (103 tests),
    npm run lint, npm run build, npm run check:registry, et
    python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py.
    Si un de ces contrôles échoue, répare-le d'abord et dis-le-moi.
@@ -50,7 +50,7 @@ Format de projet : [`integration/project-format.md`](integration/project-format.
 ```bash
 git clone https://github.com/joynagassi-cyber/MIRACraft && cd MIRACraft
 npm ci                          # lockfile complet ; npm install si tu modifies les dépendances
-npm test                        # 76 tests, doit être entièrement vert
+npm test                        # 103 tests, doit être entièrement vert
 npm run lint && npm run build
 npm run dev                     # application, vue Projets = #/projects
 ```
