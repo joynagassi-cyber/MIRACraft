@@ -390,3 +390,11 @@ Règles et responsabilité juridique par marché, statut contractuel de MIRACraf
 ## Règle de maintien de ce document
 
 Ce fichier sert de registre des décisions, des questions ouvertes et de l'ordre de travail. Il ne doit pas recopier les spécifications détaillées. Chaque décision possède un statut, un responsable, une date et un lien vers un ADR si elle affecte durablement l'architecture. Les détails d'un domaine restent dans son document source.
+
+## Amendement du 2026-12-11 — stratégie et périmètre V1
+
+ADR-037 (agent-first, documents structurés, Graphic SVG, Product Design DOM) et ADR-038 (studio
+visuel unifié Graphic + Brand) sont actifs. Studios V1 : Brand, Graphic, Product Design ;
+Animation futur. FigCraft, PhotoCraft et VectorCraft hors chemin critique ; ADR-031 supersédé.
+Modes `pinned`/`follow-latest`/`selective` conçus ; implémentation initiale `pinned` + application
+explicite d'une nouvelle release.

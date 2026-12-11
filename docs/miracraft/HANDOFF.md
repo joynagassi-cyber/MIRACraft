@@ -4,31 +4,36 @@
 
 ```text
 Tu reprends MIRACraft (https://github.com/joynagassi-cyber/MIRACraft), suite créative web
-React/TypeScript. La cible long terme est FigCraft (Rust) ; la première version utile suit
-ADR-037 et ADR-038 (proposés) : agent-first, documents structurés, studio visuel unifié,
-FigCraft suspendu. Réponds en français.
+React/TypeScript. La stratégie active est ADR-037 (agent-first, documents structurés, Graphic SVG,
+Product Design DOM) et ADR-038 (studio visuel unifié Graphic + Brand, Brand System transversal).
+ADR-031 est supersédé : FigCraft, PhotoCraft et VectorCraft ne sont ni la cible long terme ni le
+chemin critique. Les ADR-037 et ADR-038 sont actifs pour la V1 mais leur validation formelle par le
+propriétaire est en attente. Réponds en français.
 
 1. Clone le dépôt et lis docs/miracraft/HANDOFF.md en entier : c'est le briefing de passation.
-   Lis aussi ADR-037 et ADR-038 (proposés) et le plan V1 agent-first : la première version utile
-   suspend FigCraft/WASM, unifie Graphic + Brand et valide la boucle agentique avec un Brand System
-   transversal, un document Graphic SVG et un document Product Design DOM.
-2. Installe et vérifie AVANT de coder : npm ci, puis npm test (123 tests),
-   npm run lint, npm run build, npm run check:registry, et
+   Lis aussi ADR-037 et ADR-038 (actifs, validation formelle en attente) et le plan V1 agent-first :
+   la V1 valide la boucle agentique avec un Brand System transversal, un document Graphic SVG et un
+   document Product Design DOM. M0–M2 utilisent un agent simulé et des opérations déterministes,
+   sans fournisseur LLM imposé ; le choix du fournisseur intervient à M3.
+2. Installe et vérifie AVANT de coder : npm install (pas npm ci, qui échoue sur ce lockfile),
+   puis npm test, npm run lint, npm run build, npm run check:registry, et
    python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py.
    Si un de ces contrôles échoue, répare-le d'abord et dis-le-moi.
-3. Le moteur Rust vit HORS du dépôt : clone joynagassi-cyber/miracraft-figcraft au commit
+3. Ne construis pas FigCraft pour la V1 : il est hors chemin critique depuis ADR-037. Si tu
+   réactives explicitement l'option historique, clone joynagassi-cyber/miracraft-figcraft au commit
    113ad665e38b dans <workspace>/engines/figcraft, puis construis engines/mira-engine-figcraft
    avec CARGO_PROFILE_DEV_DEBUG=0, -j 2, CARGO_TARGET_DIR=../../../engines/figcraft/target.
    Détails et pièges : HANDOFF.md §2 et §7.
 
-État : gateway, conteneur .miracraft, stockage local, stockage Supabase (migration appliquée et
-aller-retour réel vérifié) et panneau d'ouverture dans l'interface sont livrés et testés. Rien ne
-fonctionne encore dans le navigateur côté moteur (pas de transport WASM) : on ouvre, inspecte et
-retélécharge un projet, on ne l'édite pas.
+État historique : gateway, conteneur .miracraft, stockage local, stockage Supabase (migration
+appliquée et aller-retour réel vérifié) et panneau d'ouverture dans l'interface sont livrés et
+testés. Ces briques ne sont pas le chemin critique de la V1 agent-first. La V1 agent-first elle-même
+n'est pas implémentée : voir §5.
 
-Prochaine étape ouverte : voir §5. Le stockage Supabase n'est plus une inconnue : migration appliquée
-sur `frhwxttcziluwwnnptnr`, 18 contrôles réels verts. Détails et rejeu : §6 et
-[`integration/supabase-projects.md`](integration/supabase-projects.md).
+Prochaine étape ouverte : M0–M2 du plan V1 agent-first (voir §10 et
+[`integration/v1-agent-first-plan.md`](integration/v1-agent-first-plan.md)). Le stockage Supabase
+n'est plus une inconnue : migration appliquée sur `frhwxttcziluwwnnptnr`, 18 contrôles réels verts.
+Détails et rejeu : §6 et [`integration/supabase-projects.md`](integration/supabase-projects.md).
 
 Règles : une branche feat/* par jalon, merge --no-ff sur main, push immédiat (le conteneur peut
 être détruit à tout moment), tests + lint + build + docs verts avant chaque merge. Toute
@@ -39,51 +44,71 @@ ce que HANDOFF.md §5 liste comme non prouvé.
 Document de passation. Il décrit l'état **réel** du dépôt au 2026-12-05, ce qui est prouvé,
 ce qui ne l'est pas, et les pièges qui coûtent du temps quand on les découvre en route.
 
-## 0 bis. Pivot proposé au 2026-12-10 — architecture V1 agent-first (ADR-037/ADR-038)
+## 0 bis. Pivot actif au 2026-12-11 — architecture V1 agent-first (ADR-037/ADR-038)
 
 Le propriétaire du produit a engagé une révision des priorités : la première version utile doit
 valider la boucle **« décrire → l'agent crée un document structuré → l'utilisateur ajuste »** avant
 d'investir dans FigCraft/WASM.
 
-- Décisions proposées : [ADR-037](architecture/v1.7/adr/ADR-037.md) (agent-first, documents
-  structurés, FigCraft suspendu) et [ADR-038](architecture/v1.7/adr/ADR-038.md) (studio visuel
-  unifié Graphic + Brand, Brand System transversal) — statut **Proposé**, pas encore accepté.
+- Décisions actives : [ADR-037](architecture/v1.7/adr/ADR-037.md) (agent-first, documents
+  structurés, FigCraft hors chemin critique) et [ADR-038](architecture/v1.7/adr/ADR-038.md) (studio
+  visuel unifié Graphic + Brand, Brand System transversal) — statut **Actif pour la V1**, validation
+  formelle explicite du propriétaire en attente. Ne pas les présenter comme « Accepté ».
 - Plan d'exécution : [integration/v1-agent-first-plan.md](integration/v1-agent-first-plan.md).
 - Maquette de référence : [miracraft-studios-v5.html](../../miracraft-studios-v5.html).
-- **Un seul environnement visuel** : Brand construit le Brand System ; Graphic produit des
-  documents multipages/multiformats ; Product Design consomme les tokens.
+- **Un seul environnement visuel** : le Hub conserve deux portes d'entrée (Brand, Graphic) qui
+  ouvrent le même environnement de création, avec un mode actif et des workflows distincts.
+- **Modèles distincts** : Brand produit un `BrandSystemV1`, Graphic un `GraphicDocumentV1`. Ils
+  partagent l'environnement et les composants d'édition, pas le modèle de document.
 - Documents V1 : `BrandSystemV1`, `GraphicDocumentV1` (SVG, Fabric.js en première intention) et
   `ProductDocumentV1` (HTML/CSS/React DOM).
-- Le Brand System contient tokens, assets, composants, règles et releases. Les documents le
-  référencent avec un mode `pinned` / `follow-latest` / `selective` ; aucune mise à jour silencieuse.
-- FigCraft/WASM, PhotoCraft et VectorCraft : **suspendus pour la V1**, forks et preuves conservés.
+- Le Brand System contient tokens, assets, composants, règles et releases. Les releases sont
+  **immuables** (snapshot + empreintes). Les modes `pinned` / `follow-latest` / `selective` restent
+  conçus ; l'implémentation initiale se limite à `pinned` et à l'application explicite d'une
+  nouvelle release. Aucune mise à jour silencieuse.
+- M0–M2 : **agent simulé** et opérations déterministes, aucun fournisseur LLM imposé ; le choix du
+  fournisseur intervient à M3.
+- FigCraft/WASM, PhotoCraft et VectorCraft : **ni cible long terme ni chemin critique** ; forks et
+  preuves conservés sans engagement de réintégration. ADR-031 est supersédé comme stratégie active.
+- Polotno reste une référence fonctionnelle et concurrentielle, pas une dépendance technique
+  approuvée ; toute intégration exigerait une autorisation commerciale écrite compatible avec
+  MIRACraft.
 - Aucun code produit n'a encore été modifié pour ce pivot ; la CI et les tests existants restent la
   référence.
 
-Tant que ADR-037 et ADR-038 ne sont pas acceptés, ne pas présenter la V1 agent-first comme décidée.
+Tant que ADR-037 et ADR-038 ne sont pas formellement validés, ne pas les présenter comme acceptés et
+ne pas présenter la V1 agent-first comme livrée.
 
 ## 1. Mission
 
-MIRACraft est une suite créative web : une interface unique, plusieurs moteurs de composition.
-FigCraft (Rust) sert de socle de composition, PhotoCraft traitera le raster, VectorCraft le
-vecteur. Le navigateur ne voit jamais les types internes d'un moteur : tout passe par un
-gateway JSON versionné (9 opérations), et les projets sont des conteneurs `.miracraft`.
+MIRACraft est une suite créative web : une interface unique, des documents structurés et un agent
+qui propose des opérations. La stratégie active de la V1 est ADR-037 : agent-first, documents
+structurés, Graphic SVG et Product Design DOM. ADR-038 définit le studio visuel unifié Graphic +
+Brand et le Brand System transversal.
 
-Décision structurante : [`architecture/v1.7/adr/ADR-031.md`](architecture/v1.7/adr/ADR-031.md).
-Contrat du gateway : [`integration/engine-gateway.md`](integration/engine-gateway.md).
-Format de projet : [`integration/project-format.md`](integration/project-format.md).
+ADR-031 (FigCraft socle, PhotoCraft raster, VectorCraft vecteur) est **supersédé** : FigCraft,
+PhotoCraft et VectorCraft ne sont ni la cible long terme ni le chemin critique. Les contrats
+historiques restent disponibles pour les preuves : gateway JSON versionné (9 opérations) et
+conteneur `.miracraft`.
+
+Décisions structurantes : [`ADR-037`](architecture/v1.7/adr/ADR-037.md) et
+[`ADR-038`](architecture/v1.7/adr/ADR-038.md). Décision historique :
+[`ADR-031`](architecture/v1.7/adr/ADR-031.md). Contrat historique du gateway :
+[`integration/engine-gateway.md`](integration/engine-gateway.md). Format historique de projet :
+[`integration/project-format.md`](integration/project-format.md).
 
 ## 2. Démarrage
 
 ```bash
 git clone https://github.com/joynagassi-cyber/MIRACraft && cd MIRACraft
-npm ci                          # lockfile complet ; npm install si tu modifies les dépendances
-npm test                        # 123 tests, doit être entièrement vert
+npm install                     # npm ci échoue sur ce lockfile (binaires optionnels de plateforme)
+npm test                        # doit être entièrement vert
 npm run lint && npm run build
 npm run dev                     # application, vue Projets = #/projects
 ```
 
-Le moteur Rust se construit à part, et **hors du dépôt** :
+Option historique uniquement, **hors chemin critique V1** : le moteur Rust se construit à part, et
+**hors du dépôt** :
 
 ```bash
 git clone https://github.com/joynagassi-cyber/miracraft-figcraft <workspace>/engines/figcraft
@@ -101,6 +126,10 @@ sans ce clone au bon commit, il ne compile pas. Il réplique aussi le `[patch.cr
 de craft-libs, sinon `craft-pdf` échoue.
 
 ## 3. Où est quoi
+
+> Les chemins `engines/*`, gateway et conteneur relèvent de l'option historique ADR-031. La V1
+> active construit les documents structurés Brand/Graphic/Product ; elle ne dépend pas de ces
+> moteurs.
 
 | Chemin | Rôle |
 |---|---|
@@ -122,6 +151,9 @@ de craft-libs, sinon `craft-pdf` échoue.
 | `docs/miracraft/` | ADR, specs v1.7, docs d'intégration |
 
 ## 4. Ce qui est prouvé
+
+> Les preuves ci-dessous restent valides comme **historique technique** (option FigCraft). Elles ne
+> constituent pas le chemin critique de la V1 agent-first.
 
 - **Gateway** : 25 tests Rust (13 unitaires + 12 de contrat), 9 opérations, révisions,
   idempotence. POC headless : create→edit→save→reopen→PNG/SVG/PDF en 430-458 ms, artefacts
@@ -188,6 +220,8 @@ de craft-libs, sinon `craft-pdf` échoue.
 
 À ne pas présenter comme acquis :
 
+- **V1 agent-first non implémentée** : aucun schéma `BrandSystemV1`, `GraphicDocumentV1` ou
+  `ProductDocumentV1`, aucun Operation Bus, aucun agent simulé, aucun éditeur SVG/DOM de la V1.
 - **Isolation entre deux comptes authentifiés** : les politiques RLS reposent sur
   `owner = auth.uid()`, mais seul l'écart anonyme / authentifié a été mesuré.
 - **Aucune authentification dans l'application** : `VITE_SUPABASE_*` n'est pas branché, le stockage
@@ -234,7 +268,8 @@ document d'intégration).
 
 ## 7. Pièges
 
-- `npm ci` fonctionne (vérifié sur clone neuf le 2026-12-05). Le vrai piège Render :
+- `npm ci` échoue sur ce lockfile (binaires optionnels de plateforme absents) : utiliser
+  `npm install`, puis `git checkout -- package-lock.json`. Piège Render distinct :
   `NODE_ENV=production` fait **omettre les devDependencies** par `npm ci`, donc `tsc` et `vite`
   manquent et le build échoue (exit 127). D'où `npm ci --include=dev` dans `render.yaml`,
   contrôlé par `npm run check:render`.
@@ -273,10 +308,10 @@ document d'intégration).
 - Aller-retour réel : sauvegarde puis relecture d'un conteneur à empreinte SHA-256 identique.
 - Seconde écriture avec un jeton périmé refusée par la base, ligne inchangée.
 - 18/18 contrôles de `npm run verify:supabase` verts ; base laissée vide (0 ligne, 0 objet).
-- Les 76 tests restent verts, lint/build/docs verts, documentation mise à jour.
+- Les tests restent verts, lint/build/docs verts, documentation mise à jour.
 
-Reste ouvert : brancher l'authentification et le stockage cloud dans l'interface (§6.4), puis le
-transport WASM (§5).
+Reste ouvert : brancher l'authentification et le stockage cloud dans l'interface (§6.4). Le
+transport WASM FigCraft n'est plus le chemin critique depuis ADR-037.
 
 ## 10. GitHub Projects (fait le 2026-12-05)
 
@@ -314,7 +349,8 @@ L'API REST classique des Projects est retirée : passer par GraphQL (`createProj
 `addProjectV2DraftIssue`, `updateProjectV2ItemFieldValue`, `updateProjectV2Field`,
 `deleteProjectV2Field`).
 
-Suite immédiate : V1 — crate `mira-engine-figcraft-wasm`, worker, `describe()` dans le navigateur,
-puis mesures G1. Plan d'exécution détaillé, arborescence, protocole worker, points durs, budgets,
-découpage en 4 semaines et checklist de sortie :
-[`integration/v1-wasm-plan.md`](integration/v1-wasm-plan.md).
+Suite immédiate : **M0–M2 du plan V1 agent-first** — schémas Brand/Graphic/Product, Operation Bus,
+agent simulé, Brand System v1 + document Graphic, écran Product Design. Plan d'exécution détaillé :
+[`integration/v1-agent-first-plan.md`](integration/v1-agent-first-plan.md). Le transport WASM
+FigCraft ([`integration/v1-wasm-plan.md`](integration/v1-wasm-plan.md)) est historique et hors
+chemin critique.

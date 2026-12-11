@@ -161,7 +161,7 @@ C4 Model (vues d’architecture) ; JSON Schema 2020-12 (validation des manifeste
 Ces références guident la conception et les tests. Leur mention ne constitue ni une déclaration de conformité ni une certification. Voir `../INDUSTRY-STANDARDS-REGISTER.md` pour leur portée, version et limites.
 
 
-## Amendement du 2026-12-05 — contrat de moteur réalisé (ADR-031)
+## Amendement du 2026-12-05 — contrat de moteur réalisé (ADR-031, historique)
 
 Le contrat commun de la section 1 est désormais incarné par un artefact précis, et non plus par une
 liste conceptuelle.
@@ -184,3 +184,11 @@ liste conceptuelle.
 
 Ce qui reste non prouvé : le transport navigateur (ADR-032), l'édition dans un worker, et le
 comportement des moteurs PhotoCraft et VectorCraft derrière le même contrat.
+
+## Amendement du 2026-12-11 — ADR-037 supersède ADR-031
+
+ADR-037 est la stratégie active de la V1. Le contrat gateway FigCraft reste un artefact historique
+et une preuve technique ; il n'est plus le chemin critique. La V1 utilise des documents structurés
+Graphic (SVG) et Product Design (DOM) avec des opérations ciblées sur identifiants stables. Les
+exigences de contrat de cette spécification restent valables pour tout futur adaptateur de moteur,
+mais aucun moteur FigCraft, PhotoCraft ou VectorCraft n'est engagé.

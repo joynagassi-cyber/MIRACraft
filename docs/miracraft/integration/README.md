@@ -1,46 +1,56 @@
 # Intégration des moteurs — dossier de travail
 
-**Statut :** décision enregistrée (ADR-031) ; POC headless FigCraft validé (GO WITH RESERVES) ; gateway natif validé ; transport Web non validé
-**Dernière revue :** 2026-12-05
+**Statut :** stratégie active V1 = ADR-037/ADR-038 (validation formelle du propriétaire en attente) ; ADR-031 supersédé et conservé pour l'historique ; POC headless FigCraft conservé sans engagement de réintégration ; transport Web non validé
+**Dernière revue :** 2026-12-11
 **Propriétaire :** architecture produit MIRACraft
 
-Ce dossier contient les contrats et plans qui appliquent la décision : FigCraft comme socle de composition, PhotoCraft comme moteur raster, VectorCraft comme moteur vectoriel, une seule interface MIRACraft.
+Ce dossier contient les documents de la stratégie active (ADR-037, ADR-038) et les documents
+historiques de l'option FigCraft (ADR-031), conservés pour les preuves et l'historique. La V1
+active n'utilise pas FigCraft/WASM : elle repose sur des documents structurés Graphic (SVG) et
+Product Design (DOM), avec un Brand System transversal.
 
 ## Documents
 
 | Document | Rôle |
 |---|---|
-| [ADR-031](../architecture/v1.7/adr/ADR-031.md) | Décision, périmètre repris/exclu, conséquences sur les ADR existants, risques |
-| [engine-gateway.md](engine-gateway.md) | Contrat versionné entre MIRACraft et les trois moteurs |
-| [project-format.md](project-format.md) | Conteneur `.miracraft`, manifeste, liens entre documents |
-| [d-pater.md](d-pater.md) | Composition d'affiches déterministe, score et porte qualité |
+| [ADR-031](../architecture/v1.7/adr/ADR-031.md) | Décision historique : FigCraft socle, PhotoCraft raster, VectorCraft vecteur ; supersédé par ADR-037 |
+| [ADR-037](../architecture/v1.7/adr/ADR-037.md) | **Stratégie active V1** : agent-first, documents structurés, Graphic SVG, Product Design DOM |
+| [engine-gateway.md](engine-gateway.md) | Contrat historique de l'option FigCraft, conservé pour les preuves |
+| [project-format.md](project-format.md) | Conteneur historique `.miracraft` de l'option FigCraft |
+| [d-pater.md](d-pater.md) | Composition d'affiches déterministe, score et porte qualité ; hors chemin critique V1 |
 | [verification-2026-12-04.md](verification-2026-12-04.md) | Faits vérifiés, corrections et points non vérifiés |
 | [poc/FIGCRAFT-HEADLESS-POC.md](poc/FIGCRAFT-HEADLESS-POC.md) | Preuve headless : compilation, scénario complet, exports, réserves |
 | [v0-baseline-2026-12-05.md](v0-baseline-2026-12-05.md) | Contrôles de départ rejoués : TS, Render, gateway Rust, docs, SBOM |
 | [supabase-projects.md](supabase-projects.md) | Schéma Supabase des projets, RLS, rejeu des 18 contrôles |
-| [v1-wasm-plan.md](v1-wasm-plan.md) | Plan d'exécution V1 : transport WASM, worker, polices, budgets G1 |
-| [v1-agent-first-plan.md](v1-agent-first-plan.md) | **Plan V1 proposé (ADR-037)** : boucle agentique, documents Graphic SVG et Product Design DOM, opérations ciblées, FigCraft suspendu pour la première version |
-| [ADR-038](../architecture/v1.7/adr/ADR-038.md) | **Studio visuel unifié Graphic + Brand** et **Brand System transversal** : modèle à quatre niveaux, releases, consommation contrôlée |
+| [v1-wasm-plan.md](v1-wasm-plan.md) | Plan historique de l'option WASM FigCraft, hors chemin critique |
+| [v1-agent-first-plan.md](v1-agent-first-plan.md) | **Plan V1 actif (ADR-037)** : boucle agentique, documents Graphic SVG et Product Design DOM, opérations ciblées, FigCraft hors chemin critique |
+| [ADR-038](../architecture/v1.7/adr/ADR-038.md) | **Décision fonctionnelle active** : studio visuel unifié Graphic + Brand, modèles distincts, Brand System transversal, releases immuables |
 
-## Amendement 2026-12-10 — ADR-037 (proposé)
+## Amendement 2026-12-11 — ADR-037 et ADR-038 actifs
 
-Pour la première version utile, l'intégration FigCraft/WASM est **suspendue**. La priorité est de
-valider la boucle `décrire → l'agent crée un document structuré → l'utilisateur ajuste → l'agent
-reprend sans écraser` sur deux documents natifs :
+Pour la première version utile, FigCraft/WASM, PhotoCraft et VectorCraft sont **hors chemin
+critique**. La priorité est de valider la boucle `décrire → l'agent crée un document structuré →
+l'utilisateur ajuste → l'agent reprend sans écraser` sur deux documents natifs :
 
 - **Graphic** : `GraphicDocumentV1`, rendu/édition SVG, export PNG/PDF ;
 - **Product Design** : `ProductDocumentV1`, rendu/édition HTML/CSS/React, export HTML/PNG/PDF.
 
 Les documents restent la source de vérité ; l'agent produit des opérations ciblées sur des objets à
-identifiants stables. Les étapes FigCraft ci-dessous restent l'option moteur long terme, pas le
-chemin critique de la V1.
+identifiants stables. Les étapes FigCraft ci-dessous sont **historiques** : elles ne sont ni la
+cible long terme ni le chemin critique, et leur réintégration n'est pas engagée.
 
-ADR-038 précise l'organisation fonctionnelle : Graphic et Brand partagent le même environnement de
-création visuelle ; le Brand System est un service de ressources transversal consommé par Graphic et
-Product Design, avec des releases et des modes de liaison `pinned` / `follow-latest` / `selective`.
-Aucune mise à jour de marque n'est silencieuse.
+ADR-038 est la décision fonctionnelle : le Hub conserve deux portes d'entrée (Brand, Graphic) qui
+ouvrent le même environnement de création, avec un mode actif visible et des workflows distincts.
+Les modèles métier restent distincts (`BrandSystemV1`, `GraphicDocumentV1`). Le Brand System est un
+service de ressources transversal consommé par Graphic et Product Design ; ses releases sont
+immuables (snapshot + empreintes). Les modes `pinned` / `follow-latest` / `selective` restent conçus,
+mais l'implémentation initiale se limite à `pinned` et à l'application explicite d'une nouvelle
+release. Aucune mise à jour de marque n'est silencieuse.
 
-## Frontière
+M0–M2 n'imposent **aucun fournisseur LLM** : l'agent est simulé et les opérations déterministes. Le
+fournisseur et la clé serveur sont choisis à M3.
+
+## Frontière — option historique FigCraft (ADR-031)
 
 ```
 MIRACraft Experience (React/TS)
@@ -55,7 +65,10 @@ composition     raster             vecteur
 
 Les interfaces d'origine ne sont pas intégrées. Chaque moteur conserve ses dépendances, son verrouillage craft-libs et son document natif.
 
-## Ordre d'exécution
+## Ordre d'exécution — historique (hors chemin critique)
+
+> Cette séquence décrit l'option FigCraft. Le plan actif de la V1 est
+> [`v1-agent-first-plan.md`](v1-agent-first-plan.md) (M0–M3).
 
 | Étape | Résultat | Critère de sortie | État |
 |---|---|---|---|
@@ -73,13 +86,16 @@ Les interfaces d'origine ne sont pas intégrées. Chaque moteur conserve ses dé
 
 Tant que ces deux preuves ne sont pas obtenues, les étapes 3 et 4 restent des hypothèses de calendrier.
 
-## Ce qui change dans la baseline v1.7
+## Ce qui change dans la baseline v1.7 (état historique et actif)
 
-- Le `GraphicDocument` natif MIRACraft n'est plus le document de composition ; le document FigCraft l'est.
-- Les ADR-023 et ADR-029 (sélection du renderer Graphic) sont remplacés pour Graphic.
-- ADR-011 est amendé : un document natif par moteur, un conteneur MIRACraft.
-- ADR-019, ADR-028 et ADR-030 restent valides.
-- Les spécifications 02, 06, 30, 45, 52, 56 et 57 doivent être alignées lors de la prochaine révision documentaire.
+- Sous ADR-031 (historique), le document de composition était le document natif FigCraft. Sous
+  ADR-037 (actif), le document Graphic V1 est un `GraphicDocumentV1` SVG.
+- Les ADR-023 et ADR-029 (sélection du renderer Graphic) sont remplacés pour Graphic par ADR-037
+  (Graphic SVG) ; ADR-031 est supersédé.
+- ADR-011 est amendé : un document natif par moteur, un conteneur MIRACraft dans l'option
+  historique.
+- ADR-019, ADR-028, ADR-030 et ADR-034 restent valides.
+- Les spécifications 02, 06, 12, 30, 52, 53 et 57 portent une note d'alignement ADR-037/ADR-038.
 
 ## Règles de travail
 

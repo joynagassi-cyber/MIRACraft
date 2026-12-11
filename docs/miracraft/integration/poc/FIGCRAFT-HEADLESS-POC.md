@@ -2,6 +2,9 @@
 
 **Décision : GO WITH RESERVES**
 
+> **Preuve historique (ADR-031, supersédé par ADR-037).** Ce POC reste valide et conservé, mais il
+> n'engage aucune réintégration de FigCraft dans la V1 active.
+
 Preuve que `figcraft-engine` peut créer, modifier, sauvegarder, rouvrir et exporter un document sans `figcraft-ui-egui`, sans fenêtre et sans la CLI FigCraft comme unique surface.
 
 **Date :** 2026-12-04.

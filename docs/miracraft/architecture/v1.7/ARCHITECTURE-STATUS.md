@@ -1,16 +1,17 @@
 # MIRACraft — Statut de l'architecture technique v1.7
 
-**Date :** 3 décembre 2026  
-**Statut :** recommandations techniques Supabase-first ; moteurs créatifs et frameworks de rendu à prouver par POC.  
+**Date :** 3 décembre 2026 ; révision du 11 décembre 2026  
+**Statut :** stratégie active V1 = ADR-037 et ADR-038 (validation formelle du propriétaire en attente) ; recommandations Supabase-first ; moteurs FigCraft, PhotoCraft et VectorCraft historiques et hors chemin critique.  
 **Version de base documentaire :** v1.7.
 
 ## Décisions produit et plateforme retenues
 
 - Supabase pour Auth, PostgreSQL, RLS, Storage, Realtime, Edge Functions et Queues/pgmq, conformément à ADR-028.
 - Web en premier ; Capacitor ensuite uniquement pour iOS/Android ; Electron desktop plus tard (ADR-030).
-- Quatre studios prioritaires : Graphic, Brand, Animation, Product Design.
-- Brand réutilise le Graphic Engine pour dessin/rendu ; pas de renderer Brand séparé.
-- ~~`GraphicDocument` reste indépendant des bibliothèques~~ : remplacé par ADR-031 — le document de composition est le document natif FigCraft, rendu par son renderer CPU unique. Le modèle temps/rig Animation reste distinct.
+- Studios de la V1 : **Brand, Graphic et Product Design** ; Animation reste un studio futur, hors V1.
+- ADR-037 est la stratégie active de la V1 : agent-first, documents structurés, Graphic SVG et Product Design DOM ; FigCraft/WASM, PhotoCraft et VectorCraft sont hors chemin critique.
+- ADR-038 est la décision fonctionnelle du studio visuel unifié : Brand et Graphic partagent l'environnement de création et les composants d'édition, mais conservent des modèles métier et des documents distincts (`BrandSystemV1`, `GraphicDocumentV1`). Pas de renderer Brand séparé.
+- ~~`GraphicDocument` reste indépendant des bibliothèques~~ : le document de composition V1 est `GraphicDocumentV1` (SVG) ; FigCraft n'est plus le document natif cible, ADR-037 supersède ADR-031. Le modèle temps/rig Animation reste distinct.
 - Fond UI OLED `#000000`, couleurs de marque issues exclusivement du papillon ; boutons dark/light contextuels avec gradient conique du logo.
 
 ## Stack proposée — pas encore acceptée en bloc
@@ -21,9 +22,9 @@
 - Workers externes : libvips/Sharp, FFmpeg et calculs CPU/GPU lourds ; pas d'exécution média lourde dans Edge Functions.
 - SQL migrations + Supabase CLI : source de vérité du schéma ; `config.jsonc` pour les nouveaux projets CLI 3.4.0+, TOML existant pris en charge.
 - Workers conteneurisés externes pour libvips/Sharp, FFmpeg, rendu lourd et inférence CPU/GPU.
-- ~~CanvasKit/Skia, Paper.js, Fabric.js : rôles à comparer dans le POC Graphic~~ : sans objet pour Graphic depuis ADR-031 (renderer FigCraft). Paper.js/Fabric.js ne sont plus candidats.
+- Graphic V1 est un document SVG édité avec **Fabric.js en première intention**, ou SVG natif/SVG.js en repli ; CanvasKit et Paper.js ne sont plus candidats. Le renderer FigCraft est hors chemin critique.
 - PixiJS WebGL/WebGL2 : candidat preview Animation ; WebGPU n'est pas le prérequis production.
-- React Flow : graphes et user flows. Penpot : application complète à intégrer ou comparer avec un UI editor natif.
+- React Flow : graphes et user flows. Penpot : option future ; Product Design V1 est un éditeur DOM natif.
 
 ## Corrections factuelles intégrées en v1.7
 
@@ -34,9 +35,12 @@
 - ML Kit Subject Segmentation Android est Beta, unbundled et sans SLA ; pas de dépendance obligatoire multi-plateforme.
 - Sécurité Supabase renforcée : RLS + GRANT, pas `user_metadata` pour les droits, vues `security_invoker`, fonctions `SECURITY DEFINER` privées et signées avec tests, Storage upsert et cache des URLs signées.
 
-## Amendement du 2026-12-04 — ADR-031
+## Amendement historique du 2026-12-04 — ADR-031 (supersédé le 2026-12-11)
 
-ADR-031 remplace le principe « `GraphicDocument` natif MIRACraft + renderer interchangeable » pour la composition :
+> Cette section est conservée comme historique. ADR-037 supersède ADR-031 comme stratégie technique
+> active ; les preuves POC restent valables, sans engagement de réintégration.
+
+ADR-031 remplaçait le principe « `GraphicDocument` natif MIRACraft + renderer interchangeable » pour la composition :
 
 - le document de composition est le document natif **FigCraft** ; PhotoCraft fournit le raster, VectorCraft le vecteur ;
 - ADR-023 et ADR-029 sont remplacés pour Graphic ; le POC CanvasKit/Paper/Fabric n'est plus le chemin de sélection du renderer ;
@@ -48,19 +52,19 @@ Preuve disponible : POC headless FigCraft — `figcraft-engine` compile sans egu
 
 ## ADR à suivre
 
+- ADR-037 — architecture V1 agent-first : **active pour la V1**, validation formelle du propriétaire en attente.
+- ADR-038 — studio visuel unifié Graphic + Brand : **actif**, validation formelle en attente.
+- ADR-031 — FigCraft/PhotoCraft/VectorCraft : **supersédé** comme stratégie active ; historique et preuves POC conservés.
 - ADR-028 — Supabase : accepté dans son périmètre, POC obligatoire.
 - ADR-030 — ordre de plateformes : accepté.
 - ADR-019 — React/TypeScript/Vite : framework proposé, POC de la surface Web encore requis.
-- ADR-023/029 — remplacés pour Graphic par ADR-031 ; plus de POC comparatif de renderer.
-- ADR-032 — transport WASM FigCraft : proposé, à confirmer par G1.
-- ADR-033 — journal append-only et undo par moteur : proposé.
-- ADR-034 — assets adressés par contenu : accepté.
-- ADR-035 — cache d'aperçus : proposé.
-- ADR-036 — gel du prototype et import one-way : accepté.
-- ADR-024 — Brand réutilise Graphic : proposition à confirmer par POC vertical.
-- ADR-025 — Animation : PixiJS/FFmpeg et modèle natif à prouver.
-- ADR-026 — Penpot intégré contre UI native : ouvert.
-- ADR-027 — Model Gateway et runtime agent : proposé, coûts et garde-fous à prouver.
+- ADR-023/029 — remplacés pour Graphic par ADR-037 (Graphic SVG) ; historique conservé.
+- ADR-032/033/035/036 — options historiques ou futures, hors chemin critique depuis ADR-037.
+- ADR-034 — assets adressés par contenu : accepté et applicable à la V1.
+- ADR-024 — Brand réutilise Graphic : amendé par ADR-038 (environnement et composants partagés, modèles distincts).
+- ADR-025 — Animation : PixiJS/FFmpeg et modèle natif à prouver ; hors V1.
+- ADR-026 — Penpot intégré contre UI native : ouvert ; Product Design V1 est DOM natif.
+- ADR-027 — Model Gateway et runtime agent : proposé ; aucun fournisseur LLM imposé pour M0–M2, choix à M3.
 
 ## Règles Supabase à ne pas contourner
 
@@ -73,13 +77,12 @@ Preuve disponible : POC headless FigCraft — `figcraft-engine` compile sans egu
 
 ## Ordre de preuve
 
-1. POC-01 Supabase backend vertical slice et tests RLS/Storage/Queues.
-2. POC-02 (remplacé) — gateway FigCraft natif prouvé ; transport WASM et surface navigateur à prouver (G1).
-3. POC-03 photo pipeline avec détourage corrigible.
-4. POC-05 Brand sur Graphic.
-5. POC-04 Animation motion design.
-6. POC-06 Product Design brief→prototype et choix Penpot/native.
-7. POC-07 Capacitor mobile après maturité Web ; Electron plus tard.
+1. M0–M2 du plan V1 agent-first : schémas Brand/Graphic/Product, Operation Bus, agent simulé et déterministe, Brand System + Graphic, Product Design.
+2. POC-01 Supabase backend vertical slice et tests RLS/Storage/Queues.
+3. POC-02 (historique) — gateway FigCraft natif prouvé ; transport WASM hors chemin critique depuis ADR-037.
+4. POC-03 photo pipeline avec détourage corrigible (futur, hors V1).
+5. POC-04 Animation motion design (futur, hors V1).
+6. POC-07 Capacitor mobile après maturité Web ; Electron plus tard.
 
 ## Limites actuelles
 
@@ -90,37 +93,50 @@ Aucun dépôt applicatif MIRACraft, projet Supabase réel, configuration du plan
 
 - Supabase est le backend managé principal dans le périmètre ADR-028 ; le socle ne duplique pas Auth/CRUD/API/job queue avec NestJS, Drizzle, BullMQ ou Valkey par défaut.
 - Les nouvelles clés Supabase et Edge Function handlers suivent le modèle `@supabase/server`. `verify_jwt = false` seul n'est jamais considéré comme une protection.
-- Graphic compose sur le document natif FigCraft derrière le `MiraEngineGateway` ; MIRACraft ne désérialise jamais ce document. Le prototype `GraphicDocument` est gelé et destiné à un import one-way (ADR-036).
-- Le renderer Graphic est celui de FigCraft ; CanvasKit/Paper.js/Fabric.js ne sont plus candidats pour Graphic. PixiJS reste un candidat de preview pour Animation.
-- Brand délègue toute édition visuelle à Graphic ; Animation conserve modèle temporel/rig séparé qui référence les assets Graphic ; Product Design conserve `UIScreen` DOM/CSS distinct du canvas graphique.
+- Graphic V1 compose sur `GraphicDocumentV1` (SVG) ; le gateway FigCraft et son document natif sont historiques, hors chemin critique depuis ADR-037.
+- Graphic V1 est édité en SVG (Fabric.js en première intention, SVG natif/SVG.js en repli) ; le renderer FigCraft n'est plus le chemin critique. PixiJS reste un candidat de preview pour Animation.
+- Brand et Graphic partagent l'environnement et les composants d'édition, avec des modèles distincts (`BrandSystemV1`, `GraphicDocumentV1`) ; Animation conserve un modèle temporel/rig séparé qui référence les assets Graphic ; Product Design conserve `UIScreen` DOM/CSS distinct du canvas graphique.
 - Plateformes : Web d'abord ; Capacitor seulement pour iOS/Android ensuite ; Electron desktop après.
 
-## Amendement du 2026-12-10 — ADR-037 (proposé)
+## Amendement du 2026-12-10 — ADR-037 (actif le 2026-12-11)
 
-ADR-037 propose de suspendre l'intégration FigCraft/WASM pour la première version utile et de
-valider d'abord la boucle agentique sur deux documents structurés :
+ADR-037 définit la stratégie active de la première version utile : FigCraft/WASM, PhotoCraft et
+VectorCraft sont hors chemin critique, et la boucle agentique est validée sur deux documents
+structurés :
 
 - Graphic : `GraphicDocumentV1` rendu et édité en SVG (Fabric.js en première intention) ;
 - Product Design : `ProductDocumentV1` rendu et édité en HTML/CSS/React DOM.
 
 L'agent produit des opérations ciblées sur des objets à identifiants stables ; il ne réécrit pas
-le document et ne génère pas du HTML/SVG brut. FigCraft, PhotoCraft et VectorCraft restent des
-options futures ; les forks et preuves sont conservés.
+le document et ne génère pas du HTML/SVG brut. FigCraft, PhotoCraft et VectorCraft ne sont ni la
+cible long terme ni le chemin critique ; les forks et preuves sont conservés sans engagement de
+réintégration.
 
-Le statut est **Proposé** : aucune capacité V1 n'est déclarée livrée. Le plan d'exécution et les
-critères de preuve sont dans [le plan V1 agent-first](../../integration/v1-agent-first-plan.md).
-L'ADR est dans [ADR-037](adr/ADR-037.md).
+M0–M2 n'imposent **aucun fournisseur LLM** : l'agent est simulé et les opérations déterministes. Le
+fournisseur et la clé serveur sont choisis à M3.
 
-## Amendement du 2026-12-10 — ADR-038 (proposé)
+Le statut est **Actif pour la V1**, avec validation formelle du propriétaire en attente : aucune
+capacité V1 n'est déclarée livrée. Le plan d'exécution et les critères de preuve sont dans [le plan
+V1 agent-first](../../integration/v1-agent-first-plan.md). L'ADR est dans
+[ADR-037](adr/ADR-037.md).
+
+## Amendement du 2026-12-10 — ADR-038 (actif le 2026-12-11)
 
 Graphic et Brand ne sont pas deux studios indépendants : ils partagent un même environnement de
-création visuelle. Brand construit le Brand System ; Graphic produit des documents multipages et
-multiformats ; le Brand System est un service de ressources transversal (tokens, assets, composants,
-règles, releases) consommé par Graphic, Product Design et Animation.
+création visuelle et des composants d'édition, mais conservent des **modèles métier distincts**
+(`BrandSystemV1`, `GraphicDocumentV1`). Le Hub garde deux portes d'entrée, avec un mode actif
+visible et des workflows distincts. Brand construit le Brand System ; Graphic produit des documents
+multipages et multiformats ; le Brand System est un service de ressources transversal (tokens,
+assets, composants, règles, releases) consommé par Graphic, Product Design et Animation.
 
-Les documents référencent une release avec un mode `pinned`, `follow-latest` ou `selective` ;
-aucune mise à jour de marque n'est silencieuse. ADR-038 ne change pas le moteur : ADR-031 reste la
-cible long terme, ADR-037 la séquence V1. Détails : [ADR-038](adr/ADR-038.md) et
+Les releases Brand sont **immuables** : ressources versionnées ou figées par snapshot, manifeste
+canonique et empreintes. Les documents référencent une release avec un mode `pinned`,
+`follow-latest` ou `selective` ; aucune mise à jour de marque n'est silencieuse. La conception
+conserve les trois modes, mais l'implémentation initiale se limite à `pinned` et à l'application
+explicite d'une nouvelle release ; `follow-latest` et `selective` sont différés après la V1.
+
+ADR-038 est la décision fonctionnelle du studio visuel unifié ; ADR-037 reste la stratégie active
+de la V1 et ADR-031 est supersédé. Détails : [ADR-038](adr/ADR-038.md) et
 [plan V1](../../integration/v1-agent-first-plan.md).
 
 ## Amendement du 2026-12-05 — V0, ADR-032 à ADR-036

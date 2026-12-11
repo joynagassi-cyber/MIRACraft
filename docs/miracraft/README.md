@@ -9,17 +9,24 @@ La baseline documentaire principale du produit est [`architecture/v1.7/README.md
 - `architecture/v1.7/playbooks/` — procédures de travail ;
 - `architecture/v1.7/templates/` et `tools/` — modèles et vérificateurs documentaires.
 
-Les spécifications modulaires sont la source éditable. Le document consolidé est une sortie de lecture générée. Les propositions techniques restent des propositions tant que le statut de l’ADR correspondant ne les accepte pas.
+Les spécifications modulaires sont la source éditable. Le document consolidé est une sortie de lecture générée ; l’instantané versionné est antérieur au 2026-12-11 et porte un avertissement explicite, les sources modulaires faisant foi. Les propositions techniques restent des propositions tant que le statut de l’ADR correspondant ne les accepte pas.
 
-## Pivot V1 proposé — architecture agent-first
+## Stratégie V1 active — architecture agent-first
 
-[ADR-037](./architecture/v1.7/adr/ADR-037.md) propose une première version utile centrée sur la
-boucle « décrire → l’agent crée un document structuré → l’utilisateur ajuste ». [ADR-038](./architecture/v1.7/adr/ADR-038.md)
-précise que **Graphic et Brand partagent un même environnement de création visuelle** et que le
-**Brand System est une ressource transversale** consommée par Graphic et Product Design. Les
-documents V1 sont le Brand System, le document Graphic (SVG) et le document Product Design
-(HTML/CSS/React). FigCraft/WASM est suspendu pour cette première version, sans suppression des forks
-ni des preuves. Plan d’exécution :
+[ADR-037](./architecture/v1.7/adr/ADR-037.md) définit la **stratégie active de la V1**, centrée sur
+la boucle « décrire → l’agent crée un document structuré → l’utilisateur ajuste » (validation
+formelle du propriétaire en attente). [ADR-038](./architecture/v1.7/adr/ADR-038.md) est la
+**décision fonctionnelle du studio visuel unifié Graphic + Brand** : le Hub conserve deux portes
+d’entrée, qui ouvrent le même environnement de création avec un mode actif et des workflows
+distincts. Brand et Graphic partagent les composants d’édition mais conservent des modèles métier
+distincts (`BrandSystemV1`, `GraphicDocumentV1`).
+
+Les documents V1 sont le Brand System, le document Graphic (SVG) et le document Product Design
+(HTML/CSS/React). Les releases Brand sont **immuables** (snapshot et empreintes). M0–M2 utilisent
+un **agent simulé** et des opérations déterministes, sans fournisseur LLM imposé ; le choix du
+fournisseur intervient à M3. FigCraft/WASM, PhotoCraft et VectorCraft ne sont **ni la cible long
+terme ni le chemin critique** ; les forks et preuves POC sont conservés sans engagement de
+réintégration. ADR-031 est supersédé comme stratégie active. Plan d’exécution :
 [`integration/v1-agent-first-plan.md`](./integration/v1-agent-first-plan.md).
 
 ## UX en cours

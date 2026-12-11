@@ -127,12 +127,13 @@ Portée exacte du raster editing ; vector feature parity ; typographie avancée 
 
 ## Architecture technique complémentaire
 
-Voir `52-graphic-engine-technical-design.md` pour la proposition d'architecture, les bibliothèques candidates et les tests comparatifs Fabric.js / Paper.js / PixiJS. Voir ADR-023. Aucun renderer n'est encore accepté.
+Voir `52-graphic-engine-technical-design.md` pour la proposition d'architecture, les bibliothèques candidates et les tests comparatifs Fabric.js / Paper.js / PixiJS. Voir ADR-023. Aucun renderer n'était accepté dans la baseline ; ADR-037 retient Fabric.js en première intention, avec SVG natif/SVG.js en repli.
 
 
-## Amendement du 2026-12-05 — le document de composition est le document natif FigCraft
+## Amendement du 2026-12-05 — le document de composition est le document natif FigCraft (historique)
 
-ADR-031 remplace le modèle de composition décrit plus haut pour Graphic.
+ADR-031 remplaçait le modèle de composition décrit plus haut pour Graphic ; ADR-037 le supersède
+et retient un `GraphicDocumentV1` SVG.
 
 - **Source de vérité** : le document natif FigCraft, produit et validé par `figcraft-engine`. Le
   `GraphicDocument` décrit dans ce document devient le format du **prototype**, gelé et destiné à un
@@ -152,3 +153,10 @@ ADR-031 remplace le modèle de composition décrit plus haut pour Graphic.
 
 Non prouvé : l'édition dans le navigateur, la fidélité d'un import depuis le prototype, et les
 capacités raster/vecteur (PhotoCraft, VectorCraft).
+
+## Amendement du 2026-12-11 — ADR-037 : document Graphic V1
+
+ADR-037 supersède ADR-031 pour Graphic. Le document de composition V1 est `GraphicDocumentV1`
+(SVG), avec des objets à identifiants stables ; FigCraft n'est plus le document natif cible. Le
+prototype `GraphicDocument` reste gelé (ADR-036), mais l'import one-way vers FigCraft n'est plus
+engagé. Les capacités raster et vecteur restent hors V1.

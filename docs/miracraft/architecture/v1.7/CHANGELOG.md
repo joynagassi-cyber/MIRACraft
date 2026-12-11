@@ -1,5 +1,18 @@
 # Changelog — MIRACraft Architecture Foundation
 
+## Révision du 2026-12-11 — ADR-037/ADR-038 actifs, ADR-031 supersédé
+
+- ADR-037 devient la stratégie active de la V1 : agent-first, documents structurés, Graphic SVG et
+  Product Design DOM ; FigCraft/WASM, PhotoCraft et VectorCraft sont hors chemin critique.
+- ADR-038 devient la décision fonctionnelle du studio visuel unifié Graphic + Brand : deux portes
+  d'entrée dans le Hub, un environnement partagé, des modèles de document distincts
+  (`BrandSystemV1`, `GraphicDocumentV1`), un Brand System transversal et des releases immuables.
+- ADR-031 est supersédé comme stratégie technique active ; forks, documents historiques et preuves
+  POC sont conservés sans engagement de réintégration.
+- Périmètre V1 confirmé : Brand, Graphic et Product Design ; Animation reste un studio futur.
+- Alignement des registres, index, statuts, specs 02/06/12/30/52/53/57, HANDOFF et feuille de route.
+  Aucun code produit modifié.
+
 ## v1.5 — Supabase-first backend et architecture moteur
 
 - Supabase retenu dans le périmètre Auth, PostgreSQL/RLS, Storage, Realtime, Edge Functions et Queues/pgmq (ADR-028).
