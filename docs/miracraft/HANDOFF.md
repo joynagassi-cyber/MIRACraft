@@ -106,9 +106,10 @@ de craft-libs, sinon `craft-pdf` échoue.
   identique, seconde révision, CAS périmé refusé par la base (ligne inchangée), liste, suppression,
   RLS anonyme (lecture vide, écriture refusée). Base laissée vide : 0 ligne, 0 objet.
 - **Interface** : panneau d'ouverture vérifié au navigateur sur un conteneur réel de 10 916 octets.
-- **Total** : 112 tests TS (état au 2026-12-10 : 81 au moment de la vague V1, +2 manifeste de polices,
+- **Total** : 123 tests TS (état au 2026-12-10 : 81 au moment de la vague V1, +2 manifeste de polices,
   +5 import Graphic, +3 file d'annulation du worker, +4 conteneur importé, +3 registre d'import,
-  +6 service d'import UI, +6 assets adressés par contenu, +1 résolveur d'image, +1 service asset),
+  +6 service d'import UI, +6 assets adressés par contenu, +1 résolveur d'image, +1 service asset,
+  +11 journal de révisions et CAS),
   lint 0, build 0, vérificateur docs 0 erreur / 0 lien cassé.
 - **V0 (2026-12-05)** : CI versionnée (`.github/workflows/ci.yml` — jobs `web`, `render`, `rust`) ;
   `render.yaml` corrigé et rejoué (`npm ci --include=dev`, build, `/healthz` → 200) ; ADR-032 à 036
@@ -144,9 +145,16 @@ de craft-libs, sinon `craft-pdf` échoue.
   - Assets : `src/workspace/asset-store.ts` (SHA-256, provenance, déduplication, refcount, refus
     de publication sans licence, 6 tests). L'éditeur stocke les images par hash, résout les
     références au rendu et à l'import, et l'export JSON embarque les assets référencés.
+  - Autosave CAS + historique local : `src/workspace/revision-store.ts` (snapshots SHA-256
+    canoniques, journal append-only de snapshots, conflit explicite, vérification de chaîne,
+    rétention à 50 entrées, 11 tests). L'éditeur sérialise ses commits, hydrate l'historique
+    depuis ce journal local et propose « recharger » ou « enregistrer comme copie » en cas de
+    conflit. Ce n'est pas encore le journal de commandes ADR-033 dans le conteneur : l'undo/redo
+    par moteur via le gateway et les entrées `commandId` restent à faire.
   - CI : run [48604394015](https://github.com/joynagassi-cyber/MIRACraft/actions/runs/48604394015)
     vert (4/4 jobs, dont WASM et smokes navigateur) sur `308ffb3`.
-  - Reste : autosave CAS et conflit explicite, GC des assets non référencés, e2e Playwright.
+  - Reste : GC des assets non référencés, édition pilotée par le gateway, exports PNG/SVG/PDF
+    dans l'interface, e2e Playwright.
 
 ## 5. Ce qui n'est PAS prouvé
 

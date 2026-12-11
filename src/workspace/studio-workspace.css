@@ -62,6 +62,7 @@
 .mc-save-state i { width:7px; height:7px; border:1px solid currentColor; border-radius:50%; }
 .mc-save-state.is-saved i { background:var(--mc-text); }
 .mc-save-state.is-failed { color:var(--mc-error); }
+.mc-save-state.is-conflict { color:var(--mc-error); }
 .mc-presence { display:inline-flex; max-width:168px; min-height:34px; align-items:center; gap:6px; padding:0 8px 0 2px; border:1px solid var(--mc-line); border-radius:999px; background:var(--mc-s1); }
 .mc-presence>span { display:grid; width:28px; height:28px; place-items:center; border-radius:50%; background:var(--mc-s3); font-size:11px; font-weight:600; }
 .mc-presence small { overflow:hidden; color:var(--mc-text-3); font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
@@ -272,6 +273,10 @@
 .mc-export-report { display:grid; gap:4px; color:var(--mc-text-2); font-size:12px; line-height:18px; }
 .mc-export-report ul { margin:0; padding-left:18px; }
 .mc-save-retry { position:absolute; z-index:var(--mc-z-toast); top:60px; right:16px; padding:7px 12px; border:1px solid var(--mc-control); border-radius:8px; background:var(--mc-pop); color:var(--mc-error); }
+.mc-save-conflict { position:absolute; z-index:var(--mc-z-toast); top:60px; right:16px; display:grid; gap:6px; max-width:min(420px, calc(100vw - 32px)); padding:10px 12px; border:1px solid var(--mc-error); border-radius:10px; background:var(--mc-pop); color:var(--mc-text); box-shadow:var(--mc-shadow-pop); font-size:12.5px; }
+.mc-save-conflict p { margin:0; color:var(--mc-error); }
+.mc-save-conflict div { display:flex; gap:6px; flex-wrap:wrap; }
+.mc-save-conflict button { padding:5px 9px; border:1px solid var(--mc-control); border-radius:7px; background:var(--mc-s2); color:var(--mc-text); }
 .mc-toast { position:fixed; z-index:var(--mc-z-toast); bottom:calc(var(--nav-h) + 16px); left:50%; max-width:calc(100vw - 32px); padding:8px 14px; transform:translateX(-50%); border:1px solid var(--mc-pop-line); border-radius:9px; background:var(--mc-pop); color:var(--mc-text); box-shadow:var(--mc-shadow-pop); font-size:13px; text-align:center; }
 .mc-mobile-pages,.mc-mobile-toolbar { display:none; }
 

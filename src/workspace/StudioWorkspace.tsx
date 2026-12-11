@@ -9,12 +9,13 @@ import { FigcraftWasmClient, createFigcraftWorker } from '../engines/wasm/client
 import { ImportRegistry, localStorageStore } from '../engines/import/import-registry'
 import { runGraphicImport } from '../engines/import/import-service'
 import { AssetStore, localStorageAssetStorage, memoryAssetStorage } from './asset-store'
+import { RevisionStore } from './revision-store'
 import './studio-workspace.css'
 
 type Lang = 'fr' | 'en'
 type Position = 'left' | 'center' | 'right'
 type ThemeChoice = 'system' | 'light' | 'dark'
-type SaveState = 'saved' | 'saving' | 'failed'
+type SaveState = 'saved' | 'saving' | 'failed' | 'conflict'
 type ResizeEffect = 'scale' | 'crop' | 'variant'
 type WorkspaceProps = {
   studio: StudioMode
@@ -46,6 +47,8 @@ const STORAGE_POSITION = 'miracraft.workspace.agent-position.v1'
 const persistentAssetStorage = localStorageAssetStorage()
 const assetStore = new AssetStore(persistentAssetStorage ?? memoryAssetStorage())
 const canPersistAssets = persistentAssetStorage !== null
+const revisionStorage = localStorageAssetStorage('miracraft.revisions.v1.')
+const revisions = new RevisionStore(revisionStorage ?? memoryAssetStorage())
 const locale = messages as Record<Lang, Record<string, string>>
 const units: Unit[] = ['px', 'mm', 'cm', 'in', 'pt']
 const unitNames: Record<Lang, Record<Unit, string>> = {
@@ -214,6 +217,12 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const [showOriginal, setShowOriginal] = useState(false)
   const [lastSaveError, setLastSaveError] = useState('')
   const [assetUrls, setAssetUrls] = useState<Record<string, string>>({})
+  const [revisionReady, setRevisionReady] = useState(false)
+  const [conflictRevision, setConflictRevision] = useState<number | null>(null)
+  const expectedShaRef = useRef<string | null>(null)
+  const lastLabelRef = useRef('')
+  const commitQueueRef = useRef<Promise<void>>(Promise.resolve())
+  const sessionRef = useRef(0)
   const [currentProjectTitle, setCurrentProjectTitle] = useState(document.title)
   const svgRef = useRef<SVGSVGElement>(null)
   const canvasRef = useRef<HTMLDivElement>(null)
@@ -248,6 +257,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   }, [])
 
   const commitDocument = useCallback((nextValue: GraphicDocument, label: string) => {
+    lastLabelRef.current = label
     const before = clone(documentRef.current)
     const next = clone(nextValue)
     next.revision = before.revision + 1
@@ -261,7 +271,60 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     setRunState((state) => state === 'ready' ? state : 'idle')
   }, [])
 
+  const persistDocument = useCallback((target: GraphicDocument, label: string) => {
+    const session = sessionRef.current
+    try {
+      saveWorkspaceDocument(target)
+    } catch (error) {
+      setSaveState('failed')
+      setLastSaveError(error instanceof Error ? error.message : 'storage')
+      return Promise.resolve()
+    }
+    const run = commitQueueRef.current.then(async () => {
+      const result = await revisions.commit({
+        projectId,
+        document: target,
+        expectedSha256: expectedShaRef.current,
+        label,
+      })
+      if (sessionRef.current !== session) return
+      if (result.status === 'conflict') {
+        setSaveState('conflict')
+        setConflictRevision(result.currentRevision)
+        return
+      }
+      expectedShaRef.current = result.sha256
+      setConflictRevision(null)
+      setSaveState('saved')
+      setLastSaveError('')
+    }).catch((error) => {
+      if (sessionRef.current !== session) return
+      setSaveState('failed')
+      setLastSaveError(error instanceof Error ? error.message : 'storage')
+    })
+    commitQueueRef.current = run.then(() => undefined, () => undefined)
+    return run
+  }, [projectId])
+
+  const hydrateHistoryFromJournal = useCallback(async (targetProjectId: string, current: GraphicDocument) => {
+    const entries = await revisions.history(targetProjectId)
+    const pairs: HistoryEntry[] = []
+    for (const entry of entries.slice(-12)) {
+      if (!entry.previousSha256) continue
+      try {
+        const before = await revisions.restore(entry.previousSha256)
+        const after = await revisions.restore(entry.sha256)
+        if (before && after) pairs.push({ label: entry.label, before, after })
+      } catch {
+        // Une entrée de journal illisible ne doit pas empêcher d'ouvrir le projet.
+      }
+    }
+    if (documentRef.current.id === current.id && documentRef.current.revision === current.revision) setHistory(pairs)
+  }, [])
+
   useEffect(() => {
+    const session = sessionRef.current + 1
+    sessionRef.current = session
     const next = readDocument(projectId)
     documentRef.current = next
     setDocument(next)
@@ -271,7 +334,29 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     setHistory([])
     setRedoStack([])
     setProposal(null)
-  }, [projectId, studio])
+    setRevisionReady(false)
+    setConflictRevision(null)
+    lastLabelRef.current = ''
+    expectedShaRef.current = null
+    void revisions.ensure(projectId, next)
+      .then(async (seeded) => {
+        if (sessionRef.current !== session) return
+        expectedShaRef.current = seeded.matches ? seeded.sha256 : null
+        await hydrateHistoryFromJournal(projectId, next)
+        if (sessionRef.current !== session) return
+        if (!seeded.matches) {
+          setConflictRevision(seeded.revision)
+          setSaveState('conflict')
+        }
+        setRevisionReady(true)
+      })
+      .catch((error) => {
+        if (sessionRef.current !== session) return
+        setRevisionReady(true)
+        setSaveState('failed')
+        setLastSaveError(error instanceof Error ? error.message : String(error))
+      })
+  }, [projectId, studio, hydrateHistoryFromJournal])
 
   useEffect(() => {
     const updateWidth = () => setViewportWidth(window.innerWidth)
@@ -295,18 +380,13 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   }, [fitPageId, fitPageWidth, fitPageHeight, fitPageUnit, fitPageDpi])
 
   useEffect(() => {
-    let alive = true
+    if (!revisionReady) return
     setSaveState('saving')
     const timer = window.setTimeout(() => {
-      try {
-        saveWorkspaceDocument(document)
-        if (alive) { setSaveState('saved'); setLastSaveError('') }
-      } catch (error) {
-        if (alive) { setSaveState('failed'); setLastSaveError(error instanceof Error ? error.message : 'storage') }
-      }
+      void persistDocument(document, lastLabelRef.current || t('autosave'))
     }, 240)
-    return () => { alive = false; window.clearTimeout(timer) }
-  }, [document])
+    return () => window.clearTimeout(timer)
+  }, [document, revisionReady, persistDocument, t])
 
   useEffect(() => {
     window.document.documentElement.lang = lang
@@ -731,6 +811,48 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     editDocument((draft) => { draft.title = title }, t('rename'))
     setCurrentProjectTitle(title)
   }
+  async function retrySave() {
+    setSaveState('saving')
+    await persistDocument(documentRef.current, lastLabelRef.current || t('autosave'))
+  }
+
+  async function reloadDurable() {
+    const session = sessionRef.current
+    try {
+      await commitQueueRef.current
+      if (sessionRef.current !== session) return
+      const durable = await revisions.load(projectId)
+      if (sessionRef.current !== session) return
+      if (!durable) { setSaveState('failed'); return }
+      const currentSha = await revisions.currentSha(projectId)
+      if (sessionRef.current !== session) return
+      expectedShaRef.current = currentSha
+      documentRef.current = durable
+      setDocument(durable)
+      setCurrentProjectTitle(durable.title)
+      setActivePageId(durable.pages.find((page) => page.id === activePageId)?.id ?? durable.pages[0]?.id ?? '')
+      setSelectedObjectId(undefined)
+      setRedoStack([])
+      await hydrateHistoryFromJournal(projectId, durable)
+      if (sessionRef.current !== session) return
+      saveWorkspaceDocument(durable)
+      setConflictRevision(null)
+      setSaveState('saved')
+      setLastSaveError('')
+      notify(t('saveConflictReloaded'))
+    } catch (error) {
+      if (sessionRef.current !== session) return
+      setSaveState('failed')
+      setLastSaveError(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  function forkOnConflict() {
+    const fork = duplicateWorkspaceDocument(documentRef.current)
+    notify(t('saveConflictForked'))
+    window.location.hash = `#/studio/${studio}?project=${encodeURIComponent(fork.id)}`
+  }
+
   async function exportDocument() {
     const assets: Record<string, string> = {}
     for (const page of documentRef.current.pages) {
@@ -815,7 +937,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const displayHeight = activePage ? Math.max(1, displayDimensionInPx(activePage.height, activePage.unit, displayDpi)) : 1350
   const artboardStyle = { width: `${Math.max(140, Math.round(displayWidth * zoom / 100))}px`, height: `${Math.max(140, Math.round(displayHeight * zoom / 100))}px` } as CSSProperties
   const pageToDelete = document.pages.find((page) => page.id === deletePageId)
-  const statusText = saveState === 'saving' ? t('saving') : saveState === 'failed' ? t('saveFailed') : t('saved')
+  const statusText = saveState === 'saving' ? t('saving') : saveState === 'failed' ? t('saveFailed') : saveState === 'conflict' ? t('saveConflictStatus') : t('saved')
   const pageName = activePage?.name ?? t('pageName')
   const agentPositionNames: Position[] = ['left', 'center', 'right']
   const selectedDimension = activePage ? t('formatDimensions', { width: activePage.width, height: activePage.height, unit: activePage.unit }) : ''
@@ -993,8 +1115,15 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
         </div>
         <div className="mc-dialog-actions"><button type="button" className="mc-button mc-button--secondary" onClick={() => setExportOpen(false)}>{t('close')}</button></div>
       </section></div>}
-      {saveState === 'failed' && <button type="button" className="mc-save-retry" onClick={() => { setSaveState('saving'); try { saveWorkspaceDocument(documentRef.current); setSaveState('saved'); setLastSaveError('') } catch { setSaveState('failed') } }}>{t('saveRetryAction')}</button>}
-      {lastSaveError && <span className="mc-sr-only" role="alert">{lastSaveError}</span>}
+      {saveState === 'failed' && <button type="button" className="mc-save-retry" onClick={() => { void retrySave() }}>{t('saveRetryAction')}</button>}
+      {saveState === 'conflict' && <div className="mc-save-conflict" role="alert">
+        <p>{conflictRevision !== null ? t('saveConflict', { revision: conflictRevision }) : (lastSaveError || t('saveConflictStatus'))}</p>
+        <div>
+          <button type="button" onClick={() => { void reloadDurable() }}>{t('saveConflictReload')}</button>
+          <button type="button" onClick={forkOnConflict}>{t('saveConflictFork')}</button>
+        </div>
+      </div>}
+      {lastSaveError && saveState !== 'conflict' && <span className="mc-sr-only" role="alert">{lastSaveError}</span>}
       {toast && <div className="mc-toast" role="status" aria-live="polite">{toast}</div>}
       <div className={`mc-mobile-pages${mobilePagesOpen ? ' is-open' : ''}`} aria-label={t('pages')}>
         {document.pages.map((page, index) => <button type="button" key={page.id} aria-current={page.id === activePageId ? 'page' : undefined} onClick={() => { setActivePageId(page.id); setSelectedObjectId(undefined) }}><PageThumbnail page={page} selected={page.id === activePageId} /><span>{index + 1}</span></button>)}<button type="button" className="mc-mobile-add" aria-label={t('addPage')} onClick={() => addPage()}><Icon name="plus" /></button>
