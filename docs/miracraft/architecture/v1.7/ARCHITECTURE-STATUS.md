@@ -111,6 +111,18 @@ Le statut est **Proposé** : aucune capacité V1 n'est déclarée livrée. Le pl
 critères de preuve sont dans [le plan V1 agent-first](../../integration/v1-agent-first-plan.md).
 L'ADR est dans [ADR-037](adr/ADR-037.md).
 
+## Amendement du 2026-12-10 — ADR-038 (proposé)
+
+Graphic et Brand ne sont pas deux studios indépendants : ils partagent un même environnement de
+création visuelle. Brand construit le Brand System ; Graphic produit des documents multipages et
+multiformats ; le Brand System est un service de ressources transversal (tokens, assets, composants,
+règles, releases) consommé par Graphic, Product Design et Animation.
+
+Les documents référencent une release avec un mode `pinned`, `follow-latest` ou `selective` ;
+aucune mise à jour de marque n'est silencieuse. ADR-038 ne change pas le moteur : ADR-031 reste la
+cible long terme, ADR-037 la séquence V1. Détails : [ADR-038](adr/ADR-038.md) et
+[plan V1](../../integration/v1-agent-first-plan.md).
+
 ## Amendement du 2026-12-05 — V0, ADR-032 à ADR-036
 
 - CI GitHub Actions versionnée (`.github/workflows/ci.yml`) : TS (install, tests, lint, build,

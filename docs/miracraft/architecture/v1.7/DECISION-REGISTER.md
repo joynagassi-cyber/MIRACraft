@@ -124,3 +124,13 @@ l'import one-way lui-même reste à écrire.
   refuser, puis surface de travail du studio.
 - Le plan d'exécution est dans
   [`v1-agent-first-plan.md`](../../integration/v1-agent-first-plan.md).
+
+## Révision v1.7 — ADR-038 : studio visuel unifié et Brand System transversal (2026-12-10)
+
+| ADR | Sujet | Statut | Décision |
+|---|---|---|---|
+| ADR-038 | Studio visuel unifié Graphic + Brand et Brand System transversal | Proposé | Graphic et Brand partagent un même environnement de création visuelle. Brand construit le Brand System ; Graphic produit des documents multipages/multiformats. Le Brand System est un service de ressources transversal (tokens, assets, composants, règles, releases) consommé par Graphic, Product Design et Animation. Les documents référencent une release avec un mode `pinned` / `follow-latest` / `selective` ; aucune mise à jour silencieuse. |
+
+- ADR-038 ne change pas le moteur : ADR-031 reste la cible long terme, ADR-037 la séquence V1.
+- Le modèle à quatre niveaux est : Brand, Brand System, Creative Project, Creative Document.
+- Le plan V1 est aligné : Brand System v1 → document Graphic → écran Product Design.

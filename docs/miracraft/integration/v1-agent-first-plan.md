@@ -7,14 +7,15 @@
 
 ## 1. Objectif
 
-Prouver la boucle centrale de MIRACraft sur deux natures de document :
+Prouver la boucle centrale de MIRACraft sur un environnement visuel unifié et un document Product
+Design :
 
-> décrire → l'agent crée un document structuré → l'utilisateur ajuste → l'agent reprend sans
-> détruire les ajustements → sauvegarder, rouvrir, exporter.
+> décrire → l'agent crée un Brand System et/ou un document structuré → l'utilisateur ajuste →
+> l'agent reprend sans détruire les ajustements → sauvegarder, rouvrir, exporter.
 
-La V1 ne cherche pas la parité avec Figma, Photoshop ou Illustrator. Elle cherche à valider que
-l'agent peut accomplir un travail professionnel et que l'utilisateur peut reprendre la main sur le
-résultat.
+La V1 valide aussi que le **Brand System est une ressource transversale** consommée par Graphic et
+Product Design, avec des mises à jour contrôlées. Elle ne cherche pas la parité avec Figma,
+Photoshop ou Illustrator.
 
 ## 2. Les trois couches
 
@@ -27,16 +28,22 @@ AGENT ORCHESTRATOR
   comprendre · planifier · choisir les capacités · proposer · exécuter après accord · vérifier
         │  opérations typées sur des objets identifiés
         ▼
-DOCUMENT STRUCTURÉ
-  GraphicDocumentV1 (SVG)          ProductDocumentV1 (HTML/CSS/React)
-        │                                   │
-        ▼                                   ▼
-  éditeur SVG + export PNG/PDF       éditeur DOM + aperçu + export HTML/PNG/PDF
+DOCUMENTS STRUCTURÉS
+  BrandSystemV1 (ressource transversale : tokens, assets, règles, releases)
+        │
+        ├───────────────────────────┐
+        ▼                           ▼
+  GraphicDocumentV1            ProductDocumentV1
+  (SVG, brandRef)              (HTML/CSS/React, brandRef)
+        │                           │
+        ▼                           ▼
+  éditeur SVG + export PNG/PDF  éditeur DOM + aperçu + export HTML/PNG/PDF
 ```
 
 Règle fondatrice : **l'agent ne produit pas du HTML ou du SVG brut**. Il produit des opérations
 sur un document dont les objets ont des identifiants stables. Le HTML/SVG/DOM est une
-représentation ; le document MIRACraft est la source de vérité.
+représentation ; le document MIRACraft est la source de vérité. Le Brand System est une source
+unique : les documents le référencent, ils ne le dupliquent pas.
 
 ## 3. Architecture commune
 
@@ -46,11 +53,105 @@ représentation ; le document MIRACraft est la source de vérité.
 | Agent Orchestrator | un seul orchestrateur, outils typés, sortie structurée validée, contexte du document |
 | Operation Bus | proposition, validation, accord, application, historique, undo |
 | Document Store | JSON versionné, identifiants stables, assets content-addressed, sauvegarde locale |
-| Renderer/Editor | Graphic : SVG ; Product Design : DOM React |
+| Brand System | service transversal : tokens, assets, composants, règles, releases |
+| Renderer/Editor | Graphic + Brand : SVG ; Product Design : DOM React |
 | Export | PNG/PDF pour Graphic ; HTML/PNG/PDF pour Product Design, avec rapport de pertes |
 
-Le shell et l'Operation Bus sont communs. Les documents, les schémas et les surfaces d'édition sont
-propres à chaque studio.
+Le shell, l'Operation Bus et le Brand System sont communs. L'environnement visuel (Brand + Graphic)
+partage le même éditeur ; Product Design conserve sa surface DOM.
+
+## 3 bis. Modèle à quatre niveaux et Brand System transversal
+
+Graphic et Brand ne sont pas deux studios indépendants. Ils partagent le même environnement de
+création visuelle ; la distinction est portée par les documents, les workflows et les ressources.
+
+| Niveau | Rôle | Exemple |
+|---|---|---|
+| **Brand** | Entreprise ou organisation | Acme |
+| **Brand System** | Identité structurée et versionnée | Acme v1.0 : wordmark, tokens, typographie, règles |
+| **Creative Project** | Projet de création multi-documents | Campagne de lancement |
+| **Creative Document** | Support natif éditable | Affiche A3, post 1080 × 1350, flyer A5 |
+
+### 3 bis.1 Schéma Brand System V1
+
+```ts
+type BrandSystemV1 = {
+  schema: 'miracraft.brand/1';
+  id: string;
+  name: string;
+  revision: number;
+  currentReleaseId: string;
+  releases: BrandRelease[];
+  tokens: BrandToken[];
+  assets: BrandAsset[];
+  components: BrandComponent[];
+  rules: BrandRule[];
+  guidelines: GuidelineSection[];
+};
+
+type BrandRelease = {
+  id: string;
+  version: string;          // semver
+  createdAt: string;
+  immutable: true;
+  tokenIds: string[];
+  assetIds: string[];
+  componentIds: string[];
+  ruleIds: string[];
+};
+
+type BrandToken = {
+  id: string;
+  name: string;             // "color.primary", "font.display"
+  type: 'color' | 'typography' | 'spacing' | 'radius' | 'border' | 'effect';
+  value: string | number;
+  role?: string;            // "fond", "texte", "accent"
+  description?: string;
+};
+
+type BrandAsset = {
+  id: string;
+  type: 'logo' | 'wordmark' | 'icon' | 'image';
+  sha256: string;
+  variants?: string[];
+  license?: string;
+};
+
+type BrandComponent = {
+  id: string;
+  name: string;
+  variants: string[];
+  rules?: string[];
+};
+
+type BrandRule = {
+  id: string;
+  scope: 'color' | 'typography' | 'logo' | 'layout' | 'usage';
+  statement: string;
+  severity: 'info' | 'warning' | 'error';
+};
+
+type BrandRef = {
+  brandSystemId: string;
+  brandReleaseId: string;
+  mode: 'pinned' | 'follow-latest' | 'selective';
+};
+```
+
+Les tokens ne suffisent pas : les assets, composants et règles font partie du Brand System. La V1
+se limite volontairement à un Brand System, une release, 6–8 tokens, un wordmark et 1–2 règles.
+
+### 3 bis.2 Consommation et versionnement
+
+- Chaque `GraphicDocumentV1` et `ProductDocumentV1` porte un `brandRef`.
+- Le rendu résout les tokens et assets depuis la release référencée.
+- `pinned` : le document reste sur la release choisie.
+- `follow-latest` : le document suit la dernière release, mais l'application est proposée avec un
+  diff ; jamais silencieuse.
+- `selective` : l'utilisateur choisit les tokens/assets à mettre à jour.
+- Aucune duplication implicite : les documents référencent, ils ne copient pas.
+- Product Design convertit les tokens en variables CSS ; Graphic les applique aux objets.
+
 
 ## 4. Document Graphic V1
 
@@ -66,6 +167,7 @@ type GraphicDocumentV1 = {
   pages: GraphicPage[];
   assets: AssetRef[];
   fonts: FontRef[];
+  brandRef: BrandRef;
   metadata: { author?: string; locale: 'fr' | 'en'; };
 };
 
@@ -118,6 +220,9 @@ type GraphicStyle = {
 - Une modification d'agent ne remplace que les propriétés ciblées. Les autres objets et les
   ajustements manuels restent intacts.
 - Les assets sont adressés par contenu (SHA-256) ; le document ne duplique pas les octets.
+- Les couleurs, typographies et espacements référencent les tokens du Brand System ; une valeur
+  littérale reste possible mais est signalée.
+- Le document conserve `brandRef` avec la release utilisée et le mode de liaison.
 - Les polices sont déclarées avec licence et source ; une police absente produit un avertissement,
   pas une substitution silencieuse.
 - Les dimensions physiques, les fonds perdus et le DPI sont portés par la page, pas par le rendu.
@@ -145,6 +250,7 @@ type ProductDocumentV1 = {
   revision: number;
   updatedAt: string;
   tokens: DesignToken[];
+  brandRef: BrandRef;
   screens: ProductScreen[];
   links: PrototypeLink[];
   metadata: { locale: 'fr' | 'en'; };
@@ -181,7 +287,9 @@ type PrototypeLink = {
 - Le document est un arbre d'écrans et de composants, pas du HTML arbitraire.
 - Le rendu React est généré depuis l'arbre ; l'utilisateur sélectionne un nœud et modifie ses
   propriétés.
-- Les tokens (couleurs, typographies, espacements) sont partagés entre écrans.
+- Les tokens (couleurs, typographies, espacements) sont partagés entre écrans et référencent le
+  Brand System ; ils sont convertis en variables CSS au rendu.
+- Le document conserve `brandRef` avec la release utilisée et le mode de liaison.
 - Les liens de prototype sont des données, pas des handlers codés en dur.
 - L'export HTML est une projection du document, pas la source.
 
@@ -208,6 +316,12 @@ type Operation = {
     | 'object.update'
     | 'object.move'
     | 'object.delete'
+    | 'brand.create'
+    | 'brand.token.update'
+    | 'brand.asset.add'
+    | 'brand.rule.add'
+    | 'brand.release.publish'
+    | 'brand.update.apply'
     | 'screen.add'
     | 'node.add'
     | 'node.update'
@@ -259,9 +373,11 @@ L'agent dispose d'un petit nombre d'outils, pas d'un accès libre au document :
 
 - `get_document_summary` ;
 - `get_selection` ;
-- `create_graphic_document` / `create_product_document` ;
+- `create_brand_system` / `update_brand_token` / `add_brand_asset` / `publish_brand_release` ;
+- `create_graphic_document` / `create_product_document` (avec `brandRef`) ;
 - `add_object` / `update_object` / `move_object` / `delete_object` ;
 - `add_screen` / `update_node` / `add_link` ;
+- `apply_brand_update` ;
 - `export_document`.
 
 Chaque outil a un schéma d'entrée/sortie et une précondition de révision.
@@ -273,6 +389,7 @@ Le contexte envoyé au modèle est compact :
 - résumé du document (pages, objets, noms, types, positions) ;
 - sélection courante ;
 - dernière intention ;
+- Brand System et release référencés, avec les tokens disponibles ;
 - contraintes de style et de format ;
 - capacités disponibles.
 
@@ -302,16 +419,40 @@ Pas de pixels, pas de fichiers binaires, pas de secrets.
 
 ## 9. Tranches verticales
 
-### 9.1 Graphic — affiche 3:4
+### 9.1 Brand System — Acme v1.0
 
-**Intention de test :** « Une affiche pour une soirée de louange, titre “Nuit de louange”, ambiance
-sombre et chaleureuse, avec une image de concert. »
+**Intention de test :** « Crée l'identité d'Acme, un café de quartier : chaleureux, artisanal,
+accessible. »
+
+**Ce que l'agent crée :**
+
+- un Brand System avec wordmark, palette et tokens (`color.primary`, `color.background`,
+  `color.text`, `color.accent`), typographie, 1–2 règles et une release `v1.0` ;
+- un asset wordmark avec provenance/licence.
+
+**Ce que l'utilisateur fait :**
+
+- change une couleur, une police ou une règle ;
+- publie une release `v1.1` ;
+- vérifie que les documents liés ne changent pas silencieusement.
+
+**Preuves :**
+
+- tokens et assets ont des `id` stables ;
+- une release est immuable ;
+- un document Graphic peut référencer explicitement `v1.0` ou `v1.1`.
+
+### 9.2 Graphic — affiche 3:4 consommant le Brand System
+
+**Intention de test :** « Une affiche pour la soirée de lancement d'Acme, titre “Nuit de louange”,
+ambiance sombre et chaleureuse, avec une image de concert, en utilisant l'identité Acme. »
 
 **Ce que l'agent crée :**
 
 - une page 1080 × 1440 px (ou 3:4) ;
 - un fond, un titre, un sous-titre, deux formes, une image ;
-- une palette cohérente.
+- des couleurs et typographies issues des tokens du Brand System ;
+- un `brandRef` vers la release Acme `v1.0`.
 
 **Ce que l'utilisateur fait :**
 
@@ -322,19 +463,23 @@ sombre et chaleureuse, avec une image de concert. »
 **Preuves :**
 
 - le titre est modifié par `id`, les autres objets restent identiques ;
-- sauvegarde, fermeture, réouverture : structure et propriétés conservées ;
+- sauvegarde, fermeture, réouverture : structure, propriétés et `brandRef` conservés ;
+- modification d'un token dans le Brand System : le document ne change pas silencieusement ;
+  l'utilisateur choisit suivre, figer ou appliquer sélectivement ;
 - export PNG et PDF ;
 - undo/redo.
 
-### 9.2 Product Design — application mobile 3 écrans
+### 9.3 Product Design — application mobile 3 écrans consommant les mêmes tokens
 
-**Intention de test :** « Une application mobile pour un café : accueil, menu, panier. »
+**Intention de test :** « Une application mobile pour Acme : accueil, menu, panier, avec l'identité
+Acme. »
 
 **Ce que l'agent crée :**
 
 - trois écrans avec en-tête, liste d'items, bouton ;
-- des tokens de couleur et de typographie ;
-- des liens de prototype Accueil → Menu → Panier.
+- des tokens de couleur et de typographie issus du Brand System, convertis en variables CSS ;
+- des liens de prototype Accueil → Menu → Panier ;
+- un `brandRef` vers la même release Acme.
 
 **Ce que l'utilisateur fait :**
 
@@ -345,6 +490,8 @@ sombre et chaleureuse, avec une image de concert. »
 **Preuves :**
 
 - le nœud est modifié par `id`, les autres écrans restent identiques ;
+- les tokens de marque sont consommés sans duplication ;
+- modification d'un token : mise à jour proposée, jamais silencieuse ;
 - aperçu interactif des liens ;
 - sauvegarde/réouverture ;
 - export HTML et PNG/PDF ;
@@ -354,25 +501,28 @@ sombre et chaleureuse, avec une image de concert. »
 
 | Jalon | Durée | Résultat |
 |---|---|---|
-| M0 — socle | 2 jours | schémas Graphic/Product, Operation Bus, agent mocké, shell branché |
-| M1 — Graphic | 5 jours | tranche Graphic de bout en bout, tests Playwright, export PNG/PDF |
-| M2 — Product Design | 5 jours | tranche Product de bout en bout, aperçu, export HTML/PNG |
+| M0 — socle | 2 jours | schémas Brand/Graphic/Product, Operation Bus, agent mocké, shell branché |
+| M1 — Brand System + Graphic | 6 jours | Brand System v1, affiche qui le consomme, propagation contrôlée, tests Playwright, export PNG/PDF |
+| M2 — Product Design | 4 jours | écrans qui consomment les mêmes tokens, aperçu, export HTML/PNG |
 | M3 — preuve | 3 jours | agent réel, tests utilisateurs courts, corrections, démo déployée |
 
-**Cible :** une démo verticale en 1 semaine sur un studio, une version utilisable des deux boucles
-en 2–3 semaines, si le fournisseur LLM et la clé sont disponibles.
+**Cible :** une démo verticale Brand System + Graphic en 1 semaine, une version utilisable des
+trois boucles en 2–3 semaines, si le fournisseur LLM et la clé sont disponibles.
 
 ## 11. Critères de succès
 
 1. L'utilisateur décrit une intention en langage naturel.
-2. L'agent produit un document structuré visible.
+2. L'agent produit un Brand System et/ou un document structuré visible.
 3. L'utilisateur modifie visuellement un élément.
 4. L'agent modifie le même élément par son identifiant sans détruire les autres modifications.
 5. Le document est sauvegardé, rouvert et reste éditable.
 6. Le résultat est exporté avec un rapport de pertes explicite.
+7. Un token du Brand System est modifié : le document ne change pas silencieusement ; l'utilisateur
+   choisit de suivre, de rester figé ou d'appliquer sélectivement.
 
 Mesures à consigner : temps jusqu'au premier résultat, nombre d'opérations agent, taux
-d'acceptation des propositions, taux de modifications manuelles après création, échecs d'export.
+d'acceptation des propositions, taux de modifications manuelles après création, échecs d'export,
+nombre de documents liés à une release de marque.
 
 ## 12. Non-objectifs
 
@@ -381,7 +531,9 @@ d'acceptation des propositions, taux de modifications manuelles après création
 - collaboration, cloud, auth, publication, facturation ;
 - multi-agent autonome ;
 - édition vectorielle avancée, retouche photo, animation ;
-- génération de code de production.
+- génération de code de production ;
+- Design System Manager complet, bibliothèque de composants, gestion multi-marques et
+  synchronisation temps réel des releases.
 
 ## 13. Risques
 
@@ -392,6 +544,9 @@ d'acceptation des propositions, taux de modifications manuelles après création
 | Le texte SVG et les polices sont fragiles | polices embarquées/licenciées, tests de rendu, export Chromium |
 | Le PDF n'est pas fidèle | déclarer les limites, mesurer, ne pas promettre une chaîne d'impression complète |
 | Le DOM Product Design devient un éditeur complet | écrans statiques + liens simples, pas de code de production |
+| Le Brand System devient un design system complet | un seul Brand System, 6–8 tokens, un wordmark, 1–2 règles |
+| La propagation de marque casse des documents | commencer par `pinned` + mise à jour manuelle ; diff et accord explicite |
+| Confusion entre les modes Brand et Graphic | mode actif visible, documents typés, mêmes conventions |
 | Coût/latence du LLM | contexte compact, budgets, cache, mode déterministe pour les cas simples |
 | Sécurité | agent serveur, clé serveur, auth/quotas avant public, données fictives en démo |
 
@@ -410,10 +565,13 @@ séquencement, pas un abandon.
 ## 15. Décisions ouvertes
 
 1. Fournisseur LLM et clé serveur du prototype.
-2. Premier studio à livrer : Graphic (recommandé pour l'export SVG/PDF) ou Product Design.
-3. Fabric.js ou SVG natif/SVG.js comme première couche d'édition Graphic.
+2. Première tranche : Brand System + Graphic (recommandé) ou Product Design d'abord.
+3. Fabric.js ou SVG natif/SVG.js comme première couche d'édition visuelle.
 4. Niveau de fidélité PDF attendu pour la V1.
 5. Politique de polices : quelles familles embarquées et sous quelles licences.
 6. Périmètre exact des composants Product Design (liste, bouton, champ, image, navigation).
 7. Conditions d'accès à l'agent : prototype local, démo privée, ou auth/quotas dès la première
    mise en ligne.
+8. Périmètre du Brand System v1 : quels tokens, assets et règles exactement.
+9. Mode de liaison par défaut des documents : `pinned` ou `follow-latest`.
+10. Un Brand System par projet ou un Brand System partagé entre plusieurs projets.

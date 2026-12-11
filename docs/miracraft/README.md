@@ -14,9 +14,12 @@ Les spécifications modulaires sont la source éditable. Le document consolidé 
 ## Pivot V1 proposé — architecture agent-first
 
 [ADR-037](./architecture/v1.7/adr/ADR-037.md) propose une première version utile centrée sur la
-boucle « décrire → l’agent crée un document structuré → l’utilisateur ajuste », avec deux documents
-natifs : **Graphic (SVG)** et **Product Design (HTML/CSS/React)**. FigCraft/WASM est suspendu pour
-cette première version, sans suppression des forks ni des preuves. Plan d’exécution :
+boucle « décrire → l’agent crée un document structuré → l’utilisateur ajuste ». [ADR-038](./architecture/v1.7/adr/ADR-038.md)
+précise que **Graphic et Brand partagent un même environnement de création visuelle** et que le
+**Brand System est une ressource transversale** consommée par Graphic et Product Design. Les
+documents V1 sont le Brand System, le document Graphic (SVG) et le document Product Design
+(HTML/CSS/React). FigCraft/WASM est suspendu pour cette première version, sans suppression des forks
+ni des preuves. Plan d’exécution :
 [`integration/v1-agent-first-plan.md`](./integration/v1-agent-first-plan.md).
 
 ## UX en cours

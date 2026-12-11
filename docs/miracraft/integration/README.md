@@ -20,6 +20,7 @@ Ce dossier contient les contrats et plans qui appliquent la décision : FigCraft
 | [supabase-projects.md](supabase-projects.md) | Schéma Supabase des projets, RLS, rejeu des 18 contrôles |
 | [v1-wasm-plan.md](v1-wasm-plan.md) | Plan d'exécution V1 : transport WASM, worker, polices, budgets G1 |
 | [v1-agent-first-plan.md](v1-agent-first-plan.md) | **Plan V1 proposé (ADR-037)** : boucle agentique, documents Graphic SVG et Product Design DOM, opérations ciblées, FigCraft suspendu pour la première version |
+| [ADR-038](../architecture/v1.7/adr/ADR-038.md) | **Studio visuel unifié Graphic + Brand** et **Brand System transversal** : modèle à quatre niveaux, releases, consommation contrôlée |
 
 ## Amendement 2026-12-10 — ADR-037 (proposé)
 
@@ -33,6 +34,11 @@ reprend sans écraser` sur deux documents natifs :
 Les documents restent la source de vérité ; l'agent produit des opérations ciblées sur des objets à
 identifiants stables. Les étapes FigCraft ci-dessous restent l'option moteur long terme, pas le
 chemin critique de la V1.
+
+ADR-038 précise l'organisation fonctionnelle : Graphic et Brand partagent le même environnement de
+création visuelle ; le Brand System est un service de ressources transversal consommé par Graphic et
+Product Design, avec des releases et des modes de liaison `pinned` / `follow-latest` / `selective`.
+Aucune mise à jour de marque n'est silencieuse.
 
 ## Frontière
 

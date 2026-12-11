@@ -5,11 +5,13 @@
 ```text
 Tu reprends MIRACraft (https://github.com/joynagassi-cyber/MIRACraft), suite créative web
 React/TypeScript. La cible long terme est FigCraft (Rust) ; la première version utile suit
-ADR-037 (proposé) : agent-first, documents structurés, FigCraft suspendu. Réponds en français.
+ADR-037 et ADR-038 (proposés) : agent-first, documents structurés, studio visuel unifié,
+FigCraft suspendu. Réponds en français.
 
 1. Clone le dépôt et lis docs/miracraft/HANDOFF.md en entier : c'est le briefing de passation.
-   Lis aussi ADR-037 (proposé) et le plan V1 agent-first : la première version utile suspend
-   FigCraft/WASM et valide la boucle agentique sur Graphic SVG + Product Design DOM.
+   Lis aussi ADR-037 et ADR-038 (proposés) et le plan V1 agent-first : la première version utile
+   suspend FigCraft/WASM, unifie Graphic + Brand et valide la boucle agentique avec un Brand System
+   transversal, un document Graphic SVG et un document Product Design DOM.
 2. Installe et vérifie AVANT de coder : npm ci, puis npm test (123 tests),
    npm run lint, npm run build, npm run check:registry, et
    python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py.
@@ -37,23 +39,28 @@ ce que HANDOFF.md §5 liste comme non prouvé.
 Document de passation. Il décrit l'état **réel** du dépôt au 2026-12-05, ce qui est prouvé,
 ce qui ne l'est pas, et les pièges qui coûtent du temps quand on les découvre en route.
 
-## 0 bis. Pivot proposé au 2026-12-10 — architecture V1 agent-first (ADR-037)
+## 0 bis. Pivot proposé au 2026-12-10 — architecture V1 agent-first (ADR-037/ADR-038)
 
 Le propriétaire du produit a engagé une révision des priorités : la première version utile doit
 valider la boucle **« décrire → l'agent crée un document structuré → l'utilisateur ajuste »** avant
 d'investir dans FigCraft/WASM.
 
-- Décision proposée : [ADR-037](architecture/v1.7/adr/ADR-037.md) — statut **Proposé**, pas encore
-  accepté.
+- Décisions proposées : [ADR-037](architecture/v1.7/adr/ADR-037.md) (agent-first, documents
+  structurés, FigCraft suspendu) et [ADR-038](architecture/v1.7/adr/ADR-038.md) (studio visuel
+  unifié Graphic + Brand, Brand System transversal) — statut **Proposé**, pas encore accepté.
 - Plan d'exécution : [integration/v1-agent-first-plan.md](integration/v1-agent-first-plan.md).
 - Maquette de référence : [miracraft-studios-v5.html](../../miracraft-studios-v5.html).
-- Deux premiers documents : **Graphic** (SVG, Fabric.js en première intention) et
-  **Product Design** (HTML/CSS/React DOM).
+- **Un seul environnement visuel** : Brand construit le Brand System ; Graphic produit des
+  documents multipages/multiformats ; Product Design consomme les tokens.
+- Documents V1 : `BrandSystemV1`, `GraphicDocumentV1` (SVG, Fabric.js en première intention) et
+  `ProductDocumentV1` (HTML/CSS/React DOM).
+- Le Brand System contient tokens, assets, composants, règles et releases. Les documents le
+  référencent avec un mode `pinned` / `follow-latest` / `selective` ; aucune mise à jour silencieuse.
 - FigCraft/WASM, PhotoCraft et VectorCraft : **suspendus pour la V1**, forks et preuves conservés.
 - Aucun code produit n'a encore été modifié pour ce pivot ; la CI et les tests existants restent la
   référence.
 
-Tant que ADR-037 n'est pas accepté, ne pas présenter la V1 agent-first comme décidée.
+Tant que ADR-037 et ADR-038 ne sont pas acceptés, ne pas présenter la V1 agent-first comme décidée.
 
 ## 1. Mission
 
