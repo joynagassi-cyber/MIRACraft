@@ -50,12 +50,15 @@ function base64FromDataUrl(value: string): string | null {
   return match ? match[1] : null;
 }
 
+export type ImageResolver = (object: CanvasObject) => string | null | undefined;
+
 function objectCommands(
   page: ArtboardPage,
   object: CanvasObject,
   parent: string,
   losses: ImportLoss[],
   converted: { count: number },
+  resolveImageData?: ImageResolver,
 ): ImportCommand[] {
   const common = { parent, x: object.x, y: object.y, width: object.width, height: object.height };
   const props: Record<string, unknown> = { name: object.name };
@@ -94,7 +97,8 @@ function objectCommands(
       break;
     }
     case 'image': {
-      const data = object.imageData ? base64FromDataUrl(object.imageData) : null;
+      const source = object.imageData ?? resolveImageData?.(object) ?? null;
+      const data = source ? base64FromDataUrl(source) : null;
       if (!data) {
         losses.push({
           code: 'IMAGE_DATA_MISSING',
@@ -139,7 +143,7 @@ function objectCommands(
   return commands;
 }
 
-export function planGraphicImport(document: GraphicDocument): GraphicImportPlan {
+export function planGraphicImport(document: GraphicDocument, options: { resolveImageData?: ImageResolver } = {}): GraphicImportPlan {
   const losses: ImportLoss[] = [];
   const commands: ImportCommand[] = [];
   const converted = { count: 0 };
@@ -171,7 +175,7 @@ export function planGraphicImport(document: GraphicDocument): GraphicImportPlan 
     }
     for (const object of page.objects) {
       objectCount += 1;
-      commands.push(...objectCommands(page, object, parent, losses, converted));
+      commands.push(...objectCommands(page, object, parent, losses, converted, options.resolveImageData));
     }
   });
 

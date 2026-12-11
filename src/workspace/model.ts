@@ -3,6 +3,12 @@ export type StudioMode = 'brand' | 'graphic'
 export type ToolId = 'select' | 'text' | 'shape' | 'image' | 'path'
 export type ObjectKind = 'rect' | 'ellipse' | 'text' | 'path' | 'image'
 
+export type AssetRef = {
+  sha256: string
+  mimeType: string
+  bytes: number
+}
+
 export type CanvasObject = {
   id: string
   name: string
@@ -19,6 +25,7 @@ export type CanvasObject = {
   visible: boolean
   locked: boolean
   imageData?: string
+  asset?: AssetRef
 }
 
 export type ArtboardPage = {

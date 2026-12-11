@@ -4,7 +4,7 @@
  */
 import type { GatewayRequest, GatewayResponse } from '../contract.ts';
 import type { GraphicDocument } from '../../workspace/model';
-import { executeGraphicImport, planGraphicImport, type GraphicImportPlan, type ImportLoss } from './graphic-import.ts';
+import { executeGraphicImport, planGraphicImport, type GraphicImportPlan, type ImageResolver, type ImportLoss } from './graphic-import.ts';
 import { ImportRegistry } from './import-registry.ts';
 import { buildImportedProject, type EngineIdentity, type ImportedProject } from './miracraft-export.ts';
 
@@ -16,6 +16,7 @@ export type ImportProjectOptions = {
   engine: EngineIdentity;
   now?: string;
   preview?: boolean;
+  resolveImageData?: ImageResolver;
 };
 
 export type ImportProjectResult =
@@ -41,7 +42,7 @@ export async function importGraphicProject(
   call: GatewayCall,
   options: ImportProjectOptions,
 ): Promise<ImportProjectResult> {
-  const plan = planGraphicImport(graphic);
+  const plan = planGraphicImport(graphic, { resolveImageData: options.resolveImageData });
   const key = plan.source.key;
   const documentId = options.documentId ?? `doc_import_${plan.source.documentId}`;
 
