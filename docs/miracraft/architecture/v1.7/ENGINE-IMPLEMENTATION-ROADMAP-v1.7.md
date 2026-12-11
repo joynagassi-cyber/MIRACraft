@@ -6,6 +6,12 @@
 [ADR-033](adr/ADR-033.md), [ADR-034](adr/ADR-034.md), [ADR-035](adr/ADR-035.md),
 [ADR-036](adr/ADR-036.md). Backend : ADR-028. Plateformes : ADR-030.
 
+> **Amendement 2026-12-10 — ADR-037 (proposé).** Pour la première version utile, l'intégration
+> FigCraft/WASM est suspendue et la séquence V1/V2 de cette feuille de route n'est plus le chemin
+> critique. Le plan V1 agent-first (Graphic SVG + Product Design DOM) est dans
+> [v1-agent-first-plan.md](../../integration/v1-agent-first-plan.md). Cette feuille de route reste
+> la référence de l'option moteur long terme.
+
 ## Pourquoi cette réécriture
 
 L'ancienne feuille de route construisait un `GraphicDocument` MIRACraft puis choisissait un

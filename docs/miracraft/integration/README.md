@@ -19,6 +19,20 @@ Ce dossier contient les contrats et plans qui appliquent la décision : FigCraft
 | [v0-baseline-2026-12-05.md](v0-baseline-2026-12-05.md) | Contrôles de départ rejoués : TS, Render, gateway Rust, docs, SBOM |
 | [supabase-projects.md](supabase-projects.md) | Schéma Supabase des projets, RLS, rejeu des 18 contrôles |
 | [v1-wasm-plan.md](v1-wasm-plan.md) | Plan d'exécution V1 : transport WASM, worker, polices, budgets G1 |
+| [v1-agent-first-plan.md](v1-agent-first-plan.md) | **Plan V1 proposé (ADR-037)** : boucle agentique, documents Graphic SVG et Product Design DOM, opérations ciblées, FigCraft suspendu pour la première version |
+
+## Amendement 2026-12-10 — ADR-037 (proposé)
+
+Pour la première version utile, l'intégration FigCraft/WASM est **suspendue**. La priorité est de
+valider la boucle `décrire → l'agent crée un document structuré → l'utilisateur ajuste → l'agent
+reprend sans écraser` sur deux documents natifs :
+
+- **Graphic** : `GraphicDocumentV1`, rendu/édition SVG, export PNG/PDF ;
+- **Product Design** : `ProductDocumentV1`, rendu/édition HTML/CSS/React, export HTML/PNG/PDF.
+
+Les documents restent la source de vérité ; l'agent produit des opérations ciblées sur des objets à
+identifiants stables. Les étapes FigCraft ci-dessous restent l'option moteur long terme, pas le
+chemin critique de la V1.
 
 ## Frontière
 

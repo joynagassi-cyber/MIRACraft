@@ -7,7 +7,9 @@ Tu reprends MIRACraft (https://github.com/joynagassi-cyber/MIRACraft), suite cr�
 React/TypeScript dont le moteur de composition est FigCraft (Rust). Réponds en français.
 
 1. Clone le dépôt et lis docs/miracraft/HANDOFF.md en entier : c'est le briefing de passation.
-2. Installe et vérifie AVANT de coder : npm ci, puis npm test (104 tests),
+   Lis aussi ADR-037 (proposé) et le plan V1 agent-first : la première version utile suspend
+   FigCraft/WASM et valide la boucle agentique sur Graphic SVG + Product Design DOM.
+2. Installe et vérifie AVANT de coder : npm ci, puis npm test (123 tests),
    npm run lint, npm run build, npm run check:registry, et
    python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py.
    Si un de ces contrôles échoue, répare-le d'abord et dis-le-moi.
@@ -34,6 +36,24 @@ ce que HANDOFF.md §5 liste comme non prouvé.
 Document de passation. Il décrit l'état **réel** du dépôt au 2026-12-05, ce qui est prouvé,
 ce qui ne l'est pas, et les pièges qui coûtent du temps quand on les découvre en route.
 
+## 0 bis. Pivot proposé au 2026-12-10 — architecture V1 agent-first (ADR-037)
+
+Le propriétaire du produit a engagé une révision des priorités : la première version utile doit
+valider la boucle **« décrire → l'agent crée un document structuré → l'utilisateur ajuste »** avant
+d'investir dans FigCraft/WASM.
+
+- Décision proposée : [ADR-037](architecture/v1.7/adr/ADR-037.md) — statut **Proposé**, pas encore
+  accepté.
+- Plan d'exécution : [integration/v1-agent-first-plan.md](integration/v1-agent-first-plan.md).
+- Maquette de référence : [miracraft-studios-v5.html](../../miracraft-studios-v5.html).
+- Deux premiers documents : **Graphic** (SVG, Fabric.js en première intention) et
+  **Product Design** (HTML/CSS/React DOM).
+- FigCraft/WASM, PhotoCraft et VectorCraft : **suspendus pour la V1**, forks et preuves conservés.
+- Aucun code produit n'a encore été modifié pour ce pivot ; la CI et les tests existants restent la
+  référence.
+
+Tant que ADR-037 n'est pas accepté, ne pas présenter la V1 agent-first comme décidée.
+
 ## 1. Mission
 
 MIRACraft est une suite créative web : une interface unique, plusieurs moteurs de composition.
@@ -50,7 +70,7 @@ Format de projet : [`integration/project-format.md`](integration/project-format.
 ```bash
 git clone https://github.com/joynagassi-cyber/MIRACraft && cd MIRACraft
 npm ci                          # lockfile complet ; npm install si tu modifies les dépendances
-npm test                        # 104 tests, doit être entièrement vert
+npm test                        # 123 tests, doit être entièrement vert
 npm run lint && npm run build
 npm run dev                     # application, vue Projets = #/projects
 ```

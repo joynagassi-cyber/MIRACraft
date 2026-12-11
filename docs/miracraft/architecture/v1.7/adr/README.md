@@ -22,3 +22,4 @@ Les ADR enregistrent les choix et leurs preuves. Un ADR proposé n'est pas une d
 | 034 | Assets adressés par contenu, provenance et licences | Accepté — appliqué au stockage Supabase |
 | 035 | Cache d'aperçus indexé par document, révision, paramètres et version moteur | Proposé |
 | 036 | Gel du format prototype et import one-way vers FigCraft | Accepté |
+| 037 | Architecture V1 agent-first, documents structurés, FigCraft suspendu | Proposé — décision du propriétaire attendue |

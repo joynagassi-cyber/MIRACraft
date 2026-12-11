@@ -11,6 +11,14 @@ La baseline documentaire principale du produit est [`architecture/v1.7/README.md
 
 Les spécifications modulaires sont la source éditable. Le document consolidé est une sortie de lecture générée. Les propositions techniques restent des propositions tant que le statut de l’ADR correspondant ne les accepte pas.
 
+## Pivot V1 proposé — architecture agent-first
+
+[ADR-037](./architecture/v1.7/adr/ADR-037.md) propose une première version utile centrée sur la
+boucle « décrire → l’agent crée un document structuré → l’utilisateur ajuste », avec deux documents
+natifs : **Graphic (SVG)** et **Product Design (HTML/CSS/React)**. FigCraft/WASM est suspendu pour
+cette première version, sans suppression des forks ni des preuves. Plan d’exécution :
+[`integration/v1-agent-first-plan.md`](./integration/v1-agent-first-plan.md).
+
 ## UX en cours
 
 La découverte UX et le dossier prioritaire Brand Studio sont dans [`ux/README.md`](./ux/README.md). La spécification exploratoire détaille les capacités, vues et états à tester sans les présenter comme validés.

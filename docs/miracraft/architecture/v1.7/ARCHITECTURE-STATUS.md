@@ -95,6 +95,22 @@ Aucun dépôt applicatif MIRACraft, projet Supabase réel, configuration du plan
 - Brand délègue toute édition visuelle à Graphic ; Animation conserve modèle temporel/rig séparé qui référence les assets Graphic ; Product Design conserve `UIScreen` DOM/CSS distinct du canvas graphique.
 - Plateformes : Web d'abord ; Capacitor seulement pour iOS/Android ensuite ; Electron desktop après.
 
+## Amendement du 2026-12-10 — ADR-037 (proposé)
+
+ADR-037 propose de suspendre l'intégration FigCraft/WASM pour la première version utile et de
+valider d'abord la boucle agentique sur deux documents structurés :
+
+- Graphic : `GraphicDocumentV1` rendu et édité en SVG (Fabric.js en première intention) ;
+- Product Design : `ProductDocumentV1` rendu et édité en HTML/CSS/React DOM.
+
+L'agent produit des opérations ciblées sur des objets à identifiants stables ; il ne réécrit pas
+le document et ne génère pas du HTML/SVG brut. FigCraft, PhotoCraft et VectorCraft restent des
+options futures ; les forks et preuves sont conservés.
+
+Le statut est **Proposé** : aucune capacité V1 n'est déclarée livrée. Le plan d'exécution et les
+critères de preuve sont dans [le plan V1 agent-first](../../integration/v1-agent-first-plan.md).
+L'ADR est dans [ADR-037](adr/ADR-037.md).
+
 ## Amendement du 2026-12-05 — V0, ADR-032 à ADR-036
 
 - CI GitHub Actions versionnée (`.github/workflows/ci.yml`) : TS (install, tests, lint, build,

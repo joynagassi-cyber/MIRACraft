@@ -109,3 +109,18 @@ Les ADR-032, 033 et 035 sont des décisions de direction, pas des capacités liv
 WASM, aucun journal et aucun cache d'aperçus n'existent au 2026-12-05. ADR-034 et ADR-036
 s'appuient respectivement sur le stockage Supabase vérifié et sur la règle de gel du prototype ;
 l'import one-way lui-même reste à écrire.
+
+## Révision v1.7 — ADR-037 : architecture V1 agent-first (2026-12-10)
+
+| ADR | Sujet | Statut | Décision |
+|---|---|---|---|
+| ADR-037 | Architecture V1 agent-first, documents structurés, FigCraft suspendu | Proposé | La première version utile valide la boucle décrire → créer → ajuster sur deux documents natifs : Graphic (SVG) et Product Design (HTML/CSS/React). FigCraft/WASM, PhotoCraft et VectorCraft sont suspendus pour la V1, sans suppression des forks ni des preuves. L'agent produit des opérations ciblées sur des objets à identifiants stables, jamais du HTML/SVG brut ni une réécriture complète. |
+
+- ADR-037 n'annule pas ADR-031 : il en fait une option long terme, hors du chemin critique de la
+  première version.
+- ADR-032, ADR-033 et ADR-036 restent valides comme options futures ; ils ne conditionnent plus la
+  première tranche.
+- La maquette `miracraft-studios-v5.html` est la référence d'interaction : proposition, accepter ou
+  refuser, puis surface de travail du studio.
+- Le plan d'exécution est dans
+  [`v1-agent-first-plan.md`](../../integration/v1-agent-first-plan.md).
