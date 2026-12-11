@@ -1,10 +1,13 @@
 /**
- * Journal de projet append-only et sauvegarde CAS côté navigateur (ADR-033).
+ * Journal local de snapshots et sauvegarde CAS côté navigateur (préfigure ADR-033).
  *
  * Chaque commit écrit un snapshot adressé par le SHA-256 canonique du document,
  * puis ajoute une entrée au journal du projet. Le commit n'accepte que si
  * l'empreinte attendue correspond à l'empreinte courante : une écriture
  * concurrente produit un conflit explicite au lieu d'un écrasement silencieux.
+ *
+ * Ce module couvre la persistance locale de l'éditeur, pas le journal de
+ * commandes du conteneur `.miracraft` ni l'undo par moteur du gateway.
  *
  * localStorage ne fournit pas de compare-and-swap atomique : la détection est
  * coopérative (relire puis comparer juste avant l'écriture). Le backend
