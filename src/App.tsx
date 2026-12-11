@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Icon, MiracraftSprite } from './miracraft-icons'
 import { StudioWorkspace } from './workspace/StudioWorkspace'
+import { ProductStudio } from './product-studio/ProductStudio'
+import { countLocalProductProjects } from './product-studio/product-store'
 import { ProjectContainerPanel } from './components/ui/ProjectContainerPanel'
 import { EngineLab } from './pages/EngineLab'
 import { createWorkspaceDocument, getWorkspaceDocuments, subscribeWorkspaceDocuments } from './workspace/repository'
@@ -17,7 +19,7 @@ const studios: Studio[] = [
   { id: 'animation', label: 'Animation', icon: 'animation', status: 'demo', desc: 'Motion et séquences animées — maquette, aucun moteur branché.', surface: 'Timeline · scène · images clés' },
   { id: 'music', label: 'Music', icon: 'music', status: 'demo', desc: 'Composition, pistes et mixage — maquette, aucun moteur branché.', surface: 'Timeline audio · pistes · console' },
   { id: '3d', label: 'Invention & 3D', icon: 'cube', status: 'planned', desc: 'Objets, scènes et prototypes.', surface: 'Scène 3D · hiérarchie · inspecteur' },
-  { id: 'product', label: 'Product Design', icon: 'product', status: 'planned', desc: 'Conception de produits.', surface: 'Plans · composants · propriétés' },
+  { id: 'product', label: 'Product Design', icon: 'product', status: 'ready', desc: 'Du brief au prototype interactif et au handoff.', surface: 'Conversation · artefacts · prototype DOM' },
   { id: 'code', label: 'Code', icon: 'code', status: 'planned', desc: 'Applications et scripts.', surface: 'Éditeur · arborescence · terminal' },
 ]
 const starts = [
@@ -31,6 +33,7 @@ const defaults: Prefs = { theme: 'dark', text: 'md', contrast: 'normal', motion:
 const studioTools: Record<string, { tools: [string, string][]; panel: string; rows: string[]; chips: string[]; plan: string }> = {
   graphic: { tools: [['cur', 'Sélection'], ['pen', 'Plume'], ['shp', 'Forme'], ['typ', 'Texte']], panel: 'Calques', rows: ['Titre', 'Cercle', 'Carré'], chips: ['Ajouter un élément graphique', 'Équilibrer la composition'], plan: 'Ajouter un calque graphique à l’affiche.' },
   brand: { tools: [['cur', 'Sélection'], ['dot', 'Couleurs'], ['typ', 'Typographie'], ['shp', 'Formes']], panel: 'Système de marque', rows: ['Logo', 'Palette', 'Typographie'], chips: ['Ajouter une couleur à la palette', 'Décliner le logo'], plan: 'Ajouter une couleur à la palette, avec son rôle.' },
+  product: { tools: [['cur', 'Sélection'], ['layers', 'Artefacts'], ['play', 'Prototype'], ['key', 'Validation']], panel: 'Artefacts produit', rows: ['Brief', 'Exigences', 'Parcours', 'Écrans', 'Prototype', 'Handoff'], chips: ['Construis une application d’organisation de l’apprentissage', 'Lance la validation', 'Prépare le handoff'], plan: 'Créer ou modifier les artefacts du ProductProject courant.' },
   animation: { tools: [['cur', 'Sélection'], ['key', 'Image clé'], ['shp', 'Forme'], ['play', 'Lecture']], panel: 'Scène', rows: ['Logo', 'Fond'], chips: ['Ajouter une image clé', 'Adoucir le mouvement'], plan: 'Ajouter une image clé sur la piste du logo.' },
   music: { tools: [['cur', 'Sélection'], ['wave', 'Enregistrer'], ['play', 'Lecture'], ['key', 'Marqueur']], panel: 'Pistes', rows: ['Piano', 'Basse', 'Percussions'], chips: ['Ajouter une phrase mélodique', 'Ralentir le tempo'], plan: 'Ajouter un clip sur une nouvelle piste.' },
 }
@@ -79,6 +82,7 @@ export function App() {
     for (const mode of new Set(item.pages.map((page) => page.mode))) acc[mode] = (acc[mode] ?? 0) + 1
     return acc
   }, {}), [workspaceProjects])
+  const productProjectCount = countLocalProductProjects()
 
   const notify = useCallback((message: string) => { setToast(message); setToastVersion((v) => v + 1) }, [])
   useEffect(() => {
@@ -226,13 +230,15 @@ export function App() {
             <ProjectContainerPanel />
           </div>}
           {currentView === 'studios' && <div data-view="studios"><div className="page-head"><h1 id="h-studios" tabIndex={-1} ref={titleRef}>Studios</h1><p>Chaque studio a ses propres outils. Brand et Graphic partagent le même espace d’édition.</p><a className="btn" href="#/engine">Banc moteur</a></div>
-            <div className="studio-grid" id="studioGrid">{studios.map((item) => { const count = recentByStudio[item.id] ?? 0; return <a key={item.id} className="studio" href={item.status !== 'planned' ? `#/studio/${item.id}` : '#'} data-c="StudioCard" data-status={item.status} onClick={(event) => { if (item.status === 'planned') { event.preventDefault(); notify(`Espace de création ${item.label} — écran non prototypé`) } }}>
+            <div className="studio-grid" id="studioGrid">{studios.map((item) => { const count = item.id === 'product' ? productProjectCount : recentByStudio[item.id] ?? 0; return <a key={item.id} className="studio" href={item.status !== 'planned' ? `#/studio/${item.id}` : '#'} data-c="StudioCard" data-status={item.status} onClick={(event) => { if (item.status === 'planned') { event.preventDefault(); notify(`Espace de création ${item.label} — écran non prototypé`) } }}>
               <div className="studio-head"><span className="tile"><Icon name={item.icon} /></span><h2>{item.label}</h2>{item.status === 'planned' && <span className="pill">Bientôt</span>}{item.status === 'demo' && <span className="pill" title="Surface de démonstration : aucun moteur branché">Maquette</span>}</div><p>{item.desc}</p>
               <dl><dt>Espace de création</dt><dd>{item.surface}</dd><dt>Vos projets</dt><dd>{count ? `${count} projet${count > 1 ? 's' : ''}` : "Aucun pour l'instant"}</dd></dl>
             </a> })}</div>
           </div>}
           {currentView === 'studio' && activeStudio && studioConfig && ((activeStudio.id === 'brand' || activeStudio.id === 'graphic')
             ? <StudioWorkspace studio={activeStudio.id} projectId={projectId} onBack={() => { window.location.hash = '#/projects' }} onSwitchStudio={(id) => { window.location.hash = `#/studio/${id}?project=${encodeURIComponent(projectId)}` }} themeChoice={prefs.theme} onThemeChange={(value) => setPref('theme', value)} highContrast={prefs.contrast === 'high'} onHighContrastChange={() => setPref('contrast', prefs.contrast === 'high' ? 'normal' : 'high')} reduceMotion={prefs.motion === 'reduce'} onReduceMotionChange={() => setPref('motion', prefs.motion === 'reduce' ? 'normal' : 'reduce')} textSize={prefs.text} onTextSizeChange={(value) => setPref('text', value)} />
+            : activeStudio.id === 'product'
+              ? <ProductStudio projectId={projectId} onBack={() => { window.location.hash = '#/projects' }} themeChoice={prefs.theme} highContrast={prefs.contrast === 'high'} reduceMotion={prefs.motion === 'reduce'} textSize={prefs.text} />
             : <div data-view="studio"><div className="sv">
             <header className="sv-bar"><a className="ibtn" href="#/studios" aria-label="Retour aux studios"><Icon name="x-back" /></a><h1 id="h-studio" tabIndex={-1} ref={titleRef}>{activeStudio.label}</h1><span className="sub">— Nouveau projet</span>
               <button className="ibtn" id="undo" aria-label="Annuler la dernière modification" disabled={!studioOperations.length} onClick={() => setStudioOperations((old) => old.slice(1))}><Icon name="x-undo" /></button>

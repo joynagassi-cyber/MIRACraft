@@ -29,10 +29,11 @@ terme ni le chemin critique** ; les forks et preuves POC sont conservés sans en
 réintégration. ADR-031 est supersédé comme stratégie active. Plan d’exécution :
 [`integration/v1-agent-first-plan.md`](./integration/v1-agent-first-plan.md).
 
-**État au 2026-12-11 :** la première tranche Brand/Graphic est implémentée et testée
+**État au 2026-12-11 :** les tranches Brand/Graphic et Product Design sont implémentées et testées
 (`BrandSystemV1`, `GraphicDocumentV1`, releases immuables, agent simulé de campagne, application
-explicite d’une release). La V1 complète n’est pas livrée : `ProductDocumentV1`, Operation Bus,
-agent généralisé et Product Design restent ouverts.
+explicite d’une release ; `ProductProjectV1`, agent Product Design déterministe, parcours React
+Flow, wireframes, écrans DOM/CSS, prototype déclaratif, validation et handoff). La V1 complète
+n’est pas livrée : Operation Bus, agent généralisé, exports V1 et e2e Playwright restent ouverts.
 
 ## UX en cours
 

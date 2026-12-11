@@ -12,8 +12,13 @@
 - Périmètre V1 confirmé : Brand, Graphic et Product Design ; Animation reste un studio futur.
 - Alignement des registres, index, statuts, specs 02/06/12/30/52/53/57, HANDOFF et feuille de route.
 - Implémentation initiale du même jalon : `BrandSystemV1`, `GraphicDocumentV1`, releases immuables,
-  agent simulé de campagne et application explicite d'une release. `ProductDocumentV1`, Operation
-  Bus, agent généralisé et Product Design restent ouverts.
+  agent simulé de campagne et application explicite d'une release.
+- Jalon 2 Product Design : `ProductProjectV1` (brief, problème, recherche, exigences, critères,
+  cas d'usage, IA, parcours, wireframes, `UIScreen` DOM/CSS, composants, Design System produit,
+  prototype, validations, décisions, handoff), agent déterministe, modification ciblée du parcours
+  d'inscription, impact explicite, parcours `@xyflow/react` 13.1.0 (MIT), prototype déclaratif,
+  validation et handoff. Operation Bus, agent généralisé, exports V1 et e2e Playwright restent
+  ouverts.
 
 ## v1.5 — Supabase-first backend et architecture moteur
 

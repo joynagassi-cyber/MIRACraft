@@ -18,11 +18,25 @@ La première tranche de M0/M1 est livrée dans le prototype React/TypeScript :
 - agent simulé déterministe : demande de campagne reconnue, trois supports créés et épinglés à la
   release courante, aucune dépendance LLM ;
 - éditeur Brand + Graphic partagé : publication d'une release, impact des tokens, application
-  explicite aux pages, deux portes d'entrée et modes de studio distincts.
+  explicite aux pages, deux portes d'entrée et modes de studio distincts ;
+- **Product Design Studio** : `ProductProjectV1` comme ensemble de documents métier typés et reliés
+  (`ProductBrief`, `ProblemStatement`, sources/observations, hypothèses, exigences, critères, cas
+  d'usage, architecture de l'information, parcours, wireframes, `UIScreen` DOM/CSS, composants,
+  Design System produit, prototype, validations, décisions, handoff). Les artefacts ont des IDs
+  stables, une provenance explicite et des relations traçables ; le Brand System est consommé par
+  un mapping explicite de tokens vers variables CSS ;
+- agent Product Design simulé et déterministe : création du scénario complet, modification ciblée
+  du parcours d'inscription (découvrir avant de créer un compte), impact limité aux exigences, cas
+  d'usage, parcours, écran, interaction et décision concernés ;
+- interface Product Design : conversation, navigation d'artefacts, parcours éditable avec
+  `@xyflow/react` 13.1.0 (MIT), wireframes structurés, écrans DOM/CSS éditables, prototype
+  déclaratif avec navigation clavier, validation déterministe et package de handoff ;
+- sauvegarde locale du `ProductProjectV1` avec contrôle de révision et réouverture.
 
-Non livré : `ProductDocumentV1`, Operation Bus, agent simulé généralisé, éditeur SVG/DOM complet de
-la V1, exports V1 et tests Playwright de bout en bout. Les modes `follow-latest` et `selective`
-restent conçus mais ne sont pas implémentés ; seul `pinned` avec application explicite l'est.
+Non livré : Operation Bus, agent simulé généralisé hors scénario de démonstration, éditeur SVG
+complet de la V1, exports PNG/SVG/PDF, tests Playwright de bout en bout et isolation entre deux
+comptes authentifiés. Les modes `follow-latest` et `selective` restent conçus mais ne sont pas
+implémentés ; seul `pinned` avec application explicite l'est.
 
 
 ## 1. Objectif
@@ -53,8 +67,8 @@ DOCUMENTS STRUCTURÉS
         │
         ├───────────────────────────┐
         ▼                           ▼
-  GraphicDocumentV1            ProductDocumentV1
-  (SVG, brandRef)              (HTML/CSS/React, brandRef)
+  GraphicDocumentV1            ProductProjectV1
+  (SVG, brandRef)              (documents produit typés, DOM/CSS, brandRef)
         │                           │
         ▼                           ▼
   éditeur SVG + export PNG/PDF  éditeur DOM + aperçu + export HTML/PNG/PDF
@@ -179,7 +193,7 @@ réécrite.
 
 ### 3 bis.2 Consommation et versionnement
 
-- Chaque `GraphicDocumentV1` et `ProductDocumentV1` porte un `brandRef`.
+- Chaque `GraphicDocumentV1` et `ProductProjectV1` porte un `brandRef`.
 - Le rendu résout les tokens et assets depuis la release référencée.
 - `pinned` : le document reste sur la release choisie.
 - `follow-latest` : le document suit la dernière release, mais l'application est proposée avec un
@@ -282,45 +296,77 @@ type GraphicStyle = {
 
 ### 5.1 Schéma
 
+`ProductDocumentV1` désigne la famille de documents produit. L'implémentation V1 est
+`ProductProjectV1`, un conteneur versionné d'artefacts métier typés et reliés — et non un objet JSON
+indifférencié. Chaque artefact possède un identifiant stable, une provenance explicite et des
+relations traçables.
+
 ```ts
-type ProductDocumentV1 = {
+type ProductProjectV1 = {
   schema: 'miracraft.product/1';
   id: string;
   title: string;
   revision: number;
   updatedAt: string;
-  tokens: DesignToken[];
   brandRef: BrandRef;
-  screens: ProductScreen[];
-  links: PrototypeLink[];
-  metadata: { locale: 'fr' | 'en'; };
+  metadata: { locale: 'fr' | 'en'; fictional: boolean };
+  brief: ProductBrief | null;
+  problem: ProblemStatement | null;
+  sources: ResearchSource[];
+  observations: ResearchObservation[];
+  hypotheses: Hypothesis[];
+  requirements: Requirement[];
+  acceptanceCriteria: AcceptanceCriterion[];
+  useCases: UseCase[];
+  informationArchitecture: InformationArchitecture | null;
+  flows: UserFlow[];
+  diagrams: Diagram[];
+  wireframes: Wireframe[];
+  screens: UIScreen[];
+  components: UIComponentDefinition[];
+  designSystem: DesignSystemReference | null;
+  prototype: Prototype | null;
+  validationRuns: ValidationRun[];
+  decisions: DecisionRecord[];
+  handoff: HandoffPackage | null;
+  links: TraceLink[];
 };
 
-type ProductScreen = {
+type UIScreen = {
   id: string;
   name: string;
   width: number;
   height: number;
-  root: ProductNode;
+  root: UINode;
+  breakpoints: Breakpoint[];
 };
 
-type ProductNode = {
+type UINode = {
   id: string;
-  type: 'frame' | 'text' | 'button' | 'input' | 'image' | 'list' | 'icon';
+  type: 'frame' | 'stack' | 'text' | 'button' | 'input' | 'image' | 'nav' | 'card' | 'list' | 'icon';
   name: string;
   props: Record<string, string | number | boolean>;
-  style: Record<string, string | number>;
-  children?: ProductNode[];
+  style: Record<string, string | number | boolean>;
+  componentRef?: { componentId: string; variantId?: string };
+  children: UINode[];
 };
 
-type PrototypeLink = {
+type PrototypeInteraction = {
   id: string;
-  fromScreenId: string;
-  fromNodeId: string;
-  toScreenId: string;
-  trigger: 'tap' | 'hover';
+  screenId: string;
+  nodeId: string;
+  trigger: 'tap' | 'hover' | 'focus' | 'submit';
+  action: {
+    type: 'navigate' | 'set-state' | 'open-overlay' | 'close-overlay';
+    targetScreenId?: string;
+    stateKey?: string;
+    stateValue?: string | boolean;
+  };
 };
 ```
+
+Les parcours et diagrammes sont des graphes natifs de nœuds et transitions ; React Flow n'est
+qu'une surface d'édition. Les wireframes restent des structures de blocs, pas des captures.
 
 ### 5.2 Règles
 
@@ -452,7 +498,7 @@ Pas de pixels, pas de fichiers binaires, pas de secrets.
 |---|---|---|
 | Frontend | React 19 + TypeScript + Vite (existant) | conserver le shell Aurora |
 | Graphic | Fabric.js + `GraphicDocumentV1` | SVG natif/SVG.js si Fabric bloque ; Konva rejeté comme fondation ; Polotno est une référence fonctionnelle/concurrentielle uniquement, pas une dépendance approuvée |
-| Product Design | React DOM + `ProductDocumentV1` | pas de Canvas |
+| Product Design | React DOM + `ProductProjectV1` | pas de Canvas |
 | Agent | orchestrateur unique, outils typés, sortie Zod ; **agent simulé en M0–M2** | fournisseur réel à M3 ; multi-agent hors V1 |
 | Modèle | **aucun fournisseur LLM imposé en M0–M2** ; opérations déterministes | fournisseur et clé serveur choisis à M3 |
 | Stockage | IndexedDB pour documents/assets, localStorage pour préférences | Supabase plus tard |

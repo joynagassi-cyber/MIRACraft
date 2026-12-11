@@ -33,7 +33,7 @@ critique**. La priorité est de valider la boucle `décrire → l'agent crée un
 l'utilisateur ajuste → l'agent reprend sans écraser` sur deux documents natifs :
 
 - **Graphic** : `GraphicDocumentV1`, rendu/édition SVG, export PNG/PDF ;
-- **Product Design** : `ProductDocumentV1`, rendu/édition HTML/CSS/React, export HTML/PNG/PDF.
+- **Product Design** : `ProductProjectV1` (famille `ProductDocumentV1`), rendu/édition HTML/CSS/React, export HTML/PNG/PDF.
 
 Les documents restent la source de vérité ; l'agent produit des opérations ciblées sur des objets à
 identifiants stables. Les étapes FigCraft ci-dessous sont **historiques** : elles ne sont ni la

@@ -24,7 +24,7 @@
 - Workers conteneurisés externes pour libvips/Sharp, FFmpeg, rendu lourd et inférence CPU/GPU.
 - Graphic V1 est un document SVG édité avec **Fabric.js en première intention**, ou SVG natif/SVG.js en repli ; CanvasKit et Paper.js ne sont plus candidats. Le renderer FigCraft est hors chemin critique.
 - PixiJS WebGL/WebGL2 : candidat preview Animation ; WebGPU n'est pas le prérequis production.
-- React Flow : graphes et user flows. Penpot : option future ; Product Design V1 est un éditeur DOM natif.
+- React Flow (`@xyflow/react` 13.1.0, MIT) : graphes et user flows. Penpot : option future ; Product Design V1 est un éditeur DOM natif.
 
 ## Corrections factuelles intégrées en v1.7
 
@@ -77,7 +77,7 @@ Preuve disponible : POC headless FigCraft — `figcraft-engine` compile sans egu
 
 ## Ordre de preuve
 
-1. M0–M2 du plan V1 agent-first : la tranche Brand/Graphic est livrée (schémas `BrandSystemV1` et `GraphicDocumentV1`, releases immuables, agent simulé de campagne, application explicite d'une release). Restent à prouver : `ProductDocumentV1`, Operation Bus, agent simulé généralisé et Product Design.
+1. M0–M2 du plan V1 agent-first : les tranches Brand/Graphic et Product Design sont livrées (schémas `BrandSystemV1`, `GraphicDocumentV1` et `ProductProjectV1`, releases immuables, agent simulé de campagne, application explicite d'une release, agent Product Design déterministe, parcours React Flow, wireframes, écrans DOM/CSS, prototype, validation et handoff). Restent à prouver : Operation Bus, agent simulé généralisé, exports V1 et e2e Playwright.
 2. POC-01 Supabase backend vertical slice et tests RLS/Storage/Queues.
 3. POC-02 (historique) — gateway FigCraft natif prouvé ; transport WASM hors chemin critique depuis ADR-037.
 4. POC-03 photo pipeline avec détourage corrigible (futur, hors V1).
@@ -105,7 +105,7 @@ VectorCraft sont hors chemin critique, et la boucle agentique est validée sur d
 structurés :
 
 - Graphic : `GraphicDocumentV1` rendu et édité en SVG (Fabric.js en première intention) ;
-- Product Design : `ProductDocumentV1` rendu et édité en HTML/CSS/React DOM.
+- Product Design : `ProductProjectV1` (famille de documents produit typés) rendu et édité en HTML/CSS/React DOM.
 
 L'agent produit des opérations ciblées sur des objets à identifiants stables ; il ne réécrit pas
 le document et ne génère pas du HTML/SVG brut. FigCraft, PhotoCraft et VectorCraft ne sont ni la
