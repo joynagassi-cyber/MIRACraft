@@ -108,6 +108,32 @@ test("l'exécuteur capture les ids créés et transforme un échec en rapport", 
   assert.equal(report.variables.root, 'n2');
 });
 
+test('un asset adressé par contenu est résolu via le résolveur d’image', () => {
+  const assetDocument: GraphicDocument = {
+    ...document,
+    pages: [{
+      ...document.pages[0],
+      objects: [object({
+        id: 'o_asset', name: 'Asset', kind: 'image',
+        asset: { sha256: 'a'.repeat(64), mimeType: 'image/png', bytes: 8 },
+      })],
+    }],
+  };
+  const dataUrl = 'data:image/png;base64,iVBORw0KGgo=';
+
+  const withoutResolver = planGraphicImport(assetDocument);
+  assert.equal(withoutResolver.commands.some((command) => command.commandId === 'image.place'), false);
+  assert.ok(withoutResolver.losses.some((loss) => loss.code === 'IMAGE_DATA_MISSING'));
+
+  const withResolver = planGraphicImport(assetDocument, {
+    resolveImageData: (target) => (target.asset ? dataUrl : null),
+  });
+  const place = withResolver.commands.find((command) => command.commandId === 'image.place');
+  assert.ok(place);
+  assert.equal(place.params.data, 'iVBORw0KGgo=');
+  assert.equal(withResolver.losses.some((loss) => loss.code === 'IMAGE_DATA_MISSING'), false);
+});
+
 test('un document sans page est refusé', () => {
   assert.throws(() => planGraphicImport({ ...document, pages: [] }), /sans page/);
 });

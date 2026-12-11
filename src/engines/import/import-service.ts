@@ -9,6 +9,7 @@ import type { EngineDescriptor, GatewayRequest, GatewayResponse } from '../contr
 import type { GraphicDocument } from '../../workspace/model';
 import type { ImportRegistry } from './import-registry.ts';
 import { importGraphicProject, type ImportProjectResult } from './import-project.ts';
+import type { ImageResolver } from './graphic-import.ts';
 import type { EngineIdentity } from './miracraft-export.ts';
 
 /** Révision craft-libs épinglée par les crates FigCraft (`Cargo.toml`). */
@@ -34,6 +35,7 @@ export type RunGraphicImportOptions = {
   documentId?: string;
   now?: string;
   preview?: boolean;
+  resolveImageData?: ImageResolver;
 };
 
 export async function runGraphicImport(options: RunGraphicImportOptions): Promise<ImportProjectResult> {
@@ -44,5 +46,6 @@ export async function runGraphicImport(options: RunGraphicImportOptions): Promis
     documentId: options.documentId,
     now: options.now,
     preview: options.preview,
+    resolveImageData: options.resolveImageData,
   });
 }

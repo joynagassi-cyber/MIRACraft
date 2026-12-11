@@ -106,9 +106,9 @@ de craft-libs, sinon `craft-pdf` échoue.
   identique, seconde révision, CAS périmé refusé par la base (ligne inchangée), liste, suppression,
   RLS anonyme (lecture vide, écriture refusée). Base laissée vide : 0 ligne, 0 objet.
 - **Interface** : panneau d'ouverture vérifié au navigateur sur un conteneur réel de 10 916 octets.
-- **Total** : 104 tests TS (état au 2026-12-10 : 81 au moment de la vague V1, +2 manifeste de polices,
+- **Total** : 112 tests TS (état au 2026-12-10 : 81 au moment de la vague V1, +2 manifeste de polices,
   +5 import Graphic, +3 file d'annulation du worker, +4 conteneur importé, +3 registre d'import,
-  +6 service d'import UI),
+  +6 service d'import UI, +6 assets adressés par contenu, +1 résolveur d'image, +1 service asset),
   lint 0, build 0, vérificateur docs 0 erreur / 0 lien cassé.
 - **V0 (2026-12-05)** : CI versionnée (`.github/workflows/ci.yml` — jobs `web`, `render`, `rust`) ;
   `render.yaml` corrigé et rejoué (`npm ci --include=dev`, build, `/healthz` → 200) ; ADR-032 à 036
@@ -133,6 +133,20 @@ de craft-libs, sinon `craft-pdf` échoue.
   - **Banc moteur** `#/engine` (`src/pages/EngineLab.tsx`) : `npm run smoke:lab` crée un document,
     insère du texte et vérifie que l'aperçu change (2 626 → 5 750 caractères).
   - Rejeu complet : `npm run build:wasm` puis `smoke:wasm`, `smoke:worker`, `smoke:lab`.
+
+- **V2 (2026-12-10, en cours)** : import Graphic → `.miracraft` et assets adressés par contenu.
+  - Conteneur : `src/engines/import/import-project.ts` (create_document → plan → commandes →
+    export_asset → render_preview → `packProject`), registre d'idempotence, 4 tests. `stroke.set`
+    remplacé par `node.set {stroke, strokeWeight}`, image PNG réelle placée par `image.place`.
+  - Interface : l'export du studio Graphic propose JSON et « Projet `.miracraft` »
+    (`import-service.ts`, 7 tests), avec rapport des pertes et régénération sans doublon de
+    `projectId`.
+  - Assets : `src/workspace/asset-store.ts` (SHA-256, provenance, déduplication, refcount, refus
+    de publication sans licence, 6 tests). L'éditeur stocke les images par hash, résout les
+    références au rendu et à l'import, et l'export JSON embarque les assets référencés.
+  - CI : run [48604394015](https://github.com/joynagassi-cyber/MIRACraft/actions/runs/48604394015)
+    vert (4/4 jobs, dont WASM et smokes navigateur) sur `308ffb3`.
+  - Reste : autosave CAS et conflit explicite, GC des assets non référencés, e2e Playwright.
 
 ## 5. Ce qui n'est PAS prouvé
 

@@ -8,6 +8,7 @@ import { duplicateWorkspaceDocument, getWorkspaceDocument, saveWorkspaceDocument
 import { FigcraftWasmClient, createFigcraftWorker } from '../engines/wasm/client'
 import { ImportRegistry, localStorageStore } from '../engines/import/import-registry'
 import { runGraphicImport } from '../engines/import/import-service'
+import { AssetStore, localStorageAssetStorage, memoryAssetStorage } from './asset-store'
 import './studio-workspace.css'
 
 type Lang = 'fr' | 'en'
@@ -42,6 +43,9 @@ type NumberControlProps = { label: string; value: number; unit?: string; onCommi
 
 const STORAGE_LANGUAGE = 'miracraft.workspace.language.v1'
 const STORAGE_POSITION = 'miracraft.workspace.agent-position.v1'
+const persistentAssetStorage = localStorageAssetStorage()
+const assetStore = new AssetStore(persistentAssetStorage ?? memoryAssetStorage())
+const canPersistAssets = persistentAssetStorage !== null
 const locale = messages as Record<Lang, Record<string, string>>
 const units: Unit[] = ['px', 'mm', 'cm', 'in', 'pt']
 const unitNames: Record<Lang, Record<Unit, string>> = {
@@ -120,15 +124,17 @@ function PageThumbnail({ page, selected }: { page: ArtboardPage; selected: boole
   </svg>
 }
 
-function CanvasObjectView({ object, selected, ghost = false, dimmed = false, onPointerDown }: {
+function CanvasObjectView({ object, selected, ghost = false, dimmed = false, resolveImage, onPointerDown }: {
   object: CanvasObject
   selected: boolean
   ghost?: boolean
   dimmed?: boolean
+  resolveImage?: (object: CanvasObject) => string | undefined
   onPointerDown?: (event: ReactPointerEvent<SVGGElement>, id: string) => void
 }) {
   const objectStyle = { opacity: dimmed ? 0.35 : 1, cursor: object.locked ? 'not-allowed' : 'move' } as CSSProperties
   const textLines = (object.text ?? '').split('\n')
+  const imageHref = object.imageData ?? (object.asset ? resolveImage?.(object) : undefined)
   return <g data-object-id={object.id} className={`mc-object${selected ? ' is-selected' : ''}${ghost ? ' is-ghost' : ''}${object.locked ? ' is-locked' : ''}`} style={objectStyle} onPointerDown={onPointerDown ? (event) => onPointerDown(event, object.id) : undefined}>
     {!object.visible && !ghost ? null : object.kind === 'ellipse'
       ? <ellipse cx={object.x + object.width / 2} cy={object.y + object.height / 2} rx={object.width / 2} ry={object.height / 2} fill={object.fill} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.strokeWidth} />
@@ -136,8 +142,8 @@ function CanvasObjectView({ object, selected, ghost = false, dimmed = false, onP
         ? <text x={object.x} y={object.y + (object.fontSize ?? 28)} fill={object.fill} fontSize={object.fontSize ?? 28} fontFamily="var(--mc-font)" fontWeight="500">{textLines.map((line, index) => <tspan key={`${index}-${line}`} x={object.x} dy={index === 0 ? 0 : (object.fontSize ?? 28) * 1.15}>{line}</tspan>)}</text>
         : object.kind === 'path'
           ? <path d={`M ${object.x} ${object.y + object.height} L ${object.x + object.width / 2} ${object.y} L ${object.x + object.width} ${object.y + object.height}`} fill="none" stroke={object.stroke === 'none' ? object.fill : object.stroke} strokeWidth={Math.max(object.strokeWidth, 2)} />
-          : object.kind === 'image' && object.imageData
-            ? <image href={object.imageData} x={object.x} y={object.y} width={object.width} height={object.height} preserveAspectRatio="xMidYMid slice" />
+          : object.kind === 'image' && imageHref
+            ? <image href={imageHref} x={object.x} y={object.y} width={object.width} height={object.height} preserveAspectRatio="xMidYMid slice" />
             : <rect x={object.x} y={object.y} width={object.width} height={object.height} rx={object.kind === 'image' ? 12 : 0} fill={object.kind === 'image' ? 'var(--mc-s2)' : object.fill} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.strokeWidth} />}
     {selected && !ghost && <g className="mc-selection-outline" pointerEvents="none">
       <rect x={object.x - 2} y={object.y - 2} width={object.width + 4} height={object.height + 4} fill="none" stroke="var(--mc-sel-1)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
@@ -207,6 +213,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const [agentBusy, setAgentBusy] = useState(false)
   const [showOriginal, setShowOriginal] = useState(false)
   const [lastSaveError, setLastSaveError] = useState('')
+  const [assetUrls, setAssetUrls] = useState<Record<string, string>>({})
   const [currentProjectTitle, setCurrentProjectTitle] = useState(document.title)
   const svgRef = useRef<SVGSVGElement>(null)
   const canvasRef = useRef<HTMLDivElement>(null)
@@ -305,6 +312,29 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     window.document.documentElement.lang = lang
     try { window.localStorage.setItem(STORAGE_LANGUAGE, lang) } catch { /* preference remains available in this session */ }
   }, [lang])
+
+  useEffect(() => {
+    let alive = true
+    const missing = new Set<string>()
+    for (const page of document.pages) {
+      for (const object of page.objects) {
+        if (object.asset?.sha256 && !(object.asset.sha256 in assetUrls)) missing.add(object.asset.sha256)
+      }
+    }
+    if (!missing.size) return
+    void Promise.all([...missing].map(async (sha256) => [sha256, await assetStore.getDataUrl(sha256)] as const))
+      .then((entries) => {
+        if (!alive) return
+        setAssetUrls((previous) => {
+          const next = { ...previous }
+          for (const [sha256, url] of entries) if (url) next[sha256] = url
+          return next
+        })
+      })
+      .catch(() => undefined)
+    return () => { alive = false }
+  }, [document, assetUrls])
+
   useEffect(() => {
     try { window.localStorage.setItem(STORAGE_POSITION, agentPosition) } catch { /* preference remains available in this session */ }
   }, [agentPosition])
@@ -668,11 +698,25 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     if (!file || !activePage) return
     if (file.size > 1024 * 1024) { notify(t('imageTooLarge')); event.target.value = ''; return }
     const reader = new FileReader()
-    reader.onload = () => {
+    reader.onload = async () => {
       if (typeof reader.result !== 'string') { notify(t('imageReadFailed')); return }
+      const dataUrl = reader.result
       const object = newObject('image', Math.round(activePage.width * 0.2), Math.round(activePage.height * 0.2))
       object.name = file.name
-      object.imageData = reader.result
+      if (canPersistAssets) {
+        try {
+          const { asset } = await assetStore.putDataUrl(dataUrl, {
+            originalName: file.name,
+            provenance: { origin: 'user', attribution: file.name, license: 'unknown' },
+          })
+          object.asset = { sha256: asset.sha256, mimeType: asset.mimeType, bytes: asset.bytes }
+          setAssetUrls((previous) => ({ ...previous, [asset.sha256]: dataUrl }))
+        } catch {
+          object.imageData = dataUrl
+        }
+      } else {
+        object.imageData = dataUrl
+      }
       updatePage((page) => page.objects.push(object), t('image'))
       setSelectedObjectId(object.id)
       notify(t('imageAdded'))
@@ -687,8 +731,20 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     editDocument((draft) => { draft.title = title }, t('rename'))
     setCurrentProjectTitle(title)
   }
-  function exportDocument() {
-    const blob = new Blob([JSON.stringify(documentRef.current, null, 2)], { type: 'application/json' })
+  async function exportDocument() {
+    const assets: Record<string, string> = {}
+    for (const page of documentRef.current.pages) {
+      for (const object of page.objects) {
+        const sha256 = object.asset?.sha256
+        if (!sha256 || assets[sha256]) continue
+        let url: string | undefined = assetUrls[sha256]
+        if (!url) {
+          try { url = await assetStore.getDataUrl(sha256) ?? undefined } catch { url = undefined }
+        }
+        if (url) assets[sha256] = url
+      }
+    }
+    const blob = new Blob([JSON.stringify({ ...documentRef.current, assets }, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const anchor = window.document.createElement('a')
     anchor.href = url
@@ -706,11 +762,24 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
       client = new FigcraftWasmClient(createFigcraftWorker(), 120_000)
       const store = localStorageStore()
       const registry = store ? new ImportRegistry(store) : undefined
-      let result = await runGraphicImport({ document: documentRef.current, client, registry })
+      const resolved: Record<string, string> = { ...assetUrls }
+      for (const page of documentRef.current.pages) {
+        for (const object of page.objects) {
+          const sha256 = object.asset?.sha256
+          if (sha256 && !resolved[sha256]) {
+            try {
+              const url = await assetStore.getDataUrl(sha256)
+              if (url) resolved[sha256] = url
+            } catch { /* asset corrompu : le planificateur rapportera IMAGE_DATA_MISSING */ }
+          }
+        }
+      }
+      const resolveImageData = (object: CanvasObject) => object.imageData ?? (object.asset ? resolved[object.asset.sha256] : undefined)
+      let result = await runGraphicImport({ document: documentRef.current, client, registry, resolveImageData })
       const alreadyImported = result.status === 'skipped'
       // Le registre évite un doublon de projet, mais l'utilisateur qui exporte veut
       // son fichier : on régénère sans registre, le projectId reste identique.
-      if (alreadyImported) result = await runGraphicImport({ document: documentRef.current, client })
+      if (alreadyImported) result = await runGraphicImport({ document: documentRef.current, client, resolveImageData })
       if (result.status !== 'imported') {
         setMiracraftExport({ status: 'skipped' })
         return
@@ -846,8 +915,8 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
             <div className="mc-artboard-title">{pageName} <span>{selectedDimension}</span></div>
             <svg ref={svgRef} className="mc-artboard-svg" viewBox={`0 0 ${activePage.width} ${activePage.height}`} role="img" aria-label={`${t('canvas')} — ${pageName}`} onClick={handleCanvasClick} onPointerMove={handleCanvasPointerMove} onPointerUp={handleCanvasPointerUp} onPointerCancel={handleCanvasPointerUp}>
               <rect x="0" y="0" width={activePage.width} height={activePage.height} fill={activePage.background} />
-              {activePage.objects.filter((object) => object.visible).map((object) => <CanvasObjectView key={object.id} object={dragPreview?.id === object.id ? { ...object, x: dragPreview.x, y: dragPreview.y } : object} selected={selectedObjectId === object.id} dimmed={Boolean(overlay && ghost?.changedId === object.id)} onPointerDown={handleObjectPointerDown} />)}
-              {overlay && ghost?.objects.filter((object) => object.id === ghost.addedId || object.id === ghost.changedId).map((object) => <CanvasObjectView key={`ghost-${object.id}`} object={object} selected={false} ghost />)}
+              {activePage.objects.filter((object) => object.visible).map((object) => <CanvasObjectView key={object.id} object={dragPreview?.id === object.id ? { ...object, x: dragPreview.x, y: dragPreview.y } : object} selected={selectedObjectId === object.id} dimmed={Boolean(overlay && ghost?.changedId === object.id)} resolveImage={(target) => (target.asset ? assetUrls[target.asset.sha256] : undefined)} onPointerDown={handleObjectPointerDown} />)}
+              {overlay && ghost?.objects.filter((object) => object.id === ghost.addedId || object.id === ghost.changedId).map((object) => <CanvasObjectView key={`ghost-${object.id}`} object={object} selected={false} ghost resolveImage={(target) => (target.asset ? assetUrls[target.asset.sha256] : undefined)} />)}
             </svg>
             {showOriginal && overlay && <span className="mc-original-hint">{t('original')}</span>}
           </div> : <div className="mc-empty-canvas"><h2>{t('emptyPage')}</h2><p>{t('emptyPageAction')}</p></div>}

@@ -144,6 +144,32 @@ test('le document de démonstration de l’atelier Graphic s’importe', async (
   assert.ok(result.losses.some((loss) => loss.code === 'BRAND_METADATA_NOT_IMPORTED'));
 });
 
+test('un asset adressé par contenu traverse le service jusqu’au moteur', async () => {
+  const engine = new FakeEngine();
+  const withImage: GraphicDocument = {
+    ...document,
+    pages: [{
+      ...document.pages[0],
+      objects: [{
+        id: 'o_img', name: 'Photo', kind: 'image', x: 0, y: 0, width: 32, height: 32,
+        fill: '', stroke: '', strokeWidth: 0, visible: true, locked: false,
+        asset: { sha256: 'a'.repeat(64), mimeType: 'image/png', bytes: 8 },
+      }],
+    }],
+  };
+  const result = await runGraphicImport({
+    document: withImage,
+    client: engine,
+    now: '2026-12-10T00:00:00Z',
+    resolveImageData: () => 'data:image/png;base64,iVBORw0KGgo=',
+  });
+
+  assert.equal(result.status, 'imported');
+  if (result.status !== 'imported') return;
+  assert.equal(result.losses.some((loss) => loss.code === 'IMAGE_DATA_MISSING'), false);
+  assert.ok(result.plan.commands.some((command) => command.commandId === 'image.place'));
+});
+
 test('l’import ne mute jamais le document source', async () => {
   const before = structuredClone(document);
   await runGraphicImport({ document, client: new FakeEngine() });
