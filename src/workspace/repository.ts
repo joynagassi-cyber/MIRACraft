@@ -1,4 +1,5 @@
 import { clone, createDemoDocument, makeId, type GraphicDocument } from './model'
+import { parseGraphicDocument } from '../studio/graphic-document.ts'
 
 const STORAGE_KEY = 'miracraft.workspace.documents.v1'
 let documents = loadDocuments()
@@ -9,8 +10,10 @@ function loadDocuments(): GraphicDocument[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (raw) {
-      const parsed = JSON.parse(raw) as GraphicDocument[]
-      if (Array.isArray(parsed) && parsed.every((item) => item && typeof item.id === 'string' && Array.isArray(item.pages))) return parsed
+      const parsed = JSON.parse(raw) as unknown
+      if (Array.isArray(parsed) && parsed.every((item) => item && typeof item === 'object' && typeof (item as GraphicDocument).id === 'string' && Array.isArray((item as GraphicDocument).pages))) {
+        return parsed.map((item) => parseGraphicDocument(item, (item as GraphicDocument).id) ?? (item as GraphicDocument))
+      }
     }
   } catch { /* recover with a clearly labeled local demo project */ }
   const initial = [createDemoDocument()]
@@ -45,13 +48,24 @@ export function saveWorkspaceDocument(document: GraphicDocument) {
 
 export function createWorkspaceDocument(title = 'Nouveau projet') {
   const source = createDemoDocument()
+  const projectId = makeId('project')
+  const releaseId = `brand-${projectId}-release-0`
   const document: GraphicDocument = {
     ...source,
-    id: makeId('project'),
+    schema: 'miracraft.graphic/1',
+    id: projectId,
     title,
     revision: 1,
     updatedAt: new Date().toISOString(),
-    pages: source.pages.map((page) => ({ ...page, id: makeId('page'), name: page.mode === 'brand' ? 'Identité' : 'Visuel', objects: page.objects.map((object) => ({ ...object, id: makeId('object') })) })),
+    brand: { ...source.brand, releaseId },
+    pages: source.pages.map((page) => ({
+      ...page,
+      id: makeId('page'),
+      name: page.mode === 'brand' ? 'Identité' : 'Visuel',
+      releaseId,
+      brandRef: { brandSystemId: `brand-${projectId}`, brandReleaseId: releaseId, mode: 'pinned' },
+      objects: page.objects.map((object) => ({ ...object, id: makeId('object') })),
+    })),
   }
   publish([document, ...documents])
   return document
@@ -59,11 +73,18 @@ export function createWorkspaceDocument(title = 'Nouveau projet') {
 
 export function duplicateWorkspaceDocument(document: GraphicDocument, title?: string) {
   const copy = clone(document)
-  copy.id = makeId('project')
+  const projectId = makeId('project')
+  copy.id = projectId
+  copy.schema = 'miracraft.graphic/1'
   copy.title = title ?? `${document.title} — branche`
   copy.revision = 1
   copy.updatedAt = new Date().toISOString()
-  copy.pages = copy.pages.map((page) => ({ ...page, id: makeId('page'), objects: page.objects.map((object) => ({ ...object, id: makeId('object') })) }))
+  copy.pages = copy.pages.map((page) => ({
+    ...page,
+    id: makeId('page'),
+    brandRef: page.brandRef ? { ...page.brandRef, brandSystemId: `brand-${projectId}` } : undefined,
+    objects: page.objects.map((object) => ({ ...object, id: makeId('object') })),
+  }))
   publish([copy, ...documents])
   return copy
 }

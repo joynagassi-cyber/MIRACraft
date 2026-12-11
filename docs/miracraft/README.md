@@ -29,6 +29,11 @@ terme ni le chemin critique** ; les forks et preuves POC sont conservés sans en
 réintégration. ADR-031 est supersédé comme stratégie active. Plan d’exécution :
 [`integration/v1-agent-first-plan.md`](./integration/v1-agent-first-plan.md).
 
+**État au 2026-12-11 :** la première tranche Brand/Graphic est implémentée et testée
+(`BrandSystemV1`, `GraphicDocumentV1`, releases immuables, agent simulé de campagne, application
+explicite d’une release). La V1 complète n’est pas livrée : `ProductDocumentV1`, Operation Bus,
+agent généralisé et Product Design restent ouverts.
+
 ## UX en cours
 
 La découverte UX et le dossier prioritaire Brand Studio sont dans [`ux/README.md`](./ux/README.md). La spécification exploratoire détaille les capacités, vues et états à tester sans les présenter comme validés.

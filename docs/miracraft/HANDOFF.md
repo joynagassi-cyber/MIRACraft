@@ -27,8 +27,11 @@ propriétaire est en attente. Réponds en français.
 
 État historique : gateway, conteneur .miracraft, stockage local, stockage Supabase (migration
 appliquée et aller-retour réel vérifié) et panneau d'ouverture dans l'interface sont livrés et
-testés. Ces briques ne sont pas le chemin critique de la V1 agent-first. La V1 agent-first elle-même
-n'est pas implémentée : voir §5.
+testés. Ces briques ne sont pas le chemin critique de la V1 agent-first. La première tranche
+agent-first est implémentée et testée : `BrandSystemV1`, `GraphicDocumentV1`, releases Brand
+immuables, agent simulé de campagne et application explicite d'une release dans l'éditeur. La V1
+n'est pas livrée dans son ensemble : Product Design, Operation Bus et éditeur V1 complet restent
+ouverts ; voir §5.
 
 Prochaine étape ouverte : M0–M2 du plan V1 agent-first (voir §10 et
 [`integration/v1-agent-first-plan.md`](integration/v1-agent-first-plan.md)). Le stockage Supabase
@@ -73,8 +76,9 @@ d'investir dans FigCraft/WASM.
 - Polotno reste une référence fonctionnelle et concurrentielle, pas une dépendance technique
   approuvée ; toute intégration exigerait une autorisation commerciale écrite compatible avec
   MIRACraft.
-- Aucun code produit n'a encore été modifié pour ce pivot ; la CI et les tests existants restent la
-  référence.
+- Première tranche de code livrée pour ce pivot : schémas `BrandSystemV1`/`GraphicDocumentV1`,
+  releases immuables, agent simulé de campagne et UI d'application de release. La CI et les tests
+  restent la référence ; la V1 complète n'est pas livrée.
 
 Tant que ADR-037 et ADR-038 ne sont pas formellement validés, ne pas les présenter comme acceptés et
 ne pas présenter la V1 agent-first comme livrée.
@@ -220,8 +224,10 @@ de craft-libs, sinon `craft-pdf` échoue.
 
 À ne pas présenter comme acquis :
 
-- **V1 agent-first non implémentée** : aucun schéma `BrandSystemV1`, `GraphicDocumentV1` ou
-  `ProductDocumentV1`, aucun Operation Bus, aucun agent simulé, aucun éditeur SVG/DOM de la V1.
+- **V1 agent-first partiellement implémentée** : `BrandSystemV1`, `GraphicDocumentV1`, les releases
+  immuables, l'agent simulé de campagne et l'application explicite d'une release existent et sont
+  testés. Restent non implémentés : `ProductDocumentV1`, l'Operation Bus, l'agent simulé généralisé,
+  l'éditeur SVG/DOM complet de la V1 et les exports V1.
 - **Isolation entre deux comptes authentifiés** : les politiques RLS reposent sur
   `owner = auth.uid()`, mais seul l'écart anonyme / authentifié a été mesuré.
 - **Aucune authentification dans l'application** : `VITE_SUPABASE_*` n'est pas branché, le stockage
@@ -349,8 +355,9 @@ L'API REST classique des Projects est retirée : passer par GraphQL (`createProj
 `addProjectV2DraftIssue`, `updateProjectV2ItemFieldValue`, `updateProjectV2Field`,
 `deleteProjectV2Field`).
 
-Suite immédiate : **M0–M2 du plan V1 agent-first** — schémas Brand/Graphic/Product, Operation Bus,
-agent simulé, Brand System v1 + document Graphic, écran Product Design. Plan d'exécution détaillé :
+Suite immédiate : **poursuivre M0–M2 du plan V1 agent-first** — `ProductDocumentV1`, Operation Bus,
+agent simulé généralisé, éditeur SVG/DOM complet et écran Product Design. La tranche Brand/Graphic
+est déjà livrée (schémas, releases immuables, agent de campagne, UI de release). Plan d'exécution détaillé :
 [`integration/v1-agent-first-plan.md`](integration/v1-agent-first-plan.md). Le transport WASM
 FigCraft ([`integration/v1-wasm-plan.md`](integration/v1-wasm-plan.md)) est historique et hors
 chemin critique.

@@ -195,7 +195,22 @@
     "settings": "Paramètres",
     "pageCount": "{count} pages",
     "positionSettings": "Disposition de l’agent",
-    "selectMode": "Sélectionner un studio"
+    "selectMode": "Sélectionner un studio",
+    "brandReleaseCurrent": "Release courante : {label} · v{version}",
+    "brandDraftDirty": "Brouillon modifié : publiez une release pour figer ces tokens.",
+    "brandReleaseLabel": "Nom de la release",
+    "brandPublishRelease": "Publier la release",
+    "brandPublishing": "Publication…",
+    "brandReleasePublished": "Release {version} publiée. Les pages restent épinglées jusqu’à application explicite.",
+    "brandApplyRelease": "Appliquer aux pages ({count})",
+    "brandReleaseApplied": "Release appliquée explicitement aux pages.",
+    "brandReleases": "Releases publiées",
+    "brandNoRelease": "Aucune release",
+    "brandImpactTitle": "Impact de la release",
+    "brandImpactNone": "Aucun token modifié ; l’application reste explicite.",
+    "brandPinned": "épinglée",
+    "agentProposedCampaign": "Campagne de {count} supports proposée",
+    "campaignCreated": "Campagne créée"
   },
   "en": {
     "skip": "Skip to editor",
@@ -393,6 +408,21 @@
     "settings": "Settings",
     "pageCount": "{count} pages",
     "positionSettings": "Agent layout",
-    "selectMode": "Select a studio"
+    "selectMode": "Select a studio",
+    "brandReleaseCurrent": "Current release: {label} · v{version}",
+    "brandDraftDirty": "Draft changed: publish a release to freeze these tokens.",
+    "brandReleaseLabel": "Release name",
+    "brandPublishRelease": "Publish release",
+    "brandPublishing": "Publishing…",
+    "brandReleasePublished": "Release {version} published. Pages stay pinned until explicitly applied.",
+    "brandApplyRelease": "Apply to pages ({count})",
+    "brandReleaseApplied": "Release explicitly applied to pages.",
+    "brandReleases": "Published releases",
+    "brandNoRelease": "No release",
+    "brandImpactTitle": "Release impact",
+    "brandImpactNone": "No token changed; applying remains explicit.",
+    "brandPinned": "pinned",
+    "agentProposedCampaign": "Campaign with {count} formats proposed",
+    "campaignCreated": "Campaign created"
   }
 }

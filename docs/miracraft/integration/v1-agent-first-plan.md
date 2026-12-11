@@ -3,9 +3,27 @@
 **Statut :** Actif pour l'exécution M0–M2 — [ADR-037](../architecture/v1.7/adr/ADR-037.md) et
 [ADR-038](../architecture/v1.7/adr/ADR-038.md) sont actifs, leur validation formelle par le
 propriétaire est en attente
+
 **Date :** 2026-12-10, révisé le 2026-12-11
 **Propriétaire :** architecture produit MIRACraft
 **Maquette de référence :** [miracraft-studios-v5.html](../../../miracraft-studios-v5.html)
+
+## 0. État d'implémentation au 2026-12-11
+
+La première tranche de M0/M1 est livrée dans le prototype React/TypeScript :
+
+- `BrandSystemV1` : tokens, assets, règles, releases immuables (snapshot + empreintes), migration
+  depuis le `BrandDocument` historique, stockage local avec contrôle d'immuabilité ;
+- `GraphicDocumentV1` : schéma Zod, `brandRef` et résolution des tokens à la release épinglée ;
+- agent simulé déterministe : demande de campagne reconnue, trois supports créés et épinglés à la
+  release courante, aucune dépendance LLM ;
+- éditeur Brand + Graphic partagé : publication d'une release, impact des tokens, application
+  explicite aux pages, deux portes d'entrée et modes de studio distincts.
+
+Non livré : `ProductDocumentV1`, Operation Bus, agent simulé généralisé, éditeur SVG/DOM complet de
+la V1, exports V1 et tests Playwright de bout en bout. Les modes `follow-latest` et `selective`
+restent conçus mais ne sont pas implémentés ; seul `pinned` avec application explicite l'est.
+
 
 ## 1. Objectif
 

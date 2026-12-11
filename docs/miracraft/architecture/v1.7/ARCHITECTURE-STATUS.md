@@ -77,7 +77,7 @@ Preuve disponible : POC headless FigCraft — `figcraft-engine` compile sans egu
 
 ## Ordre de preuve
 
-1. M0–M2 du plan V1 agent-first : schémas Brand/Graphic/Product, Operation Bus, agent simulé et déterministe, Brand System + Graphic, Product Design.
+1. M0–M2 du plan V1 agent-first : la tranche Brand/Graphic est livrée (schémas `BrandSystemV1` et `GraphicDocumentV1`, releases immuables, agent simulé de campagne, application explicite d'une release). Restent à prouver : `ProductDocumentV1`, Operation Bus, agent simulé généralisé et Product Design.
 2. POC-01 Supabase backend vertical slice et tests RLS/Storage/Queues.
 3. POC-02 (historique) — gateway FigCraft natif prouvé ; transport WASM hors chemin critique depuis ADR-037.
 4. POC-03 photo pipeline avec détourage corrigible (futur, hors V1).

@@ -11,7 +11,9 @@
   POC sont conservés sans engagement de réintégration.
 - Périmètre V1 confirmé : Brand, Graphic et Product Design ; Animation reste un studio futur.
 - Alignement des registres, index, statuts, specs 02/06/12/30/52/53/57, HANDOFF et feuille de route.
-  Aucun code produit modifié.
+- Implémentation initiale du même jalon : `BrandSystemV1`, `GraphicDocumentV1`, releases immuables,
+  agent simulé de campagne et application explicite d'une release. `ProductDocumentV1`, Operation
+  Bus, agent généralisé et Product Design restent ouverts.
 
 ## v1.5 — Supabase-first backend et architecture moteur
 
