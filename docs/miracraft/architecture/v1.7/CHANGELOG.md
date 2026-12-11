@@ -19,6 +19,11 @@
   d'inscription, impact explicite, parcours `@xyflow/react` 13.1.0 (MIT), prototype déclaratif,
   validation et handoff. Operation Bus, agent généralisé, exports V1 et e2e Playwright restent
   ouverts.
+- Recette d'acceptation Product Design du 2026-12-11 : base technique acceptée comme checkpoint,
+  acceptation fonctionnelle non prononcée. La chaîne d'artefacts, l'édition structurée, le prototype
+  et la persistance sont démontrés ; une demande naturelle produit encore le scénario fixe et la
+  continuité agentique reste scriptée. La validation reste `inconclusive` par construction
+  (`PD-HUMAN-001`). Rapport : `integration/product-design-acceptance.md`.
 
 ## v1.5 — Supabase-first backend et architecture moteur
 

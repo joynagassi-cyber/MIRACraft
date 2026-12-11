@@ -10,7 +10,7 @@ propriétaire est en attente
 
 ## 0. État d'implémentation au 2026-12-11
 
-La première tranche de M0/M1 est livrée dans le prototype React/TypeScript :
+La première tranche de M0/M1 est livrée **techniquement** dans le prototype React/TypeScript :
 
 - `BrandSystemV1` : tokens, assets, règles, releases immuables (snapshot + empreintes), migration
   depuis le `BrandDocument` historique, stockage local avec contrôle d'immuabilité ;
@@ -37,6 +37,12 @@ Non livré : Operation Bus, agent simulé généralisé hors scénario de démon
 complet de la V1, exports PNG/SVG/PDF, tests Playwright de bout en bout et isolation entre deux
 comptes authentifiés. Les modes `follow-latest` et `selective` restent conçus mais ne sont pas
 implémentés ; seul `pinned` avec application explicite l'est.
+
+**Recette d'acceptation Product Design (2026-12-11) :** partielle. La chaîne complète, l'édition
+structurée, le prototype et la persistance sont démontrés. En revanche, une demande naturelle
+produit encore le scénario fixe « Carnet d'apprentissage » et la continuité agentique reste limitée
+aux intentions scriptées. L'acceptation fonctionnelle du Jalon 2 n'est pas prononcée. Détail :
+[`product-design-acceptance.md`](product-design-acceptance.md).
 
 
 ## 1. Objectif

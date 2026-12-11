@@ -31,12 +31,18 @@ testés. Ces briques ne sont pas le chemin critique de la V1 agent-first. La pre
 agent-first est implémentée et testée : `BrandSystemV1`, `GraphicDocumentV1`, releases Brand
 immuables, agent simulé de campagne, application explicite d'une release, puis `ProductProjectV1`,
 agent Product Design déterministe, parcours React Flow, wireframes, écrans DOM/CSS, prototype
-déclaratif, validation et handoff. La V1 n'est pas livrée dans son ensemble : Operation Bus, agent
-généralisé, exports V1 et e2e Playwright restent ouverts ; voir §5.
+déclaratif, validation et handoff. La recette d'acceptation Product Design du 2026-12-11 est
+**partielle** : la base technique est acceptée comme checkpoint, mais l'acceptation fonctionnelle
+du Jalon 2 n'est pas prononcée. La chaîne d'artefacts est complète, mais une demande naturelle
+produit encore le scénario fixe « Carnet d'apprentissage » et la continuité agentique reste
+scriptée. La V1 n'est pas livrée dans son ensemble : Operation Bus, agent généralisé, exports V1 et
+e2e Playwright restent ouverts ; voir §5 et
+[`integration/product-design-acceptance.md`](integration/product-design-acceptance.md).
 
-Prochaine étape ouverte : M0–M2 du plan V1 agent-first (voir §10 et
-[`integration/v1-agent-first-plan.md`](integration/v1-agent-first-plan.md)). Le stockage Supabase
-n'est plus une inconnue : migration appliquée sur `frhwxttcziluwwnnptnr`, 18 contrôles réels verts.
+Prochaine étape ouverte : **décision du propriétaire sur la recette Product Design** (voir
+[`integration/product-design-acceptance.md`](integration/product-design-acceptance.md)). Aucune
+nouvelle tranche fonctionnelle ne doit démarrer avant cette décision. Le stockage Supabase n'est
+plus une inconnue : migration appliquée sur `frhwxttcziluwwnnptnr`, 18 contrôles réels verts.
 Détails et rejeu : §6 et [`integration/supabase-projects.md`](integration/supabase-projects.md).
 
 Règles : une branche feat/* par jalon, merge --no-ff sur main, push immédiat (le conteneur peut
@@ -81,6 +87,10 @@ d'investir dans FigCraft/WASM.
   immuables, agent simulé de campagne, UI d'application de release, puis `ProductProjectV1`, agent
   Product Design déterministe, parcours React Flow, wireframes, écrans DOM/CSS, prototype,
   validation et handoff. La CI et les tests restent la référence ; la V1 complète n'est pas livrée.
+- **Recette Product Design du 2026-12-11** : base technique acceptée comme checkpoint, acceptation
+  fonctionnelle du Jalon 2 non prononcée. La demande naturelle ne pilote pas encore le scénario, et
+  la continuité agentique reste limitée aux intentions scriptées. Détail :
+  [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md).
 
 Tant que ADR-037 et ADR-038 ne sont pas formellement validés, ne pas les présenter comme acceptés et
 ne pas présenter la V1 agent-first comme livrée.
@@ -232,7 +242,9 @@ de craft-libs, sinon `craft-pdf` échoue.
   déterministe, exigences, cas d'usage, parcours React Flow, wireframes, écrans DOM/CSS, composants,
   prototype déclaratif, validation et handoff. Restent non implémentés : l'Operation Bus, l'agent
   simulé généralisé hors scénario de démonstration, l'éditeur SVG complet de la V1, les exports V1
-  et les e2e Playwright.
+  et les e2e Playwright. **Acceptation fonctionnelle Product Design non prononcée** : une demande
+  naturelle produit encore le scénario fixe et la continuité agentique reste scriptée ; voir
+  [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md).
 - **Isolation entre deux comptes authentifiés** : les politiques RLS reposent sur
   `owner = auth.uid()`, mais seul l'écart anonyme / authentifié a été mesuré.
 - **Aucune authentification dans l'application** : `VITE_SUPABASE_*` n'est pas branché, le stockage
@@ -360,10 +372,13 @@ L'API REST classique des Projects est retirée : passer par GraphQL (`createProj
 `addProjectV2DraftIssue`, `updateProjectV2ItemFieldValue`, `updateProjectV2Field`,
 `deleteProjectV2Field`).
 
-Suite immédiate : **poursuivre M0–M2 du plan V1 agent-first** — Operation Bus, agent simulé
-généralisé, éditeur SVG complet, exports V1 et e2e Playwright. Les tranches Brand/Graphic et
-Product Design sont déjà livrées (schémas, releases immuables, agent de campagne, UI de release,
-`ProductProjectV1`, parcours, wireframes, écrans DOM, prototype, validation et handoff). Plan d'exécution détaillé :
+Suite immédiate : **décision du propriétaire sur la recette Product Design**, puis seulement une
+tranche correctrice si elle est approuvée. La base technique est livrée, mais l'acceptation
+fonctionnelle n'est pas prononcée : une demande naturelle produit encore le scénario fixe et la
+continuité agentique reste scriptée. Voir
+[`integration/product-design-acceptance.md`](integration/product-design-acceptance.md). Les autres
+travaux M0–M2 restent ouverts : Operation Bus, agent simulé généralisé, éditeur SVG complet, exports
+V1 et e2e Playwright. Plan d'exécution détaillé :
 [`integration/v1-agent-first-plan.md`](integration/v1-agent-first-plan.md). Le transport WASM
 FigCraft ([`integration/v1-wasm-plan.md`](integration/v1-wasm-plan.md)) est historique et hors
 chemin critique.

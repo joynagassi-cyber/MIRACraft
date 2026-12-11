@@ -32,8 +32,13 @@ réintégration. ADR-031 est supersédé comme stratégie active. Plan d’exéc
 **État au 2026-12-11 :** les tranches Brand/Graphic et Product Design sont implémentées et testées
 (`BrandSystemV1`, `GraphicDocumentV1`, releases immuables, agent simulé de campagne, application
 explicite d’une release ; `ProductProjectV1`, agent Product Design déterministe, parcours React
-Flow, wireframes, écrans DOM/CSS, prototype déclaratif, validation et handoff). La V1 complète
-n’est pas livrée : Operation Bus, agent généralisé, exports V1 et e2e Playwright restent ouverts.
+Flow, wireframes, écrans DOM/CSS, prototype déclaratif, validation et handoff). La **recette
+d’acceptation Product Design** est partielle : base technique acceptée comme checkpoint, acceptation
+fonctionnelle non prononcée. Une demande naturelle produit encore le scénario fixe « Carnet
+d’apprentissage » et la continuité agentique reste scriptée. Détail :
+[`integration/product-design-acceptance.md`](./integration/product-design-acceptance.md). La V1
+complète n’est pas livrée : Operation Bus, agent généralisé, exports V1 et e2e Playwright restent
+ouverts.
 
 ## UX en cours
 

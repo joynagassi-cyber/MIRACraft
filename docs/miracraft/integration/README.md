@@ -24,6 +24,7 @@ Product Design (DOM), avec un Brand System transversal.
 | [supabase-projects.md](supabase-projects.md) | Schéma Supabase des projets, RLS, rejeu des 18 contrôles |
 | [v1-wasm-plan.md](v1-wasm-plan.md) | Plan historique de l'option WASM FigCraft, hors chemin critique |
 | [v1-agent-first-plan.md](v1-agent-first-plan.md) | **Plan V1 actif (ADR-037)** : boucle agentique, documents Graphic SVG et Product Design DOM, opérations ciblées, FigCraft hors chemin critique |
+| [product-design-acceptance.md](product-design-acceptance.md) | **Recette du 2026-12-11** : base technique Product Design acceptée comme checkpoint, acceptation fonctionnelle du Jalon 2 non prononcée |
 | [ADR-038](../architecture/v1.7/adr/ADR-038.md) | **Décision fonctionnelle active** : studio visuel unifié Graphic + Brand, modèles distincts, Brand System transversal, releases immuables |
 
 ## Amendement 2026-12-11 — ADR-037 et ADR-038 actifs
@@ -49,6 +50,13 @@ release. Aucune mise à jour de marque n'est silencieuse.
 
 M0–M2 n'imposent **aucun fournisseur LLM** : l'agent est simulé et les opérations déterministes. Le
 fournisseur et la clé serveur sont choisis à M3.
+
+La recette d'acceptation Product Design du 2026-12-11 est consignée dans
+[`product-design-acceptance.md`](product-design-acceptance.md). La base technique est acceptée comme
+checkpoint ; l'acceptation fonctionnelle du Jalon 2 n'est pas prononcée. La chaîne d'artefacts est
+complète, mais une demande naturelle produit encore le scénario fixe « Carnet d'apprentissage ».
+La validation automatique reste `inconclusive` par construction à cause de `PD-HUMAN-001`, qui exige
+une revue humaine.
 
 ## Frontière — option historique FigCraft (ADR-031)
 
