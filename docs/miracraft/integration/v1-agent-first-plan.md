@@ -40,9 +40,15 @@ implémentés ; seul `pinned` avec application explicite l'est.
 
 **Recette d'acceptation Product Design (2026-12-11) :** partielle. La chaîne complète, l'édition
 structurée, le prototype et la persistance sont démontrés. En revanche, une demande naturelle
-produit encore le scénario fixe « Carnet d'apprentissage » et la continuité agentique reste limitée
-aux intentions scriptées. L'acceptation fonctionnelle du Jalon 2 n'est pas prononcée. Détail :
-[`product-design-acceptance.md`](product-design-acceptance.md).
+produisait encore le scénario fixe « Carnet d'apprentissage » et la continuité agentique restait
+limitée aux intentions scriptées. L'acceptation fonctionnelle du Jalon 2 n'est pas prononcée.
+Détail : [`product-design-acceptance.md`](product-design-acceptance.md).
+
+**PD-COR-01 (2026-12-11) :** implémenté et testé. L'agent simulé extrait domaine, utilisateurs,
+objectifs, fonctionnalités, contraintes et informations manquantes, puis génère un projet
+contextualisé pour la lecture, les rendez-vous ou le budget. Les demandes incomplètes déclenchent
+une clarification et les domaines hors périmètre sont refusés. L'acceptation du propriétaire n'est
+pas prononcée. Détail : [`pd-cor-01-intent-fidelity.md`](pd-cor-01-intent-fidelity.md).
 
 
 ## 1. Objectif

@@ -1,5 +1,7 @@
 import { clone, makeId } from '../workspace/model.ts'
 import type { BrandSystemV1 } from '../studio/brand-system.ts'
+import { analyzeProductIntent, intentSummary, type ProductIntent } from './product-intent.ts'
+import { createProductProjectFromIntent } from './product-blueprint.ts'
 import {
   diffProductProjects,
   validateProductProject,
@@ -24,10 +26,14 @@ import {
   type Wireframe,
 } from './product-model.ts'
 
+export type ProductProposalKind = 'build' | 'modify' | 'clarify' | 'unsupported'
+
 export type ProductProposal = {
   id: string
   request: string
+  kind: ProductProposalKind
   summary: string
+  missing?: string[]
   baseRevision: number
   project: ProductProjectV1
   impact: ProductImpact
@@ -471,13 +477,59 @@ function modifyMobile(project: ProductProjectV1, now: string): ProductProjectV1 
   return validateProductProject(next)
 }
 
+function clarificationProposal(project: ProductProjectV1, request: string, intent: ProductIntent): ProductProposal {
+  return {
+    id: makeId('product-proposal'), request, kind: intent.supported ? 'clarify' : 'unsupported',
+    summary: intent.clarification ?? 'Précisez votre intention pour que je puisse construire le projet.',
+    missing: intent.missing, baseRevision: project.revision, project: clone(project),
+    impact: { created: [], updated: [], notes: [] }, state: 'awaiting_approval',
+  }
+}
+
+function modifyFeature(project: ProductProjectV1, request: string, now: string): ProductProjectV1 | null {
+  const rules: Array<{ request: RegExp; requirement: RegExp }> = [
+    { request: /(objectif|hebdomadaire)/i, requirement: /objectif/i },
+    { request: /(journal|progression|séance|seance)/i, requirement: /journal/i },
+    { request: /(rappel|notification)/i, requirement: /rappel/i },
+    { request: /(catégorie|categorie|classement)/i, requirement: /catégorie/i },
+    { request: /(épargne|epargne)/i, requirement: /épargne/i },
+    { request: /(dépense|depense)/i, requirement: /dépense/i },
+    { request: /(créneau|creneau|rendez-vous)/i, requirement: /créneaux|rendez-vous/i },
+    { request: /(budget)/i, requirement: /budget/i },
+  ]
+  const rule = rules.find((item) => item.request.test(request))
+  if (!rule) return null
+  const target = project.requirements.find((item) => rule.requirement.test(item.title))
+  if (!target) return null
+  const next = clone(project)
+  const requirement = next.requirements.find((item) => item.id === target.id)
+  if (!requirement) return null
+  requirement.description = `${requirement.description} Mise à jour demandée : ${request}`
+  for (const useCaseId of requirement.useCaseIds) {
+    const useCase = next.useCases.find((item) => item.id === useCaseId)
+    if (useCase) useCase.goal = `${useCase.goal} ${request}`.slice(0, 800)
+  }
+  next.decisions.push({
+    id: nextId('dec', next.decisions.map((item) => item.id)), title: request.slice(0, 120) || 'Demande produit', decision: request.slice(0, 2000),
+    rationale: `Mise à jour ciblée de l’exigence ${requirement.id} et de ses cas d’usage ; les autres artefacts restent inchangés.`, status: 'proposed', createdAt: now, provenance: 'ai_suggestion',
+  })
+  next.updatedAt = now
+  return validateProductProject(next)
+}
+
 export function proposeProductResponse(project: ProductProjectV1, request: string, brandSystem: BrandSystemV1, releaseId: string, now = new Date().toISOString()): ProductProposal {
   const before = project.brief ? project : null
   let next: ProductProjectV1
   let summary: string
-  if (!project.brief || !project.screens.length || isProductBuildRequest(request) && !project.prototype) {
-    next = createDemoProductProject(projectIdFromProduct(project), brandSystem, releaseId, now)
-    summary = 'Scénario produit complet proposé : brief, exigences, flux, wireframes, écrans, composants, prototype, validation et handoff.'
+  let kind: ProductProposalKind = 'modify'
+  if (!project.brief || !project.screens.length) {
+    const intent = analyzeProductIntent(request)
+    if (!intent.supported || !intent.complete) return clarificationProposal(project, request, intent)
+    next = createProductProjectFromIntent(projectIdFromProduct(project), brandSystem, releaseId, intent, now)
+    next = validateProductProject({ ...next, validationRuns: [runProductValidation(next)] })
+    next = validateProductProject({ ...next, handoff: buildHandoffPackage(next) })
+    summary = `Projet « ${next.title} » construit à partir de l’intention. ${intentSummary(intent)}`
+    kind = 'build'
   } else if (isDiscoverFirstRequest(request)) {
     next = modifyDiscoverFirst(project, now)
     summary = 'Parcours d’inscription ajusté : la découverte passe avant la création de compte. Les autres artefacts restent inchangés.'
@@ -492,22 +544,29 @@ export function proposeProductResponse(project: ProductProjectV1, request: strin
     next = validateProductProject({ ...clone(project), handoff: buildHandoffPackage(project), updatedAt: now })
     summary = 'Package de handoff régénéré avec dépendances et éléments non vérifiés.'
   } else {
-    next = clone(project)
-    const decision: DecisionRecord = {
-      id: nextId('dec', next.decisions.map((item) => item.id)), title: request.slice(0, 120) || 'Demande produit', decision: request.slice(0, 2000), rationale: 'Demande enregistrée comme décision à examiner ; aucun artefact existant n’est réécrit silencieusement.', status: 'proposed', createdAt: now, provenance: 'ai_suggestion',
+    const featureUpdate = modifyFeature(project, request, now)
+    if (featureUpdate) {
+      next = featureUpdate
+      summary = 'Exigence et cas d’usage concernés mis à jour ; les autres artefacts et les éditions humaines restent conservés.'
+    } else {
+      next = clone(project)
+      const decision: DecisionRecord = {
+        id: nextId('dec', next.decisions.map((item) => item.id)), title: request.slice(0, 120) || 'Demande produit', decision: request.slice(0, 2000), rationale: 'Demande enregistrée comme décision à examiner ; aucun artefact existant n’est réécrit silencieusement.', status: 'proposed', createdAt: now, provenance: 'ai_suggestion',
+      }
+      next.decisions.push(decision)
+      next.updatedAt = now
+      summary = 'Décision produit proposée. Les artefacts existants restent inchangés.'
+      next = validateProductProject(next)
     }
-    next.decisions.push(decision)
-    next.updatedAt = now
-    summary = 'Décision produit proposée. Les artefacts existants restent inchangés.'
-    next = validateProductProject(next)
   }
   const impact = diffProductProjects(before, next)
   return {
-    id: makeId('product-proposal'), request, summary, baseRevision: project.revision, project: next, impact, state: 'awaiting_approval',
+    id: makeId('product-proposal'), request, kind, summary, baseRevision: project.revision, project: next, impact, state: 'awaiting_approval',
   }
 }
 
 export function acceptProductProposal(project: ProductProjectV1, proposal: ProductProposal, now = new Date().toISOString()): ProductProjectV1 {
+  if (proposal.kind === 'clarify' || proposal.kind === 'unsupported') throw new ProductProposalError('INVALID', 'cette proposition attend une clarification, elle ne peut pas être acceptée')
   if (proposal.baseRevision !== project.revision) throw new ProductProposalError('STALE', 'la proposition ne correspond plus à la révision courante')
   const next = clone(proposal.project)
   next.revision = project.revision + 1

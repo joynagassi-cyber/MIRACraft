@@ -67,16 +67,18 @@ function updateNode(node: UINode, id: string, changes: { props?: Record<string, 
 }
 
 function ProposalCard({ proposal, t, onAccept, onReject }: { proposal: ProductProposal; t: (key: string, vars?: Record<string, string | number>) => string; onAccept: () => void; onReject: () => void }) {
+  const actionable = proposal.kind !== 'clarify' && proposal.kind !== 'unsupported'
   return <section className={`pd-proposal${proposal.state === 'stale' ? ' is-stale' : ''}`} aria-labelledby={`pd-proposal-${proposal.id}`}>
     <div className="pd-proposal-heading"><span><Icon name="auto" /></span><div><h3 id={`pd-proposal-${proposal.id}`}>{t('proposalTitle')}</h3><p>{proposal.state === 'stale' ? t('proposalStale') : t('proposalWaiting')}</p></div></div>
     <p>{proposal.summary}</p>
-    <div className="pd-impact">
+    {proposal.missing && proposal.missing.length > 0 && <div className="pd-impact"><strong>{t('proposalMissing')}</strong><ul>{proposal.missing.map((item) => <li key={item}>{item}</li>)}</ul></div>}
+    {actionable && <div className="pd-impact">
       <strong>{t('impactTitle')}</strong>
       {proposal.impact.created.length > 0 && <div><span>{t('impactCreated')}</span><ul>{proposal.impact.created.map((item) => <li key={`${item.type}:${item.id}`}><code>{item.type}</code> {item.title}</li>)}</ul></div>}
       {proposal.impact.updated.length > 0 && <div><span>{t('impactUpdated')}</span><ul>{proposal.impact.updated.map((item) => <li key={`${item.type}:${item.id}`}><code>{item.type}</code> {item.title}</li>)}</ul></div>}
       {proposal.impact.created.length === 0 && proposal.impact.updated.length === 0 && <p>{t('impactNone')}</p>}
-    </div>
-    <div className="pd-proposal-actions"><button type="button" className="mc-button mc-button--quiet" onClick={onReject}>{t('proposalReject')}</button><button type="button" className="mc-button mc-button--action" onClick={onAccept} disabled={proposal.state !== 'awaiting_approval'}>{t('proposalAccept')}</button></div>
+    </div>}
+    <div className="pd-proposal-actions"><button type="button" className="mc-button mc-button--quiet" onClick={onReject}>{actionable ? t('proposalReject') : t('proposalClose')}</button>{actionable && <button type="button" className="mc-button mc-button--action" onClick={onAccept} disabled={proposal.state !== 'awaiting_approval'}>{t('proposalAccept')}</button>}</div>
   </section>
 }
 
@@ -120,6 +122,10 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
 
   useEffect(() => {
     let cancelled = false
+    setMessages([])
+    setProposal(null)
+    setPrompt('')
+    setRunState('idle')
     async function load() {
       try {
         const document = getWorkspaceDocument(projectId)

@@ -34,11 +34,14 @@ réintégration. ADR-031 est supersédé comme stratégie active. Plan d’exéc
 explicite d’une release ; `ProductProjectV1`, agent Product Design déterministe, parcours React
 Flow, wireframes, écrans DOM/CSS, prototype déclaratif, validation et handoff). La **recette
 d’acceptation Product Design** est partielle : base technique acceptée comme checkpoint, acceptation
-fonctionnelle non prononcée. Une demande naturelle produit encore le scénario fixe « Carnet
-d’apprentissage » et la continuité agentique reste scriptée. Détail :
-[`integration/product-design-acceptance.md`](./integration/product-design-acceptance.md). La V1
-complète n’est pas livrée : Operation Bus, agent généralisé, exports V1 et e2e Playwright restent
-ouverts.
+fonctionnelle non prononcée. Une demande naturelle produisait encore le scénario fixe « Carnet
+d’apprentissage » et la continuité agentique restait scriptée. **PD-COR-01** est implémenté pour
+corriger la fidélité à l’intention sur trois domaines (lecture, rendez-vous, budget), avec
+clarification des demandes incomplètes et refus hors périmètre ; l’acceptation du propriétaire
+n’est pas prononcée. Détail :
+[`integration/pd-cor-01-intent-fidelity.md`](./integration/pd-cor-01-intent-fidelity.md). La
+validation historique périmée reste `PD-COR-02`. La V1 complète n’est pas livrée : Operation Bus,
+agent généralisé, exports V1 et e2e Playwright restent ouverts.
 
 ## UX en cours
 

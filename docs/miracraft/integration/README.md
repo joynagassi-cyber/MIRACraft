@@ -25,6 +25,8 @@ Product Design (DOM), avec un Brand System transversal.
 | [v1-wasm-plan.md](v1-wasm-plan.md) | Plan historique de l'option WASM FigCraft, hors chemin critique |
 | [v1-agent-first-plan.md](v1-agent-first-plan.md) | **Plan V1 actif (ADR-037)** : boucle agentique, documents Graphic SVG et Product Design DOM, opérations ciblées, FigCraft hors chemin critique |
 | [product-design-acceptance.md](product-design-acceptance.md) | **Recette du 2026-12-11** : base technique Product Design acceptée comme checkpoint, acceptation fonctionnelle du Jalon 2 non prononcée |
+| [pd-cor-01-intent-fidelity.md](pd-cor-01-intent-fidelity.md) | **PD-COR-01** : fidélité à l'intention, analyse déterministe et blueprints lecture/rendez-vous/budget ; implémenté, acceptation non prononcée |
+| [pd-corrections.md](pd-corrections.md) | Suivi des corrections Product Design ; `PD-COR-02` (validation historique périmée) reste distincte |
 | [ADR-038](../architecture/v1.7/adr/ADR-038.md) | **Décision fonctionnelle active** : studio visuel unifié Graphic + Brand, modèles distincts, Brand System transversal, releases immuables |
 
 ## Amendement 2026-12-11 — ADR-037 et ADR-038 actifs
@@ -54,9 +56,17 @@ fournisseur et la clé serveur sont choisis à M3.
 La recette d'acceptation Product Design du 2026-12-11 est consignée dans
 [`product-design-acceptance.md`](product-design-acceptance.md). La base technique est acceptée comme
 checkpoint ; l'acceptation fonctionnelle du Jalon 2 n'est pas prononcée. La chaîne d'artefacts est
-complète, mais une demande naturelle produit encore le scénario fixe « Carnet d'apprentissage ».
+complète, mais une demande naturelle produisait encore le scénario fixe « Carnet d'apprentissage ».
 La validation automatique reste `inconclusive` par construction à cause de `PD-HUMAN-001`, qui exige
 une revue humaine.
+
+PD-COR-01 est implémenté à la suite de cette recette : l'agent simulé extrait désormais le domaine,
+les utilisateurs et les fonctionnalités, puis génère un projet contextualisé pour la lecture, les
+rendez-vous ou le budget. Une demande incomplète déclenche une clarification ; un domaine hors
+périmètre est refusé sans projet artificiel. L'acceptation du propriétaire n'est pas prononcée.
+Détail : [`pd-cor-01-intent-fidelity.md`](pd-cor-01-intent-fidelity.md). La validation historique
+périmée est enregistrée séparément comme `PD-COR-02` dans
+[`pd-corrections.md`](pd-corrections.md).
 
 ## Frontière — option historique FigCraft (ADR-031)
 

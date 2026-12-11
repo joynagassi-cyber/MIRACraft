@@ -157,7 +157,9 @@
     "decision": "Décision",
     "created": "Créé",
     "updated": "Modifié",
-    "states": "États"
+    "states": "États",
+    "proposalMissing": "Informations manquantes",
+    "proposalClose": "Fermer"
   },
   "en": {
     "productStudio": "Product Design",
@@ -317,6 +319,8 @@
     "decision": "Decision",
     "created": "Created",
     "updated": "Updated",
-    "states": "States"
+    "states": "States",
+    "proposalMissing": "Missing information",
+    "proposalClose": "Close"
   }
 }

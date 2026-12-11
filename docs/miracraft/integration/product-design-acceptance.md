@@ -104,3 +104,19 @@ approuvée :
    humaine ;
 4. un run de validation doit indiquer explicitement s'il s'applique à la révision courante ;
 5. la persistance et la modification ciblée doivent rester couvertes par la recette automatisée.
+
+## 8. Addendum 2026-12-11 — PD-COR-01
+
+À la suite de cette recette, le propriétaire a autorisé une correction ciblée :
+**PD-COR-01 — Fidélité à l'intention utilisateur et génération contextualisée**.
+
+La correction est implémentée et testée, sans nouveau studio ni fournisseur LLM. L'agent simulé
+extrait désormais domaine, utilisateurs, objectifs, fonctionnalités, contraintes et informations
+manquantes, puis génère un projet contextualisé pour la lecture, les rendez-vous ou le budget. Une
+demande incomplète déclenche une clarification ; un domaine hors périmètre est refusé sans projet
+artificiel.
+
+Cette correction ne vaut pas acceptation fonctionnelle du Jalon 2 : la recette doit être rejouée par
+le propriétaire. Détail : [`pd-cor-01-intent-fidelity.md`](pd-cor-01-intent-fidelity.md). Le défaut
+de validation historique périmée est enregistré séparément comme `PD-COR-02` dans
+[`pd-corrections.md`](pd-corrections.md).

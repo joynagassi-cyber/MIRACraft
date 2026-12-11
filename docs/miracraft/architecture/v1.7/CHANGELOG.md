@@ -21,9 +21,15 @@
   ouverts.
 - Recette d'acceptation Product Design du 2026-12-11 : base technique acceptée comme checkpoint,
   acceptation fonctionnelle non prononcée. La chaîne d'artefacts, l'édition structurée, le prototype
-  et la persistance sont démontrés ; une demande naturelle produit encore le scénario fixe et la
-  continuité agentique reste scriptée. La validation reste `inconclusive` par construction
+  et la persistance sont démontrés ; une demande naturelle produisait encore le scénario fixe et la
+  continuité agentique restait scriptée. La validation reste `inconclusive` par construction
   (`PD-HUMAN-001`). Rapport : `integration/product-design-acceptance.md`.
+- PD-COR-01 implémenté : analyse déterministe de l'intention, blueprints contextualisés pour
+  lecture, rendez-vous et budget, clarification des demandes incomplètes, refus transparent hors
+  périmètre, modification ciblée préservant les éditions humaines. Aucun fournisseur LLM imposé.
+  Acceptation du propriétaire non prononcée. Rapport : `integration/pd-cor-01-intent-fidelity.md`.
+  La validation historique périmée reste une correction distincte `PD-COR-02`
+  (`integration/pd-corrections.md`).
 
 ## v1.5 — Supabase-first backend et architecture moteur
 
