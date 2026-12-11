@@ -4,7 +4,8 @@
 
 ```text
 Tu reprends MIRACraft (https://github.com/joynagassi-cyber/MIRACraft), suite créative web
-React/TypeScript dont le moteur de composition est FigCraft (Rust). Réponds en français.
+React/TypeScript. La cible long terme est FigCraft (Rust) ; la première version utile suit
+ADR-037 (proposé) : agent-first, documents structurés, FigCraft suspendu. Réponds en français.
 
 1. Clone le dépôt et lis docs/miracraft/HANDOFF.md en entier : c'est le briefing de passation.
    Lis aussi ADR-037 (proposé) et le plan V1 agent-first : la première version utile suspend
