@@ -26,6 +26,7 @@ Product Design (DOM), avec un Brand System transversal.
 | [v1-agent-first-plan.md](v1-agent-first-plan.md) | **Plan V1 actif (ADR-037)** : boucle agentique, documents Graphic SVG et Product Design DOM, opérations ciblées, FigCraft hors chemin critique |
 | [product-design-acceptance.md](product-design-acceptance.md) | **Recette du 2026-12-11** : base technique Product Design acceptée comme checkpoint, acceptation fonctionnelle du Jalon 2 non prononcée |
 | [pd-cor-01-intent-fidelity.md](pd-cor-01-intent-fidelity.md) | **PD-COR-01** : fidélité à l'intention, analyse déterministe et blueprints lecture/rendez-vous/budget ; implémenté, acceptation non prononcée |
+| [pd-cor-01-final-review.md](pd-cor-01-final-review.md) | **Recette complémentaire PD-COR-01** : 3 domaines, hors périmètre, reformulation, projet ; 2 écarts ouverts (contexte de clarification, dépendances) |
 | [pd-corrections.md](pd-corrections.md) | Suivi des corrections Product Design ; `PD-COR-02` (validation historique périmée) reste distincte |
 | [ADR-038](../architecture/v1.7/adr/ADR-038.md) | **Décision fonctionnelle active** : studio visuel unifié Graphic + Brand, modèles distincts, Brand System transversal, releases immuables |
 
@@ -64,9 +65,12 @@ PD-COR-01 est implémenté à la suite de cette recette : l'agent simulé extrai
 les utilisateurs et les fonctionnalités, puis génère un projet contextualisé pour la lecture, les
 rendez-vous ou le budget. Une demande incomplète déclenche une clarification ; un domaine hors
 périmètre est refusé sans projet artificiel. L'acceptation du propriétaire n'est pas prononcée.
-Détail : [`pd-cor-01-intent-fidelity.md`](pd-cor-01-intent-fidelity.md). La validation historique
-périmée est enregistrée séparément comme `PD-COR-02` dans
-[`pd-corrections.md`](pd-corrections.md).
+Détail : [`pd-cor-01-intent-fidelity.md`](pd-cor-01-intent-fidelity.md). La recette complémentaire
+[`pd-cor-01-final-review.md`](pd-cor-01-final-review.md) confirme les trois domaines, le hors
+périmètre, la reformulation et le changement de projet, mais relève deux écarts : la clarification
+ne reprend pas le contexte du tour précédent, et les dépendances d'une exigence modifiée ne sont pas
+signalées. L'acceptation n'est pas prononcée. La validation historique périmée est enregistrée
+séparément comme `PD-COR-02` dans [`pd-corrections.md`](pd-corrections.md).
 
 ## Frontière — option historique FigCraft (ADR-031)
 

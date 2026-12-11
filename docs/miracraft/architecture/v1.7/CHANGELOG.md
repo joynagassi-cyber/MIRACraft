@@ -30,6 +30,10 @@
   Acceptation du propriétaire non prononcée. Rapport : `integration/pd-cor-01-intent-fidelity.md`.
   La validation historique périmée reste une correction distincte `PD-COR-02`
   (`integration/pd-corrections.md`).
+- Recette complémentaire PD-COR-01 : trois domaines, hors périmètre, reformulation, préservation
+  humaine et changement de projet validés. Deux écarts ouverts : reprise du contexte après
+  clarification et signalement des dépendances après modification. Acceptation non prononcée.
+  Rapport : `integration/pd-cor-01-final-review.md`.
 
 ## v1.5 — Supabase-first backend et architecture moteur
 

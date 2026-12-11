@@ -47,8 +47,11 @@ Détail : [`product-design-acceptance.md`](product-design-acceptance.md).
 **PD-COR-01 (2026-12-11) :** implémenté et testé. L'agent simulé extrait domaine, utilisateurs,
 objectifs, fonctionnalités, contraintes et informations manquantes, puis génère un projet
 contextualisé pour la lecture, les rendez-vous ou le budget. Les demandes incomplètes déclenchent
-une clarification et les domaines hors périmètre sont refusés. L'acceptation du propriétaire n'est
-pas prononcée. Détail : [`pd-cor-01-intent-fidelity.md`](pd-cor-01-intent-fidelity.md).
+une clarification et les domaines hors périmètre sont refusés. La recette complémentaire valide les
+trois domaines, le hors périmètre, la reformulation et le changement de projet, mais relève deux
+écarts ouverts : reprise du contexte après clarification et signalement des dépendances après
+modification. L'acceptation du propriétaire n'est pas prononcée. Détail :
+[`pd-cor-01-final-review.md`](pd-cor-01-final-review.md).
 
 
 ## 1. Objectif

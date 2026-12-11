@@ -41,12 +41,17 @@ refus transparent hors périmètre. L'acceptation du propriétaire n'est pas pro
 pas livrée dans son ensemble : Operation Bus, agent généralisé, exports V1 et e2e Playwright
 restent ouverts ; voir §5,
 [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md) et
-[`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md).
+[`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md). La recette
+complémentaire [`integration/pd-cor-01-final-review.md`](integration/pd-cor-01-final-review.md)
+confirme les trois domaines, le hors périmètre, la reformulation et le changement de projet, mais
+relève deux écarts ouverts : reprise du contexte après clarification et signalement des dépendances
+après modification. L'acceptation n'est pas prononcée.
 
-Prochaine étape ouverte : **recette de PD-COR-01 par le propriétaire** (voir
-[`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md)). Aucune
-nouvelle tranche fonctionnelle ne doit démarrer avant cette validation. La validation historique
-périmée reste une correction distincte `PD-COR-02` (voir
+Prochaine étape ouverte : **arbitrage des deux écarts de la recette complémentaire** (contexte de
+clarification, signalement des dépendances), puis décision du propriétaire sur PD-COR-01. Voir
+[`integration/pd-cor-01-final-review.md`](integration/pd-cor-01-final-review.md). Aucune nouvelle
+tranche fonctionnelle ne doit démarrer avant cet arbitrage. La validation historique périmée reste
+une correction distincte `PD-COR-02` (voir
 [`integration/pd-corrections.md`](integration/pd-corrections.md)). Le stockage Supabase n'est
 plus une inconnue : migration appliquée sur `frhwxttcziluwwnnptnr`, 18 contrôles réels verts.
 Détails et rejeu : §6 et [`integration/supabase-projects.md`](integration/supabase-projects.md).
