@@ -135,6 +135,8 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-106 | Quel format d'échange temporel entre le modèle interne et les outils externes (OpenTimelineIO, glTF, Lottie), sachant qu'aucun ne couvre les quatre temps simultanément ? | Architecture | Avant `RND-AN-13` | Ouverte |
 | RND-Q-107 | Faut-il supporter la vitesse variable dans le temps en V1, ou la réserver ? | Architecture | Avant `RND-AN-06` en implémentation | Ouverte |
 | RND-Q-108 | La composition temporelle autorise-t-elle des groupes imbriqués en profondeur arbitraire, ou une profondeur bornée ? | Architecture | Avant l'implémentation du moteur | Ouverte |
+| RND-Q-109 | Le flou de mouvement doit-il être calculé au rendu ou approximé par échantillonnage temporel — et le choix est-il global ou par plan ? | Architecture + rendu | Avant `RND-AN-08` | Ouverte |
+| RND-Q-110 | Le modèle de caméra doit-il être unique avec un `kind`, ou deux objets distincts partageant un vocabulaire de mouvements ? | Architecture | Avant la spécification caméra | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -173,3 +175,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.23 | Ajout de RND-Q-102/103 (`RND-AN-04`). |
 | 2026-12-12 | 0.24 | Ajout de RND-Q-104/105 (`RND-AN-05`). |
 | 2026-12-12 | 0.25 | Ajout de RND-Q-106 à 108 (`RND-AN-06`). |
+| 2026-12-12 | 0.26 | Ajout de RND-Q-109/110 (`RND-AN-07`). |

@@ -78,6 +78,7 @@ les besoins de suivi transversal.
 | RND-HYP-052 | Un storyboard structuré réduit les reprises en production, parce que les oublis de raccord sont détectés avant l'animation | Les contrôles produisent trop de faux positifs et sont ignorés | Comparaison de deux séquences, avec et sans contrôles | Élevée | `RND-AN-05` |
 | RND-HYP-053 | L'arithmétique rationnelle sur des milliers de keyframes reste assez rapide pour l'édition interactive, une fois normalisée au chargement | Les performances forcent un retour aux flottants avec compensation | Banc de mesure sur 10 000 keyframes | Élevée | `RND-AN-06` |
 | RND-HYP-054 | Un modèle temporel sans état permet d'afficher l'animation finale et l'animatique avec le même code, seule la source de durée change | Les deux nécessitent des chemins séparés | Prototype comparatif | Moyenne | `RND-AN-06` |
+| RND-HYP-055 | Un vocabulaire de mouvements partagé entre storyboard et rendu (`slow-push-in`) est compris par un non-professionnel, alors que « dolly avant à 35 mm » ne l'est pas | Le vocabulaire reste trop abstrait pour décrire ce qu'il veut | Test de compréhension sur 8 termes | Moyenne | `RND-AN-07` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -121,3 +122,4 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.20 | Ajout de RND-HYP-051 (`RND-AN-04`). |
 | 2026-12-12 | 0.21 | Ajout de RND-HYP-052 (`RND-AN-05`). |
 | 2026-12-12 | 0.22 | Ajout de RND-HYP-053/054 (`RND-AN-06`). |
+| 2026-12-12 | 0.23 | Ajout de RND-HYP-055 (`RND-AN-07`). |

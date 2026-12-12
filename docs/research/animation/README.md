@@ -1,6 +1,6 @@
 # Domaine R&D — Animation Studio (`RND-AN`)
 
-**Version :** 0.5 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 6 études publiées
+**Version :** 0.6 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 7 études publiées
 
 Ce domaine couvre la **production animée** au sens large : motion design et habillage, animation de
 logo, vidéos, animation 2D et 3D, character design et rigging, storyboard et animatique, timelines et
@@ -39,6 +39,7 @@ courbes, caméra, VFX et compositing, pipelines manga/anime, et l'orchestration 
 | `RND-AN-04` | [Character design, rigging, skinning](studies/RND-AN-04-character-design-rigging.md) | Publiée | Quatre couches, contrat visuel, rigs, skinning |
 | `RND-AN-05` | [Storyboard, layout et animatique](studies/RND-AN-05-storyboard-animatic.md) | Publiée | Plan comme unité, raccords, animatique recalculable |
 | `RND-AN-06` | [Modèle temporel](studies/RND-AN-06-temporal-model.md) | Publiée | Temps rationnel, quatre temps, hiérarchie, interpolation |
+| `RND-AN-07` | [Caméra et mise en scène](studies/RND-AN-07-camera-staging.md) | Publiée | Cadrage typé, caméra unifiée, profondeur optique |
 
 ### 3.1 Le plan a été réordonné après la première étude
 
@@ -54,7 +55,6 @@ Le plan est donc réorganisé :
 |---|---|---|
 | `RND-AN-01` | Workflows de production animée (tous types) | Publiée |
 | `RND-AN-02` | Motion design et animation de logo | Publiée |
-| `RND-AN-07` | Caméra, profondeur de champ, mise en scène | Moyenne |
 | `RND-AN-08` | Animation 3D et rendu hors ligne | Moyenne |
 | `RND-AN-09` | VFX, compositing, tracking | Moyenne |
 | `RND-AN-10` | Pipeline manga/anime : épisodes, séquences, plans, continuité | Haute |
@@ -79,3 +79,4 @@ Le plan est donc réorganisé :
 | 2026-12-12 | 0.3 | Publication de `RND-AN-04`. |
 | 2026-12-12 | 0.4 | Publication de `RND-AN-05`. |
 | 2026-12-12 | 0.5 | Publication de `RND-AN-06`, étude fondatrice du domaine. |
+| 2026-12-12 | 0.6 | Publication de `RND-AN-07`. |

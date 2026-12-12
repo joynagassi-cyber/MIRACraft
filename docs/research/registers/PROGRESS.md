@@ -26,7 +26,7 @@ registre. Un survol de deux pages ne compte pas.
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan initial** |
-| Animation (`RND-AN`) | 6 sur 14 planifiées | RND-AN-07 | 8 | ~43 % |
+| Animation (`RND-AN`) | 7 sur 14 planifiées | RND-AN-08 | 7 | 50 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
 ## 3. Synthèses transversales
@@ -76,10 +76,10 @@ registre. Un survol de deux pages ne compte pas.
 
 ## 4. Études en cours
 
-**`RND-AN-07` — Caméra, profondeur de champ et mise en scène.**
-Problème à traiter : la caméra comme objet animé (position, orientation, focale, profondeur de champ,
-flou de mouvement), les cadres de composition (règle des tiers, lignes de force), et le passage d'un
-mouvement de caméra 2D (panoramique sur décor) à un mouvement 3D sans changer de vocabulaire.
+**`RND-AN-08` — Animation 3D et rendu hors ligne.**
+Problème à traiter : ce qu'exige une scène 3D (géométrie, matériaux, éclairage, ombres), et surtout le
+rendu hors ligne : déterminisme, temps de calcul, reprise après interruption, gestion des ressources,
+et la question de savoir si MIRACraft produit des images en interne ou délègue à un moteur externe.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -217,3 +217,4 @@ pratiques recommandées par la synthèse) :
 | 2026-12-12 | 0.25 | Publication de `RND-AN-04`. Étude en cours passée à `RND-AN-05`. |
 | 2026-12-12 | 0.26 | Publication de `RND-AN-05`. Étude en cours passée à `RND-AN-06`. |
 | 2026-12-12 | 0.27 | Publication de `RND-AN-06` (étude fondatrice du domaine). Étude en cours passée à `RND-AN-07`. |
+| 2026-12-12 | 0.28 | Publication de `RND-AN-07`. Étude en cours passée à `RND-AN-08`. |

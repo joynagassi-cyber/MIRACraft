@@ -140,6 +140,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-095 | La composition temporelle est une **hiérarchie de nœuds sans état**, indépendante de la cadence d'échantillonnage | `RND-AN-06` | Profondeur d'imbrication (Q-108) | Avant l'implémentation du moteur |
 | RND-PROP-096 | L'interpolation est une propriété **du segment**, avec poignées normalisées ; les rotations portent un tour explicite ou un mode | `RND-AN-06` | Ergonomie d'édition | Avant la première animation |
 | RND-PROP-097 | Le rendu hors ligne est **déterministe** et ne consulte aucune horloge système | `RND-AN-06` | Architecture worker/serveur | Avant le premier rendu vidéo |
+| RND-PROP-098 | La taille de plan et l'angle sont des **énumérations fermées**, jamais du texte libre | `RND-AN-07` | Cas de cadrage non prévus | Avant la spécification caméra |
+| RND-PROP-099 | Une caméra 2D et 3D partagent le même état, la sémantique étant déclarée par `kind` | `RND-AN-07` | Deux objets distincts (Q-110) | Avant le layout |
+| RND-PROP-100 | La profondeur de champ est exprimée en **intention optique** (distance, ouverture, cercle de confusion), jamais en flou pixel | `RND-AN-07` | Complexité pour un non-spécialiste | Avant le premier rendu |
+| RND-PROP-101 | Les repères de composition sont **non bloquants** ; aucune règle esthétique n'est validée comme norme | `RND-AN-07` | Attente de « conseils » | Avant l'interface caméra |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -184,3 +188,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.24 | Ajout de RND-PROP-089 à 092 (`RND-AN-05`). |
 | 2026-12-12 | 0.24 | Ajout de RND-PROP-089 à 092 (`RND-AN-05`). |
 | 2026-12-12 | 0.25 | Ajout de RND-PROP-093 à 097 (`RND-AN-06`). |
+| 2026-12-12 | 0.26 | Ajout de RND-PROP-098 à 101 (`RND-AN-07`). |
