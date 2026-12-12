@@ -152,6 +152,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-107 | L'**empilement de calques** est l'interface par défaut ; le graphe de nœuds est optionnel et jamais imposé | `RND-AN-09` | Perte de puissance pour experts | Avant l'interface compositing |
 | RND-PROP-108 | Tout **tracking** produit un indice de confiance et reste corrigeable image par image ; rien n'est présenté comme vérifié sans confirmation | `RND-AN-09` | Qualité de l'indice | Avant le premier tracking |
 | RND-PROP-109 | Le compositing est une **vue du plan**, pas un artefact séparé, et toute délégation externe est tracée | `RND-AN-09` | Complexité du modèle | Avant la post-production |
+| RND-PROP-110 | Les **portes de contrôle** (layout, seisaku, enshutsu, sakkan, genga, dōga, shiage) sont des données ordonnées avec responsable et statut, **configurables** par production | `RND-AN-10` | Variabilité inter-studios | Avant la production sérielle |
+| RND-PROP-111 | Le **crédit genga/nigen** est représentable dans le modèle, car le découpage existe pour le générique | `RND-AN-10` | Complexité administrative | Avant la première série |
+| RND-PROP-112 | Chaque épisode déclare un **état initial et final** des personnages et décors, ce qui rend la continuité inter-épisodes vérifiable | `RND-AN-10` | Qualité des déclarations | Avant la saison 2 |
+| RND-PROP-113 | La réutilisation d'un **bank shot** est déclarée, jamais implicite | `RND-AN-10` | Discipline de production | Avant la diffusion |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -199,3 +203,5 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.26 | Ajout de RND-PROP-098 à 101 (`RND-AN-07`). |
 | 2026-12-12 | 0.27 | Ajout de RND-PROP-102 à 105 (`RND-AN-08`). |
 | 2026-12-12 | 0.28 | Ajout de RND-PROP-106 à 109 (`RND-AN-09`). |
+| 2026-12-12 | 0.28 | Ajout de RND-PROP-106 à 109 (`RND-AN-09`). |
+| 2026-12-12 | 0.29 | Ajout de RND-PROP-110 à 113 (`RND-AN-10`). |

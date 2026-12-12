@@ -1,6 +1,6 @@
 # Domaine R&D — Animation Studio (`RND-AN`)
 
-**Version :** 0.8 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 9 études publiées
+**Version :** 0.9 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 10 études publiées
 
 Ce domaine couvre la **production animée** au sens large : motion design et habillage, animation de
 logo, vidéos, animation 2D et 3D, character design et rigging, storyboard et animatique, timelines et
@@ -42,6 +42,7 @@ courbes, caméra, VFX et compositing, pipelines manga/anime, et l'orchestration 
 | `RND-AN-07` | [Caméra et mise en scène](studies/RND-AN-07-camera-staging.md) | Publiée | Cadrage typé, caméra unifiée, profondeur optique |
 | `RND-AN-08` | [Animation 3D et rendu hors ligne](studies/RND-AN-08-3d-rendering.md) | Publiée | Rendu déclaré, architecture hybride, travail long, 3D partielle |
 | `RND-AN-09` | [VFX, compositing et tracking](studies/RND-AN-09-vfx-compositing.md) | Publiée | Flottant, calques vs graphe, tracking avec confiance |
+| `RND-AN-10` | [Pipeline manga/anime](studies/RND-AN-10-manga-anime-pipeline.md) | Publiée | Portes de contrôle, crédit genga/nigen, continuité inter-épisodes |
 
 ### 3.1 Le plan a été réordonné après la première étude
 
@@ -57,7 +58,6 @@ Le plan est donc réorganisé :
 |---|---|---|
 | `RND-AN-01` | Workflows de production animée (tous types) | Publiée |
 | `RND-AN-02` | Motion design et animation de logo | Publiée |
-| `RND-AN-10` | Pipeline manga/anime : épisodes, séquences, plans, continuité | Haute |
 | `RND-AN-11` | Orchestration d'agents de production et validation artistique | Haute |
 | `RND-AN-12` | Son, voix et synchronisation | Moyenne |
 | `RND-AN-13` | Interopérabilité : OpenTimelineIO, Lottie, glTF, EDL | Haute |
@@ -82,3 +82,4 @@ Le plan est donc réorganisé :
 | 2026-12-12 | 0.6 | Publication de `RND-AN-07`. |
 | 2026-12-12 | 0.7 | Publication de `RND-AN-08`. |
 | 2026-12-12 | 0.8 | Publication de `RND-AN-09`. |
+| 2026-12-12 | 0.9 | Publication de `RND-AN-10`. |

@@ -26,7 +26,7 @@ registre. Un survol de deux pages ne compte pas.
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan initial** |
-| Animation (`RND-AN`) | 9 sur 14 planifiées | RND-AN-10 | 5 | ~64 % |
+| Animation (`RND-AN`) | 10 sur 14 planifiées | RND-AN-11 | 4 | ~71 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
 ## 3. Synthèses transversales
@@ -76,11 +76,10 @@ registre. Un survol de deux pages ne compte pas.
 
 ## 4. Études en cours
 
-**`RND-AN-10` — Pipeline manga/anime : épisodes, séquences, plans, continuité.**
-Problème à traiter : le modèle de production sérielle — saison, épisode, séquence, plan — avec les
-notions propres au pipeline japonais (genga/dōga, sakuga, bank shots, layout japonais, adaptation de
-planche) et la continuité inter-épisodes. Point dur : la coordination de plusieurs épisodes en parallèle
-avec des équipes différentes.
+**`RND-AN-11` — Orchestration d'agents de production et validation artistique.**
+Problème à traiter : quels rôles un agent peut-il tenir dans une production animée (proposer des
+variantes, préparer, vérifier, estimer) et où se situe la limite — sachant que la validation artistique
+n'est pas automatisable et que le coût d'une erreur en production est élevé.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -221,3 +220,4 @@ pratiques recommandées par la synthèse) :
 | 2026-12-12 | 0.28 | Publication de `RND-AN-07`. Étude en cours passée à `RND-AN-08`. |
 | 2026-12-12 | 0.29 | Publication de `RND-AN-08`. Étude en cours passée à `RND-AN-09`. |
 | 2026-12-12 | 0.30 | Publication de `RND-AN-09`. Étude en cours passée à `RND-AN-10`. |
+| 2026-12-12 | 0.31 | Publication de `RND-AN-10`. Étude en cours passée à `RND-AN-11`. |
