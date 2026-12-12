@@ -104,6 +104,9 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-059 | Un signe est représenté comme **un master et ses variantes contraintes** (usage, taille minimale, zone de protection), pas comme N fichiers indépendants | `RND-GB-09` | Versionnement du signe (Q-088) | Avant la première release de marque |
 | RND-PROP-060 | La matrice de compatibilité fond × version de signe est une **donnée exécutable à trois états** (autorisé / avertissement / interdit) | `RND-GB-09` | Réalisme des avertissements | Avant la mise en service du Brand System |
 | RND-PROP-061 | Le verrouillage typographique est une **calibration humaine conservée** ; changer la police invalide la calibration au lieu de la recalculer | `RND-GB-09` | Ergonomie de la revue | Avant `RND-GB-11` |
+| RND-PROP-062 | Tokens d'interface et tokens de marque partagent **un mécanisme de résolution unique**, avec une famille explicite (`interface` / `brand`) | `RND-GB-10` | Extension du modèle (Q-089) | Avant la première release de tokens |
+| RND-PROP-063 | Le format de token est **compatible DTCG 2025.10 pour les champs communs** et étendu pour les projections d'impression | `RND-GB-10` | Dérive du format étendu | Avant la première release de tokens |
+| RND-PROP-064 | Un token de couleur se résout **par cible** (écran / impression) ; un changement de valeur perceptible est déclaré dans `breakingChanges` même sans incrément majeur | `RND-GB-10` | Charge de déclaration | Avant le premier export print de marque |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -137,3 +140,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.13 | Ajout de RND-PROP-053 à 055 (`RND-GB-07`). |
 | 2026-12-12 | 0.14 | Ajout de RND-PROP-056 à 058 (`RND-GB-08`). |
 | 2026-12-12 | 0.15 | Ajout de RND-PROP-059 à 061 (`RND-GB-09`). |
+| 2026-12-12 | 0.16 | Ajout de RND-PROP-062 à 064 (`RND-GB-10`). |

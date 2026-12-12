@@ -67,6 +67,7 @@ les besoins de suivi transversal.
 | RND-HYP-041 | Une pile d'opérations exprimée en langage compréhensible (« éclaircir les ombres ») est comprise et modifiée par un non-professionnel, là où un calque de courbes ne l'est pas | La pile reste un objet de technicien | Test d'usage sur 5 retouches | Moyenne | `RND-GB-06` |
 | RND-HYP-042 | Un non-professionnel préfère perdre l'édition de Bézier au profit d'opérations guidées (« arrondir », « simplifier », « aligner ») | Il réclame la plume dès qu'il l'a essayée | Test d'usage comparatif | Moyenne | `RND-GB-07` |
 | RND-HYP-043 | Un banc de parité à seuils par primitive détecte les écarts d'export avant les utilisateurs, à condition que le jeu de documents couvre chaque primitive | Un cas réel non couvert passe | Injection de régressions volontaires dans le jeu | Élevée | `RND-GB-08` |
+| RND-HYP-044 | Un mécanisme de token unique pour l'interface et la marque évite la divergence de vocabulaire qu'on observe entre équipes design et marketing | Les besoins d'impression forcent une séparation | Audit de vocabulaire sur deux projets | Moyenne | `RND-GB-10` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -101,3 +102,4 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.11 | Ajout de RND-HYP-041 (`RND-GB-06`). |
 | 2026-12-12 | 0.12 | Ajout de RND-HYP-042 (`RND-GB-07`). |
 | 2026-12-12 | 0.13 | Ajout de RND-HYP-043 (`RND-GB-08`). |
+| 2026-12-12 | 0.14 | Ajout de RND-HYP-044 (`RND-GB-10`). |

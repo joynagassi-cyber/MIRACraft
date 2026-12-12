@@ -25,7 +25,7 @@ registre. Un survol de deux pages ne compte pas.
 | Domaine | Études publiées | Études en cours | Reste à faire | Couverture |
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
-| Graphic & Brand (`RND-GB`) | 9 sur 14 planifiées | RND-GB-10 | 5 | ~64 % |
+| Graphic & Brand (`RND-GB`) | 10 sur 14 planifiées | RND-GB-11 | 4 | ~71 % |
 | Animation (`RND-AN`) | 0 | — | 12 identifiées | 0 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
@@ -61,13 +61,15 @@ cinq invariants, architecture de données et d'exécution, tensions non résolue
 | `RND-GB-07` | Vectoriel et illustration | [`graphic-brand/studies/RND-GB-07-vector-illustration.md`](../graphic-brand/studies/RND-GB-07-vector-illustration.md) | 2026-12-12 | Modèle propriétaire rendu en SVG, booléens conservés avec cache, texte en courbes explicite, accessibilité de l'illustration |
 | `RND-GB-08` | Composition et moteur de rendu | [`graphic-brand/studies/RND-GB-08-composition-rendering.md`](../graphic-brand/studies/RND-GB-08-composition-rendering.md) | 2026-12-12 | Deux chemins un modèle, contrat de rendu par primitive, banc de parité, caches par empreinte |
 | `RND-GB-09` | Logos et systèmes de marque | [`graphic-brand/studies/RND-GB-09-logo-brand-systems.md`](../graphic-brand/studies/RND-GB-09-logo-brand-systems.md) | 2026-12-12 | Signe comme master + variantes contraintes, zone proportionnelle, matrice à trois états, verrouillage calibré |
+| `RND-GB-10` | Tokens de marque | [`graphic-brand/studies/RND-GB-10-brand-tokens.md`](../graphic-brand/studies/RND-GB-10-brand-tokens.md) | 2026-12-12 | Mécanisme unique deux familles, format DTCG-compatible étendu, résolution par cible, breakingChanges sur valeurs |
 
 ## 4. Études en cours
 
-**`RND-GB-10` — Tokens de marque.**
-Problème à traiter : comment exprimer les décisions de marque (couleur, typographie, espacement,
-rayon, élévation, ton) sous forme de tokens versionnés, résolus différemment selon la plateforme et le
-contexte, en cohérence avec `RND-PD-06` (tokens de design system) sans dupliquer le mécanisme.
+**`RND-GB-11` — Composants de marque.**
+Problème à traiter : quels composants sont réellement des composants de marque (en-tête, pied de
+page, cartouche, mention légale, bandeau, carte de visite, signature de courriel) et comment les
+définir une fois pour tous les supports — écran, document imprimé, présentation — sans dupliquer les
+composants d'interface de `RND-PD-07`.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -178,3 +180,4 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 | 2026-12-12 | 0.14 | Publication de `RND-GB-07`. Étude en cours passée à `RND-GB-08`. |
 | 2026-12-12 | 0.15 | Publication de `RND-GB-08`. Étude en cours passée à `RND-GB-09`. |
 | 2026-12-12 | 0.16 | Publication de `RND-GB-09`. Étude en cours passée à `RND-GB-10`. |
+| 2026-12-12 | 0.17 | Publication de `RND-GB-10`. Étude en cours passée à `RND-GB-11`. |
