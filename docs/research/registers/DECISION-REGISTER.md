@@ -101,6 +101,9 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-056 | Le rendu suit **deux chemins et un modèle** : SVG/CSS pour l'écran, écriture PDF programmatique pour l'export, à partir des mêmes primitives | `RND-GB-08` | Coût de l'écrivain PDF (Q-086) | Avant le premier export print |
 | RND-PROP-057 | Le **contrat de rendu** liste les primitives supportées de part et d'autre ; tout écart produit un avertissement, jamais une approximation silencieuse | `RND-GB-08` | Charge d'avertissements | Avant la mise en production du rendu |
 | RND-PROP-058 | Le banc de parité mesure les écarts **par primitive**, jamais par moyenne globale | `RND-GB-08` | Calibrage des seuils (Q-087) | Avant la première release export |
+| RND-PROP-059 | Un signe est représenté comme **un master et ses variantes contraintes** (usage, taille minimale, zone de protection), pas comme N fichiers indépendants | `RND-GB-09` | Versionnement du signe (Q-088) | Avant la première release de marque |
+| RND-PROP-060 | La matrice de compatibilité fond × version de signe est une **donnée exécutable à trois états** (autorisé / avertissement / interdit) | `RND-GB-09` | Réalisme des avertissements | Avant la mise en service du Brand System |
+| RND-PROP-061 | Le verrouillage typographique est une **calibration humaine conservée** ; changer la police invalide la calibration au lieu de la recalculer | `RND-GB-09` | Ergonomie de la revue | Avant `RND-GB-11` |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -133,3 +136,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.12 | Ajout de RND-PROP-050 à 052 (`RND-GB-06`). |
 | 2026-12-12 | 0.13 | Ajout de RND-PROP-053 à 055 (`RND-GB-07`). |
 | 2026-12-12 | 0.14 | Ajout de RND-PROP-056 à 058 (`RND-GB-08`). |
+| 2026-12-12 | 0.15 | Ajout de RND-PROP-059 à 061 (`RND-GB-09`). |

@@ -114,6 +114,7 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-085 | Jusqu'où aller dans l'édition de nœuds de Bézier pour un non-professionnel — complète, guidée, ou aucune ? | Produit + ergonomie | Avant l'éditeur vectoriel | Ouverte |
 | RND-Q-086 | Quel écrivain PDF programmatique retenir, et quel niveau de contrôle sur tons directs et surimpression ? | Architecture | Avant `RND-GB-13` | Ouverte |
 | RND-Q-087 | Quels seuils de parité de rendu sont acceptables par primitive, et qui les décide ? | Produit + prépresse | Avant le banc de parité | Ouverte |
+| RND-Q-088 | Comment versionner un signe : nouvelle release du Brand System, nouvelle variante, ou nouvelle marque ? | Architecture + produit | Avant la première release de marque | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -141,3 +142,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.12 | Ajout de RND-Q-082/083 (`RND-GB-06`). |
 | 2026-12-12 | 0.13 | Ajout de RND-Q-084/085 (`RND-GB-07`). |
 | 2026-12-12 | 0.14 | Ajout de RND-Q-086/087 (`RND-GB-08`). |
+| 2026-12-12 | 0.15 | Ajout de RND-Q-088 (`RND-GB-09`). |
