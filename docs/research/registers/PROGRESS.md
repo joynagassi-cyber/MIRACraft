@@ -113,24 +113,40 @@ Planifié dans cet ordre, sous réserve de révision :
 Ces domaines ont été identifiés en cours de route et ne figuraient pas dans la feuille de route
 initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la mission.
 
-## 6. Plan de recherche restant — Graphic & Brand
+## 6. Plan de recherche — Graphic & Brand — couvert
 
-| ID | Sujet | Notes |
+Le plan initial avait été rédigé avant la première étude. L'exécution l'a réordonné : les sujets
+« canvas et scene graphs » et « édition vectorielle » ont fusionné, « typographie » et « couleur » sont
+devenues deux études distinctes (la couleur n'était pas prévue comme sujet propre), et la déclinaison
+multi-format a été remontée en priorité parce que `RND-GB-01` l'a identifiée comme le principal coût.
+Le plan a donc été **remplacé par l'exécuté**, et non l'inverse.
+
+| ID | Sujet réel | Statut |
 |---|---|---|
-| `RND-GB-01` | Workflows des studios graphiques professionnels : rôles, étapes, livrables | Identifier studios, direction artistique, exécution, production |
-| `RND-GB-02` | Workflows de branding et direction artistique | Stratégie, territoire, identité, guidelines, application |
-| `RND-GB-03` | Systèmes de composition éditoriale : grilles, hiérarchie, multipage | InDesign, Affinity Publisher, presse |
-| `RND-GB-04` | Canvas et scene graphs | Modèles de scène, coordonnées, transformation, calques |
-| `RND-GB-05` | Édition vectorielle : chemins, booléens, contraintes, qualité de courbe | Illustrator, Affinity, Inkscape |
-| `RND-GB-06` | Édition raster et pipeline image | Photoshop, Affinity Photo, non-destructif, masques, calques |
-| `RND-GB-07` | Systèmes typographiques | OpenType, variable fonts, shaping, licences de police |
-| `RND-GB-08` | Gestion des projets multipages et des déclinaisons de formats | Modèle de document, gabarits, liens de contenu |
-| `RND-GB-09` | Assets et bibliothèques créatives | Provenance, licences, versions, recherche |
-| `RND-GB-10` | Design tokens, brand guidelines et règles exécutables | DTCG 2025.10, validation, génération |
-| `RND-GB-11` | Composants graphiques réutilisables et variantes de composition | Symboles, instances, smart objects |
-| `RND-GB-12` | Génération et édition assistées par IA | Inpainting, génération de mise en page, contrôle |
-| `RND-GB-13` | Workflows de production et export | PDF/X, CMJN, bleed, SVG, PNG, réseaux sociaux |
-| `RND-GB-14` | Moteurs et technologies | Skia/CanvasKit, Fabric, PDF, HarfBuzz, formats |
+| `RND-GB-01` | Workflows des studios graphiques : rôles, tensions, déroulé, déclinaison | Publiée |
+| `RND-GB-02` | Branding et direction artistique : couches, cohérence, limites du logo | Publiée |
+| `RND-GB-03` | Composition éditoriale et documents multipages | Publiée |
+| `RND-GB-04` | Typographie professionnelle : OpenType, licences, césure, contrôles | Publiée |
+| `RND-GB-05` | Couleur et gestion colorimétrique | Publiée |
+| `RND-GB-06` | Image matricielle et retouche par pile d'opérations | Publiée |
+| `RND-GB-07` | Vectoriel et illustration | Publiée |
+| `RND-GB-08` | Composition et moteur de rendu : deux chemins, un modèle | Publiée |
+| `RND-GB-09` | Logos et systèmes de marque | Publiée |
+| `RND-GB-10` | Tokens de marque | Publiée |
+| `RND-GB-11` | Composants de marque | Publiée |
+| `RND-GB-12` | Déclinaison multi-format | Publiée |
+| `RND-GB-13` | Export, impression et prépresse | Publiée |
+| `RND-GB-14` | Technologies de rendu graphique | Publiée |
+
+**Sujets non traités, identifiés en cours de route** (à ouvrir seulement après les vérifications
+pratiques recommandées par la synthèse) :
+
+| Sujet | Pourquoi il n'a pas été traité |
+|---|---|
+| Assets et bibliothèques créatives (recherche, provenance, licences d'images) | Devient critique à l'échelle ; traité partiellement dans `RND-GB-06` §7 |
+| Génération et édition assistées par IA pour le graphique | Renvoyé à `RND-PL` : c'est un sujet transverse aux trois studios |
+| Animation du logo | Frontière avec `RND-AN` : traité comme token `motion` dans `RND-GB-10` |
+| Systèmes d'icônes à grande échelle | Sous-cas de `RND-GB-07`, non développé |
 
 ## 7. Plan de recherche restant — Animation
 
