@@ -95,6 +95,9 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-050 | La retouche est une **pile d'opérations déclaratives** sur une source immuable, jamais une modification destructive | `RND-GB-06` | Performance sur images lourdes | Avant l'éditeur d'image |
 | RND-PROP-051 | Une sortie de modèle (masque, retouche) devient un **asset daté et tracé**, jamais recalculée silencieusement | `RND-GB-06` | Volume d'assets dérivés | Avant toute retouche assistée |
 | RND-PROP-052 | Le **JPEG est refusé comme format intermédiaire** ; il n'est utilisé qu'en export final | `RND-GB-06` | Habitudes des utilisateurs | Avant l'ouverture des imports |
+| RND-PROP-053 | Le document vectoriel est un **modèle propriétaire** ; le SVG est une projection d'export, jamais la source de vérité | `RND-GB-07` | Interopérabilité perçue | Avant l'éditeur vectoriel |
+| RND-PROP-054 | Les opérations booléennes sont **conservées comme nœuds** avec résultat en cache daté | `RND-GB-07` | Complexité de cache | Avant `RND-GB-09` |
+| RND-PROP-055 | La conversion de texte en courbes est **explicite**, nommée, et conserve le texte source dans le document | `RND-GB-07` | Discipline des exports | Avant l'export vectoriel |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -125,3 +128,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.10 | Ajout de RND-PROP-045/046 (`RND-GB-04`). |
 | 2026-12-12 | 0.11 | Ajout de RND-PROP-047 à 049 (`RND-GB-05`). |
 | 2026-12-12 | 0.12 | Ajout de RND-PROP-050 à 052 (`RND-GB-06`). |
+| 2026-12-12 | 0.13 | Ajout de RND-PROP-053 à 055 (`RND-GB-07`). |

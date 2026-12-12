@@ -25,7 +25,7 @@ registre. Un survol de deux pages ne compte pas.
 | Domaine | Études publiées | Études en cours | Reste à faire | Couverture |
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
-| Graphic & Brand (`RND-GB`) | 6 sur 14 planifiées | RND-GB-07 | 8 | ~43 % |
+| Graphic & Brand (`RND-GB`) | 7 sur 14 planifiées | RND-GB-08 | 7 | 50 % |
 | Animation (`RND-AN`) | 0 | — | 12 identifiées | 0 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
@@ -58,14 +58,15 @@ cinq invariants, architecture de données et d'exécution, tensions non résolue
 | `RND-GB-04` | Typographie professionnelle | [`graphic-brand/studies/RND-GB-04-professional-typography.md`](../graphic-brand/studies/RND-GB-04-professional-typography.md) | 2026-12-12 | Six compétences typographiques, substitution déclarée, douze contrôles automatiques, césure en trois niveaux, fiches de droits des polices |
 | `RND-GB-05` | Couleur et gestion colorimétrique | [`graphic-brand/studies/RND-GB-05-color-management.md`](../graphic-brand/studies/RND-GB-05-color-management.md) | 2026-12-12 | Jeton de couleur à trois faces, référence OKLCH, projection CMJN liée à un profil, hors-gamme signalé tôt, contraste sur pire zone |
 | `RND-GB-06` | Image matricielle et retouche | [`graphic-brand/studies/RND-GB-06-raster-image-retouching.md`](../graphic-brand/studies/RND-GB-06-raster-image-retouching.md) | 2026-12-12 | Pile d'opérations déclarative sur source immuable, deux régimes déterministe/assisté, refus du JPEG intermédiaire, contrôles de résolution effective |
+| `RND-GB-07` | Vectoriel et illustration | [`graphic-brand/studies/RND-GB-07-vector-illustration.md`](../graphic-brand/studies/RND-GB-07-vector-illustration.md) | 2026-12-12 | Modèle propriétaire rendu en SVG, booléens conservés avec cache, texte en courbes explicite, accessibilité de l'illustration |
 
 ## 4. Études en cours
 
-**`RND-GB-07` — Vectoriel et illustration.**
-Problème à traiter : quel modèle d'objet vectoriel (chemins, dérivés, groupes, clip, opérations
-booléennes) permet une exploitation réelle — logo, pictogrammes, schémas — sans réimpliquer
-l'intégralité d'un outil de dessin, et comment rester SVG-compatible (CR du 6 octobre 2026, pas encore
-Recommendation).
+**`RND-GB-08` — Composition et moteur de rendu.**
+Problème à traiter : comment composer un document Graphique (calques, empilement, masques, effets,
+transparence) et obtenir un rendu **identique** à l'écran et à l'export, sachant que le navigateur
+n'est pas un moteur de composition fiable pour l'impression. Décision attendue : moteur unique
+(ex. rendu SVG/CSS + export via rasterisation) ou deux chemins de rendu avec test de parité.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -173,3 +174,4 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 | 2026-12-12 | 0.11 | Publication de `RND-GB-04`. Étude en cours passée à `RND-GB-05`. |
 | 2026-12-12 | 0.12 | Publication de `RND-GB-05`. Étude en cours passée à `RND-GB-06`. |
 | 2026-12-12 | 0.13 | Publication de `RND-GB-06`. Étude en cours passée à `RND-GB-07`. |
+| 2026-12-12 | 0.14 | Publication de `RND-GB-07`. Étude en cours passée à `RND-GB-08`. |

@@ -110,6 +110,8 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-081 | Quelle métrique de contraste retenir pour les documents imprimés, où WCAG ne s'applique pas directement ? | Recherche | Avant `RND-GB-13` | Ouverte |
 | RND-Q-082 | Faut-il un format de retouche propre pour l'échange (projection de la pile), ou la pile JSON suffit-elle ? | Architecture | Avant `RND-GB-08` | Ouverte |
 | RND-Q-083 | Quel niveau de retouche assistée exposer sans transformer le studio en éditeur photo généraliste ? | Produit | Avant la spécification de retouche | Ouverte |
+| RND-Q-084 | Quel moteur géométrique retenir pour les opérations booléennes et les courbes vectorielles ? | Architecture | Avant `RND-GB-09` | Ouverte |
+| RND-Q-085 | Jusqu'où aller dans l'édition de nœuds de Bézier pour un non-professionnel — complète, guidée, ou aucune ? | Produit + ergonomie | Avant l'éditeur vectoriel | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -135,3 +137,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.10 | Ajout de RND-Q-079 (`RND-GB-04`). |
 | 2026-12-12 | 0.11 | Ajout de RND-Q-080/081 (`RND-GB-05`). |
 | 2026-12-12 | 0.12 | Ajout de RND-Q-082/083 (`RND-GB-06`). |
+| 2026-12-12 | 0.13 | Ajout de RND-Q-084/085 (`RND-GB-07`). |
