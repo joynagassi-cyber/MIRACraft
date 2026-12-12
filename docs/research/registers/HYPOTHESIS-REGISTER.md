@@ -69,6 +69,7 @@ les besoins de suivi transversal.
 | RND-HYP-043 | Un banc de parité à seuils par primitive détecte les écarts d'export avant les utilisateurs, à condition que le jeu de documents couvre chaque primitive | Un cas réel non couvert passe | Injection de régressions volontaires dans le jeu | Élevée | `RND-GB-08` |
 | RND-HYP-044 | Un mécanisme de token unique pour l'interface et la marque évite la divergence de vocabulaire qu'on observe entre équipes design et marketing | Les besoins d'impression forcent une séparation | Audit de vocabulaire sur deux projets | Moyenne | `RND-GB-10` |
 | RND-HYP-045 | Le critère « récurrent, contraint, non décomposable » limite le nombre de composants de marque à un ensemble maîtrisable (moins de 15) | Les projets réels en réclament davantage | Recensement sur 3 projets | Moyenne | `RND-GB-11` |
+| RND-HYP-046 | Un utilisateur non-professionnel accepte un rapport d'impact avant reprise plutôt qu'une recomposition immédiate de tous les formats | Il perd confiance en voyant des supports « en attente » | Test d'usage sur une correction de titre | Moyenne | `RND-GB-12` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -105,3 +106,4 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.13 | Ajout de RND-HYP-043 (`RND-GB-08`). |
 | 2026-12-12 | 0.14 | Ajout de RND-HYP-044 (`RND-GB-10`). |
 | 2026-12-12 | 0.15 | Ajout de RND-HYP-045 (`RND-GB-11`). |
+| 2026-12-12 | 0.16 | Ajout de RND-HYP-046 (`RND-GB-12`). |

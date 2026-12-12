@@ -110,6 +110,9 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-065 | Un composant de marque n'est retenu que s'il est **récurrent, contraint et non décomposable** ; tout le reste est une composition libre | `RND-GB-11` | Perception d'arbitraire | Avant la bibliothèque de marque |
 | RND-PROP-066 | Chaque composant de marque déclare ses **capacités requises et ses dégradations** ; une projection insuffisante est déclarée, jamais silencieuse | `RND-GB-11` | Format courriel (Q-091) | Avant le premier composant multi-support |
 | RND-PROP-067 | La dépendance est **à sens unique** : un composant d'interface ne dépend jamais d'un composant de marque | `RND-GB-11` | Contraintes de composition | Avant l'intégration des deux bibliothèques |
+| RND-PROP-068 | Une composition de format **référence des éléments de contenu** et un mapping déclaré ; elle n'en contient jamais de copie | `RND-GB-12` | Complexité du mapping | Avant la spécification de déclinaison |
+| RND-PROP-069 | L'absence d'un élément obligatoire dans un format est une **erreur bloquante**, jamais une omission silencieuse | `RND-GB-12` | Formats volontairement partiels | Avant la production multi-format |
+| RND-PROP-070 | La modification d'un contenu produit un **rapport d'impact avant application** sur toutes les compositions | `RND-GB-12` | Volume de notifications | Avant la reprise en lot |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -145,3 +148,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.15 | Ajout de RND-PROP-059 à 061 (`RND-GB-09`). |
 | 2026-12-12 | 0.16 | Ajout de RND-PROP-062 à 064 (`RND-GB-10`). |
 | 2026-12-12 | 0.17 | Ajout de RND-PROP-065 à 067 (`RND-GB-11`). |
+| 2026-12-12 | 0.18 | Ajout de RND-PROP-068 à 070 (`RND-GB-12`). |

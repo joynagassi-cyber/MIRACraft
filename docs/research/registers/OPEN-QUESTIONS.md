@@ -119,6 +119,7 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-090 | Un token `voice` (ton rédactionnel) est-il réellement un token, ou un artefact documentaire distinct ? | Produit + recherche | Avant le Brand Studio | Ouverte |
 | RND-Q-091 | Faut-il un format de projection « courriel » de première classe, ou une dégradation déclarée suffit-elle ? | Architecture | Avant le premier composant de marque | Ouverte |
 | RND-Q-092 | Où s'arrête un composant de marque et où commence un gabarit de document ? | Produit + architecture | Avant `RND-GB-12` | Ouverte |
+| RND-Q-093 | Faut-il produire automatiquement toutes les compositions d'un contenu, ou laisser choisir un sous-ensemble ? | Produit + technique | Avant la spécification de déclinaison | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -149,3 +150,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.15 | Ajout de RND-Q-088 (`RND-GB-09`). |
 | 2026-12-12 | 0.16 | Ajout de RND-Q-089/090 (`RND-GB-10`). |
 | 2026-12-12 | 0.17 | Ajout de RND-Q-091/092 (`RND-GB-11`). |
+| 2026-12-12 | 0.18 | Ajout de RND-Q-093 (`RND-GB-12`). |

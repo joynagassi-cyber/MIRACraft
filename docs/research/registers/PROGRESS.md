@@ -25,7 +25,7 @@ registre. Un survol de deux pages ne compte pas.
 | Domaine | Études publiées | Études en cours | Reste à faire | Couverture |
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
-| Graphic & Brand (`RND-GB`) | 11 sur 14 planifiées | RND-GB-12 | 3 | ~79 % |
+| Graphic & Brand (`RND-GB`) | 12 sur 14 planifiées | RND-GB-13 | 2 | ~86 % |
 | Animation (`RND-AN`) | 0 | — | 12 identifiées | 0 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
@@ -63,13 +63,15 @@ cinq invariants, architecture de données et d'exécution, tensions non résolue
 | `RND-GB-09` | Logos et systèmes de marque | [`graphic-brand/studies/RND-GB-09-logo-brand-systems.md`](../graphic-brand/studies/RND-GB-09-logo-brand-systems.md) | 2026-12-12 | Signe comme master + variantes contraintes, zone proportionnelle, matrice à trois états, verrouillage calibré |
 | `RND-GB-10` | Tokens de marque | [`graphic-brand/studies/RND-GB-10-brand-tokens.md`](../graphic-brand/studies/RND-GB-10-brand-tokens.md) | 2026-12-12 | Mécanisme unique deux familles, format DTCG-compatible étendu, résolution par cible, breakingChanges sur valeurs |
 | `RND-GB-11` | Composants de marque | [`graphic-brand/studies/RND-GB-11-brand-components.md`](../graphic-brand/studies/RND-GB-11-brand-components.md) | 2026-12-12 | Trois critères cumulatifs, inventaire de dix composants, capacités requises et dégradations déclarées, dépendance à sens unique |
+| `RND-GB-12` | Déclinaison multi-format | [`graphic-brand/studies/RND-GB-12-multi-format-declension.md`](../graphic-brand/studies/RND-GB-12-multi-format-declension.md) | 2026-12-12 | Mapping contenu → compositions, règles de dégradation, priorité de lecture par format, rapport d'impact avant reprise |
 
 ## 4. Études en cours
 
-**`RND-GB-12` — Déclinaison multi-format.**
-Problème à traiter : comment décliner un contenu et un système de marque vers N formats (affiche,
-réseaux, presentation, courriel, facture) en préservant hiérarchie, lisibilité et cohérence, avec des
-règles de correspondance explicites plutôt qu'une copie manuelle.
+**`RND-GB-13` — Export, impression et prépresse.**
+Problème à traiter : comment produire un fichier réellement imprimable — fonds perdus, traits de coupe,
+résolution, profils, polices incorporées, tons directs, surimpression — et comment certifier qu'il
+l'est (ou refuser de prétendre qu'il l'est), sachant qu'une déclaration de conformité PDF/X n'est pas
+une vérification.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -182,3 +184,4 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 | 2026-12-12 | 0.16 | Publication de `RND-GB-09`. Étude en cours passée à `RND-GB-10`. |
 | 2026-12-12 | 0.17 | Publication de `RND-GB-10`. Étude en cours passée à `RND-GB-11`. |
 | 2026-12-12 | 0.18 | Publication de `RND-GB-11`. Étude en cours passée à `RND-GB-12`. |
+| 2026-12-12 | 0.19 | Publication de `RND-GB-12`. Étude en cours passée à `RND-GB-13`. |
