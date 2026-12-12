@@ -144,6 +144,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-099 | Une caméra 2D et 3D partagent le même état, la sémantique étant déclarée par `kind` | `RND-AN-07` | Deux objets distincts (Q-110) | Avant le layout |
 | RND-PROP-100 | La profondeur de champ est exprimée en **intention optique** (distance, ouverture, cercle de confusion), jamais en flou pixel | `RND-AN-07` | Complexité pour un non-spécialiste | Avant le premier rendu |
 | RND-PROP-101 | Les repères de composition sont **non bloquants** ; aucune règle esthétique n'est validée comme norme | `RND-AN-07` | Attente de « conseils » | Avant l'interface caméra |
+| RND-PROP-102 | Le régime de rendu (temps réel / hors ligne) est **déclaré**, jamais implicite | `RND-AN-08` | Complexité pour l'utilisateur | Avant le rendu 3D |
+| RND-PROP-103 | Architecture hybride : **aperçu intégré, rendu délégué**, avec écarts déclarés comme pour le graphique | `RND-AN-08` | Licence GPL (Q-111) | Avant la spécification 3D |
+| RND-PROP-104 | Un rendu est un **travail long avec reprise, suivi et échec partiel**, produisant un rapport par plan | `RND-AN-08` | Infrastructure de tâches | Avant le premier rendu de production |
+| RND-PROP-105 | Une **scène 3D partielle** peut coexister avec un plan 2D sans basculer le projet | `RND-AN-08` | Complexité de composition | Avant la spécification de plan |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -189,3 +193,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.24 | Ajout de RND-PROP-089 à 092 (`RND-AN-05`). |
 | 2026-12-12 | 0.25 | Ajout de RND-PROP-093 à 097 (`RND-AN-06`). |
 | 2026-12-12 | 0.26 | Ajout de RND-PROP-098 à 101 (`RND-AN-07`). |
+| 2026-12-12 | 0.27 | Ajout de RND-PROP-102 à 105 (`RND-AN-08`). |

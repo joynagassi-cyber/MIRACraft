@@ -137,6 +137,8 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-108 | La composition temporelle autorise-t-elle des groupes imbriqués en profondeur arbitraire, ou une profondeur bornée ? | Architecture | Avant l'implémentation du moteur | Ouverte |
 | RND-Q-109 | Le flou de mouvement doit-il être calculé au rendu ou approximé par échantillonnage temporel — et le choix est-il global ou par plan ? | Architecture + rendu | Avant `RND-AN-08` | Ouverte |
 | RND-Q-110 | Le modèle de caméra doit-il être unique avec un `kind`, ou deux objets distincts partageant un vocabulaire de mouvements ? | Architecture | Avant la spécification caméra | Ouverte |
+| RND-Q-111 | Faut-il orchestrer Blender (CLI) ou un autre moteur 3D, et comment gérer la licence GPL dans un produit distribué ? | Architecture + juridique | Avant `RND-AN-08` en implémentation | Ouverte |
+| RND-Q-112 | Quel niveau de qualité d'aperçu est acceptable pour que la divergence avec le rendu reste compréhensible ? | Produit + technique | Avant le premier rendu 3D | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -176,3 +178,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.24 | Ajout de RND-Q-104/105 (`RND-AN-05`). |
 | 2026-12-12 | 0.25 | Ajout de RND-Q-106 à 108 (`RND-AN-06`). |
 | 2026-12-12 | 0.26 | Ajout de RND-Q-109/110 (`RND-AN-07`). |
+| 2026-12-12 | 0.27 | Ajout de RND-Q-111/112 (`RND-AN-08`). |
