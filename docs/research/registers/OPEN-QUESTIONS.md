@@ -126,6 +126,8 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-097 | Quelle unité d'effort pour l'estimation d'impact en production animée (secondes de plan, jours, points de complexité), et qui la calibre ? | Produit | Avant `RND-AN-11` | Ouverte |
 | RND-Q-098 | Faut-il un format d'échange propre pour les animations de marque, et lequel ? | Architecture | Avant `RND-AN-13` | Ouverte |
 | RND-Q-099 | Le type `brand.motion` relève-t-il du Brand System (ADR-038), des tokens (`RND-GB-10`), ou des deux ? | Architecture + produit | Avant la première animation de marque | Ouverte |
+| RND-Q-100 | Faut-il un format de dessin propre (vectoriel ou matriciel), ou dépendre des formats d'import (PSD, TVPaint, SVG) ? | Architecture | Avant le premier plan dessiné | Ouverte |
+| RND-Q-101 | Quel niveau de rigging automatique est atteignable sans peinture de poids manuelle ? | Recherche + technique | Avant `RND-AN-04` | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -160,3 +162,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.19 | Ajout de RND-Q-094 (`RND-GB-13`). |
 | 2026-12-12 | 0.20 | Ajout de RND-Q-095 (`RND-GB-14`). |
 | 2026-12-12 | 0.21 | Ajout de RND-Q-096 à 099 (`RND-AN-01`, `RND-AN-02`). |
+| 2026-12-12 | 0.22 | Ajout de RND-Q-100/101 (`RND-AN-03`). |

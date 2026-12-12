@@ -123,6 +123,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-078 | La **continuité** (personnage, décor, état) est modélisée comme donnée et vérifiée sur les attributs déclarés | `RND-AN-01` | Qualité des déclarations | Avant `RND-AN-10` |
 | RND-PROP-079 | Une animation de marque déclare obligatoirement une **stratégie de réduction de mouvement** et une **origine liée au signe** | `RND-AN-02` | Expressivité limitée | Avant la première animation de marque |
 | RND-PROP-080 | Aucun format de sortie unique : l'animation est une source, les formats sont des **projections avec rapport de perte** | `RND-AN-02` | Effort de projection multiple | Avant `RND-AN-13` |
+| RND-PROP-081 | Les trois familles 2D (image par image, cut-out, squelette) **coexistent par élément**, elles ne sont jamais un choix exclusif de production | `RND-AN-03` | Complexité du modèle | Avant la spécification 2D |
+| RND-PROP-082 | Un dessin est un **asset immuable versionné** portant un statut de production ; une correction crée une version, jamais une modification en place | `RND-AN-03` | Volume de stockage | Avant le premier plan dessiné |
+| RND-PROP-083 | Un **patch de correction** posé sur une animation est invalidé quand l'animation sous-jacente change sur ses images | `RND-AN-03` | Fréquence des invalidations | Avant la production |
+| RND-PROP-084 | Le **modèle de remplissage** est séparé du dessin ; un recoloriage automatique signale les zones non appariées | `RND-AN-03` | Qualité de l'appariement | Avant la colorisation |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -162,3 +166,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.19 | Ajout de RND-PROP-071 à 073 (`RND-GB-13`). |
 | 2026-12-12 | 0.20 | Ajout de RND-PROP-074/075 (`RND-GB-14`). |
 | 2026-12-12 | 0.21 | Ajout de RND-PROP-076 à 080 (`RND-AN-01`, `RND-AN-02`). |
+| 2026-12-12 | 0.22 | Ajout de RND-PROP-081 à 084 (`RND-AN-03`). |

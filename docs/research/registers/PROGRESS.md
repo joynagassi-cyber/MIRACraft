@@ -26,7 +26,7 @@ registre. Un survol de deux pages ne compte pas.
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan initial** |
-| Animation (`RND-AN`) | 2 sur 14 planifiées | RND-AN-03 | 12 | ~14 % |
+| Animation (`RND-AN`) | 3 sur 14 planifiées | RND-AN-04 | 11 | ~21 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
 ## 3. Synthèses transversales
@@ -71,13 +71,14 @@ registre. Un survol de deux pages ne compte pas.
 | `RND-GB-14` | Technologies de rendu graphique | [`graphic-brand/studies/RND-GB-14-rendering-technologies.md`](../graphic-brand/studies/RND-GB-14-rendering-technologies.md) | 2026-12-12 | Inventaire versionné et licencié, quatre constats, tableau de cinq décisions à trancher |
 | `RND-AN-01` | Workflows de production animée | [`animation/studies/RND-AN-01-production-workflows.md`](../animation/studies/RND-AN-01-production-workflows.md) | 2026-12-12 | Cinq types de production, état par plan et par étape, impact en effort, continuité comme donnée, volume comme contrainte première |
 | `RND-AN-02` | Motion design et animation de logo | [`animation/studies/RND-AN-02-motion-design-logo.md`](../animation/studies/RND-AN-02-motion-design-logo.md) | 2026-12-12 | Sept paramètres de mouvement, origine liée au signe, réduction de mouvement obligatoire, projection avec rapport de perte |
+| `RND-AN-03` | Animation 2D | [`animation/studies/RND-AN-03-animation-2d.md`](../animation/studies/RND-AN-03-animation-2d.md) | 2026-12-12 | Trois familles coexistantes, dessins comme assets versionnés, cut-out par pièces, patchs de correction, modèle de remplissage séparé |
 
 ## 4. Études en cours
 
-**`RND-AN-03` — Animation 2D.**
-Problème à traiter : les trois familles réellement distinctes — image par image (dessin traditionnel),
-cut-out (marionnettes découpées, type Toon Boom) et animé par squelette (rig) — et ce qui les sépare en
-termes de modèle de données, de coût de reprise et de compétence requise.
+**`RND-AN-04` — Character design, rigging et skinning.**
+Problème à traiter : comment un personnage est décrit une fois (proportions, expressions, tenues,
+états) et riggé pour plusieurs usages — cut-out, squelette 2D, 3D — sans redéfinir le personnage à
+chaque pipeline, et comment la continuité entre plans s'appuie sur cette définition.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -211,3 +212,4 @@ pratiques recommandées par la synthèse) :
 | 2026-12-12 | 0.21 | Publication de `RND-GB-14`. Domaine Graphic & Brand couvert à 100 % du plan initial. Étude suivante : synthèse du domaine. |
 | 2026-12-12 | 0.22 | Publication de la synthèse Graphic & Brand. Domaine clos au niveau documentaire. Prochaine étude prévue : `RND-AN-01`. |
 | 2026-12-12 | 0.23 | Ouverture du domaine Animation : `RND-AN-01`, `RND-AN-02`. Étude en cours passée à `RND-AN-03`. |
+| 2026-12-12 | 0.24 | Publication de `RND-AN-03`. Étude en cours passée à `RND-AN-04`. |

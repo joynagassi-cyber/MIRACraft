@@ -73,6 +73,7 @@ les besoins de suivi transversal.
 | RND-HYP-047 | Un rapport d'export à trois états est compris par un non-professionnel mieux qu'un verdict binaire « prêt / pas prêt » | Le troisième état « non vérifié » sème le doute et il ignore le rapport | Test de compréhension sur le rapport | Moyenne | `RND-GB-13` |
 | RND-HYP-048 | La majorité des besoins d'animation de marque (≈70 %) sont des **déclinaisons** d'un mouvement existant, automatisables depuis les tokens | Les utilisateurs demandent un mouvement original à chaque fois | Recensement sur projets réels | Moyenne | `RND-AN-02` |
 | RND-HYP-049 | Un modèle de continuité déclarée détecte des incohérences qu'un studio ne voit qu'en projection finale | Les artistes trouvent la déclaration trop coûteuse et la contournent | Comparaison avec un contrôle manuel | Moyenne | `RND-AN-01` |
+| RND-HYP-050 | Un recoloriage automatique vérifié (zones appariées + signalement des ruptures) fait gagner du temps sans introduire d'erreur invisible | Les ruptures sont trop fréquentes et le recoloriage manuel reste plus sûr | Mesure sur 20 dessins réels | Moyenne | `RND-AN-03` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -112,3 +113,4 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.16 | Ajout de RND-HYP-046 (`RND-GB-12`). |
 | 2026-12-12 | 0.17 | Ajout de RND-HYP-047 (`RND-GB-13`). |
 | 2026-12-12 | 0.18 | Ajout de RND-HYP-048/049 (`RND-AN-01`, `RND-AN-02`). |
+| 2026-12-12 | 0.19 | Ajout de RND-HYP-050 (`RND-AN-03`). |
