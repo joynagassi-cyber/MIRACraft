@@ -1,6 +1,6 @@
 # Domaine R&D — Animation Studio (`RND-AN`)
 
-**Version :** 1.0 — **Date :** 2026-12-12 — **Statut :** plan initial couvert, 14 études publiées
+**Version :** 1.1 — **Date :** 2026-12-12 — **Statut :** plan couvert, 14 études + synthèse
 
 Ce domaine couvre la **production animée** au sens large : motion design et habillage, animation de
 logo, vidéos, animation 2D et 3D, character design et rigging, storyboard et animatique, timelines et
@@ -29,7 +29,13 @@ courbes, caméra, VFX et compositing, pipelines manga/anime, et l'orchestration 
 | Pipelines manga/anime : épisodes, séquences, plans | |
 | Orchestration d'agents de production | |
 
-## 3. Études
+## 3. Synthèse du domaine
+
+[`SYNTHESIS-v0.1.md`](SYNTHESIS-v0.1.md) — les quatorze études assemblées : huit couches, cinq
+invariants, cinq résultats contre-intuitifs, six tensions non résolues, dix-sept propositions prêtes à
+trancher, dette de recherche. **À lire en premier.**
+
+## 4. Études
 
 | ID | Titre | Statut | Sujet |
 |---|---|---|---|
@@ -48,7 +54,10 @@ courbes, caméra, VFX et compositing, pipelines manga/anime, et l'orchestration 
 | `RND-AN-13` | [Interopérabilité](studies/RND-AN-13-interoperability.md) | Publiée | Couverture par format, quatre projections, pertes |
 | `RND-AN-14` | [Technologies](studies/RND-AN-14-technologies.md) | Publiée | Inventaire, quatre incompatibilités, modèle propre |
 
-### 3.1 Le plan a été réordonné après la première étude
+Les quatorze études du plan sont publiées. Aucune étude nouvelle ne sera ouverte avant les trois étapes
+de vérification pratique nommées dans la synthèse (§11).
+
+### 4.1 Le plan a été réordonné après la première étude
 
 Le plan initial (rédigé avant toute recherche) classait les sujets par technique : motion design,
 vidéo, 2D, 3D, rigging, storyboard, timeline… La première étude a montré que **ce découpage ne
@@ -63,14 +72,14 @@ Le plan est donc réorganisé :
 | `RND-AN-01` | Workflows de production animée (tous types) | Publiée |
 | `RND-AN-02` | Motion design et animation de logo | Publiée |
 
-## 4. Registres transverses
+## 5. Registres transverses
 
 [Registre des sources](../registers/SOURCE-REGISTER.md) ·
 [Décisions et propositions](../registers/DECISION-REGISTER.md) ·
 [Hypothèses](../registers/HYPOTHESIS-REGISTER.md) ·
 [Questions ouvertes](../registers/OPEN-QUESTIONS.md)
 
-## 5. Journal des changements
+## 6. Journal des changements
 
 | Date | Version | Changement |
 | --- | --- | --- |
@@ -87,3 +96,4 @@ Le plan est donc réorganisé :
 | 2026-12-12 | 0.11 | Publication de `RND-AN-12`. |
 | 2026-12-12 | 0.12 | Publication de `RND-AN-13`. |
 | 2026-12-12 | 1.0 | Publication de `RND-AN-14`. Les quatorze études sont publiées ; la synthèse du domaine reste à écrire. |
+| 2026-12-12 | 1.1 | Publication de `SYNTHESIS-v0.1.md`. |

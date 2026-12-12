@@ -36,6 +36,9 @@ registre. Un survol de deux pages ne compte pas.
 - [`graphic-brand/SYNTHESIS-v0.1.md`](../graphic-brand/SYNTHESIS-v0.1.md) — une seule interface pour
   Graphic et Brand, sept couches, cinq invariants, quatre résultats contre-intuitifs, dix-sept
   propositions prêtes à trancher.
+- [`animation/SYNTHESIS-v0.1.md`](../animation/SYNTHESIS-v0.1.md) — huit couches, cinq invariants, cinq
+  résultats contre-intuitifs, dix-sept propositions, et le constat que Graphic et Animation ont construit
+  séparément la même séparation contenu / composition / sérialisation.
 
 ## 3 ter. Études publiées
 
@@ -76,11 +79,13 @@ registre. Un survol de deux pages ne compte pas.
 
 ## 4. Études en cours
 
-**Synthèse du domaine Animation (`RND-AN-SYNTH`)** — à rédiger.
-Problème à traiter : assembler les quatorze études (types de production, modèle temporel, 2D/3D, caméra,
-compositing, pipeline japonais, agents, son, interopérabilité, technologies) en une architecture
-cohérente ; nommer les tensions et les décisions à trancher. Le domaine ne sera pas clos avant cette
-synthèse.
+**Aucune étude en cours.** Les trois domaines de la mission sont couverts au niveau documentaire et
+leurs trois synthèses sont publiées. Le programme passe en phase de **consolidation** : aucune étude
+nouvelle ne sera ouverte avant les vérifications pratiques recommandées par chaque synthèse.
+
+Prochaine action recommandée : rédiger la **synthèse de programme** (`RND-PL-SYNTH`), qui compare les
+trois domaines, identifie le modèle commun possible et liste les décisions à trancher par le porteur du
+projet.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -240,3 +245,4 @@ portes de contrôle. Le plan est donc le plan exécuté, avec les sujets réordo
 | 2026-12-12 | 0.33 | Publication de `RND-AN-12`. Étude en cours passée à `RND-AN-13`. |
 | 2026-12-12 | 0.34 | Publication de `RND-AN-13`. Étude en cours passée à `RND-AN-14`. |
 | 2026-12-12 | 0.35 | Publication de `RND-AN-14`. Domaine Animation couvert à 100 % du plan. Synthèse à rédiger. |
+| 2026-12-12 | 0.36 | Publication de la synthèse Animation. Les trois domaines sont couverts et synthétisés ; passage en phase de consolidation. |
