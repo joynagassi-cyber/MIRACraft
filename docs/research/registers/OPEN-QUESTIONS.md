@@ -1,0 +1,100 @@
+# MIRACraft — Questions ouvertes de la R&D
+
+**Document :** `RND-Q`  
+**Version :** 0.1  
+**Statut :** Registre vivant  
+**Date :** 2026-12-12  
+**Type :** Registre de questions ouvertes
+
+## 1. Règle
+
+Une question ouverte est un arbitrage non effectué. Elle précise **qui** peut y répondre (porteur du
+produit, recherche, expérimentation technique, décision d'architecture), et **quand** elle devient
+bloquante. Une question sans échéance de blocage est une note, pas une question de programme.
+
+Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision liée) · `Différée`.
+
+## 2. Vision, périmètre et utilisateur
+
+| ID | Question | Répondant | Bloquante quand | Statut |
+|---|---|---|---|---|
+| RND-Q-001 | Quels types de produits constituent le premier périmètre : SaaS B2B, application mobile, service web, outil interne ? | Porteur du produit | Avant la conception détaillée des parcours | Ouverte |
+| RND-Q-002 | Quel niveau de maturité et de littératie numérique faut-il supposer chez l'utilisateur cible ? | Porteur + recherche utilisateur | Avant la conception des interactions d'édition | Ouverte |
+| RND-Q-003 | L'utilisateur travaille-t-il seul, en équipe, ou avec un client (agence) ? | Porteur | Avant la conception de la collaboration | Ouverte |
+| RND-Q-004 | En quelles langues le produit doit-il fonctionner au démarrage, et quel est le statut du français ? | Porteur | Avant la conception des contenus et de la génération de texte | Ouverte |
+| RND-Q-005 | Comment traiter un projet sans recherche primaire disponible (pas d'entretiens possibles) ? | Recherche + porteur | Avant la définition des statuts de validation | Ouverte |
+| RND-Q-006 | Quel degré d'autonomie de l'agent est acceptable sans validation humaine étape par étape ? | Porteur | Avant la conception de l'orchestration | Ouverte |
+
+## 3. Modèle de produit et données
+
+| ID | Question | Répondant | Bloquante quand | Statut | Référence |
+|---|---|---|---|---|---|
+| RND-Q-010 | Quelle granularité minimale d'artefact pour que le modèle reste utile sans devenir ingérable ? | Recherche + POC | Avant les schémas V1 | En investigation | `RND-PD-01` §6 |
+| RND-Q-011 | Comment représenter les états, conditions et transitions complexes sans réinventer un langage de programmation ? | Recherche technique | Avant le prototype runtime | En investigation | `RND-PD-03` §5 |
+| RND-Q-012 | Quelle stratégie de versionnement et de migration des schémas d'artefacts ? | Architecture (ADR-011) | Avant la persistance durable | Ouverte | `RND-PD-01` §9 |
+| RND-Q-013 | Quelle part du modèle est relationnelle, documentaire ou événementielle ? | Architecture (ADR-003) | Avant le premier stockage | En investigation | `RND-PD-01` §8 |
+| RND-Q-014 | Comment gérer une modification simultanée d'un même artefact par un humain et un agent ? | Architecture (ADR-005) | Avant l'édition collaborative | Ouverte | `RND-PD-01` §8.4 |
+| RND-Q-015 | Faut-il un identifiant global unique par projet, ou des identifiants locaux préfixés ? | Architecture | Avant les schémas | Ouverte | `RND-PD-01` §4 |
+| RND-Q-016 | Comment comparer et migrer deux versions d'un même artefact sans perdre la provenance ? | Recherche + architecture | Avant l'historique multi-version | Ouverte | `RND-PD-01` §9 |
+
+## 4. Ingénierie des exigences
+
+| ID | Question | Répondant | Bloquante quand | Statut | Référence |
+|---|---|---|---|---|---|
+| RND-Q-020 | Faut-il imposer une syntaxe normalisée (EARS) à l'utilisateur, ou la réserver à la représentation interne et au handoff ? | Porteur + recherche UX | Avant l'écran d'édition des exigences | Ouverte | `RND-PD-02` §5 |
+| RND-Q-021 | Quelle est la frontière entre exigence, règle métier, critère d'acceptation et test ? | Recherche | Avant les schémas d'exigence | En investigation | `RND-PD-02` §3 |
+| RND-Q-022 | Quel sous-ensemble de règles métier doit être exécutable dans un prototype ? | Recherche technique | Avant le runtime de règles | En investigation | `RND-PD-02` §6 |
+| RND-Q-023 | Comment détecter automatiquement des exigences contradictoires ou non vérifiables ? | Recherche | Avant la revue assistée | Ouverte | `RND-PD-02` §7 |
+| RND-Q-024 | Faut-il importer/exporter ReqIF pour s'intégrer aux outils d'ingénierie des grandes organisations ? | Porteur | Avant une offre entreprise | Différée | `RND-PD-02` §8 |
+
+## 5. Architecture de l'information et flux
+
+| ID | Question | Répondant | Bloquante quand | Statut | Référence |
+|---|---|---|---|---|---|
+| RND-Q-030 | Un sitemap hiérarchique suffit-il, ou faut-il un graphe de contenus et de tâches ? | Recherche | Avant la génération de navigation | En investigation | `RND-PD-03` §4 |
+| RND-Q-031 | Comment relier une tâche utilisateur à une entrée de navigation sans mélanger les deux modèles ? | Recherche produit | Avant la génération d'écrans | En investigation | `RND-PD-03` §5 |
+| RND-Q-032 | Quel format d'exécution pour les flux : propriétaire, SCXML, XState, autre ? | Architecture | Avant le prototype runtime | Ouverte | `RND-PD-03` §6 |
+| RND-Q-033 | Comment tester automatiquement qu'un flux couvre tous les cas d'usage déclarés ? | Recherche | Avant le moteur de validation | Ouverte | `RND-PD-03` §7 |
+
+## 6. Conception d'interface et systèmes de composants
+
+| ID | Question | Répondant | Bloquante quand | Statut |
+|---|---|---|---|---|
+| RND-Q-040 | Le Product Design Studio doit-il embarquer un éditeur natif ou intégrer un éditeur existant (Penpot, autre) ? | Architecture (ADR-026) | Avant le premier éditeur UI | Ouverte |
+| RND-Q-041 | Quel niveau d'expressivité de mise en page est nécessaire pour un non-designer : auto-layout, contraintes, grille ? | Recherche UX | Avant la conception de la surface de composition | Ouverte |
+| RND-Q-042 | Les tokens doivent-ils être générés par un pipeline de build ou résolus à l'exécution ? | Architecture | Avant l'intégration des design systems | Ouverte |
+| RND-Q-043 | Comment garantir qu'un composant généré respecte les règles d'accessibilité sans audit manuel ? | Recherche | Avant la génération automatique d'UI | Ouverte |
+
+## 7. Prototype, test et retour
+
+| ID | Question | Répondant | Bloquante quand | Statut |
+|---|---|---|---|---|
+| RND-Q-050 | Quel moteur de prototype : DOM, canvas, hybride ? | Architecture | Avant le premier runtime | Ouverte |
+| RND-Q-051 | Le code utilisateur arbitraire doit-il être interdit par défaut dans le prototype ? | Sécurité + architecture | Avant la sandbox d'exécution | Ouverte |
+| RND-Q-052 | Comment collecter des données de test sans collecter de données personnelles excessives ? | Conformité + produit | Avant le premier test réel | Ouverte |
+| RND-Q-053 | Quelle télémétrie minimale est nécessaire pour analyser un test (clics, parcours, temps, abandon) ? | Recherche + architecture | Avant l'instrumentation du prototype | Ouverte |
+| RND-Q-054 | Comment classer un retour de test en problème d'utilisabilité, de compréhension, fonctionnel, d'accessibilité ou de produit ? | Recherche | Avant le moteur d'analyse de retours | Ouverte |
+
+## 8. Graphique, marque et animation
+
+| ID | Question | Répondant | Bloquante quand | Statut |
+|---|---|---|---|---|
+| RND-Q-060 | Quel format natif pour le document Graphic multipage ? | Architecture (ADR-023/029) | Avant le premier éditeur Graphic | Ouverte |
+| RND-Q-061 | Comment un Brand System versionné se propage-t-il sans altérer silencieusement les documents ? | Architecture (ADR-038) | Avant le premier document Graphic | Ouverte |
+| RND-Q-062 | Quel pipeline d'impression : RVB écran d'abord, CMJN et PDF/X ensuite ? | Produit | Avant l'export print | Ouverte |
+| RND-Q-063 | Faut-il construire un moteur d'animation natif ou composer avec des moteurs existants (Rive, Lottie, Remotion, PixiJS, Blender) ? | Architecture | Avant l'Animation Studio | Ouverte |
+| RND-Q-064 | Comment organiser un pipeline manga/anime (épisodes, séquences, plans, personnages) dans un modèle de données unique ? | Recherche | Avant la spécification Animation | Ouverte |
+
+## 9. Coût, performance et exploitation
+
+| ID | Question | Répondant | Bloquante quand | Statut |
+|---|---|---|---|---|
+| RND-Q-070 | Quel budget de latence pour une proposition d'agent acceptable par un non-designer ? | Produit + technique | Avant la conception de l'orchestration | Ouverte |
+| RND-Q-071 | Quel coût par projet pour la génération d'écrans, de texte et d'images ? | Technique + produit | Avant la tarification | Ouverte |
+| RND-Q-072 | Peut-on exécuter la composition et le rendu dans le navigateur, ou faut-il des workers serveur ? | Architecture | Avant le choix d'infrastructure | Ouverte |
+
+## 10. Journal des changements
+
+| Date | Version | Changement |
+|---|---|---|
+| 2026-12-12 | 0.1 | Création. Questions RND-Q-001 à 072, dont les questions détaillées des études `RND-PD-01` à `RND-PD-03`. |

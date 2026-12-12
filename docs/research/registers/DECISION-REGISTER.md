@@ -1,0 +1,74 @@
+# MIRACraft — Registre des décisions de recherche et des propositions
+
+**Document :** `RND-DEC`  
+**Version :** 0.1  
+**Statut :** Registre vivant  
+**Date :** 2026-12-12  
+**Type :** Registre de décisions
+
+## 1. Rôle et frontière
+
+Ce registre suit les **décisions de recherche** : ce qui est décidé pour la conduite de la R&D, les
+propositions formalisées en attente d'arbitrage, et les orientations retenues pour les études.
+Il ne remplace pas :
+
+- [`architecture/v1.7/DECISION-REGISTER.md`](../../miracraft/architecture/v1.7/DECISION-REGISTER.md)
+  — décisions d'architecture du produit (ADR) ;
+- [`product-design/05-registre-decisions-hypotheses.md`](../product-design/05-registre-decisions-hypotheses.md)
+  — registre d'origine du dossier v0.1, conservé pour historique.
+
+Une proposition de ce registre qui implique une frontière de produit, un contrat de données
+persistant, un protocole ou un coût récurrent **doit** être portée en ADR avant d'être considérée
+comme une décision d'architecture.
+
+## 2. Décisions validées par le porteur du projet
+
+| ID | Décision | Date | Source | Portée |
+|---|---|---|---|---|
+| RND-DEC-001 | La mission actuelle est une mission de **recherche, conception conceptuelle et documentation**. Aucun code applicatif, frontend ou backend, n'est développé. | 2026-12-12 | instruction du porteur | Toute la mission |
+| RND-DEC-002 | La documentation R&D vit dans le dépôt GitHub `joynagassi-cyber/MIRACraft`, en Markdown, sous `docs/research/`. | 2026-12-12 | instruction du porteur | Production documentaire |
+| RND-DEC-003 | Graphic Studio et Brand Studio **partagent la même interface de travail**. Ce sont deux domaines fonctionnels d'un environnement visuel unifié, pas deux applications. | 2026-12-12 (rappelée) ; déjà portée par ADR-038 | instruction du porteur ; ADR-038 | Conception des deux studios |
+| RND-DEC-004 | Le Graphic Studio doit produire et organiser des compositions, y compris des **projets multipages** (affiches, supports, déclinaisons). | 2026-12-12 | instruction du porteur | Graphic Studio |
+| RND-DEC-005 | Le Brand Studio construit et gère les identités : ressources, règles visuelles, composants et **tokens réutilisables** dans les créations. | 2026-12-12 | instruction du porteur | Brand Studio |
+| RND-DEC-006 | L'Animation Studio est un **environnement créatif professionnel autonome** intégré à l'écosystème, couvrant motion design, logo animation, vidéo, 2D, 3D, personnages, storyboard, compositing et pipeline manga/anime. Il ne se réduit pas au mouvement d'interface. | 2026-12-12 | instruction du porteur | Animation Studio |
+| RND-DEC-007 | Aucun moteur unique ne doit être choisi prématurément pour tous les usages d'animation. | 2026-12-12 | instruction du porteur | Animation Studio |
+| RND-DEC-008 | Les décisions structurantes de vision, de priorité et d'architecture restent soumises au porteur du projet ; l'agent de recherche peut proposer et comparer, pas trancher. | 2026-12-12 | instruction du porteur | Gouvernance R&D |
+| RND-DEC-009 | Le dossier v0.1 livré le 2026-12-12 est **préservé intégralement**, y compris ses références et son historique, aux côtés des travaux ultérieurs. | 2026-12-12 | instruction du porteur | Archivage |
+| RND-DEC-010 | Les affirmations doivent être classées en faits documentés, pratiques professionnelles, propositions, hypothèses, décisions validées et questions ouvertes. Cette taxonomie est appliquée dans tout `docs/research/`. | 2026-12-12 | instruction du porteur | Méthode |
+
+## 3. Propositions formalisées, en attente d'arbitrage
+
+Ces propositions sont documentées, argumentées et vérifiables. Elles **ne sont pas** des décisions.
+Chaque ligne indique où la proposition est développée et ce qui la ferait basculer en décision.
+
+| ID | Proposition | Étude | Ce qui reste à trancher | Devient bloquante quand |
+|---|---|---|---|---|
+| RND-PROP-001 | Adopter un **Product Experience Graph** à quatre couches (produit, expérience, design, exécution) reliées par arêtes typées, plutôt qu'un modèle unique fusionné | `RND-PD-01` | Granularité minimale, périmètre du MVP de graphe | Avant le premier stockage persistant d'un projet produit |
+| RND-PROP-002 | Distinguer dans le modèle **besoin → exigence → cas d'usage → flux → écran → composant → prototype → test** par des relations nommées et versionnées, avec provenance obligatoire | `RND-PD-01`, `RND-PD-02` | Liste fermée des types et des relations pour la V1 | Avant l'écriture des schémas JSON d'artefacts |
+| RND-PROP-003 | Programmer le graphe **applicativement** par tables de relations indexées dans PostgreSQL, sans base graphe dédiée | `RND-PD-01` | Volume, latence de traversée, besoin de requêtes récursives; mesure à faire | Avant toute décision de stockage (ADR-003) |
+| RND-PROP-004 | Fixer un **modèle commun d'enveloppe d'artefact** (identifiant UUIDv7, type, version, statut, provenance, auteur, tenant) et des schémas JSON versionnés par type | `RND-PD-01` | Choix de l'outil de validation (JSON Schema 2020-12 ou Zod) et de la migration | Avant la persistance des premiers artefacts |
+| RND-PROP-005 | Écrire les exigences en **français d'abord, avec structure EARS** et critères d'acceptation Given/When/Then, jamais en langue naturelle libre | `RND-PD-02` | Niveau de normalisation imposé à l'utilisateur non-technicien | Avant la validation d'exigences générées par agent |
+| RND-PROP-006 | Représenter les **règles métier** séparément des exigences, avec typologie (structurelle, opérationnelle, de calcul) et représentation exécutable limitée à un sous-ensemble | `RND-PD-02` | Périmètre du sous-ensemble exécutable ; langage (table de décision, JSON Logic, expression typée) | Avant l'exécution de règles dans un prototype |
+| RND-PROP-007 | Séparer **règle métier**, **contrainte de validation** et **comportement d'interface** : trois artefacts distincts reliés, jamais fusionnés | `RND-PD-02`, `RND-PD-03` | Frontière exacte validation métier / validation de formulaire | Avant la génération automatique de formulaires |
+| RND-PROP-008 | Construire l'**Information Architecture** comme un graphe de contenus et de tâches, distinct du sitemap de navigation | `RND-PD-03` | Granularité des nœuds de contenu | Avant la génération de navigation |
+| RND-PROP-009 | Représenter le **User Flow** comme un graphe de nœuds typés (écran, décision, action, attente d'événement externe) avec arêtes étiquetées et conditions | `RND-PD-03` | Niveau d'expressivité ; usage ou non de SCXML/XState comme format d'exécution | Avant le Runtime de prototype |
+| RND-PROP-010 | Traiter le **wireframe** comme une projection du modèle (structure, contenu, actions) et non comme un dessin indépendant | `RND-PD-04` (à venir) | Fidélité minimale, place de l'esquisse libre | Avant le premier éditeur de wireframe |
+
+## 4. Décisions de conduite de recherche prises par l'agent
+
+Ces décisions portent sur la méthode, pas sur le produit. Elles ne requièrent pas d'arbitrage du
+porteur et sont réversibles.
+
+| ID | Décision | Motif |
+|---|---|---|
+| RND-DEC-100 | Conserver le dossier v0.1 comme archive inaltérée et travailler sur des copies annotées | Préserver l'historique et la traçabilité des sources |
+| RND-DEC-101 | Identifier les études `RND-PD-xx`, `RND-GB-xx`, `RND-AN-xx` avec des identifiants stables | Référençabilité durable depuis les ADR et les spécifications |
+| RND-DEC-102 | Traiter d'abord la modélisation du produit, puis les artefacts d'exigence, d'architecture d'information et de flux, avant l'UI | Un modèle d'exigence instable rend instables tous les artefacts aval |
+| RND-DEC-103 | Ne décrire les capacités d'un logiciel concurrent qu'à partir de sa documentation officielle, et dater l'observation | Éviter de fabriquer des comparaisons non vérifiables |
+| RND-DEC-104 | Vérifier sur l'API npm et l'API GitHub les versions et licences des briques techniques avant de les citer | Les versions et licences changent ; une citation non datée est inutilisable pour une décision |
+
+## 5. Journal des changements
+
+| Date | Version | Changement |
+|---|---|---|
+| 2026-12-12 | 0.1 | Création. Décisions RND-DEC-001 à 010 et RND-DEC-100 à 104. Propositions RND-PROP-001 à 010 issues des études `RND-PD-01` à `RND-PD-03`. |

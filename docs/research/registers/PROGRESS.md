@@ -1,0 +1,133 @@
+# MIRACraft — Avancement du programme de R&D
+
+**Document :** `RND-PROGRESS`  
+**Version :** 0.1  
+**Statut :** Registre vivant — mis à jour après chaque étude publiée  
+**Dernière mise à jour :** 2026-12-12  
+**Type :** Registre d'avancement
+
+## 1. Comment lire ce document
+
+Ce registre est le point d'entrée de reprise. Il dit, sans embellissement :
+
+- ce qui est **étudié et publié** (avec le fichier) ;
+- ce qui est **en cours** ;
+- ce qui **reste** à étudier ;
+- ce qui **bloque** la suite ;
+- la **prochaine action** recommandée.
+
+Un domaine n'est « étudié » que si une étude publiée contient : des faits sourcés, une analyse
+technique, une proposition MIRACraft, des critères vérifiables et des questions ouvertes versées au
+registre. Un survol de deux pages ne compte pas.
+
+## 2. Tableau de bord
+
+| Domaine | Études publiées | Études en cours | Reste à faire | Couverture |
+|---|---|---|---|---|
+| Product Design (`RND-PD`) | 3 sur 15 planifiées | RND-PD-04 | 12 + domaines découverts | ~20 % |
+| Graphic & Brand (`RND-GB`) | 0 | — | 14 identifiées | 0 % |
+| Animation (`RND-AN`) | 0 | — | 12 identifiées | 0 % |
+| Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
+
+## 3. Études publiées
+
+| ID | Titre | Fichier | Date | Contenu clé |
+|---|---|---|---|---|
+| `RND-PD-01` | Product Modeling & Product Experience Graph | [`product-design/studies/RND-PD-01-product-modeling-peg.md`](../product-design/studies/RND-PD-01-product-modeling-peg.md) | 2026-12-12 | Enveloppe d'artefact, quatre couches, registre d'arêtes typées, stockage relationnel, versionnement |
+| `RND-PD-02` | Requirements Engineering, cas d'usage, user stories et règles métier | [`product-design/studies/RND-PD-02-requirements-engineering.md`](../product-design/studies/RND-PD-02-requirements-engineering.md) | 2026-12-12 | Chapelet besoin→exigence→critère, EARS, cas d'usage Cockburn, user stories, règles métier SBVR/DMN, traçabilité |
+| `RND-PD-03` | Information Architecture, User Journey et User Flow Engineering | [`product-design/studies/RND-PD-03-information-architecture-journeys-flows.md`](../product-design/studies/RND-PD-03-information-architecture-journeys-flows.md) | 2026-12-12 | Graphe d'information, séparation journey/flow/tâche, nœuds typés, machine à états, couverture |
+
+## 4. Étude en cours
+
+**`RND-PD-04` — Wireframe Generation.**
+Problème à traiter : le wireframe comme projection d'un modèle plutôt que comme dessin ; fidélité
+minimale utile ; place de l'esquisse libre ; annotation fonctionnelle ; correspondance avec les cas
+d'usage et les états.
+
+## 5. Plan de recherche restant — Product Design
+
+Planifié dans cet ordre, sous réserve de révision :
+
+| ID | Sujet | Dépend de | Notes |
+|---|---|---|---|
+| `RND-PD-04` | Wireframe Generation | PD-02, PD-03 | En cours |
+| `RND-PD-05` | UI Design Generation | PD-04 | Génération visuelle depuis structure validée |
+| `RND-PD-06` | Design Systems Engineering | PD-05 | Tokens, releases, modes, documentation |
+| `RND-PD-07` | Component Systems | PD-06 | Définition, instance, override, variantes |
+| `RND-PD-08` | Interactive Prototype Runtime | PD-03, PD-05 | Moteur, sandbox, données de démonstration |
+| `RND-PD-09` | Prototype Editing & Interaction Models | PD-07, PD-08 | Édition d'interactions par non-technicien |
+| `RND-PD-10` | User Testing Infrastructure | PD-08 | Recrutement, protocole, instrumentation, consentement |
+| `RND-PD-11` | Feedback Analysis | PD-10 | Classification, sévérité, synthèse, insight |
+| `RND-PD-12` | Impact & Synchronization Engine | PD-01, PD-11 | Diff, dépendances, propagation, régression |
+| `RND-PD-13` | Versioning & Change Management | PD-01, PD-12 | Révisions, branches, approbations, migration |
+| `RND-PD-14` | Developer Handoff | PD-02, PD-07, PD-13 | Spécifications, contrats, critères d'acceptation |
+| `RND-PD-15` | Évaluation de la qualité de conception assistée par IA | transverse | Comment mesurer qu'une conception générée est bonne |
+| `RND-PD-16` | Accessibilité comme contrainte de génération | PD-05 | WCAG dans le modèle, pas en audit final |
+| `RND-PD-17` | Responsive & contraintes de mise en page | PD-05 | Breakpoints, reflow, densité |
+| `RND-PD-18` | Content design & UX writing | PD-04 | Contenus réels, microcopie, états vides et erreurs |
+| `RND-PD-19` | Data & form design (tables, formulaires, tableaux de bord) | PD-05 | Le cas le plus fréquent des produits métier |
+| `RND-PD-20` | Interopérabilité : import/export Figma, Penpot, Sketch | PD-01 | Formats, fidélité, pertes |
+| `RND-PD-21` | Conception de l'expérience agent (comment l'agent propose, explique, demande) | transverse | Distinct de la qualité du modèle |
+
+Ces domaines ont été identifiés en cours de route et ne figuraient pas dans la feuille de route
+initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la mission.
+
+## 6. Plan de recherche restant — Graphic & Brand
+
+| ID | Sujet | Notes |
+|---|---|---|
+| `RND-GB-01` | Workflows des studios graphiques professionnels : rôles, étapes, livrables | Identifier studios, direction artistique, exécution, production |
+| `RND-GB-02` | Workflows de branding et direction artistique | Stratégie, territoire, identité, guidelines, application |
+| `RND-GB-03` | Systèmes de composition éditoriale : grilles, hiérarchie, multipage | InDesign, Affinity Publisher, presse |
+| `RND-GB-04` | Canvas et scene graphs | Modèles de scène, coordonnées, transformation, calques |
+| `RND-GB-05` | Édition vectorielle : chemins, booléens, contraintes, qualité de courbe | Illustrator, Affinity, Inkscape |
+| `RND-GB-06` | Édition raster et pipeline image | Photoshop, Affinity Photo, non-destructif, masques, calques |
+| `RND-GB-07` | Systèmes typographiques | OpenType, variable fonts, shaping, licences de police |
+| `RND-GB-08` | Gestion des projets multipages et des déclinaisons de formats | Modèle de document, gabarits, liens de contenu |
+| `RND-GB-09` | Assets et bibliothèques créatives | Provenance, licences, versions, recherche |
+| `RND-GB-10` | Design tokens, brand guidelines et règles exécutables | DTCG 2025.10, validation, génération |
+| `RND-GB-11` | Composants graphiques réutilisables et variantes de composition | Symboles, instances, smart objects |
+| `RND-GB-12` | Génération et édition assistées par IA | Inpainting, génération de mise en page, contrôle |
+| `RND-GB-13` | Workflows de production et export | PDF/X, CMJN, bleed, SVG, PNG, réseaux sociaux |
+| `RND-GB-14` | Moteurs et technologies | Skia/CanvasKit, Fabric, PDF, HarfBuzz, formats |
+
+## 7. Plan de recherche restant — Animation
+
+| ID | Sujet | Notes |
+|---|---|---|
+| `RND-AN-01` | Motion design et logo animation | Courbes, timing, identité en mouvement |
+| `RND-AN-02` | Vidéo promotionnelle | Scénario, cadence, montage, son |
+| `RND-AN-03` | Animation 2D | Image par image, cut-out, rigged |
+| `RND-AN-04` | Animation 3D et composition de scène | Caméra, lumière, rendu |
+| `RND-AN-05` | Character design et rigging | Squelettes, morph targets, contraintes |
+| `RND-AN-06` | Storyboard et animatique | Découpage, timing, prévisualisation |
+| `RND-AN-07` | Timeline, keyframes, courbes, caméra | Modèle temporel, interpolation |
+| `RND-AN-08` | VFX et compositing | Couches, masques, tracking |
+| `RND-AN-09` | Pipeline manga/anime : épisodes, séquences, plans | Organisation de production |
+| `RND-AN-10` | Gestion des personnages, décors et assets de production | Cohérence inter-plans |
+| `RND-AN-11` | Orchestration des agents de production | Rôles, validation artistique |
+| `RND-AN-12` | Moteurs et technologies | Rive, Lottie, Remotion, PixiJS, three.js, Blender, OpenToonz |
+
+## 8. Ce qui bloque la progression
+
+| Blocage | Impact | Contournement retenu |
+|---|---|---|
+| Aucune recherche utilisateur réelle n'a été menée | Toutes les hypothèses UX restent non testées | Les propositions sont marquées `[HYPOTHÈSE]` ; aucune persona ni métrique n'est inventée |
+| Les capacités des produits concurrents ne sont connues que par leur documentation | Le positionnement différenciant n'est pas prouvé | Aucune conclusion stratégique fondée sur une supériorité fonctionnelle supposée |
+| Les décisions d'ADR-037 et ADR-038 sont encore `Proposé` | La cible V1 n'est pas fixée | La recherche reste indépendante du statut des ADR ; elle signale les dépendances |
+| Les licences de certaines briques (tldraw, GrapesJS) ne sont pas lues dans le détail | Impossible de recommander une intégration | Statut `à vérifier` maintenu dans le registre des sources |
+
+## 9. Prochaine action recommandée
+
+1. Publier `RND-PD-04` (Wireframe Generation) puis `RND-PD-05` (UI Design Generation).
+2. Ouvrir `RND-GB-01` et `RND-GB-02` pour démarrer la priorité 2 sans attendre la fin du Product
+   Design.
+3. Soumettre au porteur du projet les propositions `RND-PROP-001` à `RND-PROP-010` : elles
+   conditionnent les schémas de la V1.
+4. Avant toute implémentation, trancher `RND-Q-010`, `RND-Q-012`, `RND-Q-013` et `RND-Q-040`.
+
+## 10. Journal des changements
+
+| Date | Version | Changement |
+|---|---|---|
+| 2026-12-12 | 0.1 | Création. Intégration du dossier v0.1, publication de `RND-PD-01` à `RND-PD-03`, planification de 21 études Product Design, 14 Graphic & Brand, 12 Animation. |

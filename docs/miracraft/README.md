@@ -22,6 +22,21 @@ documents V1 sont le Brand System, le document Graphic (SVG) et le document Prod
 ni des preuves. Plan d’exécution :
 [`integration/v1-agent-first-plan.md`](./integration/v1-agent-first-plan.md).
 
+## Recherche et développement (R&D)
+
+Le programme de recherche qui alimente cette baseline vit dans [`../research/`](../research/README.md).
+Il documente les pratiques professionnelles, les standards, les benchmarks et les analyse techniques,
+et produit des **propositions** distinctes des décisions d'architecture. Point d'entrée de reprise :
+[`../research/registers/PROGRESS.md`](../research/registers/PROGRESS.md).
+
+- Product Design Studio — études `RND-PD-01` à `RND-PD-03` publiées :
+  [`../research/product-design/`](../research/product-design/README.md).
+- Registres transverses : décisions, hypothèses, questions ouvertes, sources.
+- Le dossier de recherche d'origine (v0.1, 2026-12-12) est archivé et annoté, non réécrit.
+
+Une proposition de recherche ne devient une règle du produit qu'après un ADR accepté ou une mise à
+jour de spécification approuvée.
+
 ## UX en cours
 
 La découverte UX et le dossier prioritaire Brand Studio sont dans [`ux/README.md`](./ux/README.md). La spécification exploratoire détaille les capacités, vues et états à tester sans les présenter comme validés.

@@ -1,0 +1,92 @@
+# Product Design Studio — recherche
+
+**Domaine :** `RND-PD`  
+**Statut :** Priorité 1 de la mission — en cours  
+**Dernière mise à jour :** 2026-12-12
+
+## 1. Objet du domaine
+
+Comprendre et concevoir un environnement dans lequel une personne **sans compétence professionnelle
+de Product Management, d'UX ou d'UI Design** peut conduire un véritable processus de conception
+produit : comprendre un problème, structurer un produit, concevoir l'expérience, produire des
+interfaces, rendre le prototype testable, intégrer les retours et transmettre au développement.
+
+Le domaine ne se réduit ni à un générateur de maquettes, ni à un générateur de HTML.
+
+## 2. Documents du domaine
+
+### 2.1 Études approfondies publiées
+
+| ID | Titre | Sujet | Statut |
+|---|---|---|---|
+| [`RND-PD-01`](studies/RND-PD-01-product-modeling-peg.md) | Product Modeling & Product Experience Graph | Unité d'artefact, couches, relations, stockage, versionnement | Publiée v0.1 |
+| [`RND-PD-02`](studies/RND-PD-02-requirements-engineering.md) | Requirements Engineering, cas d'usage, user stories, règles métier | Chaîne de dérivation, EARS, Cockburn, typologie de règles | Publiée v0.1 |
+| [`RND-PD-03`](studies/RND-PD-03-information-architecture-journeys-flows.md) | Information Architecture, journeys, flows | Graphe d'information, séparation des trois niveaux, contrôles | Publiée v0.1 |
+
+### 2.2 Dossier initial v0.1 — préservé et annoté
+
+Ces documents proviennent de l'archive livrée par le porteur le 2026-12-12. Ils conservent leur
+contenu d'origine ; seules des notes de provenance et des renvois ont été ajoutés en tête et pied
+de chaque fichier.
+
+| Document | Rôle | Évolution |
+|---|---|---|
+| [`00-cadrage-vision.md`](00-cadrage-vision.md) | Vision produit, utilisateur cible, principes | Référence stable |
+| [`01-workflow-professionnel.md`](01-workflow-professionnel.md) | Phases A à H du workflow professionnel | Approfondi par `RND-PD-02`, `RND-PD-03` |
+| [`02-product-discovery-agent.md`](02-product-discovery-agent.md) | Agent de découverte et recherche | À approfondir (étude dédiée à venir) |
+| [`03-product-experience-graph.md`](03-product-experience-graph.md) | Première proposition de PEG | **Supersédé** par `RND-PD-01`, conservé pour historique |
+| [`04-benchmark-claude-stitch-figma.md`](04-benchmark-claude-stitch-figma.md) | Benchmark daté | À réactualiser avant toute décision concurrentielle |
+| [`05-registre-decisions-hypotheses.md`](05-registre-decisions-hypotheses.md) | Registre d'origine | Migré et enrichi dans `../../registers/` |
+| [`06-bibliographie.md`](06-bibliographie.md) | Bibliographie d'origine | Enrichie dans `../../registers/SOURCE-REGISTER.md` |
+
+Les copies strictement identiques à l'archive livrée sont conservées dans
+[`archive/v0.1-source/`](archive/v0.1-source/) avec leurs empreintes SHA-256. Toute vérification de
+fidélité se fait sur ce dossier, jamais sur les versions de travail annotées.
+
+### 2.3 Registres transverses
+
+Les décisions, hypothèses, questions et sources sont suivies au niveau du programme de recherche :
+[`../../registers/`](../registers/).
+
+## 3. État d'avancement
+
+Couverture actuelle : **3 études sur 21 identifiées**, environ 20 %.
+
+| Bloc | Sujets | État |
+|---|---|---|
+| Modélisation du produit | PEG, exigences, cas d'usage, règles, IA, journeys, flows | Étudié (3 études) |
+| Conception d'écrans | Wireframes, UI, design systems, composants | Reste à faire |
+| Exécution et validation | Prototype runtime, édition d'interactions, tests, analyse des retours | Reste à faire |
+| Propagation et transmission | Impact/synchronisation, versioning, handoff | Reste à faire |
+| Sujets découverts en cours de route | Qualité de conception IA, accessibilité, responsive, content design, data/form design, interopérabilité, UX d'agent | Identifiés, non commencés |
+
+Le plan détaillé et l'ordre des études sont maintenus dans
+[`../../registers/PROGRESS.md`](../registers/PROGRESS.md).
+
+## 4. Ce que le domaine doit finir par répondre
+
+À l'issue du domaine, la documentation doit permettre de répondre, avec sources et preuves, aux
+questions suivantes :
+
+1. Quels artefacts un projet produit doit-il contenir, et quelles relations ?
+2. Comment un non-designer les produit-il avec un agent sans produire de contenu faux ?
+3. Comment passe-t-on d'une exigence à un écran, de façon traçable ?
+4. Comment un prototype devient-il un instrument de preuve, et non une démonstration ?
+5. Comment un retour de test remonte-t-il correctement dans le modèle ?
+6. Comment le projet reste-t-il éditable, versionné et transmissible ?
+7. Quels standards et technologies peuvent servir, à quel coût et avec quelles limites ?
+
+## 5. Règles de travail du domaine
+
+- Ne jamais inventer de recherche utilisateur, de persona, de métrique ou de citation.
+- Distinguer systématiquement : fait sourcé, pratique professionnelle, proposition, hypothèse,
+  décision, question ouverte.
+- Vérifier versions et dates pour toute référence logicielle ; les outils cités sont datés.
+- Une étude ne modifie pas une spécification d'architecture ; elle produit des propositions.
+- Toute question non résolue est versée aux registres, jamais laissée dans le texte.
+
+## 6. Journal des changements
+
+| Date | Version | Changement |
+|---|---|---|
+| 2026-12-12 | 0.1 | Création de l'index. Intégration du dossier v0.1 et publication des études `RND-PD-01` à `RND-PD-03`. |

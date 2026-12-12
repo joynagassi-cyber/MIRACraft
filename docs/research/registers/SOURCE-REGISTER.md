@@ -1,0 +1,104 @@
+# MIRACraft — Registre des sources primaires
+
+**Document :** `RND-SRC`  
+**Version :** 0.1  
+**Statut :** Registre vivant — mis à jour à chaque étude  
+**Date de consultation :** 2026-12-12 (sauf mention contraire)  
+**Type :** Registre de traçabilité documentaire
+
+## 1. Règle d'usage
+
+Toute affirmation **[FAIT]** d'une étude renvoie à un identifiant `SRC-xxx` de ce registre. Un
+enregistrement indique : la référence exacte, la version ou l'édition, l'état vérifié, ce qu'elle
+sert à établir, et sa **limite d'application**. Les sources produit sont datées et périssables ;
+les normes sont stables mais changeantes en révision.
+
+Ne sont enregistrées ici que les sources effectivement consultées et utilisées dans une étude.
+Une source citée de seconde main est signalée comme telle.
+
+## 2. Normes et spécifications — exigences et modélisation
+
+| ID | Référence | Version / état vérifié | Sert à établir | Limite |
+|---|---|---|---|---|
+| SRC-001 | ISO/IEC/IEEE 29148:2018 — *Systems and software engineering — Life cycle processes — Requirements engineering* | Édition 2 (2018-11), publiée, confirmée en 2024 ; étape 90.92 « to be revised » depuis le 2026-02-16 ; DIS de remplacement (ISO/IEC/IEEE DIS 29148, réf. 94091) en développement | Contenu attendu d'une spécification d'exigences, caractéristiques d'une exigence bien formée, traçabilité | Norme payante, non reproduite ici ; on s'appuie sur son résumé officiel et sur la littérature qui la cite. Ne certifie aucune conformité. |
+| SRC-002 | INCOSE — *Guide to Writing Requirements* (GtWR) | INCOSE-TP-2010-006-04, Rev 4, 1er juillet 2023 : 15 caractéristiques, 42 règles, 49 attributs | Règles opérationnelles de rédaction et de revue d'exigences ; distinction besoin / exigence | Guide de pratique d'ingénierie système, pas une norme ISO. Orienté systèmes critiques ; à alléger pour un produit web. |
+| SRC-003 | Mavin, Wilkinson, Harwood, Novak — *Easy Approach to Requirements Syntax (EARS)* | IEEE 17th International Requirements Engineering Conference (RE'09), 2009, DOI 10.1109/RE.2009.9 | Cinq patrons de phrase d'exigence (ubiquitaire, WHEN, WHILE, WHERE, IF/THEN), ordre temporel des clauses | Adapté aux exigences conditionnelles ; mal adapté à plus de trois préconditions, aux formules mathématiques et aux contraintes purement architecturales |
+| SRC-004 | OMG — *Semantics of Business Vocabulary and Business Rules* (SBVR) | Version 1.5, formal/19-10-02, octobre 2019 ; annexe H *RuleSpeak* | Sémantique des vocabularies métier et des règles ; structuration opérationnelle vs structurelle | Spécification lourde, interprétable en logique des prédicats ; l'analyse linguistique est hors de son périmètre |
+| SRC-005 | OMG — *Decision Model and Notation* (DMN) | Version 1.6, formal/25-12-02, publication du correctif de spécification git `v1.6` publiée le 2026-02-17 ; 1.5 adoptée en août 2024 | Modélisation des décisions : DRG/DRD, tables de décision, langage FEEL | Conçu pour l'automatisation métier ; n'est pas un format d'interface ni de prototype |
+| SRC-006 | OMG — *Systems Modeling Language* (SysML) | Version 2.0, adoptée en septembre 2025 ; spécification langage formal/26-03-02 ; schéma JSON de la syntaxe abstraite publié (ptc/25-04-32) | Existence d'un métamodèle d'exigences normalisé et d'une représentation JSON machine-lisible | Ingénierie système ; surdimensionné comme format natif produit. Utile comme référence de rigueur et d'échange. |
+| SRC-007 | OMG — *Requirements Interchange Format* (ReqIF) | Version 1.2, formal/2016-07-01, juillet 2016 ; XML Schema dtc/2011-04-05 | Échange inter-outils d'exigences : `SpecObject`, `SpecRelation`, attributs typés, arborescences `Specification` | XML, industrie de l'ingénierie ; aucune adoption constatée dans les outils de design produit |
+| SRC-008 | W3C — *State Chart XML (SCXML)* | Recommendation du 1er septembre 2015 | Sémantique des machines à états hiérarchiques pour décrire des comportements d'interface | Ancienne mais stable ; peu d'implémentations maintenues côté navigateur |
+| SRC-009 | ISO/IEC 25010:2023 | Édition 2, publiée | Grille de caractéristiques de qualité produit pour dériver des exigences non fonctionnelles mesurables | Grille, pas un score ; aucun seuil universel |
+| SRC-010 | ISO 9241-210:2019 | Édition 2, confirmée en 2025 | Processus de conception centrée sur l'humain | Ne remplace pas les tests utilisateurs réels |
+
+## 3. Normes et spécifications — données, identifiants, échange
+
+| ID | Référence | Version / état vérifié | Sert à établir | Limite |
+|---|---|---|---|---|
+| SRC-011 | ISO/IEC 39075:2024 — *GQL* | Édition 1, publiée le 2024-04-12 ; étape 90.92 « to be revised » ; Cor 1:2026 publié | Langage standard de définition et d'interrogation des property graphs | Peu de moteurs l'implémentent encore ; aucun serveur PostgreSQL ne l'expose aujourd'hui |
+| SRC-012 | ISO/IEC 9075-16:2023 — *SQL/PGQ* | Édition 1, publiée le 2023-06-01 ; étape 90.92 ; Cor 1:2026 | Interrogation de property graphs via SQL (`GRAPH_TABLE … MATCH`) | Voir SRC-013 : non disponible dans PostgreSQL 18 ni 19 |
+| SRC-013 | PostgreSQL Global Development Group — notes de version et documentation | PostgreSQL 18 publié le 2025-09-25 (18.4 courant, support jusqu'au 2030-11-14) ; PostgreSQL 19 planifié ; le patch SQL/PGQ a été retiré (revert) de la branche 19 en septembre 2026 | Établir que Supabase (PostgreSQL managé) **ne fournit pas** SQL/PGQ aujourd'hui ; le parcours de graphe doit être applicatif ou externalisé | Source secondaire agrégée pour la date de revert ; à reconfirmer sur les notes de version officielles avant toute décision d'implémentation |
+| SRC-014 | IETF — RFC 9562, *Universally Unique IDentifiers (UUIDs)* | Mai 2024 ; obsolète RFC 4122 | UUIDv7 : préfixe temporel 48 bits + aléa, ordonnabilité | Ordre intra-milliseconde dépend du générateur ; pas d'ordre global entre processus |
+| SRC-015 | SemVer 2.0.0 — *Semantic Versioning* | 2.0.0, spécification publique | Règles de version MAJOR.MINOR.PATCH ; immuabilité d'une version publiée ; pré-release et build metadata | Suppose une API publique déclarée ; ne dit rien de la compatibilité sémantique d'un contenu éditorial |
+| SRC-016 | JSON Schema — Draft 2020-12 | Spécification publiée | Validation structurelle des contrats JSON | Ne valide pas les règles métier |
+| SRC-017 | Design Tokens Community Group — *Format Module 2025.10* | Rapport de groupe, 28 octobre 2025 | Format d'échange JSON des tokens de design | Pas sur le Standards Track W3C ; ne définit pas le modèle de composants |
+| SRC-018 | Confiance dans la reproductibilité — empreintes du dossier v0.1 | SHA-256 calculés le 2026-12-12 sur les 9 fichiers livrés | Prouver que l'archive de recherche n'a pas été altérée lors de son intégration | Empreintes internes au dépôt, pas une preuve d'authenticité externe |
+
+## 4. Benchmarks produit
+
+| ID | Référence | Version / état vérifié | Sert à établir | Limite |
+|---|---|---|---|---|
+| SRC-020 | Anthropic — annonce *Claude Design*, 17 avril 2026 | Consultée le 2026-12-12 | Canevas + conversation + édition directe + application d'un design system | Communication éditeur ; capacités à vérifier en usage |
+| SRC-021 | Anthropic — aide *Commencer avec Claude Design* | Consultée le 2026-12-12 ; fermeture annoncée de l'expérience autonome `claude.ai/design` le 2026-12-14 | Évolution rapide de l'offre : une capacité peut disparaître en semaines | Documentation d'aide, susceptible de changer sans préavis |
+| SRC-022 | Google — annonces Stitch, 18 mars 2026 et 19 mai 2026 | Consultées via le dossier v0.1 | Canvias de design natif IA, collaboration temps réel avec l'agent, export | Communication marketing ; échantillon de fonctionnalités non testées en usage |
+| SRC-023 | Figma — page produits et journal de versions | Journal au 10 décembre 2026 (agent Figma, MCP, variables de motion) | Profondeur d'un environnement professionnel : composants, prototypes, handoff, agents | Journal de versions, pas mesure de qualité ; périmètre dépendant des plans |
+
+## 5. Implémentations et briques techniques (vérifiées le 2026-12-12)
+
+Les versions et licences ci-dessous ont été lues sur l'API du registre npm ou de GitHub le
+2026-12-12. Elles doivent être **revérifiées au verrouillage de dépendance** : une version courante
+n'est pas une version retenue.
+
+| ID | Projet | Version / licence observée | Usage étudié | Limite |
+|---|---|---|---|---|
+| SRC-030 | Penpot | dépôt `penpot/penpot`, MPL-2.0, dernier push 2026-12-11 | Architecture de référence d'un outil de design open source : SPA ClojureScript/React, backend Clojure, PostgreSQL | MPL-2.0 : contamination des fichiers modifiés, pas du produit appelant ; aucune décision d'intégration |
+| SRC-031 | Fabric.js | npm `fabric` 7.4.0, MIT | Interaction canvas (sélection, transformations) | Ne structure pas le document ; licences natives à auditer |
+| SRC-032 | Yjs | npm `yjs` 13.6.33, MIT | CRDT JSON-like pour édition concurrente | Contrainte : le CRDT devient le modèle de mutation ; migration de schéma non native |
+| SRC-033 | Automerge | npm `@automerge/automerge` 3.5.0, MIT | CRDT document avec historique complet | Taille de document et coût mémoire à mesurer |
+| SRC-034 | Loro | npm `loro-crdt` 1.20.0, MIT | CRDT avec versionnement temporel (rich text, move) | Écosystème plus jeune ; à éprouver |
+| SRC-035 | rrweb | npm `rrweb` 2.4.0, MIT | Enregistrement et rejeu d'interactions DOM pour tests utilisateurs | Confidentialité : capture potentielle de contenu sensible |
+| SRC-036 | XState | npm `xstate` 5.33.5, MIT | Machines à états et statecharts exécutables | Bibliothèque d'exécution, pas modèle d'auteur pour non-technicien |
+| SRC-037 | Cucumber Gherkin | npm `@cucumber/gherkin` 43.1.0, MIT | Syntaxe Given/When/Then et son parseur | Syntaxe de test, pas une spécification complète (pas de couverture des règles métier) |
+| SRC-038 | Style Dictionary | npm `style-dictionary` 5.8.0, Apache-2.0 | Transformation de tokens vers plateformes (CSS, iOS, Android) | Étape de build, pas de gestion de versions métier |
+| SRC-039 | Storybook | npm `storybook` 11.0.5, MIT | Atelier de composants isolés et de documentation vivante | Nécessite un rendu de composants réel |
+| SRC-040 | JSON Logic | npm `json-logic-js` 2.0.5, MIT | Représentation JSON de règles logiques exécutables | Expressivité limitée ; pas de quantification ni de typage |
+| SRC-041 | Excalidraw | dépôt `excalidraw/excalidraw`, MIT, push 2026-12-12 | Esquisse et wireframe basse fidélité collaborative | Fichier de scène propre ; pas un modèle de produit |
+| SRC-042 | tldraw | dépôt `tldraw/tldraw`, MIT déclaré via licence spécifique (`SEE LICENSE IN LICENSE.md`), push 2026-12-12 | Canvas infini React comme base d'édition | **Licence à lire avant tout usage** : conditions de watermark et d'usage commercial |
+| SRC-043 | GrapesJS | npm `grapesjs` 0.23.9, BSD-3-Clause | Éditeur HTML par blocs | Produit du HTML comme artefact, pas un modèle natif typé |
+| SRC-044 | Sketch file format | spécification publique, ZIP + JSON Schema (Draft 7), versionnée indépendamment de l'application | Preuve qu'un format de design propriétaire peut être documenté et validé par schéma | Aucun droit d'usage de la marque ; format non ouvert à l'écriture de tous les objets |
+
+## 6. Sources de pratique professionnelle
+
+| ID | Référence | État | Sert à établir | Limite |
+|---|---|---|---|---|
+| SRC-050 | Alistair Cockburn, *Writing Effective Use Cases* | Addison-Wesley, 2000 ; modèle « fully dressed » ; brouillon pré-publication consulté | Structure d'un cas d'usage : acteur, portée, niveau, garanties, scénario nominal, extensions numérotées | Ouvrage de 2000, antérieur aux interfaces conversationnelles ; ses principes restent valables |
+| SRC-051 | Craig Larman, *Applying UML and Patterns* | Chapitre 6, modèle de cas d'usage et variante à deux colonnes | Séparation action acteur / réponse système | Usage pédagogique, pas une norme |
+| SRC-052 | GOV.UK Service Manual | Pages recherche utilisateur, prototypage, analyse de session, consentement | Pratiques de recherche et de test, distinction observation / finding / action | Contexte service public britannique ; à adapter |
+| SRC-053 | Nielsen Norman Group | Articles méthodologiques dont *User Journeys vs. User Flows* (révisé 2026-08-27) | Distinction portée/ granularité entre parcours et flux | Contenu éditorial commercial, pas une norme |
+
+## 7. Écarts, contradictions et corrections relevées
+
+| # | Constat | Conséquence documentaire |
+|---|---|---|
+| 1 | Le dossier v0.1 suppose possible une base graphe séparée « à justifier ». Vérification : PostgreSQL ne fournit ni GQL ni SQL/PGQ aujourd'hui (SRC-013). | La proposition PEG de `RND-PD-01` ne dépend d'aucune base graphe. Le parcours est applicatif, avec tables de relations indexées. |
+| 2 | Le dossier v0.1 traite les tokens comme un format suffisant. La spécification 15 de v1.7 distingue déjà trois design systems. | Les études traitent les tokens comme *une partie* du système, pas comme le système. |
+| 3 | ISO/IEC/IEEE 29148:2018 est « confirmée » et « à réviser » simultanément dans son cycle de vie. | Les études citent l'édition 2018 comme référence de rédaction, sans revendiquer une conformité, et surveillent le DIS 29148. |
+| 4 | tldraw et GrapesJS affichent une licence déclarée non standard sur GitHub. | Aucune intégration ne peut être proposée sans lecture du texte de licence. |
+| 5 | Les benchmarks Claude Design et Stitch datent d'avril–mai 2026 et Claude Design a annoncé une fermeture partielle en décembre 2026. | Toute décision fondée sur une capacité concurrente doit être revérifiée ; les études ne s'appuient pas sur ces capacités comme différenciateur. |
+
+## 8. Entretien du registre
+
+1. Ajouter une ligne par source nouvelle, avec identifiant incrémental par famille (`SRC-0xx`).
+2. Ne jamais modifier une affirmation de version sans changer la date de consultation.
+3. Lorsqu'une source est remplacée, conserver la ligne et la marquer `Remplacée par SRC-0yy`.
+4. Signaler dans la section 7 toute contradiction entre sources ou avec le corpus v1.7.

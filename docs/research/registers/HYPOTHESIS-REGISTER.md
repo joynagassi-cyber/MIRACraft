@@ -1,0 +1,68 @@
+# MIRACraft — Registre des hypothèses
+
+**Document :** `RND-HYP`  
+**Version :** 0.1  
+**Statut :** Registre vivant  
+**Date :** 2026-12-12  
+**Type :** Registre d'hypothèses
+
+## 1. Règle
+
+Une hypothèse est une affirmation **non prouvée** que MIRACraft doit tester. Elle n'entre jamais
+dans une spécification comme si elle était vraie. Chaque hypothèse indique :
+
+- son énoncé **falsifiable** ;
+- le **protocole** qui la testerait ;
+- ce qui la **réfuterait** ;
+- son **niveau d'incertitude** et l'échéance à laquelle elle devient bloquante.
+
+Les hypothèses du dossier v0.1 (`HYP-001` à `HYP-008`) sont reprises intégralement et complétées.
+Elles restent la propriété du dossier d'origine ; ce registre les référence sous `RND-HYP-` pour
+les besoins de suivi transversal.
+
+## 2. Hypothèses héritées du dossier v0.1
+
+| ID | Énoncé | Réfutation possible | Protocole de test | Incertitude | Statut |
+|---|---|---|---|---|---|
+| RND-HYP-001 | Un modèle structuré partagé réduit les incohérences entre exigences, flux, wireframes et prototype | Deux cycles comparables produisent autant d'incohérences avec ou sans modèle partagé | Deux groupes de projets équivalents ; mesure des artefacts obsolètes après modification | Élevée | Non testée |
+| RND-HYP-002 | La traçabilité des preuves améliore la fiabilité factuelle des rapports de discovery | Un audit de rapports tracés révèle autant d'erreurs factuelles que sans traçabilité | Audit à l'aveugle d'un corpus de rapports, vérification des affirmations | Moyenne | Non testée |
+| RND-HYP-003 | La propagation sélective est plus sûre et moins coûteuse que la régénération globale | La régénération coûte moins et provoque moins de régressions sur des scénarios réels | Scénarios de modification mesurés : artefacts touchés, régressions, temps | Élevée | Non testée |
+| RND-HYP-004 | Les non-designers prennent de meilleures décisions avec des options expliquées et comparables | Les options comparatives n'améliorent pas la qualité des décisions observées | Test avec utilisateurs cibles ; observation des décisions et justification | Moyenne | Non testée |
+| RND-HYP-005 | Un prototype relié aux cas d'usage produit des retours plus exploitables qu'un prototype libre | Les retours guidés par cas d'usage ne sont pas plus actionnables | Comparaison de deux sessions de test sur les mêmes tâches | Moyenne | Non testée |
+| RND-HYP-006 | Des rôles agentiques spécialisés maintiennent la cohérence sans surcoût excessif | Un agent unique atteint la même qualité à coût inférieur sur un corpus de référence | Comparaison agent unique / orchestrateur / rôles spécialisés | Élevée | Non testée |
+| RND-HYP-007 | Un format d'artefacts JSON versionné reste éditable et interopérable à travers plusieurs moteurs | Le format perd de l'information à la conversion ou devient impossible à migrer | Test de migration et d'aller-retour entre deux moteurs | Moyenne | Non testée |
+| RND-HYP-008 | Un produit de périmètre restreint atteint un prototype testable en une semaine avec une supervision humaine acceptable | Le délai réel dépasse largement une semaine, ou la supervision humaine devient le goulot | Étude chronométrée sur plusieurs briefs représentatifs | Élevée | Non testée |
+
+## 3. Hypothèses nouvelles issues des études `RND-PD-01` à `RND-PD-03`
+
+| ID | Énoncé | Réfutation possible | Protocole de test | Incertitude | Étude source |
+|---|---|---|---|---|---|
+| RND-HYP-010 | Une **enveloppe d'artefact unique** (identifiant stable, type, version, statut, provenance, propriétaire) suffit à supporter traçabilité, impact et historique sans schéma ad hoc par type | Chaque type d'artefact exige une structure d'identité ou de cycle de vie incompatible | Implémenter trois types très différents (exigence, écran, session de test) sur la même enveloppe et exécuter les requêtes d'impact | Moyenne | `RND-PD-01` |
+| RND-HYP-011 | Les **relations typées et orientées** entre artefacts peuvent être stockées et parcourues efficacement en PostgreSQL avec index composite, sans moteur graphe | La traversée récursive dépasse les budgets de latence sur des projets de taille réaliste (> 5000 artefacts) | Jeu de données synthétique de 10 000 artefacts et 40 000 arêtes ; mesure des requêtes de fermeture transitive | Élevée | `RND-PD-01` |
+| RND-HYP-012 | Un **agent peut produire des exigences structurées conformes** à un patron (EARS) sans dégrader le sens métier | Les exigences générées sont syntaxiquement valides mais sémantiquement fausses ou vides | Corpus de 30 besoins rédigés par des humains ; exigences générées puis évaluées en aveugle par un expert | Élevée | `RND-PD-02` |
+| RND-HYP-013 | Un **non-designer peut valider une exigence** présentée en langage clair avec exemple concret, sans lire une spécification technique | Les non-designers valident sans comprendre, ou rejettent systématiquement | Test de compréhension : reformulation par le participant, puis comparaison à l'intention | Moyenne | `RND-PD-02` |
+| RND-HYP-014 | Les **règles métier peuvent être représentées dans un sous-ensemble exécutable** couvrant la majorité des besoins produit réels | La majorité des règles réelles exige une expressivité (quantification, temporalité, agrégation) que le sous-ensemble n'a pas | Classer 100 règles métier issues de projets réels selon le sous-ensemble | Moyenne | `RND-PD-02` |
+| RND-HYP-015 | Un **graphe d'information (contenus + tâches)** est plus utile à la génération d'interfaces qu'un sitemap hiérarchique | Le graphe n'apporte pas d'information utilisable par l'agent de composition | Comparer la génération d'écrans depuis un sitemap vs depuis un graphe d'information, avec le même brief | Moyenne | `RND-PD-03` |
+| RND-HYP-016 | Des **flux exprimés en nœuds typés** se traduisent directement en prototype exécutable sans réécriture manuelle | La traduction exige une réécriture telle que le flux devient décoratif | Construire un flux de 20 nœuds, générer le runtime, mesurer l'écart entre flux et comportement | Moyenne | `RND-PD-03` |
+
+## 4. Hypothèses transverses à instruire plus tard
+
+| ID | Énoncé | Domaine | Échéance |
+|---|---|---|---|
+| RND-HYP-020 | Un utilisateur non-professionnel peut produire une identité de marque cohérente et réutilisable sans compétence en direction artistique | Graphic & Brand | Bloquante avant la conception du Brand Studio |
+| RND-HYP-021 | Un modèle de scène commun (Brand/Graphic) supporte le multipage et la déclinaison de formats sans duplication de contenu | Graphic & Brand | Avant le choix du format natif Graphic |
+| RND-HYP-022 | Le pipeline d'animation peut être décomposé en étapes où des agents interviennent utilement sans rompre la réversibilité des décisions artistiques | Animation | Avant la conception de l'orchestration Animation |
+| RND-HYP-023 | Un même document peut être consommé par plusieurs studios (Brand, Product Design, Animation) par référence, sans copie destructive | Plateforme transverse | Avant ADR-038 d'acceptation |
+
+## 5. Entretien
+
+1. Une hypothèse testée passe à `Confirmée` / `Réfutée` avec la preuve et la date.
+2. Une hypothèse réfutée reste dans le registre : elle documente une impasse.
+3. Toute nouvelle étude qui produit une affirmation non prouvée doit ajouter sa ligne.
+4. Aucune hypothèse ne peut être retirée sans trace.
+
+## 6. Journal des changements
+
+| Date | Version | Changement |
+|---|---|---|
+| 2026-12-12 | 0.1 | Création. Reprise des 8 hypothèses v0.1. Ajout de RND-HYP-010 à 016 et de RND-HYP-020 à 023. |
