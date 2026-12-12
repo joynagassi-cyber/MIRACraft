@@ -135,6 +135,11 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-090 | Les **raccords** (regard, mouvement, lieu, temps) et la couverture du script sont déclarés et vérifiables | `RND-AN-05` | Qualité des déclarations | Avant la production |
 | RND-PROP-091 | L'**animatique** est une vue recalculable du modèle, jamais un export vidéo figé | `RND-AN-05` | Coût de recalcul | Avant la préproduction |
 | RND-PROP-092 | Le modèle de storyboard **réutilise la structure de document** de `RND-GB-03` au lieu d'inventer un modèle séparé | `RND-AN-05` | Adéquation imparfaite | Avant la spécification storyboard |
+| RND-PROP-093 | Le temps est stocké en **secondes rationnelles** avec cadence rationnelle, jamais en flottant ni en timecode | `RND-AN-06` | Coût arithmétique (Q-108) | Avant toute spécification Animation |
+| RND-PROP-094 | Quatre temps distincts sont modélisés : scène, montage, source, lecture | `RND-AN-06` | Complexité du modèle | Avant l'implémentation du moteur |
+| RND-PROP-095 | La composition temporelle est une **hiérarchie de nœuds sans état**, indépendante de la cadence d'échantillonnage | `RND-AN-06` | Profondeur d'imbrication (Q-108) | Avant l'implémentation du moteur |
+| RND-PROP-096 | L'interpolation est une propriété **du segment**, avec poignées normalisées ; les rotations portent un tour explicite ou un mode | `RND-AN-06` | Ergonomie d'édition | Avant la première animation |
+| RND-PROP-097 | Le rendu hors ligne est **déterministe** et ne consulte aucune horloge système | `RND-AN-06` | Architecture worker/serveur | Avant le premier rendu vidéo |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -177,3 +182,5 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.22 | Ajout de RND-PROP-081 à 084 (`RND-AN-03`). |
 | 2026-12-12 | 0.23 | Ajout de RND-PROP-085 à 088 (`RND-AN-04`). |
 | 2026-12-12 | 0.24 | Ajout de RND-PROP-089 à 092 (`RND-AN-05`). |
+| 2026-12-12 | 0.24 | Ajout de RND-PROP-089 à 092 (`RND-AN-05`). |
+| 2026-12-12 | 0.25 | Ajout de RND-PROP-093 à 097 (`RND-AN-06`). |
