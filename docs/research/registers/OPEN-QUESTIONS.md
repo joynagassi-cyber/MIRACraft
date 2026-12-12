@@ -112,6 +112,8 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-083 | Quel niveau de retouche assistée exposer sans transformer le studio en éditeur photo généraliste ? | Produit | Avant la spécification de retouche | Ouverte |
 | RND-Q-084 | Quel moteur géométrique retenir pour les opérations booléennes et les courbes vectorielles ? | Architecture | Avant `RND-GB-09` | Ouverte |
 | RND-Q-085 | Jusqu'où aller dans l'édition de nœuds de Bézier pour un non-professionnel — complète, guidée, ou aucune ? | Produit + ergonomie | Avant l'éditeur vectoriel | Ouverte |
+| RND-Q-086 | Quel écrivain PDF programmatique retenir, et quel niveau de contrôle sur tons directs et surimpression ? | Architecture | Avant `RND-GB-13` | Ouverte |
+| RND-Q-087 | Quels seuils de parité de rendu sont acceptables par primitive, et qui les décide ? | Produit + prépresse | Avant le banc de parité | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -138,3 +140,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.11 | Ajout de RND-Q-080/081 (`RND-GB-05`). |
 | 2026-12-12 | 0.12 | Ajout de RND-Q-082/083 (`RND-GB-06`). |
 | 2026-12-12 | 0.13 | Ajout de RND-Q-084/085 (`RND-GB-07`). |
+| 2026-12-12 | 0.14 | Ajout de RND-Q-086/087 (`RND-GB-08`). |
