@@ -160,6 +160,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-115 | Les agents sont alignés sur les **rôles humains** et ne les substituent pas : préparer, contrôler, estimer, proposer, documenter | `RND-AN-11` | Périmètre trop étroit | Avant l'orchestration |
 | RND-PROP-116 | Une **boucle agentique** est détectée par compteur d'itérations et remonte à l'humain au-delà d'un seuil | `RND-AN-11` | Calibrage du seuil (Q-116) | Avant l'orchestration |
 | RND-PROP-117 | Le coût agentique est **budgété par production** et son utilité mesurée ; une variante non examinée est déclarée inutile | `RND-AN-11` | Résistance des utilisateurs | Avant la mise en service |
+| RND-PROP-118 | Le son est un **clip sur piste** avec positions en échantillons, jamais un attribut du plan | `RND-AN-12` | Complexité du modèle temporel | Avant la gestion audio |
+| RND-PROP-119 | Le **mode de synchronisation buccale** (`phoneme` / `simplified` / `none`) est déclarable, car les pipelines occidental et japonais sont opposés | `RND-AN-12` | Qualité perçue en mode simplifié | Avant le premier épisode |
+| RND-PROP-120 | Les cibles de loudness et de crête sont portées par un **profil de destination**, jamais codées en dur | `RND-AN-12` | Disponibilité des profils | Avant la livraison |
+| RND-PROP-121 | Une mesure non réalisable est **déclarée non mesurée**, jamais estimée à la place de l'utilisateur | `RND-AN-12` | Attente de chiffres | Avant la livraison |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -210,3 +214,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.28 | Ajout de RND-PROP-106 à 109 (`RND-AN-09`). |
 | 2026-12-12 | 0.29 | Ajout de RND-PROP-110 à 113 (`RND-AN-10`). |
 | 2026-12-12 | 0.30 | Ajout de RND-PROP-114 à 117 (`RND-AN-11`). |
+| 2026-12-12 | 0.31 | Ajout de RND-PROP-118 à 121 (`RND-AN-12`). |

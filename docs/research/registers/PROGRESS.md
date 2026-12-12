@@ -26,7 +26,7 @@ registre. Un survol de deux pages ne compte pas.
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan initial** |
-| Animation (`RND-AN`) | 11 sur 14 planifiées | RND-AN-12 | 3 | ~79 % |
+| Animation (`RND-AN`) | 12 sur 14 planifiées | RND-AN-13 | 2 | ~86 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
 ## 3. Synthèses transversales
@@ -77,10 +77,8 @@ registre. Un survol de deux pages ne compte pas.
 ## 4. Études en cours
 
 **`RND-AN-12` — Son, voix et synchronisation.**
-Problème à traiter : la bande-son comme piste temporelle de première classe — dialogues, effets, musique,
-mixage — et surtout les deux modèles opposés de synchronisation : occidental (dialogue enregistré avant,
-animation dessinée dessus) et japonais (voix enregistrées après, bouche par formes simplifiées). Le modèle
-doit supporter les deux.
+Problème à traiter (suite) : la bande-son comme piste temporelle de première classe, les deux modèles de
+synchronisation, le lip-sync en trois niveaux, la loudness portée par un profil de destination.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -150,22 +148,36 @@ pratiques recommandées par la synthèse) :
 | Animation du logo | Frontière avec `RND-AN` : traité comme token `motion` dans `RND-GB-10` |
 | Systèmes d'icônes à grande échelle | Sous-cas de `RND-GB-07`, non développé |
 
-## 7. Plan de recherche restant — Animation
+## 7. Plan de recherche — Animation
 
-| ID | Sujet | Notes |
+Le plan initial classait les sujets par technique (2D, 3D, VFX…). `RND-AN-01` a montré que cette
+classification ne correspond pas au travail : une production se structure par type de production et par
+portes de contrôle. Le plan est donc le plan exécuté, avec les sujets réordonnés en conséquence.
+
+| ID | Sujet réel | Statut |
 |---|---|---|
-| `RND-AN-01` | Motion design et logo animation | Courbes, timing, identité en mouvement |
-| `RND-AN-02` | Vidéo promotionnelle | Scénario, cadence, montage, son |
-| `RND-AN-03` | Animation 2D | Image par image, cut-out, rigged |
-| `RND-AN-04` | Animation 3D et composition de scène | Caméra, lumière, rendu |
-| `RND-AN-05` | Character design et rigging | Squelettes, morph targets, contraintes |
-| `RND-AN-06` | Storyboard et animatique | Découpage, timing, prévisualisation |
-| `RND-AN-07` | Timeline, keyframes, courbes, caméra | Modèle temporel, interpolation |
-| `RND-AN-08` | VFX et compositing | Couches, masques, tracking |
-| `RND-AN-09` | Pipeline manga/anime : épisodes, séquences, plans | Organisation de production |
-| `RND-AN-10` | Gestion des personnages, décors et assets de production | Cohérence inter-plans |
-| `RND-AN-11` | Orchestration des agents de production | Rôles, validation artistique |
-| `RND-AN-12` | Moteurs et technologies | Rive, Lottie, Remotion, PixiJS, three.js, Blender, OpenToonz |
+| `RND-AN-01` | Workflows de production animée : types, rôles, pipeline | Publiée |
+| `RND-AN-02` | Motion design et animation de logo | Publiée |
+| `RND-AN-03` | Animation 2D : image par image, cut-out, squelette | Publiée |
+| `RND-AN-04` | Character design, rigging, skinning | Publiée |
+| `RND-AN-05` | Storyboard, layout, animatique | Publiée |
+| `RND-AN-06` | Modèle temporel (étude fondatrice) | Publiée |
+| `RND-AN-07` | Caméra, profondeur de champ, mise en scène | Publiée |
+| `RND-AN-08` | Animation 3D et rendu hors ligne | Publiée |
+| `RND-AN-09` | VFX, compositing, tracking | Publiée |
+| `RND-AN-10` | Pipeline manga/anime, continuité inter-épisodes | Publiée |
+| `RND-AN-11` | Orchestration d'agents et validation artistique | Publiée |
+| `RND-AN-12` | Son, voix et synchronisation | Publiée |
+| `RND-AN-13` | Interopérabilité (OpenTimelineIO, glTF, Lottie) | À faire |
+| `RND-AN-14` | Technologies : moteurs, formats, licences | À faire |
+
+**Sujets identifiés en cours de route et non traités** (à ouvrir après la synthèse) :
+
+| Sujet | Raison du report |
+|---|---|
+| Montage et conformation (EDL, conform) | Effleuré dans `RND-AN-06` et `RND-AN-10`, mérite une étude |
+| Simulation physique (cheveux, tissus, fluides) | Coût technique élevé, à traiter avec `RND-AN-08` |
+| Étalonnage et gestion de la couleur en vidéo (ACES) | Non traité ; renvoi à une étude dédiée |
 
 ## 8. Ce qui bloque la progression
 
@@ -223,3 +235,4 @@ pratiques recommandées par la synthèse) :
 | 2026-12-12 | 0.30 | Publication de `RND-AN-09`. Étude en cours passée à `RND-AN-10`. |
 | 2026-12-12 | 0.31 | Publication de `RND-AN-10`. Étude en cours passée à `RND-AN-11`. |
 | 2026-12-12 | 0.32 | Publication de `RND-AN-11`. Étude en cours passée à `RND-AN-12`. |
+| 2026-12-12 | 0.33 | Publication de `RND-AN-12`. Étude en cours passée à `RND-AN-13`. |
