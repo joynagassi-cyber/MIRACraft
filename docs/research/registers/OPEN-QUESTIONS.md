@@ -69,7 +69,10 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-046 | Quel est le niveau de fidélité perceptible acceptable entre rendu à l'écran et export (image/PDF) ? | Technique | Avant l'export de livrables | Ouverte |
 | RND-Q-047 | Quelle précédence entre Brand System et User Design System quand les deux définissent le même token sémantique ? | Architecture | Avant la coexistence des deux systèmes | Ouverte (`RND-PD-06`) |
 | RND-Q-048 | Comment modéliser les composants de données complexes (table, treegrid, data grid) sans explosion combinatoire de variantes ? | Recherche | Avant `RND-PD-19` | Ouverte (`RND-PD-07`) |
-| RND-Q-049 | Faut-il exposer les primitives de tokens à l'utilisateur avancé, et sous quelles garde-fous ? | Produit | Avant le lancement du studio | Ouverte |
+| RND-Q-049 | Faut-il exposer les primitives de tokens à l'utilisateur avancé, et sous quels garde-fous ? | Produit | Avant le lancement du studio | Ouverte |
+| RND-Q-055 | Quelles interactions un utilisateur veut-il réellement modifier, et lesquelles accepterait-il de voir déduites ? | Recherche UX | Avant la conception de l'éditeur d'interaction | Ouverte (`RND-PD-09`) |
+| RND-Q-056 | Le rendu du prototype dans une iframe d'origine distincte est-il fidèle (polices, focus, clavier) au rendu final ? | Technique | Avant le runtime V1 | Ouverte |
+| RND-Q-057 | Comment rejouer une session de test sans stocker de données personnelles ? | Conformité | Avant le premier test réel | Ouverte |
 
 ## 7. Prototype, test et retour
 
@@ -106,3 +109,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.1 | Création. Questions RND-Q-001 à 072, dont les questions détaillées des études `RND-PD-01` à `RND-PD-03`. |
 | 2026-12-12 | 0.2 | Ajout de RND-Q-044 à 046 (`RND-PD-05`). |
 | 2026-12-12 | 0.3 | Ajout de RND-Q-047 à 049 (`RND-PD-06`, `RND-PD-07`). |
+| 2026-12-12 | 0.4 | Ajout de RND-Q-055 à 057 (`RND-PD-08`, `RND-PD-09`). |

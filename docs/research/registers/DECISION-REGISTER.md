@@ -61,6 +61,12 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-016 | Publier un design system par **releases immuables** avec rapport d'impact obligatoire avant toute mise à jour de document | `RND-PD-06` | Format du rapport, granularité, ergonomie de validation | Avant le premier document consommant une release |
 | RND-PROP-017 | Distinguer **définition / instance / override déclaré / slot typé** ; un override survit à un changement de définition et le conflit est signalé, jamais résolu en silence | `RND-PD-07` | Périmètre des propriétés surchargeables par type | Avant le modèle de composant V1 |
 | RND-PROP-018 | Le **contrat d'accessibilité** (rôle, nom, clavier, cible, focus) fait partie de la définition du composant et bloque sa publication s'il est incomplet | `RND-PD-07` | Niveau cible, liste des composants exigeant un pattern APG | Avant la publication de la première release |
+| RND-PROP-019 | Le prototype exécute un **périmètre déclaratif borné** (navigation, états, conditions, données figées) et n'exécute jamais de code utilisateur arbitraire ni de réseau | `RND-PD-08` | Formats de données de test, besoin réel d'extensions | Avant le runtime V1 |
+| RND-PROP-020 | Isolation à **trois frontières** : shell orchestrateur, iframe sandbox d'origine distincte pour le rendu, Worker + WASM borné pour les calculs | `RND-PD-08` | Coût, complexité, performances | Avant l'implémentation du runtime |
+| RND-PROP-021 | Le prototype de test est **reproductible** : données figées, horloge simulée, aucune génération IA au moment du test | `RND-PD-08` | Mécanisme d'horloge et de graine | Avant le premier test utilisateur réel |
+| RND-PROP-022 | La **télémétrie de test** est structurelle (navigation, type de contrôle, erreur) et n'enregistre jamais le contenu des champs | `RND-PD-08` | Liste exacte des événements, minimisation | Avant l'instrumentation du prototype |
+| RND-PROP-023 | Le prototype **fonctionne par défaut** (comportements déduits) avant toute édition ; les intentions sont traduites en opérations proposées | `RND-PD-09` | Périmètre des déductions, vocabulaire | Avant la conception de l'éditeur d'interaction |
+| RND-PROP-024 | Le vocabulaire d'actions d'interaction est **fermé et versionné** (douze actions V1), à l'exclusion de `fetch`, `eval`, `run_script`, redirection externe | `RND-PD-09` | Besoin réel d'actions supplémentaires | Avant l'implémentation du prototype runtime |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -82,3 +88,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.1 | Création. Décisions RND-DEC-001 à 010 et RND-DEC-100 à 104. Propositions RND-PROP-001 à 010 issues des études `RND-PD-01` à `RND-PD-03`. |
 | 2026-12-12 | 0.2 | Ajout de RND-PROP-011 à 014 (`RND-PD-04`, `RND-PD-05`). |
 | 2026-12-12 | 0.3 | Ajout de RND-PROP-015 à 018 (`RND-PD-06`, `RND-PD-07`). |
+| 2026-12-12 | 0.4 | Ajout de RND-PROP-019 à 024 (`RND-PD-08`, `RND-PD-09`). |

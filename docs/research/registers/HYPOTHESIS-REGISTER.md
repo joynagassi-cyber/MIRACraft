@@ -49,6 +49,9 @@ les besoins de suivi transversal.
 | RND-HYP-019 | Un **profil visuel de projet** réduit la dérive de cohérence entre écrans générés successivement | La dérive persiste malgré le profil | Générer 10 écrans avec et sans profil ; mesurer la variance des tokens, densités et styles | Moyenne | `RND-PD-05` |
 | RND-HYP-023 | Un non-designer comprend les **trois surfaces de sens** (identité, densité, composants) sans formation, et n'a pas besoin d'accéder aux primitives | Les utilisateurs demandent et manipulent les valeurs brutes | Test d'usage sur système réel avec 5 participants | Moyenne | `RND-PD-06` |
 | RND-HYP-024 | Conserver les **overrides** en cas de conflit et signaler l'avertissement est préféré à une résolution automatique | Les utilisateurs veulent que le système tranche | Test de scénario de mise à jour avec deux politiques opposées | Moyenne | `RND-PD-07` |
+| RND-HYP-026 | Un prototype qui **fonctionne par défaut** (interactions déduites) produit des tests utilisateurs plus exploitables qu'un prototype à configurer | La déduction produit des comportements faux qui polluent le test | Comparer deux prototypes équivalents, l'un déduit, l'autre configuré ; analyser la nature des retours | Élevée | `RND-PD-09` |
+| RND-HYP-027 | Un **vocabulaire d'actions fermé** (12 actions) couvre au moins 80 % des interactions de prototypes produit réels | Moins de 80 % ; les projets exigent des actions hors vocabulaire | Classer 200 interactions issues de prototypes existants | Moyenne | `RND-PD-09` |
+| RND-HYP-028 | Le **déterminisme** du prototype (données et temps figés) réduit la variance des observations entre participants | La variance vient principalement des participants, pas du prototype | Comparer la dispersion d'indicateurs entre prototypes déterministes et non déterministes | Moyenne | `RND-PD-08` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -73,3 +76,4 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.1 | Création. Reprise des 8 hypothèses v0.1. Ajout de RND-HYP-010 à 016 et de RND-HYP-020 à 023. |
 | 2026-12-12 | 0.2 | Ajout de RND-HYP-017 à 019 (`RND-PD-04`, `RND-PD-05`). |
 | 2026-12-12 | 0.3 | Ajout RND-HYP-023/024 (`RND-PD-06`, `RND-PD-07`) ; RND-HYP-023 d'origine renumérotée RND-HYP-025 pour éviter un doublon. |
+| 2026-12-12 | 0.4 | Ajout de RND-HYP-026 à 028 (`RND-PD-08`, `RND-PD-09`). |

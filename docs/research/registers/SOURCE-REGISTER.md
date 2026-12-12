@@ -81,6 +81,10 @@ n'est pas une version retenue.
 | SRC-056 | `@sketch-hq/sketch-file-format` 6.5.0, MIT ; `@figma/plugin-typings` 1.143.0, MIT | API npm, 2026-12-12 | Interopérabilité possible avec les formats/API de Sketch et Figma | Les typings ne donnent pas un accès complet au format ; import/export à évaluer par POC |
 | SRC-057 | `svgson` 5.3.1, MIT ; `html-to-image` 1.11.13, MIT ; `dom-to-image-more` 3.11.0, MIT | API npm, 2026-12-12 | Lecture de SVG et capture DOM vers image | Rastérisation par navigateur : fidélité variable, polices et effets à vérifier |
 
+| SRC-058 | WHATWG/MDN — élément `<iframe>`, attribut `sandbox` | Documentation consultée le 2026-12-12 | Contexte opaque par défaut ; `allow-scripts` ; `allow-same-origin` fortement déconseillé avec `allow-scripts` sur même origine ; servir le contenu sandboxé depuis une origine distincte | Documentation de plateforme, pas une norme ; le comportement précis relève du standard HTML vivant |
+| SRC-059 | `quickjs-emscripten` 0.32.0, MIT | API npm, 2026-12-12 | Moteur JavaScript en WebAssembly, exécutable dans un Worker, pour une sandbox bornée | Moteur ES2023 partiel ; pas de DOM ni de réseau ; coût d'instanciation WASM à mesurer |
+| SRC-060 | `comlink` 4.4.2, Apache-2.0 ; `web-tree-sitter` 0.27.2, MIT | API npm, 2026-12-12 | Communication Worker/parent typée ; analyse syntaxique de code si nécessaire | Dépendances à maintenir ; non décidées |
+
 ## 6. Sources de pratique professionnelle
 
 | ID | Référence | État | Sert à établir | Limite |
