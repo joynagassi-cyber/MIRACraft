@@ -65,6 +65,12 @@ docs/research/
 ├── product-design/
 │   ├── README.md                 ← index du domaine + état des études
 │   ├── SYNTHESIS-v0.1.md         ← synthèse transversale des 14 études
+│   └── studies/                  ← 14 études RND-PD
+│
+├── graphic-brand/                ← Graphic & Brand Studio (priorité 2)
+│   ├── README.md                 ← index du domaine
+│   ├── SYNTHESIS-v0.1.md         ← synthèse transversale des 14 études
+│   └── studies/                  ← 14 études RND-GB
 │   ├── 00-cadrage-vision.md      ← dossier initial v0.1 (préservé, annoté)
 │   ├── 01-workflow-professionnel.md
 │   ├── 02-product-discovery-agent.md
@@ -86,7 +92,7 @@ elles conservent le contenu d'origine et n'y ajoutent que des notes de provenanc
 | Code | Domaine | Objectif de recherche | Statut |
 |---|---|---|---|
 | `RND-PD` | Product Design Studio | Modéliser, spécifier, concevoir et valider un produit numérique avec des agents, pour un non-designer | En cours — priorité 1 |
-| `RND-GB` | Graphic & Brand Studio | Comprendre les workflows d'identité et de composition graphique ; concevoir un studio unifié | [Ouvert](graphic-brand/README.md) — 2 études publiées, priorité 2 |
+| `RND-GB` | Graphic & Brand Studio | Comprendre les workflows d'identité et de composition graphique ; concevoir un studio unifié | [Couvert](graphic-brand/README.md) — 14 études + [synthèse](graphic-brand/SYNTHESIS-v0.1.md) |
 | `RND-AN` | Animation Studio | Comprendre les pipelines d'animation, de motion design et de production animée | À ouvrir — priorité 3 |
 | `RND-PL` | Plateforme transverse | Données, agents, collaboration, performance, coût, sécurité applicables aux trois studios | Transverse, alimenté au fil des études |
 

@@ -29,10 +29,13 @@ registre. Un survol de deux pages ne compte pas.
 | Animation (`RND-AN`) | 0 | — | 12 identifiées | 0 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
-## 3. Synthèse transversale
+## 3. Synthèses transversales
 
-[`product-design/SYNTHESIS-v0.1.md`](../product-design/SYNTHESIS-v0.1.md) — pipeline de bout en bout,
-cinq invariants, architecture de données et d'exécution, tensions non résolues, dette de recherche.
+- [`product-design/SYNTHESIS-v0.1.md`](../product-design/SYNTHESIS-v0.1.md) — pipeline de bout en bout,
+  cinq invariants, architecture de données et d'exécution, tensions non résolues, dette de recherche.
+- [`graphic-brand/SYNTHESIS-v0.1.md`](../graphic-brand/SYNTHESIS-v0.1.md) — une seule interface pour
+  Graphic et Brand, sept couches, cinq invariants, quatre résultats contre-intuitifs, dix-sept
+  propositions prêtes à trancher.
 
 ## 3 bis. Études publiées
 
@@ -69,10 +72,13 @@ cinq invariants, architecture de données et d'exécution, tensions non résolue
 
 ## 4. Études en cours
 
-**Synthèse du domaine Graphic & Brand (`RND-GB-SYNTH`)** — en cours de rédaction.
-Problème à traiter : assembler les quatorze études en une architecture cohérente (studio unifié
-Graphic/Brand, modèle de document, chaîne de rendu et d'export), identifier les tensions non résolues et
-les décisions à trancher. Aucune étude nouvelle ne sera ouverte avant cette synthèse.
+**Aucune étude en cours.** Le domaine Graphic & Brand est couvert au niveau documentaire et sa
+synthèse est publiée ([`graphic-brand/SYNTHESIS-v0.1.md`](../graphic-brand/SYNTHESIS-v0.1.md)).
+Avant d'ouvrir de nouvelles études, trois étapes de vérification pratique sont recommandées
+(prototypes, tests d'usage) — voir §12 de la synthèse.
+
+Prochaine étude prévue : **`RND-AN-01` — Workflows de production animée** (priorité 3), sauf décision
+contraire du porteur du projet de revenir sur les études Product Design restantes (`RND-PD-15` à 21).
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -188,3 +194,4 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 | 2026-12-12 | 0.19 | Publication de `RND-GB-12`. Étude en cours passée à `RND-GB-13`. |
 | 2026-12-12 | 0.20 | Publication de `RND-GB-13`. Étude en cours passée à `RND-GB-14`. |
 | 2026-12-12 | 0.21 | Publication de `RND-GB-14`. Domaine Graphic & Brand couvert à 100 % du plan initial. Étude suivante : synthèse du domaine. |
+| 2026-12-12 | 0.22 | Publication de la synthèse Graphic & Brand. Domaine clos au niveau documentaire. Prochaine étude prévue : `RND-AN-01`. |

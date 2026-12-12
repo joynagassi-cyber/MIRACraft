@@ -1,6 +1,6 @@
 # Domaine R&D — Graphic & Brand Studio (`RND-GB`)
 
-**Version :** 1.0 — **Date :** 2026-12-12 — **Statut :** plan initial couvert, 14 études publiées
+**Version :** 1.1 — **Date :** 2026-12-12 — **Statut :** plan initial couvert, 14 études + synthèse
 
 Ce domaine couvre le **Graphic Studio** (composition graphique multipage) et le **Brand Studio**
 (ressources, règles et tokens de marque). Il applique une règle de vision déjà établie : **les deux
@@ -16,7 +16,13 @@ produit : une marque se manifeste en s'appliquant, et l'application se fait dans
 | Typographie, couleur, image, grilles | Moteur de rendu interne (→ `RND-GB-14`) |
 | Déclinaison multi-format, export et prépresse | Implémentation (→ specs v1.7) |
 
-## 2. Études
+## 2. Synthèse du domaine
+
+[`SYNTHESIS-v0.1.md`](SYNTHESIS-v0.1.md) — les quatorze études assemblées : une seule interface pour
+Graphic et Brand, sept couches, cinq invariants, quatre résultats contre-intuitifs, six tensions non
+résolues, dix-sept propositions prêtes à trancher, dette de recherche. **À lire en premier.**
+
+## 3. Études
 
 | ID | Titre | Statut | Sujet |
 |---|---|---|---|
@@ -35,19 +41,22 @@ produit : une marque se manifeste en s'appliquant, et l'application se fait dans
 | `RND-GB-13` | [Export, impression et prépresse](studies/RND-GB-13-export-prepress.md) | Publiée | Trois états de contrôle, profil d'imprimeur, rapport versionné |
 | `RND-GB-14` | [Technologies de rendu graphique](studies/RND-GB-14-rendering-technologies.md) | Publiée | Inventaire versionné, constats, décisions à trancher |
 
-### 2.1 Plan des études restantes
+Les quatorze études du plan initial sont publiées. Aucune étude nouvelle ne sera ouverte avant les
+trois étapes de vérification pratique nommées dans la synthèse (§12).
+
+### 3.1 Plan des études restantes
 
 | ID | Titre prévu | Priorité |
 |---|---|---|
 
-## 3. Registres transverses
+## 4. Registres transverses
 
 [Registre des sources](../registers/SOURCE-REGISTER.md) ·
 [Décisions et propositions](../registers/DECISION-REGISTER.md) ·
 [Hypothèses](../registers/HYPOTHESIS-REGISTER.md) ·
 [Questions ouvertes](../registers/OPEN-QUESTIONS.md)
 
-## 4. Journal des changements
+## 5. Journal des changements
 
 | Date | Version | Changement |
 | --- | --- | --- |
@@ -64,3 +73,4 @@ produit : une marque se manifeste en s'appliquant, et l'application se fait dans
 | 2026-12-12 | 0.11 | Publication de `RND-GB-12`. |
 | 2026-12-12 | 0.12 | Publication de `RND-GB-13`. |
 | 2026-12-12 | 1.0 | Publication de `RND-GB-14`. Les quatorze études du plan initial sont publiées ; la synthèse du domaine reste à écrire. |
+| 2026-12-12 | 1.1 | Publication de `SYNTHESIS-v0.1.md`. |
