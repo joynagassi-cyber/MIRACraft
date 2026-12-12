@@ -98,7 +98,7 @@ traçabilité et l'audit réalisables sans code spécifique par type.
   "status": "approved",              // draft|review|approved|deprecated|superseded
   "provenance": {
     "kind": "human_decision",         // user_input|source_extract|observation|hypothesis|human_decision|agent_suggestion
-    "sourceRefs": ["SRC-123"],
+    "sourceRefs": ["SRC-0xx"],
     "confidence": "stated"            // stated|inferred|unknown — jamais un score inventé
   },
   "createdAt": "2026-12-12T10:00:00Z",

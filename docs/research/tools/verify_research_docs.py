@@ -7,7 +7,8 @@ Vérifie, sans dépendance externe :
   - équilibre des blocs de code ;
   - présence des métadonnées Document / Version / Statut / Date sur les études ;
   - présence des fichiers d'index et de registres attendus ;
-  - cohérence entre les études publiées et le registre d'avancement.
+  - cohérence entre les études publiées et le registre d'avancement ;
+  - existence des identifiants cités (SRC, RND-Q, RND-HYP, RND-PROP, RND-DEC).
 
 Ce script ne prouve pas la qualité de la recherche : uniquement l'intégrité documentaire.
 """
@@ -104,6 +105,33 @@ def check_study_metadata(files: list[Path], errors: list[str]) -> list[str]:
     return ["-".join(p.name.split("-", 3)[:3]).upper().replace(".MD", "") for p in studies]
 
 
+def check_references(files: list[Path], errors: list[str]) -> int:
+    """Tout identifiant cité dans le corpus doit exister comme ligne de registre.
+
+    Un identifiant renommé ou supprimé laisse sinon une référence morte, invisible
+    à la relecture et au contrôle de liens (qui ne teste que les liens Markdown).
+    """
+    registers = ROOT / "registers"
+    defined: set[str] = set()
+    for reg in registers.glob("*.md"):
+        for line in reg.read_text(encoding="utf-8").splitlines():
+            match = re.match(r"^\|\s*([A-Z]+-[A-Z0-9-]*\d+)\s*\|", line)
+            if match:
+                defined.add(match.group(1))
+    pattern = re.compile(r"\b((?:SRC|RND-Q|RND-HYP|RND-PROP|RND-DEC)-\d{3})\b")
+    cited = 0
+    for path in files:
+        for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for ident in pattern.findall(line):
+                cited += 1
+                if ident not in defined:
+                    errors.append(
+                        f"référence à un identifiant absent du registre : {ident} "
+                        f"({path.relative_to(ROOT)}:{no})"
+                    )
+    return cited
+
+
 def check_progress(errors: list[str], published: list[str]) -> None:
     progress = (ROOT / "registers" / "PROGRESS.md").read_text(encoding="utf-8")
     for study in published:
@@ -118,12 +146,14 @@ def main() -> int:
     total_ids = check_ids(files, errors)
     links = check_links(files, errors)
     check_fences(files, errors)
+    cited = check_references(files, errors)
     published = check_study_metadata(files, errors)
     check_progress(errors, published)
 
     print(f"Fichiers Markdown      : {len(files)}")
     print(f"Identifiants de registre: {total_ids}")
     print(f"Liens locaux vérifiés   : {links}")
+    print(f"Identifiants cités      : {cited}")
     print(f"Études publiées         : {len(published)} → {', '.join(published) if published else 'aucune'}")
     if errors:
         print("\nERREURS :")
