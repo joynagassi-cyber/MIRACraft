@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createBrandSystemFromLegacy } from '../studio/brand-system.ts'
+import { memoryAssetStorage } from '../workspace/asset-store.ts'
 import { createDemoDocument } from '../workspace/model.ts'
 import {
   acceptProductProposal,
   proposeProductResponse,
 } from './product-agent.ts'
-import { clearReviewFlagsFor, createEmptyProductProject, reviewFlagsFor, type ProductProjectV1 } from './product-model.ts'
+import { createEmptyProductProject, resolveReviewFlag, reviewFlagsFor, type ProductProjectV1 } from './product-model.ts'
+import { ProductProjectStore } from './product-store.ts'
 
 const READING = 'Je veux une application de suivi de lecture pour enfants, avec des objectifs hebdomadaires et un journal de progression.'
 
@@ -100,14 +102,93 @@ test('PD-COR-01-R1 — une modification ciblée signale les dépendants needs_re
   assert.ok(changed.reviewFlags.some((flag) => flag.artifactType === 'acceptanceCriterion'))
 })
 
-test('PD-COR-01-R1 — une édition humaine retire le drapeau de l’artefact concerné', () => {
-  const { brand } = setup('clear')
-  const built = build('clear', READING)
+test('PD-COR-01-R1 — la chaîne transitive est signalée sans faux positifs', () => {
+  const { brand } = setup('transitive')
+  const built = build('transitive', READING)
   const proposal = proposeProductResponse(built, 'Modifie les objectifs hebdomadaires pour ajouter un rappel le dimanche.', brand, brand.currentReleaseId, '2026-12-11T13:02:00.000Z')
   const changed = acceptProductProposal(built, proposal, '2026-12-11T13:03:00.000Z')
-  const screenFlag = changed.reviewFlags.find((flag) => flag.artifactType === 'screen')
+  const flagged = new Set(changed.reviewFlags.map((flag) => `${flag.artifactType}:${flag.artifactId}`))
+
+  for (const key of [
+    'acceptanceCriterion:ac-3',
+    'useCase:uc-3',
+    'screen:screen-welcome',
+    'screen:screen-journal',
+    'wireframe:wf-screen-welcome',
+    'wireframe:wf-screen-journal',
+    'flow:flow-onboarding',
+    'informationArchitecture:ia-reading',
+    'prototype:proto-reading',
+  ]) assert.ok(flagged.has(key), `dépendance transitive manquante : ${key}`)
+
+  for (const key of [
+    'acceptanceCriterion:ac-1',
+    'acceptanceCriterion:ac-2',
+    'acceptanceCriterion:ac-4',
+    'useCase:uc-1',
+    'useCase:uc-2',
+    'useCase:uc-4',
+    'useCase:uc-5',
+    'screen:screen-discover',
+    'screen:screen-signup',
+    'wireframe:wf-screen-discover',
+    'wireframe:wf-screen-signup',
+  ]) assert.ok(!flagged.has(key), `faux positif : ${key}`)
+})
+
+test('PD-COR-01-R1 — une modification répétée ne duplique pas les signalements', () => {
+  const { brand } = setup('dedupe')
+  const built = build('dedupe', READING)
+  const first = acceptProductProposal(built, proposeProductResponse(built, 'Modifie les objectifs hebdomadaires pour ajouter un rappel le dimanche.', brand, brand.currentReleaseId, '2026-12-11T13:02:00.000Z'), '2026-12-11T13:03:00.000Z')
+  const second = acceptProductProposal(first, proposeProductResponse(first, 'Modifie les objectifs hebdomadaires pour ajouter un rappel le lundi.', brand, brand.currentReleaseId, '2026-12-11T13:04:00.000Z'), '2026-12-11T13:05:00.000Z')
+  const keys = second.reviewFlags.map((flag) => `${flag.artifactType}:${flag.artifactId}`)
+  assert.equal(new Set(keys).size, keys.length)
+  assert.ok(second.reviewFlags.every((flag) => flag.sourceRevision === first.revision))
+})
+
+test('PD-COR-01-R1 — une édition humaine ne retire pas le drapeau ; seule une résolution explicite le fait', () => {
+  const { brand } = setup('resolve')
+  const built = build('resolve', READING)
+  const proposal = proposeProductResponse(built, 'Modifie les objectifs hebdomadaires pour ajouter un rappel le dimanche.', brand, brand.currentReleaseId, '2026-12-11T13:02:00.000Z')
+  const changed = acceptProductProposal(built, proposal, '2026-12-11T13:03:00.000Z')
+  const screenFlag = changed.reviewFlags.find((flag) => flag.artifactType === 'screen' && flag.artifactId === 'screen-journal')
+  const otherFlag = changed.reviewFlags.find((flag) => flag.artifactType === 'wireframe' && flag.artifactId === 'wf-screen-welcome')
   assert.ok(screenFlag)
-  const cleared = clearReviewFlagsFor(changed, screenFlag.artifactType, screenFlag.artifactId)
-  assert.equal(reviewFlagsFor(cleared, screenFlag.artifactType, screenFlag.artifactId).length, 0)
-  assert.ok(cleared.reviewFlags.length < changed.reviewFlags.length)
+  assert.ok(otherFlag)
+
+  const edited = structuredClone(changed)
+  const screen = edited.screens.find((item) => item.id === 'screen-journal')
+  assert.ok(screen)
+  screen.root = { ...screen.root, children: screen.root.children.map((child) => child.id === 'screen-journal-title' ? { ...child, props: { ...child.props, text: 'Journal de la famille' }, provenance: 'human_decision' } : child) }
+  edited.revision += 1
+  assert.equal(reviewFlagsFor(edited, 'screen', 'screen-journal').length, 1)
+
+  const partiallyResolved = resolveReviewFlag(edited, otherFlag.id)
+  assert.equal(reviewFlagsFor(partiallyResolved, 'wireframe', 'wf-screen-welcome').length, 0)
+  assert.equal(reviewFlagsFor(partiallyResolved, 'screen', 'screen-journal').length, 1)
+
+  const resolved = resolveReviewFlag(partiallyResolved, screenFlag.id)
+  assert.equal(reviewFlagsFor(resolved, 'screen', 'screen-journal').length, 0)
+  assert.equal(resolved.reviewFlags.length, partiallyResolved.reviewFlags.length - 1)
+})
+
+test('PD-COR-01-R1 — les signalements et leur résolution persistent après fermeture', async () => {
+  const { brand } = setup('persist')
+  const built = build('persist', READING)
+  const proposal = proposeProductResponse(built, 'Modifie les objectifs hebdomadaires pour ajouter un rappel le dimanche.', brand, brand.currentReleaseId, '2026-12-11T13:02:00.000Z')
+  const changed = acceptProductProposal(built, proposal, '2026-12-11T13:03:00.000Z')
+  const store = new ProductProjectStore(memoryAssetStorage())
+  await store.save(changed, null)
+  const reopened = await store.load('persist')
+  assert.ok(reopened)
+  assert.deepEqual(reopened.reviewFlags, changed.reviewFlags)
+
+  const target = changed.reviewFlags.find((flag) => flag.artifactType === 'screen' && flag.artifactId === 'screen-journal')
+  assert.ok(target)
+  const resolved = { ...resolveReviewFlag(reopened, target.id), revision: reopened.revision + 1, updatedAt: '2026-12-11T13:04:00.000Z' }
+  await store.save(resolved, reopened.revision)
+  const reopenedAgain = await store.load('persist')
+  assert.ok(reopenedAgain)
+  assert.equal(reviewFlagsFor(reopenedAgain, 'screen', 'screen-journal').length, 0)
+  assert.equal(reopenedAgain.reviewFlags.length, reopened.reviewFlags.length - 1)
 })

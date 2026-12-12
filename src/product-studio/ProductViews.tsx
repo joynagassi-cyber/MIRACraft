@@ -41,7 +41,7 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="pd-empty">{children}</p>
 }
 
-export function OverviewView({ project, t, lang }: { project: ProductProjectV1; t: T; lang: Lang }) {
+export function OverviewView({ project, t, lang, onResolveReview }: { project: ProductProjectV1; t: T; lang: Lang; onResolveReview: (flagId: string) => void }) {
   const run = project.validationRuns.at(-1)
   const counts = [
     ['requirements', project.requirements.length],
@@ -72,7 +72,7 @@ export function OverviewView({ project, t, lang }: { project: ProductProjectV1; 
       </Section>
     </div>
     {project.reviewFlags.length > 0 && <Section title={t('reviewTitle')}>
-      <div className="pd-trace-list">{project.reviewFlags.map((flag) => <div key={flag.id} className="pd-trace-row"><Badge tone="warn">{t('needsReview')}</Badge><code>{flag.artifactType}:{flag.artifactId}</code><span>{flag.artifactTitle}</span><small>{t('reviewCause')} {flag.causedByType}:{flag.causedById} · r{flag.sourceRevision}</small></div>)}</div>
+      <div className="pd-trace-list">{project.reviewFlags.map((flag) => <div key={flag.id} className="pd-trace-row"><Badge tone="warn">{t('needsReview')}</Badge><code>{flag.artifactType}:{flag.artifactId}</code><span>{flag.artifactTitle}</span><small>{t('reviewCause')} {flag.causedByType}:{flag.causedById} · r{flag.sourceRevision}</small><button type="button" className="mc-button mc-button--quiet pd-review-resolve" title={t('reviewResolveHint')} onClick={() => onResolveReview(flag.id)}>{t('markReviewed')}</button></div>)}</div>
     </Section>}
     <Section title={t('decisions')}>
       {project.decisions.length ? <div className="pd-card-grid">{project.decisions.map((decision) => <article key={decision.id} className="pd-card"><div className="pd-meta-row"><Badge>{decision.status}</Badge><Provenance value={decision.provenance} lang={lang} /></div><h3>{decision.title}</h3><p>{decision.decision}</p><small>{decision.rationale}</small></article>)}</div> : <Empty>{t('impactNone')}</Empty>}

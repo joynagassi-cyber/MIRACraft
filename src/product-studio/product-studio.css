@@ -144,6 +144,7 @@
 .pd-trace-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--mc-line); border-radius: 8px; background: var(--mc-s1); font-size: 11px; }
 .pd-trace-row code { color: var(--mc-text-2); font-size: 10px; }
 .pd-trace-row span { color: var(--mc-text-3); }
+.pd-review-resolve { margin-left: auto; }
 
 .pd-ia-tree { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .pd-ia-tree ul { margin: 3px 0 0; padding: 0; list-style: none; }

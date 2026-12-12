@@ -692,9 +692,10 @@ export function reviewFlagsFor(project: ProductProjectV1, artifactType: string, 
   return project.reviewFlags.filter((flag) => flag.artifactType === artifactType && flag.artifactId === artifactId)
 }
 
-export function clearReviewFlagsFor(project: ProductProjectV1, artifactType: string, artifactId: string): ProductProjectV1 {
+export function resolveReviewFlag(project: ProductProjectV1, flagId: string): ProductProjectV1 {
+  if (!project.reviewFlags.some((flag) => flag.id === flagId)) return project
   return {
     ...project,
-    reviewFlags: project.reviewFlags.filter((flag) => !(flag.artifactType === artifactType && flag.artifactId === artifactId)),
+    reviewFlags: project.reviewFlags.filter((flag) => flag.id !== flagId),
   }
 }

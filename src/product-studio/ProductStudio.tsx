@@ -15,7 +15,7 @@ import {
 } from './product-agent.ts'
 import type { ProductIntent } from './product-intent.ts'
 import {
-  clearReviewFlagsFor,
+  resolveReviewFlag,
   validateProductProject,
   type FlowEdge,
   type ProductProjectV1,
@@ -217,7 +217,6 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       const wireframe = draft.wireframes.find((item) => item.id === wireframeId)
       if (!wireframe) return
       wireframe.blocks = wireframe.blocks.map((block) => block.id === blockId ? { ...block, ...changes, provenance: 'human_decision' } : block)
-      draft.reviewFlags = clearReviewFlagsFor(draft, 'wireframe', wireframeId).reviewFlags
     }, t('saved'))
   }
 
@@ -226,7 +225,6 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       const screen = draft.screens.find((item) => item.id === screenId)
       if (!screen) return
       screen.root = updateNode(screen.root, nodeId, changes)
-      draft.reviewFlags = clearReviewFlagsFor(draft, 'screen', screenId).reviewFlags
     }, t('saved'))
   }
 
@@ -235,7 +233,6 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       const flow = draft.flows[0]
       if (!flow) return
       flow.nodes = flow.nodes.map((node) => node.id === nodeId ? { ...node, x, y, provenance: 'human_decision' } : node)
-      draft.reviewFlags = clearReviewFlagsFor(draft, 'flow', flow.id).reviewFlags
     }, t('saved'))
   }
 
@@ -244,7 +241,6 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       const flow = draft.flows[0]
       if (!flow) return
       flow.edges = [...flow.edges, edge]
-      draft.reviewFlags = clearReviewFlagsFor(draft, 'flow', flow.id).reviewFlags
     }, t('saved'))
   }
 
@@ -253,8 +249,13 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       const flow = draft.flows[0]
       if (!flow) return
       flow.edges = flow.edges.filter((edge) => !ids.includes(edge.id))
-      draft.reviewFlags = clearReviewFlagsFor(draft, 'flow', flow.id).reviewFlags
     }, t('saved'))
+  }
+
+  function resolveReview(flagId: string) {
+    mutateProject((draft) => {
+      draft.reviewFlags = resolveReviewFlag(draft, flagId).reviewFlags
+    }, t('reviewResolved'))
   }
 
   function runValidation() {
@@ -419,7 +420,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       <main className="pd-workspace" id="pd-workspace">
         <div className="pd-workspace-heading"><div><h1>{viewTitle}</h1><p>{t('projectRevision', { revision: project.revision })} · {t('demoProject')}</p></div><div className="pd-heading-actions">{view === 'validation' && <button type="button" className="mc-button mc-button--action" onClick={runValidation}>{t('runValidation')}</button>}{view === 'handoff' && <button type="button" className="mc-button mc-button--action" onClick={generateHandoff}>{t('generateHandoff')}</button>}</div></div>
         <div className="pd-view-scroll">
-          {view === 'overview' && <OverviewView project={project} t={t} lang={lang} />}
+          {view === 'overview' && <OverviewView project={project} t={t} lang={lang} onResolveReview={resolveReview} />}
           {view === 'brief' && <BriefView project={project} t={t} lang={lang} onUpdateBrief={updateBrief} />}
           {view === 'research' && <ResearchView project={project} t={t} lang={lang} />}
           {view === 'requirements' && <RequirementsView project={project} t={t} lang={lang} />}
