@@ -100,13 +100,15 @@ décision du propriétaire.
 
 ## 6. Addendum R1 — corrections et recette ciblée
 
-Les deux écarts de cette recette ont été corrigés dans **PD-COR-01-R1** (`3c51af7`) :
+Les deux écarts de cette recette ont été corrigés dans **PD-COR-01-R1** (`3c51af7`, `e104e25`) :
 
 - la clarification fusionne désormais la réponse avec l'intention en attente et ne redemande plus
   le domaine déjà connu ;
 - une modification ciblée persiste des drapeaux `needs_review` sur les artefacts dépendants, sans
-  réécriture ni perte des éditions humaines.
+  réécriture ni perte des éditions humaines ;
+- une édition humaine ne retire plus le drapeau : la résolution exige l'action explicite
+  « Marquer comme revu », qui ne retire que le signalement choisi.
 
-La recette ciblée navigateur et les cinq tests dédiés sont consignés dans
+La recette ciblée navigateur, la chaîne transitive et les huit tests dédiés sont consignés dans
 [`pd-cor-01-r1.md`](pd-cor-01-r1.md). **PD-COR-01 reste non accepté** : la décision appartient au
 propriétaire du produit.

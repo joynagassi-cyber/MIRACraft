@@ -34,10 +34,12 @@
   humaine et changement de projet validés. Deux écarts constatés : reprise du contexte après
   clarification et signalement des dépendances après modification. Acceptation non prononcée.
   Rapport : `integration/pd-cor-01-final-review.md`.
-- PD-COR-01-R1 (`3c51af7`) : fusion de la réponse de clarification avec l'intention en attente,
+- PD-COR-01-R1 (`3c51af7`, `e104e25`) : fusion de la réponse de clarification avec l'intention en attente,
   conservation du domaine et des champs déjà fournis, changement explicite de domaine non fusionné ;
   drapeaux persistants `needs_review` sur les dépendants d'une exigence modifiée, sans réécriture
-  ni perte des éditions humaines. 176 tests, recette navigateur ciblée. PD-COR-01 reste non accepté.
+  ni perte des éditions humaines. Une édition humaine ne lève plus le drapeau : une résolution
+  explicite « Marquer comme revu » est requise. 179 tests, recette navigateur ciblée et cycle de
+  résolution vérifié. PD-COR-01 reste non accepté.
   Rapport : `integration/pd-cor-01-r1.md`.
 
 ## v1.5 — Supabase-first backend et architecture moteur

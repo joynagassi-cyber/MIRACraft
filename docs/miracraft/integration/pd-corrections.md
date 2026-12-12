@@ -35,13 +35,15 @@ Cette correction ne doit pas être absorbée dans une tranche de génération ou
 
 ## Constats de la recette complémentaire PD-COR-01
 
-**Statut :** écarts corrigés par PD-COR-01-R1 (`3c51af7`), recette ciblée exécutée ; acceptation
+**Statut :** écarts corrigés par PD-COR-01-R1 (`3c51af7`, `e104e25`), recette ciblée et vérifications A/B exécutées ; acceptation
 de PD-COR-01 toujours non prononcée.
 
 1. **Contexte de clarification** : corrigé. La réponse est fusionnée avec l'intention en attente ;
    le domaine et les champs déjà fournis ne sont plus redemandés.
 2. **Dépendances après modification** : corrigé. Les artefacts dépendants sont signalés
-   `needs_review`, sans réécriture ni perte des éditions humaines.
+   `needs_review`, sans réécriture ni perte des éditions humaines. Une édition humaine ne lève
+   plus le drapeau ; seule l'action explicite « Marquer comme revu » le retire, et uniquement pour
+   l'artefact choisi.
 
 Détail et preuves : [`pd-cor-01-final-review.md`](pd-cor-01-final-review.md) et
 [`pd-cor-01-r1.md`](pd-cor-01-r1.md).

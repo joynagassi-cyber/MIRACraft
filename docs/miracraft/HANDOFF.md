@@ -44,11 +44,13 @@ restent ouverts ; voir §5,
 [`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md). La recette
 complémentaire [`integration/pd-cor-01-final-review.md`](integration/pd-cor-01-final-review.md)
 avait relevé deux écarts : reprise du contexte après clarification et signalement des dépendances.
-**PD-COR-01-R1** (`3c51af7`) les corrige : l'intention en attente est fusionnée avec la réponse et
-les dépendants sont signalés `needs_review` sans réécriture. La recette ciblée est consignée dans
+**PD-COR-01-R1** (`3c51af7`, `e104e25`) les corrige : l'intention en attente est fusionnée avec la réponse et
+les dépendants sont signalés `needs_review` sans réécriture ; une édition humaine ne lève plus le
+drapeau, seule l'action explicite « Marquer comme revu » le fait. La recette ciblée est consignée dans
 [`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md). L'acceptation n'est pas prononcée.
 
-Prochaine étape ouverte : **décision du propriétaire sur PD-COR-01** après la recette ciblée R1.
+Prochaine étape ouverte : **revue finale du propriétaire sur PD-COR-01** après la recette ciblée R1
+et les vérifications A/B (propagation transitive, cycle de résolution).
 Aucune nouvelle tranche fonctionnelle ne doit démarrer avant cette décision. La validation
 historique périmée reste une correction distincte `PD-COR-02` (voir
 [`integration/pd-corrections.md`](integration/pd-corrections.md)). Le stockage Supabase n'est
@@ -99,7 +101,7 @@ d'investir dans FigCraft/WASM.
   validation et handoff. La CI et les tests restent la référence ; la V1 complète n'est pas livrée.
 - **Recette Product Design du 2026-12-11** : base technique acceptée comme checkpoint, acceptation
   fonctionnelle du Jalon 2 non prononcée. **PD-COR-01** corrige la fidélité à l'intention pour trois
-  domaines supportés, avec clarification et refus hors périmètre. **PD-COR-01-R1** (`3c51af7`)
+  domaines supportés, avec clarification et refus hors périmètre. **PD-COR-01-R1** (`3c51af7`, `e104e25`)
   conserve l'intention entre les clarifications et signale les dépendants `needs_review` ; il reste
   à décider de l'acceptation par le propriétaire. Détail :
   [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md),
@@ -389,7 +391,8 @@ L'API REST classique des Projects est retirée : passer par GraphQL (`createProj
 `addProjectV2DraftIssue`, `updateProjectV2ItemFieldValue`, `updateProjectV2Field`,
 `deleteProjectV2Field`).
 
-Suite immédiate : **décision du propriétaire sur PD-COR-01** après la recette ciblée R1. La base
+Suite immédiate : **revue finale du propriétaire sur PD-COR-01** après la recette ciblée R1 et les
+vérifications A/B. La base
 technique est livrée, la fidélité à l'intention est corrigée pour trois domaines, la clarification
 reprend son contexte et les dépendants sont signalés `needs_review` ; l'acceptation fonctionnelle
 n'est pas prononcée. Voir

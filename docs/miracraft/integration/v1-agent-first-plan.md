@@ -49,8 +49,9 @@ objectifs, fonctionnalités, contraintes et informations manquantes, puis génè
 contextualisé pour la lecture, les rendez-vous ou le budget. Les demandes incomplètes déclenchent
 une clarification et les domaines hors périmètre sont refusés. La recette complémentaire valide les
 trois domaines, le hors périmètre, la reformulation et le changement de projet. **PD-COR-01-R1**
-(`3c51af7`) corrige les deux écarts relevés : la clarification reprend le contexte du tour précédent
-et les dépendants sont signalés `needs_review` sans réécriture. L'acceptation du propriétaire n'est
+(`3c51af7`, `e104e25`) corrige les deux écarts relevés : la clarification reprend le contexte du tour précédent
+et les dépendants sont signalés `needs_review` sans réécriture ; une édition humaine ne lève plus
+le drapeau, seule une résolution explicite le fait. L'acceptation du propriétaire n'est
 pas prononcée. Détail : [`pd-cor-01-r1.md`](pd-cor-01-r1.md).
 
 

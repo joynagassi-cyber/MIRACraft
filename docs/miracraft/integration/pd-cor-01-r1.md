@@ -1,7 +1,7 @@
 # PD-COR-01-R1 — Continuité de l'intention et dépendances
 
 **Date :** 2026-12-11
-**Commit d'implémentation :** `3c51af7`
+**Commits :** `3c51af7` (R1), `e104e25` (résolution explicite des revues)
 **Statut :** implémenté et recetté techniquement ; **PD-COR-01 non accepté**
 **Périmètre :** les deux corrections autorisées par le propriétaire, sans élargissement V1
 
@@ -28,22 +28,29 @@
   écrans, wireframes, parcours, architecture de l'information et prototype.
 - Les artefacts dépendants ne sont **pas réécrits** ; seuls leurs identifiants, titres, cause et
   révision source sont signalés.
-- Une édition humaine d'un écran, d'un wireframe ou d'un parcours retire le drapeau de cet artefact.
+- Une édition humaine d'un écran, d'un wireframe ou d'un parcours **ne retire pas** le drapeau :
+  le contenu est conservé, mais la cohérence reste à confirmer.
+- Le retrait exige l'action explicite « Marquer comme revu » sur le signalement concerné ; elle ne
+  retire que ce drapeau, jamais les autres.
 - L'impact de proposition expose `impact.needsReview` ; la vue d'ensemble affiche une section
   « Artefacts à revoir », et les vues Exigences, Wireframes et Écrans affichent le badge
   `à revoir`.
 
 ## 2. Tests automatisés
 
-Cinq tests dédiés dans `src/product-studio/product-r1.test.ts` :
+Huit tests dédiés dans `src/product-studio/product-r1.test.ts` :
 
 1. clarification en deux tours : domaine conservé, intention complétée ;
 2. réponse partielle : hypothèses par défaut sans redemander le domaine ;
 3. changement explicite de domaine : pas de fusion avec l'ancien contexte ;
 4. modification ciblée : dépendants signalés, écrans/wireframes/parcours inchangés ;
-5. édition humaine : retrait du drapeau de l'artefact concerné.
+5. chaîne transitive : exigence → critère → cas d'usage → écran → wireframe → parcours →
+   architecture de l'information → prototype ;
+6. absence de faux positifs sur les artefacts indépendants ;
+7. modification répétée : aucun doublon de signalement ;
+8. édition humaine sans retrait, résolution explicite ciblée et persistance après réouverture.
 
-Résultat de la suite : **176 tests, 0 échec**.
+Résultat de la suite : **179 tests, 0 échec**.
 
 ## 3. Recette navigateur ciblée
 
@@ -73,12 +80,52 @@ Après acceptation, puis modification :
 La recette navigateur confirme que les écrans et wireframes restent inchangés et que les drapeaux
 sont visibles après acceptation.
 
+### A. Propagation transitive
+
+Le test automatisé vérifie la chaîne complète sur la modification de `req-2` :
+
+```text
+requirement:req-2
+→ acceptanceCriterion:ac-3
+→ useCase:uc-3
+→ screen:screen-welcome, screen:screen-journal
+→ wireframe:wf-screen-welcome, wireframe:wf-screen-journal
+→ flow:flow-onboarding
+→ informationArchitecture:ia-reading
+→ prototype:proto-reading
+```
+
+Aucun signalement n'est produit sur `ac-1`, `ac-2`, `ac-4`, `uc-1`, `uc-2`, `uc-4`, `uc-5`,
+`screen-discover`, `screen-signup`, `wf-screen-discover` ou `wf-screen-signup`. Une seconde
+modification de la même exigence ne crée aucun doublon.
+
+### B. Cycle complet de résolution
+
+```text
+exigence modifiée → 9 signalements :
+  acceptanceCriterion:ac-3, useCase:uc-3, screen:welcome, screen:journal,
+  wireframe:welcome, wireframe:journal, flow:onboarding,
+  informationArchitecture:reading, prototype:reading
+
+édition du titre de l'écran Journal → « Journal de la famille »
+→ contenu conservé, drapeau screen:journal toujours présent
+
+« Marquer comme revu » sur un signalement
+→ 8 signalements restants, les autres ne sont pas retirés
+
+rechargement du studio
+→ 8 signalements persistés, Journal toujours « à revoir »
+→ titre édité toujours présent
+```
+
 ## 4. Limites maintenues
 
 - L'analyse reste déterministe et limitée à trois domaines : lecture, rendez-vous, budget.
 - Aucun fournisseur LLM n'est imposé pour M0–M2 ; le choix intervient à M3.
 - Les drapeaux signalent une révision nécessaire ; ils ne recalculent ni ne valident
   automatiquement les artefacts dépendants.
+- « Marquer comme revu » est une décision humaine explicite : elle atteste la cohérence, elle ne
+  la calcule pas et ne réécrit aucun artefact.
 - La validation historique périmée reste `PD-COR-02`, non démarrée.
 - **L'acceptation de PD-COR-01 n'est pas prononcée** : elle appartient au propriétaire du produit
   après cette recette ciblée.

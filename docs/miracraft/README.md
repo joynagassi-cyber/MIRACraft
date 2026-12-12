@@ -40,7 +40,8 @@ corriger la fidélité à l’intention sur trois domaines (lecture, rendez-vous
 clarification des demandes incomplètes et refus hors périmètre ; l’acceptation du propriétaire
 n’est pas prononcée. **PD-COR-01-R1** corrige les deux écarts de la recette complémentaire : la
 clarification reprend le contexte du tour précédent, et les dépendants sont signalés
-`needs_review` sans réécriture. Détail :
+`needs_review` sans réécriture ; une édition humaine ne lève plus le drapeau, seule une résolution
+explicite le fait. Détail :
 [`integration/pd-cor-01-r1.md`](./integration/pd-cor-01-r1.md). La validation historique périmée
 reste `PD-COR-02`. La V1 complète n’est pas livrée : Operation Bus, agent généralisé, exports V1 et
 e2e Playwright restent ouverts.

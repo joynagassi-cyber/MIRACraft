@@ -125,14 +125,17 @@ de validation historique périmée est enregistré séparément comme `PD-COR-02
 
 La recette complémentaire de PD-COR-01 a relevé deux écarts : la clarification ne reprenait pas le
 contexte du tour précédent, et les dépendants d'une exigence modifiée n'étaient pas signalés. Le
-propriétaire a autorisé **PD-COR-01-R1**, implémenté au commit `3c51af7` :
+propriétaire a autorisé **PD-COR-01-R1**, implémenté aux commits `3c51af7` et `e104e25` :
 
 - fusion de la réponse de clarification avec l'intention en attente ;
 - conservation du domaine, de l'audience et des fonctionnalités déjà fournis ;
 - drapeaux persistants `needs_review` sur les critères, cas d'usage, écrans, wireframes, parcours,
   architecture de l'information et prototype dépendants ;
-- aucune réécriture des artefacts dépendants et retrait du drapeau après édition humaine.
+- aucune réécriture des artefacts dépendants ; une édition humaine conserve le drapeau ;
+- résolution explicite par « Marquer comme revu », limitée au signalement choisi.
 
-La recette ciblée navigateur et les cinq tests dédiés sont consignés dans
+Les vérifications A (propagation transitive sans faux positif ni doublon) et B (cycle complet de
+résolution avec persistance après rechargement) sont consignées avec la recette ciblée navigateur et
+les huit tests dédiés dans
 [`pd-cor-01-r1.md`](pd-cor-01-r1.md). **Cette correction ne vaut pas acceptation fonctionnelle du
 Jalon 2 ni de PD-COR-01.**
