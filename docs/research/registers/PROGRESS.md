@@ -24,7 +24,7 @@ registre. Un survol de deux pages ne compte pas.
 
 | Domaine | Études publiées | Études en cours | Reste à faire | Couverture |
 |---|---|---|---|---|
-| Product Design (`RND-PD`) | 9 sur 21 planifiées | RND-PD-10 | 12 + domaines découverts | ~43 % |
+| Product Design (`RND-PD`) | 11 sur 21 planifiées | RND-PD-12 | 10 + domaines découverts | ~52 % |
 | Graphic & Brand (`RND-GB`) | 0 | — | 14 identifiées | 0 % |
 | Animation (`RND-AN`) | 0 | — | 12 identifiées | 0 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
@@ -42,12 +42,15 @@ registre. Un survol de deux pages ne compte pas.
 | `RND-PD-07` | Component Systems | [`product-design/studies/RND-PD-07-component-systems.md`](../product-design/studies/RND-PD-07-component-systems.md) | 2026-12-12 | Définition/instance/override/slot, conflits conservés, slots typés, contrat d'accessibilité obligatoire |
 | `RND-PD-08` | Interactive Prototype Runtime | [`product-design/studies/RND-PD-08-prototype-runtime.md`](../product-design/studies/RND-PD-08-prototype-runtime.md) | 2026-12-12 | Périmètre déclaratif borné, trois frontières (shell/iframe/Worker WASM), déterminisme, données de test, télémétrie sans contenu |
 | `RND-PD-09` | Prototype Editing & Interaction Models | [`product-design/studies/RND-PD-09-prototype-editing.md`](../product-design/studies/RND-PD-09-prototype-editing.md) | 2026-12-12 | Trois niveaux d'édition, prototype fonctionnel par défaut, langage naturel → opérations, vocabulaire de 12 actions |
+| `RND-PD-10` | User Testing Infrastructure | [`product-design/studies/RND-PD-10-user-testing-infrastructure.md`](../product-design/studies/RND-PD-10-user-testing-infrastructure.md) | 2026-12-12 | Cinq artefacts de test, instrumentation minimale par défaut, consentement révocable, agent qui prépare mais n'atteste pas |
+| `RND-PD-11` | Feedback Analysis | [`product-design/studies/RND-PD-11-feedback-analysis.md`](../product-design/studies/RND-PD-11-feedback-analysis.md) | 2026-12-12 | Observation → constat → recommandation avec preuve, 7 catégories, gravité multidimensionnelle, rapport déclarant ses limites |
 
 ## 4. Étude en cours
 
-**`RND-PD-10` — User Testing Infrastructure.**
-Problème à traiter : recrutement, protocole, consentement, captation minimale, sessions rejouables,
-stockage des preuves et éthique du test avec des non-professionnels.
+**`RND-PD-12` — Impact & Synchronization Engine.**
+Problème à traiter : après une modification ou un retour, calculer les dépendances, classer l'impact,
+proposer un plan de mise à jour sélectif, préserver les décisions approuvées, détecter les
+régressions. C'est le cœur du différenciateur MIRACraft.
 
 ## 5. Plan de recherche restant — Product Design
 
@@ -61,9 +64,9 @@ Planifié dans cet ordre, sous réserve de révision :
 | ~~`RND-PD-07`~~ | ~~Component Systems~~ | PD-06 | Publiée |
 | ~~`RND-PD-08`~~ | ~~Interactive Prototype Runtime~~ | PD-03, PD-05 | Publiée |
 | ~~`RND-PD-09`~~ | ~~Prototype Editing & Interaction Models~~ | PD-07, PD-08 | Publiée |
-| `RND-PD-10` | User Testing Infrastructure | PD-08 | En cours — recrutement, protocole, instrumentation, consentement |
-| `RND-PD-11` | Feedback Analysis | PD-10 | Classification, sévérité, synthèse, insight |
-| `RND-PD-12` | Impact & Synchronization Engine | PD-01, PD-11 | Diff, dépendances, propagation, régression |
+| ~~`RND-PD-10`~~ | ~~User Testing Infrastructure~~ | PD-08 | Publiée |
+| ~~`RND-PD-11`~~ | ~~Feedback Analysis~~ | PD-10 | Publiée |
+| `RND-PD-12` | Impact & Synchronization Engine | PD-01, PD-11 | En cours — diff, dépendances, propagation, régression |
 | `RND-PD-13` | Versioning & Change Management | PD-01, PD-12 | Révisions, branches, approbations, migration |
 | `RND-PD-14` | Developer Handoff | PD-02, PD-07, PD-13 | Spécifications, contrats, critères d'acceptation |
 | `RND-PD-15` | Évaluation de la qualité de conception assistée par IA | transverse | Comment mesurer qu'une conception générée est bonne |
@@ -124,7 +127,7 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 
 ## 9. Prochaine action recommandée
 
-1. Publier `RND-PD-10` (User Testing Infrastructure) puis `RND-PD-11`.
+1. Publier `RND-PD-12` (Impact & Synchronization), cœur du différenciateur produit.
 2. Ouvrir `RND-GB-01` et `RND-GB-02` pour démarrer la priorité 2 sans attendre la fin du Product
    Design.
 3. Soumettre au porteur du projet les propositions `RND-PROP-001` à `RND-PROP-010` : elles
@@ -139,3 +142,4 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 | 2026-12-12 | 0.2 | Publication de `RND-PD-04` et `RND-PD-05`. Étude en cours : `RND-PD-06`. |
 | 2026-12-12 | 0.3 | Publication de `RND-PD-06` et `RND-PD-07`. Étude en cours : `RND-PD-08`. |
 | 2026-12-12 | 0.4 | Publication de `RND-PD-08` et `RND-PD-09`. Étude en cours : `RND-PD-10`. |
+| 2026-12-12 | 0.5 | Publication de `RND-PD-10` et `RND-PD-11`. Étude en cours : `RND-PD-12`. |

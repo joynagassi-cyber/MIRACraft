@@ -52,6 +52,9 @@ les besoins de suivi transversal.
 | RND-HYP-026 | Un prototype qui **fonctionne par défaut** (interactions déduites) produit des tests utilisateurs plus exploitables qu'un prototype à configurer | La déduction produit des comportements faux qui polluent le test | Comparer deux prototypes équivalents, l'un déduit, l'autre configuré ; analyser la nature des retours | Élevée | `RND-PD-09` |
 | RND-HYP-027 | Un **vocabulaire d'actions fermé** (12 actions) couvre au moins 80 % des interactions de prototypes produit réels | Moins de 80 % ; les projets exigent des actions hors vocabulaire | Classer 200 interactions issues de prototypes existants | Moyenne | `RND-PD-09` |
 | RND-HYP-028 | Le **déterminisme** du prototype (données et temps figés) réduit la variance des observations entre participants | La variance vient principalement des participants, pas du prototype | Comparer la dispersion d'indicateurs entre prototypes déterministes et non déterministes | Moyenne | `RND-PD-08` |
+| RND-HYP-029 | Un **test en cinq artefacts** produit des conclusions plus exploitables qu'un test en notes libres | La structure alourdit sans améliorer la qualité des décisions | Comparer deux tests sur des tâches équivalentes par deux animateurs non-professionnels | Moyenne | `RND-PD-10` |
+| RND-HYP-030 | La **chaîne de preuve** (observation → constat → recommandation) rend les rapports de test plus fiables qu'un résumé généré | Un résumé libre reste aussi fiable et plus rapide à lire | Audit à l'aveugle de rapports structurés et libres par un expert | Élevée | `RND-PD-11` |
+| RND-HYP-031 | Un agent peut **classer** des issues de test avec un accord expert acceptable (> 70 %) | L'accord est inférieur au seuil, la classification doit rester humaine | Corpus de 100 issues étiquetées manuellement, comparaison aveugle | Élevée | `RND-PD-11` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -77,3 +80,4 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.2 | Ajout de RND-HYP-017 à 019 (`RND-PD-04`, `RND-PD-05`). |
 | 2026-12-12 | 0.3 | Ajout RND-HYP-023/024 (`RND-PD-06`, `RND-PD-07`) ; RND-HYP-023 d'origine renumérotée RND-HYP-025 pour éviter un doublon. |
 | 2026-12-12 | 0.4 | Ajout de RND-HYP-026 à 028 (`RND-PD-08`, `RND-PD-09`). |
+| 2026-12-12 | 0.5 | Ajout de RND-HYP-029 à 031 (`RND-PD-10`, `RND-PD-11`). |

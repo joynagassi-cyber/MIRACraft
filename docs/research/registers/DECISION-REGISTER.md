@@ -67,6 +67,11 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-022 | La **télémétrie de test** est structurelle (navigation, type de contrôle, erreur) et n'enregistre jamais le contenu des champs | `RND-PD-08` | Liste exacte des événements, minimisation | Avant l'instrumentation du prototype |
 | RND-PROP-023 | Le prototype **fonctionne par défaut** (comportements déduits) avant toute édition ; les intentions sont traduites en opérations proposées | `RND-PD-09` | Périmètre des déductions, vocabulaire | Avant la conception de l'éditeur d'interaction |
 | RND-PROP-024 | Le vocabulaire d'actions d'interaction est **fermé et versionné** (douze actions V1), à l'exclusion de `fetch`, `eval`, `run_script`, redirection externe | `RND-PD-09` | Besoin réel d'actions supplémentaires | Avant l'implémentation du prototype runtime |
+| RND-PROP-025 | Un test utilisateur MIRACraft est structuré en **cinq artefacts** (plan, scénarios, consentement, session, preuves) ; aucune session sans consentement | `RND-PD-10` | Format de consentement, cadre juridique | Avant le premier test réel |
+| RND-PROP-026 | Aucune capture vidéo ni session replay **par défaut** ; télémétrie limitée aux événements structurels | `RND-PD-10` | Besoin réel de capture visuelle, minimisation | Avant l'instrumentation |
+| RND-PROP-027 | L'agent **prépare** un test mais ne peut ni l'animer à la place d'un humain, ni attester un résultat | `RND-PD-10` | Formes d'assistance à distance | Avant l'assistance de test |
+| RND-PROP-028 | Le modèle de retour impose la chaîne **observation → constat → recommandation**, avec citations de preuve obligatoires, et interdit les formulations de population | `RND-PD-11` | Ergonomie de saisie, seuils de preuve | Avant le moteur d'analyse |
+| RND-PROP-029 | La gravité d'un problème est décrite en **trois dimensions** (blocage, fréquence, conséquence) plutôt qu'en score composite | `RND-PD-11` | Algorithme de priorisation | Avant la priorisation automatique |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -89,3 +94,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.2 | Ajout de RND-PROP-011 à 014 (`RND-PD-04`, `RND-PD-05`). |
 | 2026-12-12 | 0.3 | Ajout de RND-PROP-015 à 018 (`RND-PD-06`, `RND-PD-07`). |
 | 2026-12-12 | 0.4 | Ajout de RND-PROP-019 à 024 (`RND-PD-08`, `RND-PD-09`). |
+| 2026-12-12 | 0.5 | Ajout de RND-PROP-025 à 029 (`RND-PD-10`, `RND-PD-11`). |

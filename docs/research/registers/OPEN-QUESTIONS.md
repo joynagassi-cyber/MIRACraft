@@ -73,6 +73,9 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-055 | Quelles interactions un utilisateur veut-il réellement modifier, et lesquelles accepterait-il de voir déduites ? | Recherche UX | Avant la conception de l'éditeur d'interaction | Ouverte (`RND-PD-09`) |
 | RND-Q-056 | Le rendu du prototype dans une iframe d'origine distincte est-il fidèle (polices, focus, clavier) au rendu final ? | Technique | Avant le runtime V1 | Ouverte |
 | RND-Q-057 | Comment rejouer une session de test sans stocker de données personnelles ? | Conformité | Avant le premier test réel | Ouverte |
+| RND-Q-058 | Faut-il intégrer un service de recrutement de participants, et sous quelles obligations de protection des données ? | Produit + conformité | Avant l'offre de test | Ouverte (`RND-PD-10`) |
+| RND-Q-059 | Comment tester avec des participants en situation de handicap sans les instrumentaliser ? | Recherche + éthique | Avant les tests d'accessibilité | Ouverte (`RND-PD-10`) |
+| RND-Q-060 | Quel niveau de synthèse automatique reste auditable sans devenir une paraphrase inutile ? | Recherche | Avant `RND-PD-11` en production | Ouverte (`RND-PD-11`) |
 
 ## 7. Prototype, test et retour
 
@@ -110,3 +113,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.2 | Ajout de RND-Q-044 à 046 (`RND-PD-05`). |
 | 2026-12-12 | 0.3 | Ajout de RND-Q-047 à 049 (`RND-PD-06`, `RND-PD-07`). |
 | 2026-12-12 | 0.4 | Ajout de RND-Q-055 à 057 (`RND-PD-08`, `RND-PD-09`). |
+| 2026-12-12 | 0.5 | Ajout de RND-Q-058 à 060 (`RND-PD-10`, `RND-PD-11`). |

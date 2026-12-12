@@ -28,6 +28,8 @@ Le domaine ne se réduit ni à un générateur de maquettes, ni à un générate
 | [`RND-PD-07`](studies/RND-PD-07-component-systems.md) | Component Systems | Définition/instance/override/slot, contrats d'accessibilité, propagation | Publiée v0.1 |
 | [`RND-PD-08`](studies/RND-PD-08-prototype-runtime.md) | Interactive Prototype Runtime | Périmètre déclaratif, trois frontières, déterminisme, télémétrie minimale | Publiée v0.1 |
 | [`RND-PD-09`](studies/RND-PD-09-prototype-editing.md) | Prototype Editing & Interaction Models | Trois niveaux d'édition, vocabulaire fermé, contrôles de cohérence | Publiée v0.1 |
+| [`RND-PD-10`](studies/RND-PD-10-user-testing-infrastructure.md) | User Testing Infrastructure | Cinq artefacts, instrumentation minimale, consentement, limites de l'agent | Publiée v0.1 |
+| [`RND-PD-11`](studies/RND-PD-11-feedback-analysis.md) | Feedback Analysis | Chaîne de preuve, classification, gravité multidimensionnelle, limites | Publiée v0.1 |
 
 ### 2.2 Dossier initial v0.1 — préservé et annoté
 
@@ -56,13 +58,13 @@ Les décisions, hypothèses, questions et sources sont suivies au niveau du prog
 
 ## 3. État d'avancement
 
-Couverture actuelle : **9 études sur 21 identifiées**, environ 43 %.
+Couverture actuelle : **11 études sur 21 identifiées**, environ 52 %.
 
 | Bloc | Sujets | État |
 |---|---|---|
 | Modélisation du produit | PEG, exigences, cas d'usage, règles, IA, journeys, flows | Étudié (3 études) |
 | Conception d'écrans | Wireframes, UI, design systems, composants | Étudié (4 études) |
-| Exécution et validation | Prototype runtime, édition d'interactions, tests, analyse des retours | En cours (2 études sur 4) |
+| Exécution et validation | Prototype runtime, édition d'interactions, tests, analyse des retours | Étudié (4 études) |
 | Propagation et transmission | Impact/synchronisation, versioning, handoff | Reste à faire |
 | Sujets découverts en cours de route | Qualité de conception IA, accessibilité, responsive, content design, data/form design, interopérabilité, UX d'agent | Identifiés, non commencés |
 
@@ -99,3 +101,4 @@ questions suivantes :
 | 2026-12-12 | 0.2 | Ajout de `RND-PD-04` (wireframes) et `RND-PD-05` (UI). |
 | 2026-12-12 | 0.3 | Ajout de `RND-PD-06` (design systems) et `RND-PD-07` (composants). |
 | 2026-12-12 | 0.4 | Ajout de `RND-PD-08` (prototype runtime) et `RND-PD-09` (édition d'interactions). |
+| 2026-12-12 | 0.5 | Ajout de `RND-PD-10` (tests) et `RND-PD-11` (retours). |
