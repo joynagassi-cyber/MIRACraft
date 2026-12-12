@@ -127,6 +127,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-082 | Un dessin est un **asset immuable versionné** portant un statut de production ; une correction crée une version, jamais une modification en place | `RND-AN-03` | Volume de stockage | Avant le premier plan dessiné |
 | RND-PROP-083 | Un **patch de correction** posé sur une animation est invalidé quand l'animation sous-jacente change sur ses images | `RND-AN-03` | Fréquence des invalidations | Avant la production |
 | RND-PROP-084 | Le **modèle de remplissage** est séparé du dessin ; un recoloriage automatique signale les zones non appariées | `RND-AN-03` | Qualité de l'appariement | Avant la colorisation |
+| RND-PROP-085 | Un personnage est décrit en **quatre couches** (identité, modèle visuel, états, représentations) de durées de vie différentes | `RND-AN-04` | Complexité de saisie | Avant la bible de personnages |
+| RND-PROP-086 | Le modèle visuel est un **contrat vérifiable** : proportions en ratio, traits signature, éléments interdits, palette | `RND-AN-04` | Couverture des contrôles | Avant la production |
+| RND-PROP-087 | Le skinning retenu est **automatique puis corrigé**, avec génération de poses de test pour signaler les déformations suspectes | `RND-AN-04` | Qualité du signalement | Avant le premier rig |
+| RND-PROP-088 | La **description** du personnage est partageable entre pipelines ; seules les **représentations** sont spécifiques | `RND-AN-04` | Divergence 2D/3D | Avant un projet multi-pipeline |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -167,3 +171,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.20 | Ajout de RND-PROP-074/075 (`RND-GB-14`). |
 | 2026-12-12 | 0.21 | Ajout de RND-PROP-076 à 080 (`RND-AN-01`, `RND-AN-02`). |
 | 2026-12-12 | 0.22 | Ajout de RND-PROP-081 à 084 (`RND-AN-03`). |
+| 2026-12-12 | 0.23 | Ajout de RND-PROP-085 à 088 (`RND-AN-04`). |

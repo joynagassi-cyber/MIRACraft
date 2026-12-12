@@ -1,6 +1,6 @@
 # Domaine R&D — Animation Studio (`RND-AN`)
 
-**Version :** 0.2 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 3 études publiées
+**Version :** 0.3 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 4 études publiées
 
 Ce domaine couvre la **production animée** au sens large : motion design et habillage, animation de
 logo, vidéos, animation 2D et 3D, character design et rigging, storyboard et animatique, timelines et
@@ -36,6 +36,7 @@ courbes, caméra, VFX et compositing, pipelines manga/anime, et l'orchestration 
 | `RND-AN-01` | [Workflows de production animée](studies/RND-AN-01-production-workflows.md) | Publiée | Types de production, rôles, pipelines, livrables |
 | `RND-AN-02` | [Motion design et animation de logo](studies/RND-AN-02-motion-design-logo.md) | Publiée | Timing, courbes, identité en mouvement, déclinaisons |
 | `RND-AN-03` | [Animation 2D](studies/RND-AN-03-animation-2d.md) | Publiée | Trois familles, assets de dessin, cut-out, patchs |
+| `RND-AN-04` | [Character design, rigging, skinning](studies/RND-AN-04-character-rigging.md) | Publiée | Quatre couches, contrat visuel, rigs, skinning |
 
 ### 3.1 Le plan a été réordonné après la première étude
 
@@ -51,7 +52,6 @@ Le plan est donc réorganisé :
 |---|---|---|
 | `RND-AN-01` | Workflows de production animée (tous types) | Publiée |
 | `RND-AN-02` | Motion design et animation de logo | Publiée |
-| `RND-AN-04` | Character design, rigging, skinning | Haute |
 | `RND-AN-05` | Storyboard, layout et animatique | Haute |
 | `RND-AN-06` | Modèle temporel : timeline, keyframes, courbes, interpolation | **Critique** — fonde tout le reste |
 | `RND-AN-07` | Caméra, profondeur de champ, mise en scène | Moyenne |
@@ -76,3 +76,4 @@ Le plan est donc réorganisé :
 | --- | --- | --- |
 | 2026-12-12 | 0.1 | Ouverture du domaine. `RND-AN-01` et `RND-AN-02` publiées. Plan réordonné par type de production plutôt que par technique. |
 | 2026-12-12 | 0.2 | Publication de `RND-AN-03`. |
+| 2026-12-12 | 0.3 | Publication de `RND-AN-04`. |
