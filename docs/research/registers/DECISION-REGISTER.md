@@ -164,6 +164,9 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-119 | Le **mode de synchronisation buccale** (`phoneme` / `simplified` / `none`) est déclarable, car les pipelines occidental et japonais sont opposés | `RND-AN-12` | Qualité perçue en mode simplifié | Avant le premier épisode |
 | RND-PROP-120 | Les cibles de loudness et de crête sont portées par un **profil de destination**, jamais codées en dur | `RND-AN-12` | Disponibilité des profils | Avant la livraison |
 | RND-PROP-121 | Une mesure non réalisable est **déclarée non mesurée**, jamais estimée à la place de l'utilisateur | `RND-AN-12` | Attente de chiffres | Avant la livraison |
+| RND-PROP-122 | L'interopérabilité est une **projection partielle avec rapport de perte**, jamais un aller-retour | `RND-AN-13` | Attente utilisateur d'un round-trip | Avant le premier export |
+| RND-PROP-123 | Quatre projections utiles : OTIO (éditorial), glTF (assets 3D), Lottie (diffusion), vidéo (master) | `RND-AN-13` | Formats additionnels imprévus | Avant `RND-AN-14` |
+| RND-PROP-124 | Aucun format externe n'est utilisé comme **modèle interne** ; OTIO est un format d'échange éditorial, pas une architecture | `RND-AN-13` | Interopérabilité perçue | Avant toute architecture |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -215,3 +218,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.29 | Ajout de RND-PROP-110 à 113 (`RND-AN-10`). |
 | 2026-12-12 | 0.30 | Ajout de RND-PROP-114 à 117 (`RND-AN-11`). |
 | 2026-12-12 | 0.31 | Ajout de RND-PROP-118 à 121 (`RND-AN-12`). |
+| 2026-12-12 | 0.32 | Ajout de RND-PROP-122 à 124 (`RND-AN-13`). |

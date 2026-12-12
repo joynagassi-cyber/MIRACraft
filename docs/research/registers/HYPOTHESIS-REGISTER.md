@@ -84,6 +84,7 @@ les besoins de suivi transversal.
 | RND-HYP-058 | Un modèle de portes de contrôle nommées, hérité du pipeline japonais, reste lisible et utile pour une production occidentale qui en active moins | Les portes inactives encombrent et sont perçues comme du bruit | Test avec deux équipes de styles différents | Moyenne | `RND-AN-10` |
 | RND-HYP-059 | Un agent utilisé en pilotage par exception (sur l'anormal seulement) coûte moins et sert plus qu'un agent sollicité sur chaque plan | Les anomalies sont trop nombreuses pour être traitées par exception | Comparaison de deux modes sur une production simulée | Élevée | `RND-AN-11` |
 | RND-HYP-060 | Le lip-flap simplifié (trois formes) est jugé suffisant par des spectateurs sur une série animée, alors qu'il ne l'est pas dans un gros plan de dialogue | Les spectateurs remarquent le décalage même en plan large | Test de perception sur deux extraits | Moyenne | `RND-AN-12` |
+| RND-HYP-061 | Une projection OTIO suffit à échanger avec un monteur qui ne veut que le montage, sans qu'il ait besoin du reste du modèle | Le monteur demande les animations, les rigs ou les contrôles | Test avec un monteur sur un projet réel | Moyenne | `RND-AN-13` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -133,3 +134,4 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.26 | Ajout de RND-HYP-058 (`RND-AN-10`). |
 | 2026-12-12 | 0.27 | Ajout de RND-HYP-059 (`RND-AN-11`). |
 | 2026-12-12 | 0.28 | Ajout de RND-HYP-060 (`RND-AN-12`). |
+| 2026-12-12 | 0.29 | Ajout de RND-HYP-061 (`RND-AN-13`). |
