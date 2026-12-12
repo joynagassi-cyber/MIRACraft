@@ -31,6 +31,10 @@ registre. Un survol de deux pages ne compte pas.
 
 ## 3. Synthèses transversales
 
+[`PROGRAM-SYNTHESIS-v0.1.md`](../PROGRAM-SYNTHESIS-v0.1.md) — **synthèse de programme** : comparaison des
+trois domaines, sept invariants communs, socle de données, cinq décisions ordonnées à trancher avant
+toute spécification.
+
 - [`product-design/SYNTHESIS-v0.1.md`](../product-design/SYNTHESIS-v0.1.md) — pipeline de bout en bout,
   cinq invariants, architecture de données et d'exécution, tensions non résolues, dette de recherche.
 - [`graphic-brand/SYNTHESIS-v0.1.md`](../graphic-brand/SYNTHESIS-v0.1.md) — une seule interface pour
@@ -83,9 +87,12 @@ registre. Un survol de deux pages ne compte pas.
 leurs trois synthèses sont publiées. Le programme passe en phase de **consolidation** : aucune étude
 nouvelle ne sera ouverte avant les vérifications pratiques recommandées par chaque synthèse.
 
-Prochaine action recommandée : rédiger la **synthèse de programme** (`RND-PL-SYNTH`), qui compare les
-trois domaines, identifie le modèle commun possible et liste les décisions à trancher par le porteur du
-projet.
+La **synthèse de programme** est publiée ([`PROGRAM-SYNTHESIS-v0.1.md`](../PROGRAM-SYNTHESIS-v0.1.md)).
+Elle liste cinq décisions à trancher avant toute spécification, et sa conclusion est explicite : le
+risque n'est plus le manque d'information mais de continuer à documenter là où il faudrait prototyper et
+consulter.
+
+**Prochaine action recommandée** : arbitrage des cinq décisions par le porteur du projet.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -246,3 +253,4 @@ portes de contrôle. Le plan est donc le plan exécuté, avec les sujets réordo
 | 2026-12-12 | 0.34 | Publication de `RND-AN-13`. Étude en cours passée à `RND-AN-14`. |
 | 2026-12-12 | 0.35 | Publication de `RND-AN-14`. Domaine Animation couvert à 100 % du plan. Synthèse à rédiger. |
 | 2026-12-12 | 0.36 | Publication de la synthèse Animation. Les trois domaines sont couverts et synthétisés ; passage en phase de consolidation. |
+| 2026-12-12 | 0.37 | Publication de la synthèse de programme. Cinq décisions à trancher avant toute spécification. |

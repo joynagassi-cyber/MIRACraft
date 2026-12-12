@@ -148,6 +148,7 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-119 | Quel moteur audio (Web Audio, WASM, serveur) pour tenir une mesure de loudness fiable à l'échelle d'un épisode ? | Architecture | Avant `RND-AN-14` | Ouverte |
 | RND-Q-120 | Faut-il un format propre d'échange MIRACraft (lisible, documenté), ou uniquement des projections vers les formats existants ? | Architecture | Avant la première livraison inter-outils | Ouverte |
 | RND-Q-121 | Faut-il accepter une dépendance commerciale (GSAP) pour gagner du temps sur la timeline, ou écrire un moteur temporel propre — et à quel coût ? | Architecture + produit | Avant la première ligne de code d'animation | Ouverte |
+| RND-Q-122 | Le socle commun aux trois studios doit-il être un **modèle unique** (même schéma) ou une **bibliothèque de mécanismes** avec des schémas distincts par studio ? | Architecture (porteur du projet) | Avant toute spécification | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -194,3 +195,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.31 | Ajout de RND-Q-118/119 (`RND-AN-12`). |
 | 2026-12-12 | 0.32 | Ajout de RND-Q-120 (`RND-AN-13`). |
 | 2026-12-12 | 0.33 | Ajout de RND-Q-121 (`RND-AN-14`). |
+| 2026-12-12 | 0.34 | Ajout de RND-Q-122 (`RND-PL-SYNTH`) — question d'architecture de programme. |
