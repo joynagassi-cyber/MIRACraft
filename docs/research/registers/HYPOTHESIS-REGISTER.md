@@ -55,6 +55,9 @@ les besoins de suivi transversal.
 | RND-HYP-029 | Un **test en cinq artefacts** produit des conclusions plus exploitables qu'un test en notes libres | La structure alourdit sans améliorer la qualité des décisions | Comparer deux tests sur des tâches équivalentes par deux animateurs non-professionnels | Moyenne | `RND-PD-10` |
 | RND-HYP-030 | La **chaîne de preuve** (observation → constat → recommandation) rend les rapports de test plus fiables qu'un résumé généré | Un résumé libre reste aussi fiable et plus rapide à lire | Audit à l'aveugle de rapports structurés et libres par un expert | Élevée | `RND-PD-11` |
 | RND-HYP-031 | Un agent peut **classer** des issues de test avec un accord expert acceptable (> 70 %) | L'accord est inférieur au seuil, la classification doit rester humaine | Corpus de 100 issues étiquetées manuellement, comparaison aveugle | Élevée | `RND-PD-11` |
+| RND-HYP-032 | La **détection d'incohérence continue** (règles R-01 à R-10) trouve des problèmes que la propagation seule ne détecte pas | Les règles font doublon avec l'analyse d'impact ou produisent du bruit | Mesurer sur un projet de référence le taux de problèmes trouvés par chaque mécanisme | Moyenne | `RND-PD-12` |
+| RND-HYP-033 | Des **jalons nommés** en langage clair sont utilisés par les non-designers, alors que des commits numérotés ne le sont pas | Les utilisateurs ignorent l'historique quel que soit son format | Étude d'usage de l'historique sur projet réel | Moyenne | `RND-PD-13` |
+| RND-HYP-034 | Un **espace d'exploration** suffit à isoler le travail d'agent sans introduire la notion de branche | Les utilisateurs demandent des branches nommées et parallèles | Test d'usage sur tâche de comparaison de variantes | Moyenne | `RND-PD-13` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -81,3 +84,4 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.3 | Ajout RND-HYP-023/024 (`RND-PD-06`, `RND-PD-07`) ; RND-HYP-023 d'origine renumérotée RND-HYP-025 pour éviter un doublon. |
 | 2026-12-12 | 0.4 | Ajout de RND-HYP-026 à 028 (`RND-PD-08`, `RND-PD-09`). |
 | 2026-12-12 | 0.5 | Ajout de RND-HYP-029 à 031 (`RND-PD-10`, `RND-PD-11`). |
+| 2026-12-12 | 0.6 | Ajout de RND-HYP-032 à 034 (`RND-PD-12`, `RND-PD-13`). |

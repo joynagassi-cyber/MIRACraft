@@ -72,6 +72,11 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-027 | L'agent **prépare** un test mais ne peut ni l'animer à la place d'un humain, ni attester un résultat | `RND-PD-10` | Formes d'assistance à distance | Avant l'assistance de test |
 | RND-PROP-028 | Le modèle de retour impose la chaîne **observation → constat → recommandation**, avec citations de preuve obligatoires, et interdit les formulations de population | `RND-PD-11` | Ergonomie de saisie, seuils de preuve | Avant le moteur d'analyse |
 | RND-PROP-029 | La gravité d'un problème est décrite en **trois dimensions** (blocage, fréquence, conséquence) plutôt qu'en score composite | `RND-PD-11` | Algorithme de priorisation | Avant la priorisation automatique |
+| RND-PROP-030 | Le moteur d'impact est décomposé en **quatre calculs séparés** : diff typé, fermeture de dépendances bornée, classification d'impact, détection d'incohérence continue | `RND-PD-12` | Matrice de classification par défaut | Avant le moteur V1 |
+| RND-PROP-031 | Cinq **classes d'impact** (bloquant, fonctionnel, structurel, informationnel, aucun) avec justification obligatoire ; aucune modification automatique d'un artefact approuvé | `RND-PD-12` | Configuration par projet | Avant la propagation |
+| RND-PROP-032 | **Dix règles de cohérence** exécutées en continu, indépendamment de toute modification ; la dette de cohérence est affichée | `RND-PD-12` | Liste définitive, seuils d'affichage | Avant l'interface projet |
+| RND-PROP-033 | Quatre **niveaux de version** distincts (révision d'artefact, jalon de projet, release de document, version de schéma) ; les jalons sont la seule interface visible du non-designer | `RND-PD-13` | Nombre de jalons, automatismes | Avant la persistance de l'historique |
+| RND-PROP-034 | Remplacer la notion de **branche** par un **espace d'exploration** jetable et fusionnable explicitement | `RND-PD-13` | Fusion en cas de modification concurrente | Avant l'édition par agent |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -95,3 +100,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.3 | Ajout de RND-PROP-015 à 018 (`RND-PD-06`, `RND-PD-07`). |
 | 2026-12-12 | 0.4 | Ajout de RND-PROP-019 à 024 (`RND-PD-08`, `RND-PD-09`). |
 | 2026-12-12 | 0.5 | Ajout de RND-PROP-025 à 029 (`RND-PD-10`, `RND-PD-11`). |
+| 2026-12-12 | 0.6 | Ajout de RND-PROP-030 à 034 (`RND-PD-12`, `RND-PD-13`). |

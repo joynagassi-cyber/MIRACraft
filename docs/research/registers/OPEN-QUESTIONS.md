@@ -76,6 +76,9 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-058 | Faut-il intégrer un service de recrutement de participants, et sous quelles obligations de protection des données ? | Produit + conformité | Avant l'offre de test | Ouverte (`RND-PD-10`) |
 | RND-Q-059 | Comment tester avec des participants en situation de handicap sans les instrumentaliser ? | Recherche + éthique | Avant les tests d'accessibilité | Ouverte (`RND-PD-10`) |
 | RND-Q-060 | Quel niveau de synthèse automatique reste auditable sans devenir une paraphrase inutile ? | Recherche | Avant `RND-PD-11` en production | Ouverte (`RND-PD-11`) |
+| RND-Q-061 | Quelle matrice de classification d'impact par défaut, et qui la valide : produit, design ou utilisateur ? | Recherche + porteur | Avant le moteur d'impact | Ouverte (`RND-PD-12`) |
+| RND-Q-062 | Combien d'incohérences un utilisateur peut-il voir sans ignorer les alertes ? | Recherche UX | Avant l'affichage de la dette | Ouverte (`RND-PD-12`) |
+| RND-Q-063 | Quelle granularité de révision est perçue comme utile : par action, par session, par intention ? | Recherche UX | Avant l'interface d'historique | Ouverte (`RND-PD-13`) |
 
 ## 7. Prototype, test et retour
 
@@ -114,3 +117,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.3 | Ajout de RND-Q-047 à 049 (`RND-PD-06`, `RND-PD-07`). |
 | 2026-12-12 | 0.4 | Ajout de RND-Q-055 à 057 (`RND-PD-08`, `RND-PD-09`). |
 | 2026-12-12 | 0.5 | Ajout de RND-Q-058 à 060 (`RND-PD-10`, `RND-PD-11`). |
+| 2026-12-12 | 0.6 | Ajout de RND-Q-061 à 063 (`RND-PD-12`, `RND-PD-13`). |
