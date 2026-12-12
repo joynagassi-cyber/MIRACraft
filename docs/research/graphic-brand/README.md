@@ -1,6 +1,6 @@
 # Domaine R&D — Graphic & Brand Studio (`RND-GB`)
 
-**Version :** 0.11 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 12 études publiées
+**Version :** 0.12 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 13 études publiées
 
 Ce domaine couvre le **Graphic Studio** (composition graphique multipage) et le **Brand Studio**
 (ressources, règles et tokens de marque). Il applique une règle de vision déjà établie : **les deux
@@ -32,12 +32,12 @@ produit : une marque se manifeste en s'appliquant, et l'application se fait dans
 | `RND-GB-10` | [Tokens de marque](studies/RND-GB-10-brand-tokens.md) | Publiée | Mécanisme unique, familles, DTCG, résolution par cible |
 | `RND-GB-11` | [Composants de marque](studies/RND-GB-11-brand-components.md) | Publiée | Trois critères, capacités, dégradations, dépendance unique |
 | `RND-GB-12` | [Déclinaison multi-format](studies/RND-GB-12-multi-format-declension.md) | Publiée | Mapping contenu→formats, dégradations, rapport d'impact |
+| `RND-GB-13` | [Export, impression et prépresse](studies/RND-GB-13-export-prepress.md) | Publiée | Trois états de contrôle, profil d'imprimeur, rapport versionné |
 
 ### 2.1 Plan des études restantes
 
 | ID | Titre prévu | Priorité |
 |---|---|---|
-| `RND-GB-13` | Export, impression et prépresse | Haute |
 | `RND-GB-14` | Technologies de rendu graphique | Moyenne |
 
 ## 3. Registres transverses
@@ -62,3 +62,4 @@ produit : une marque se manifeste en s'appliquant, et l'application se fait dans
 | 2026-12-12 | 0.9 | Publication de `RND-GB-10`. |
 | 2026-12-12 | 0.10 | Publication de `RND-GB-11`. |
 | 2026-12-12 | 0.11 | Publication de `RND-GB-12`. |
+| 2026-12-12 | 0.12 | Publication de `RND-GB-13`. |

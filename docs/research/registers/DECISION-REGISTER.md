@@ -113,6 +113,9 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-068 | Une composition de format **référence des éléments de contenu** et un mapping déclaré ; elle n'en contient jamais de copie | `RND-GB-12` | Complexité du mapping | Avant la spécification de déclinaison |
 | RND-PROP-069 | L'absence d'un élément obligatoire dans un format est une **erreur bloquante**, jamais une omission silencieuse | `RND-GB-12` | Formats volontairement partiels | Avant la production multi-format |
 | RND-PROP-070 | La modification d'un contenu produit un **rapport d'impact avant application** sur toutes les compositions | `RND-GB-12` | Volume de notifications | Avant la reprise en lot |
+| RND-PROP-071 | Aucun export n'affirme une conformité non vérifiée ; tout contrôle a **trois états** (conforme / non conforme / non vérifié) | `RND-GB-13` | Intégration d'un validateur (Q-094) | Avant le premier export print |
+| RND-PROP-072 | Les contrôles dépendant de l'imprimeur utilisent un **profil d'imprimeur déclaré** ; les préréglages sont des repères, pas des garanties | `RND-GB-13` | Disponibilité des profils réels | Avant `RND-GB-13` en production |
+| RND-PROP-073 | Tout export produit un **rapport versionné joint au document**, rejouable et daté | `RND-GB-13` | Volume de rapports | Avant la première livraison externe |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -149,3 +152,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.16 | Ajout de RND-PROP-062 à 064 (`RND-GB-10`). |
 | 2026-12-12 | 0.17 | Ajout de RND-PROP-065 à 067 (`RND-GB-11`). |
 | 2026-12-12 | 0.18 | Ajout de RND-PROP-068 à 070 (`RND-GB-12`). |
+| 2026-12-12 | 0.19 | Ajout de RND-PROP-071 à 073 (`RND-GB-13`). |
