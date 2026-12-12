@@ -52,7 +52,11 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-007 | Séparer **règle métier**, **contrainte de validation** et **comportement d'interface** : trois artefacts distincts reliés, jamais fusionnés | `RND-PD-02`, `RND-PD-03` | Frontière exacte validation métier / validation de formulaire | Avant la génération automatique de formulaires |
 | RND-PROP-008 | Construire l'**Information Architecture** comme un graphe de contenus et de tâches, distinct du sitemap de navigation | `RND-PD-03` | Granularité des nœuds de contenu | Avant la génération de navigation |
 | RND-PROP-009 | Représenter le **User Flow** comme un graphe de nœuds typés (écran, décision, action, attente d'événement externe) avec arêtes étiquetées et conditions | `RND-PD-03` | Niveau d'expressivité ; usage ou non de SCXML/XState comme format d'exécution | Avant le Runtime de prototype |
-| RND-PROP-010 | Traiter le **wireframe** comme une projection du modèle (structure, contenu, actions) et non comme un dessin indépendant | `RND-PD-04` (à venir) | Fidélité minimale, place de l'esquisse libre | Avant le premier éditeur de wireframe |
+| RND-PROP-010 | Traiter le **wireframe** comme une projection du modèle (structure, contenu, actions) et non comme un dessin indépendant | `RND-PD-04` | Fidélité minimale, place de l'esquisse libre | Avant le premier éditeur de wireframe |
+| RND-PROP-011 | Déclarer explicitement les **contenus manquants** (`missingContent`) plutôt que d'inventer du contenu crédible dans les wireframes et écrans | `RND-PD-04` | Format de signalement à l'utilisateur | Avant la première génération d'écran |
+| RND-PROP-012 | Séparer la génération d'interface en **trois opérations** : sélection de pattern (IA), instanciation de composants (déterministe), habillage par tokens (déterministe) | `RND-PD-05` | Catalogue de patterns, périmètre réel de l'IA | Avant la conception du générateur d'UI |
+| RND-PROP-013 | Aucune interface n'est générée sans **design system référencé** ; l'accessibilité (contraste, noms, rôles, ordre de focus) est une contrainte de token et de schéma, pas un audit final | `RND-PD-05` | Niveau WCAG visé par défaut | Avant la génération visuelle en production |
+| RND-PROP-014 | Le **DOM HTML/CSS** est le substrat de rendu du Product Design ; le canvas est réservé au Graphic/Brand | `RND-PD-05` | Performance, isolation, export — à prouver par POC | Avant le choix du moteur Product Design (ADR-026) |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -72,3 +76,4 @@ porteur et sont réversibles.
 | Date | Version | Changement |
 |---|---|---|
 | 2026-12-12 | 0.1 | Création. Décisions RND-DEC-001 à 010 et RND-DEC-100 à 104. Propositions RND-PROP-001 à 010 issues des études `RND-PD-01` à `RND-PD-03`. |
+| 2026-12-12 | 0.2 | Ajout de RND-PROP-011 à 014 (`RND-PD-04`, `RND-PD-05`). |

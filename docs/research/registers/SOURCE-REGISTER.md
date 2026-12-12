@@ -50,7 +50,7 @@ Une source citée de seconde main est signalée comme telle.
 |---|---|---|---|---|
 | SRC-020 | Anthropic — annonce *Claude Design*, 17 avril 2026 | Consultée le 2026-12-12 | Canevas + conversation + édition directe + application d'un design system | Communication éditeur ; capacités à vérifier en usage |
 | SRC-021 | Anthropic — aide *Commencer avec Claude Design* | Consultée le 2026-12-12 ; fermeture annoncée de l'expérience autonome `claude.ai/design` le 2026-12-14 | Évolution rapide de l'offre : une capacité peut disparaître en semaines | Documentation d'aide, susceptible de changer sans préavis |
-| SRC-022 | Google — annonces Stitch, 18 mars 2026 et 19 mai 2026 | Consultées via le dossier v0.1 | Canvias de design natif IA, collaboration temps réel avec l'agent, export | Communication marketing ; échantillon de fonctionnalités non testées en usage |
+| SRC-022 | Google — annonces Stitch, 18 mars 2026 et 19 mai 2026 | Consultées via le dossier v0.1 | Canvas de design natif IA, collaboration temps réel avec l'agent, export | Communication marketing ; échantillon de fonctionnalités non testées en usage |
 | SRC-023 | Figma — page produits et journal de versions | Journal au 10 décembre 2026 (agent Figma, MCP, variables de motion) | Profondeur d'un environnement professionnel : composants, prototypes, handoff, agents | Journal de versions, pas mesure de qualité ; périmètre dépendant des plans |
 
 ## 5. Implémentations et briques techniques (vérifiées le 2026-12-12)
@@ -77,6 +77,10 @@ n'est pas une version retenue.
 | SRC-043 | GrapesJS | npm `grapesjs` 0.23.9, BSD-3-Clause | Éditeur HTML par blocs | Produit du HTML comme artefact, pas un modèle natif typé |
 | SRC-044 | Sketch file format | spécification publique, ZIP + JSON Schema (Draft 7), versionnée indépendamment de l'application | Preuve qu'un format de design propriétaire peut être documenté et validé par schéma | Aucun droit d'usage de la marque ; format non ouvert à l'écriture de tous les objets |
 
+| SRC-055 | Outils d'export et de contrôle — `satori` 0.64.3 (MPL-2.0), `@resvg/resvg-js` 2.6.2 (MPL-2.0), `@playwright/test` 1.66.0 (Apache-2.0), `axe-core` 4.14.1 (MPL-2.0) | Vérifié sur l'API npm le 2026-12-12 | Génération d'images/PDF hors navigateur ; tests d'accessibilité automatisés en navigateur réel | Licence MPL-2.0 : obligations sur les fichiers modifiés. Aucune intégration décidée. `axe-core` ne détecte qu'une partie des problèmes d'accessibilité : jamais une preuve de conformité |
+| SRC-056 | `@sketch-hq/sketch-file-format` 6.5.0, MIT ; `@figma/plugin-typings` 1.143.0, MIT | API npm, 2026-12-12 | Interopérabilité possible avec les formats/API de Sketch et Figma | Les typings ne donnent pas un accès complet au format ; import/export à évaluer par POC |
+| SRC-057 | `svgson` 5.3.1, MIT ; `html-to-image` 1.11.13, MIT ; `dom-to-image-more` 3.11.0, MIT | API npm, 2026-12-12 | Lecture de SVG et capture DOM vers image | Rastérisation par navigateur : fidélité variable, polices et effets à vérifier |
+
 ## 6. Sources de pratique professionnelle
 
 | ID | Référence | État | Sert à établir | Limite |
@@ -85,6 +89,7 @@ n'est pas une version retenue.
 | SRC-051 | Craig Larman, *Applying UML and Patterns* | Chapitre 6, modèle de cas d'usage et variante à deux colonnes | Séparation action acteur / réponse système | Usage pédagogique, pas une norme |
 | SRC-052 | GOV.UK Service Manual | Pages recherche utilisateur, prototypage, analyse de session, consentement | Pratiques de recherche et de test, distinction observation / finding / action | Contexte service public britannique ; à adapter |
 | SRC-053 | Nielsen Norman Group | Articles méthodologiques dont *User Journeys vs. User Flows* (révisé 2026-08-27) | Distinction portée/ granularité entre parcours et flux | Contenu éditorial commercial, pas une norme |
+| SRC-054 | W3C WAI — *ARIA Authoring Practices Guide* (APG) | Consulté le 2026-12-12 ; plus de 30 patterns d'interaction avec modèle clavier, rôles et états ARIA. **Non normatif** par déclaration de la W3C | Contrats d'interaction accessibles pour les composants générés (dialog, menu, tabs, combobox, grid) | Guide de pratiques : ne porte pas de modèle de conformité ; opérationnalise WAI-ARIA, qui est normatif |
 
 ## 7. Écarts, contradictions et corrections relevées
 

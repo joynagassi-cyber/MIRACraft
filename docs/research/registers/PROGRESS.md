@@ -24,7 +24,7 @@ registre. Un survol de deux pages ne compte pas.
 
 | Domaine | Études publiées | Études en cours | Reste à faire | Couverture |
 |---|---|---|---|---|
-| Product Design (`RND-PD`) | 3 sur 15 planifiées | RND-PD-04 | 12 + domaines découverts | ~20 % |
+| Product Design (`RND-PD`) | 5 sur 21 planifiées | RND-PD-06 | 16 + domaines découverts | ~25 % |
 | Graphic & Brand (`RND-GB`) | 0 | — | 14 identifiées | 0 % |
 | Animation (`RND-AN`) | 0 | — | 12 identifiées | 0 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
@@ -36,13 +36,15 @@ registre. Un survol de deux pages ne compte pas.
 | `RND-PD-01` | Product Modeling & Product Experience Graph | [`product-design/studies/RND-PD-01-product-modeling-peg.md`](../product-design/studies/RND-PD-01-product-modeling-peg.md) | 2026-12-12 | Enveloppe d'artefact, quatre couches, registre d'arêtes typées, stockage relationnel, versionnement |
 | `RND-PD-02` | Requirements Engineering, cas d'usage, user stories et règles métier | [`product-design/studies/RND-PD-02-requirements-engineering.md`](../product-design/studies/RND-PD-02-requirements-engineering.md) | 2026-12-12 | Chapelet besoin→exigence→critère, EARS, cas d'usage Cockburn, user stories, règles métier SBVR/DMN, traçabilité |
 | `RND-PD-03` | Information Architecture, User Journey et User Flow Engineering | [`product-design/studies/RND-PD-03-information-architecture-journeys-flows.md`](../product-design/studies/RND-PD-03-information-architecture-journeys-flows.md) | 2026-12-12 | Graphe d'information, séparation journey/flow/tâche, nœuds typés, machine à états, couverture |
+| `RND-PD-04` | Wireframe Generation | [`product-design/studies/RND-PD-04-wireframe-generation.md`](../product-design/studies/RND-PD-04-wireframe-generation.md) | 2026-12-12 | Wireframe comme projection du modèle, trois fidélités, provenance par bloc, huit contrôles déterministes |
+| `RND-PD-05` | UI Design Generation | [`product-design/studies/RND-PD-05-ui-design-generation.md`](../product-design/studies/RND-PD-05-ui-design-generation.md) | 2026-12-12 | Sources du langage visuel, trois opérations (pattern/instanciation/habillage), accessibilité par contrainte, DOM comme substrat |
 
 ## 4. Étude en cours
 
-**`RND-PD-04` — Wireframe Generation.**
-Problème à traiter : le wireframe comme projection d'un modèle plutôt que comme dessin ; fidélité
-minimale utile ; place de l'esquisse libre ; annotation fonctionnelle ; correspondance avec les cas
-d'usage et les états.
+**`RND-PD-06` — Design Systems Engineering.**
+Problème à traiter : trois systèmes de design distincts (plateforme, marque, produit utilisateur) ;
+tokens, releases immuables, modes, documentation ; propagation et migration ; consommation par
+plusieurs studios via adapters.
 
 ## 5. Plan de recherche restant — Product Design
 
@@ -50,9 +52,9 @@ Planifié dans cet ordre, sous réserve de révision :
 
 | ID | Sujet | Dépend de | Notes |
 |---|---|---|---|
-| `RND-PD-04` | Wireframe Generation | PD-02, PD-03 | En cours |
-| `RND-PD-05` | UI Design Generation | PD-04 | Génération visuelle depuis structure validée |
-| `RND-PD-06` | Design Systems Engineering | PD-05 | Tokens, releases, modes, documentation |
+| ~~`RND-PD-04`~~ | ~~Wireframe Generation~~ | PD-02, PD-03 | Publiée |
+| ~~`RND-PD-05`~~ | ~~UI Design Generation~~ | PD-04 | Publiée |
+| `RND-PD-06` | Design Systems Engineering | PD-05 | En cours — tokens, releases, modes, documentation |
 | `RND-PD-07` | Component Systems | PD-06 | Définition, instance, override, variantes |
 | `RND-PD-08` | Interactive Prototype Runtime | PD-03, PD-05 | Moteur, sandbox, données de démonstration |
 | `RND-PD-09` | Prototype Editing & Interaction Models | PD-07, PD-08 | Édition d'interactions par non-technicien |
@@ -119,7 +121,7 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 
 ## 9. Prochaine action recommandée
 
-1. Publier `RND-PD-04` (Wireframe Generation) puis `RND-PD-05` (UI Design Generation).
+1. Publier `RND-PD-06` (Design Systems Engineering) puis ouvrir `RND-PD-07`.
 2. Ouvrir `RND-GB-01` et `RND-GB-02` pour démarrer la priorité 2 sans attendre la fin du Product
    Design.
 3. Soumettre au porteur du projet les propositions `RND-PROP-001` à `RND-PROP-010` : elles
@@ -131,3 +133,4 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 | Date | Version | Changement |
 |---|---|---|
 | 2026-12-12 | 0.1 | Création. Intégration du dossier v0.1, publication de `RND-PD-01` à `RND-PD-03`, planification de 21 études Product Design, 14 Graphic & Brand, 12 Animation. |
+| 2026-12-12 | 0.2 | Publication de `RND-PD-04` et `RND-PD-05`. Étude en cours : `RND-PD-06`. |

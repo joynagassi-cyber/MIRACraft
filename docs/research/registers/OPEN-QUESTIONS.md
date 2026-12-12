@@ -63,7 +63,10 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-040 | Le Product Design Studio doit-il embarquer un éditeur natif ou intégrer un éditeur existant (Penpot, autre) ? | Architecture (ADR-026) | Avant le premier éditeur UI | Ouverte |
 | RND-Q-041 | Quel niveau d'expressivité de mise en page est nécessaire pour un non-designer : auto-layout, contraintes, grille ? | Recherche UX | Avant la conception de la surface de composition | Ouverte |
 | RND-Q-042 | Les tokens doivent-ils être générés par un pipeline de build ou résolus à l'exécution ? | Architecture | Avant l'intégration des design systems | Ouverte |
-| RND-Q-043 | Comment garantir qu'un composant généré respecte les règles d'accessibilité sans audit manuel ? | Recherche | Avant la génération automatique d'UI | Ouverte |
+| RND-Q-043 | Comment garantir qu'un composant généré respecte les règles d'accessibilité sans audit manuel ? | Recherche | Avant la génération automatique d'UI | En investigation (`RND-PD-05`) |
+| RND-Q-044 | Quel catalogue de patterns fermé pour la V1, et à partir de quelles sources (APG, GOV.UK, patterns internes) ? | Recherche + design | Avant le générateur d'UI | Ouverte |
+| RND-Q-045 | Comment extraire un système visuel d'une référence existante (site, capture, charte) sans reproduire une identité protégée ? | Recherche + juridique | Avant l'extraction automatique | Ouverte |
+| RND-Q-046 | Quel est le niveau de fidélité perceptible acceptable entre rendu à l'écran et export (image/PDF) ? | Technique | Avant l'export de livrables | Ouverte |
 
 ## 7. Prototype, test et retour
 
@@ -98,3 +101,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | Date | Version | Changement |
 |---|---|---|
 | 2026-12-12 | 0.1 | Création. Questions RND-Q-001 à 072, dont les questions détaillées des études `RND-PD-01` à `RND-PD-03`. |
+| 2026-12-12 | 0.2 | Ajout de RND-Q-044 à 046 (`RND-PD-05`). |

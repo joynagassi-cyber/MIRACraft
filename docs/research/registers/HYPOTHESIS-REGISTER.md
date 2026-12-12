@@ -44,6 +44,9 @@ les besoins de suivi transversal.
 | RND-HYP-014 | Les **règles métier peuvent être représentées dans un sous-ensemble exécutable** couvrant la majorité des besoins produit réels | La majorité des règles réelles exige une expressivité (quantification, temporalité, agrégation) que le sous-ensemble n'a pas | Classer 100 règles métier issues de projets réels selon le sous-ensemble | Moyenne | `RND-PD-02` |
 | RND-HYP-015 | Un **graphe d'information (contenus + tâches)** est plus utile à la génération d'interfaces qu'un sitemap hiérarchique | Le graphe n'apporte pas d'information utilisable par l'agent de composition | Comparer la génération d'écrans depuis un sitemap vs depuis un graphe d'information, avec le même brief | Moyenne | `RND-PD-03` |
 | RND-HYP-016 | Des **flux exprimés en nœuds typés** se traduisent directement en prototype exécutable sans réécriture manuelle | La traduction exige une réécriture telle que le flux devient décoratif | Construire un flux de 20 nœuds, générer le runtime, mesurer l'écart entre flux et comportement | Moyenne | `RND-PD-03` |
+| RND-HYP-017 | Un wireframe **structurel** (blocs typés, contenu réel) est mieux compris et mieux critiqué par un non-designer qu'une esquisse libre ou une maquette finie | Les non-designers préfèrent la maquette finie et critiquent moins le fond | Test comparatif à trois conditions sur le même écran, avec tâche de critique | Élevée | `RND-PD-04` |
+| RND-HYP-018 | Les **contrôles déterministes** (action sans cible, état manquant, contraste) détectent une majorité des défauts jugés importants en revue | Une revue experte trouve majoritairement des défauts hors du champ des contrôles | Revue experte de 20 écrans générés, puis croisement avec les alertes automatiques | Moyenne | `RND-PD-04`, `RND-PD-05` |
+| RND-HYP-019 | Un **profil visuel de projet** réduit la dérive de cohérence entre écrans générés successivement | La dérive persiste malgré le profil | Générer 10 écrans avec et sans profil ; mesurer la variance des tokens, densités et styles | Moyenne | `RND-PD-05` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -66,3 +69,4 @@ les besoins de suivi transversal.
 | Date | Version | Changement |
 |---|---|---|
 | 2026-12-12 | 0.1 | Création. Reprise des 8 hypothèses v0.1. Ajout de RND-HYP-010 à 016 et de RND-HYP-020 à 023. |
+| 2026-12-12 | 0.2 | Ajout de RND-HYP-017 à 019 (`RND-PD-04`, `RND-PD-05`). |
