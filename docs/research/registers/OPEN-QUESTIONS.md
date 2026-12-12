@@ -101,6 +101,9 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-068 | Quel pipeline d'impression : RVB écran d'abord, CMJN et PDF/X ensuite ? | Produit | Avant l'export print | Ouverte |
 | RND-Q-073 | Faut-il construire un moteur d'animation natif ou composer avec des moteurs existants (Rive, Lottie, Remotion, PixiJS, Blender) ? | Architecture | Avant l'Animation Studio | Ouverte |
 | RND-Q-074 | Comment organiser un pipeline manga/anime (épisodes, séquences, plans, personnages) dans un modèle de données unique ? | Recherche | Avant la spécification Animation | Ouverte |
+| RND-Q-075 | Quel niveau de liaison entre compositions de formats différents est compréhensible par un non-professionnel — contenu, styles, ou les deux ? | Produit + technique | Avant la conception de la déclinaison multi-format | Ouverte |
+| RND-Q-076 | Comment traiter la similarité d'un signe généré avec des marques existantes, sans accès aux registres de marques, et que promet-on exactement à l'utilisateur ? | Produit + juridique | Avant toute génération de logo présentée comme finale | Ouverte |
+| RND-Q-077 | Quelle place donner à la stratégie de marque quand l'utilisateur n'en a pas formulé et ne souhaite pas en formuler ? | Produit | Avant le parcours d'entrée du Brand Studio | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -121,3 +124,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.5 | Ajout de RND-Q-058 à 060 (`RND-PD-10`, `RND-PD-11`). |
 | 2026-12-12 | 0.6 | Ajout de RND-Q-061 à 063 (`RND-PD-12`, `RND-PD-13`). |
 | 2026-12-12 | 0.7 | Ajout de RND-Q-064 et 065 (`RND-PD-14`). |
+| 2026-12-12 | 0.8 | Ajout de RND-Q-075 à 077 (`RND-GB-01`, `RND-GB-02`). |

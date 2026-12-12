@@ -25,7 +25,7 @@ registre. Un survol de deux pages ne compte pas.
 | Domaine | Études publiées | Études en cours | Reste à faire | Couverture |
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
-| Graphic & Brand (`RND-GB`) | 0 | — | 14 identifiées | 0 % |
+| Graphic & Brand (`RND-GB`) | 2 sur 14 planifiées | RND-GB-03 | 12 | ~14 % |
 | Animation (`RND-AN`) | 0 | — | 12 identifiées | 0 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
@@ -52,10 +52,18 @@ cinq invariants, architecture de données et d'exécution, tensions non résolue
 | `RND-PD-12` | Impact & Synchronization Engine | [`product-design/studies/RND-PD-12-impact-synchronization.md`](../product-design/studies/RND-PD-12-impact-synchronization.md) | 2026-12-12 | Diff typé, fermeture bornée, cinq classes d'impact, dix règles de cohérence continue, plans rejouables, trois protections |
 | `RND-PD-13` | Versioning & Change Management | [`product-design/studies/RND-PD-13-versioning-change-management.md`](../product-design/studies/RND-PD-13-versioning-change-management.md) | 2026-12-12 | Quatre niveaux de version, jalons en langage clair, espace d'exploration, refus comme donnée, migration non destructrice |
 | `RND-PD-14` | Developer Handoff | [`product-design/studies/RND-PD-14-developer-handoff.md`](../product-design/studies/RND-PD-14-developer-handoff.md) | 2026-12-12 | Huit sections obligatoires, trois formats, déclaration de pertes, deltas entre releases, package consommable par un agent |
+| `RND-GB-01` | Workflows des studios graphiques | [`graphic-brand/studies/RND-GB-01-professional-workflows.md`](../graphic-brand/studies/RND-GB-01-professional-workflows.md) | 2026-12-12 | Cinq rôles et leurs tensions, déroulé en dix étapes, déclinaison comme problème central, critères de qualité mesurables ou non |
+| `RND-GB-02` | Branding et direction artistique | [`graphic-brand/studies/RND-GB-02-branding-art-direction.md`](../graphic-brand/studies/RND-GB-02-branding-art-direction.md) | 2026-12-12 | Six couches d'identité, quatre mécanismes de cohérence, identité/charte/système, limites du logo, territoire en axes, règles vérifiables |
 
-## 4. Étude en cours
+## 4. Études en cours
 
-**`RND-PD-15` — Évaluation de la qualité de conception assistée par IA.**
+**`RND-GB-03` — Composition éditoriale et multipage.**
+Problème à traiter : comment modéliser un document de plusieurs pages (revue, brochure, rapport) —
+gabarits de pages, flux de texte entre pages, styles partagés, numérotation — sans importer le modèle
+mental d'InDesign, et sans perdre la possibilité de décliner.
+
+**`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
+l'ouverture du domaine Graphic & Brand).
 Problème à traiter : comment mesurer qu'une conception générée est défendable — cohérence,
 couverture, accessibilité, pertinence métier — sans prétendre produire une note de qualité créative.
 
@@ -155,3 +163,4 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 | 2026-12-12 | 0.6 | Publication de `RND-PD-12` et `RND-PD-13`. Étude en cours : `RND-PD-14`. |
 | 2026-12-12 | 0.7 | Publication de `RND-PD-14`. Ajout du vérificateur `verify_research_docs.py` et de son exécution en CI. |
 | 2026-12-12 | 0.8 | Publication de la synthèse transversale `RND-PD-SYNTH` v0.1. |
+| 2026-12-12 | 0.9 | Ouverture du domaine Graphic & Brand : `RND-GB-01`, `RND-GB-02`. Étude en cours passée à `RND-GB-03`. |

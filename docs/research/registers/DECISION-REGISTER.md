@@ -80,6 +80,11 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-035 | Le handoff est une **projection du modèle en huit sections** (périmètre, exigences, règles, parcours, écrans, composants, accessibilité, questions ouvertes), en trois formats (document, package structuré, spécification de test) | `RND-PD-14` | Schéma exact des fichiers, outils consommateurs | Avant le premier handoff livré |
 | RND-PROP-036 | Tout export comporte une **déclaration de pertes** ; le HTML n'est jamais livré comme source de vérité | `RND-PD-14` | Forme de la déclaration, seuil d'avertissement | Avant l'export V1 |
 | RND-PROP-037 | Le handoff est une **release versionnée** avec deltas adressables entre versions | `RND-PD-14` | Granularité du delta | Avant la première livraison externe |
+| RND-PROP-038 | Le Graphic Studio est organisé par le **déroulé métier** (brief → direction → conception → déclinaison → prépresse → export), pas par les outils d'un logiciel | `RND-GB-01` | Le déroulé imposé peut être vécu comme rigide | Avant la spécification Graphic | 
+| RND-PROP-039 | La déclinaison multi-format est une **relation de contenu et de style**, jamais une copie indépendante | `RND-GB-01` | Niveau de liaison (Q-075) | Avant le premier document multipage |
+| RND-PROP-040 | Le Brand Studio impose la séquence **stratégie → territoire → signe → système → application**, contournable seulement en mode expert | `RND-GB-02` | Frein possible à l'entrée (Q-077) | Avant le parcours d'entrée Brand |
+| RND-PROP-041 | Un signe généré ne peut être déclaré « identité » sans **validation humaine explicite** et ne garantit aucune absence de droits tiers | `RND-GB-02` | Formulation de la promesse (Q-076) | Avant toute génération de logo |
+| RND-PROP-042 | Les règles de marque sont **exprimées dans le schéma** et vérifiées automatiquement ; une règle non exprimée n'est pas appliquée | `RND-GB-02` | Coût d'expression des règles | Avant le premier Brand System |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -105,3 +110,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.5 | Ajout de RND-PROP-025 à 029 (`RND-PD-10`, `RND-PD-11`). |
 | 2026-12-12 | 0.6 | Ajout de RND-PROP-030 à 034 (`RND-PD-12`, `RND-PD-13`). |
 | 2026-12-12 | 0.7 | Ajout de RND-PROP-035 à 037 (`RND-PD-14`). |
+| 2026-12-12 | 0.8 | Ajout de RND-PROP-038 à 042 (`RND-GB-01`, `RND-GB-02`). |

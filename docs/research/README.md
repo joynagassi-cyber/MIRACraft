@@ -86,7 +86,7 @@ elles conservent le contenu d'origine et n'y ajoutent que des notes de provenanc
 | Code | Domaine | Objectif de recherche | Statut |
 |---|---|---|---|
 | `RND-PD` | Product Design Studio | Modéliser, spécifier, concevoir et valider un produit numérique avec des agents, pour un non-designer | En cours — priorité 1 |
-| `RND-GB` | Graphic & Brand Studio | Comprendre les workflows d'identité et de composition graphique ; concevoir un studio unifié | À ouvrir — priorité 2 |
+| `RND-GB` | Graphic & Brand Studio | Comprendre les workflows d'identité et de composition graphique ; concevoir un studio unifié | [Ouvert](graphic-brand/README.md) — 2 études publiées, priorité 2 |
 | `RND-AN` | Animation Studio | Comprendre les pipelines d'animation, de motion design et de production animée | À ouvrir — priorité 3 |
 | `RND-PL` | Plateforme transverse | Données, agents, collaboration, performance, coût, sécurité applicables aux trois studios | Transverse, alimenté au fil des études |
 

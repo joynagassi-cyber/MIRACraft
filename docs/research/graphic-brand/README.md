@@ -1,0 +1,54 @@
+# Domaine R&D — Graphic & Brand Studio (`RND-GB`)
+
+**Version :** 0.1 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 2 études publiées
+
+Ce domaine couvre le **Graphic Studio** (composition graphique multipage) et le **Brand Studio**
+(ressources, règles et tokens de marque). Il applique une règle de vision déjà établie : **les deux
+partagent la même interface de travail**. Ce n'est pas un choix d'ergonomie, c'est une contrainte
+produit : une marque se manifeste en s'appliquant, et l'application se fait dans le studio graphique.
+
+## 1. Périmètre
+
+| Inclus | Exclu (autres domaines) |
+|---|---|
+| Composition graphique (print et écran), multipage | Mouvement et vidéo (→ `RND-AN`) |
+| Identité de marque, territoire, charte, Brand System | Design systems d'interface (→ `RND-PD`, spec 15) |
+| Typographie, couleur, image, grilles | Moteur de rendu interne (→ `RND-GB-14`) |
+| Déclinaison multi-format, export et prépresse | Implémentation (→ specs v1.7) |
+
+## 2. Études
+
+| ID | Titre | Statut | Sujet |
+|---|---|---|---|
+| `RND-GB-01` | [Workflows des studios graphiques](studies/RND-GB-01-professional-workflows.md) | Publiée | Rôles, déroulé métier, déclinaison, critères de qualité |
+| `RND-GB-02` | [Branding et direction artistique](studies/RND-GB-02-branding-art-direction.md) | Publiée | Couches d'identité, cohérence, charte vs système, limites du logo |
+
+### 2.1 Plan des études restantes
+
+| ID | Titre prévu | Priorité |
+|---|---|---|
+| `RND-GB-03` | Composition éditoriale et multipage | Haute |
+| `RND-GB-04` | Typographie professionnelle (OpenType, variable, couleur) | Haute |
+| `RND-GB-05` | Couleur et gestion colorimétrique | Haute |
+| `RND-GB-06` | Image matricielle et retouche | Moyenne |
+| `RND-GB-07` | Vectoriel et illustration | Haute |
+| `RND-GB-08` | Composition et moteur de rendu | Moyenne |
+| `RND-GB-09` | Logos et systèmes de marque | Haute |
+| `RND-GB-10` | Tokens de marque | Haute |
+| `RND-GB-11` | Composants de marque | Moyenne |
+| `RND-GB-12` | Déclinaison multi-format | Haute |
+| `RND-GB-13` | Export, impression et prépresse | Haute |
+| `RND-GB-14` | Technologies de rendu graphique | Moyenne |
+
+## 3. Registres transverses
+
+[Registre des sources](../registers/SOURCE-REGISTER.md) ·
+[Décisions et propositions](../registers/DECISION-REGISTER.md) ·
+[Hypothèses](../registers/HYPOTHESIS-REGISTER.md) ·
+[Questions ouvertes](../registers/OPEN-QUESTIONS.md)
+
+## 4. Journal des changements
+
+| Date | Version | Changement |
+| --- | --- | --- |
+| 2026-12-12 | 0.1 | Ouverture du domaine. Publication de `RND-GB-01` et `RND-GB-02`. |
