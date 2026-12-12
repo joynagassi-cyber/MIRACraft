@@ -120,3 +120,19 @@ Cette correction ne vaut pas acceptation fonctionnelle du Jalon 2 : la recette d
 le propriétaire. Détail : [`pd-cor-01-intent-fidelity.md`](pd-cor-01-intent-fidelity.md). Le défaut
 de validation historique périmée est enregistré séparément comme `PD-COR-02` dans
 [`pd-corrections.md`](pd-corrections.md).
+
+## 9. Addendum 2026-12-11 — PD-COR-01-R1
+
+La recette complémentaire de PD-COR-01 a relevé deux écarts : la clarification ne reprenait pas le
+contexte du tour précédent, et les dépendants d'une exigence modifiée n'étaient pas signalés. Le
+propriétaire a autorisé **PD-COR-01-R1**, implémenté au commit `3c51af7` :
+
+- fusion de la réponse de clarification avec l'intention en attente ;
+- conservation du domaine, de l'audience et des fonctionnalités déjà fournis ;
+- drapeaux persistants `needs_review` sur les critères, cas d'usage, écrans, wireframes, parcours,
+  architecture de l'information et prototype dépendants ;
+- aucune réécriture des artefacts dépendants et retrait du drapeau après édition humaine.
+
+La recette ciblée navigateur et les cinq tests dédiés sont consignés dans
+[`pd-cor-01-r1.md`](pd-cor-01-r1.md). **Cette correction ne vaut pas acceptation fonctionnelle du
+Jalon 2 ni de PD-COR-01.**

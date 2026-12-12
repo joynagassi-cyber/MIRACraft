@@ -1,7 +1,7 @@
 # PD-COR-01 — Fidélité à l'intention utilisateur
 
 **Statut :** implémenté et testé, **acceptation du propriétaire non prononcée**
-**Recette complémentaire :** [`pd-cor-01-final-review.md`](pd-cor-01-final-review.md) — 2 écarts ouverts (contexte de clarification, dépendances)
+**Recette complémentaire :** [`pd-cor-01-final-review.md`](pd-cor-01-final-review.md) — 2 écarts corrigés par [`pd-cor-01-r1.md`](pd-cor-01-r1.md)
 **Date :** 2026-12-11
 **Périmètre :** Product Design uniquement, sans nouveau studio, sans nouvelle architecture d'agents
 **Base conservée :** checkpoint technique `f215fe9`, recette `31bef37`
@@ -110,6 +110,7 @@ src/product-studio/product-correction.test.ts
 
 PD-COR-01 est **implémenté**, pas **accepté**. La recette complémentaire a été exécutée : les trois
 domaines, le hors périmètre, la reformulation, la préservation du travail humain et le changement de
-projet passent. Deux écarts restent ouverts : la clarification ne reprend pas le contexte du tour
-précédent, et les dépendances d'une exigence modifiée ne sont pas signalées. Voir
+projet passent. Ses deux écarts ont été corrigés par **PD-COR-01-R1** (`3c51af7`) : la clarification
+reprend le contexte du tour précédent, et les dépendances d'une exigence modifiée sont signalées
+`needs_review` sans réécriture. Voir [`pd-cor-01-r1.md`](pd-cor-01-r1.md) et
 [`pd-cor-01-final-review.md`](pd-cor-01-final-review.md).

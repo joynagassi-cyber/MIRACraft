@@ -97,3 +97,16 @@ Elle met toutefois en évidence deux écarts qui empêchent de prononcer l'accep
 **PD-COR-01 reste un candidat sérieux, mais l'acceptation n'est pas prononcée.** Aucune correction
 fonctionnelle n'a été appliquée dans cette passe. Les deux écarts doivent être arbitrés avant la
 décision du propriétaire.
+
+## 6. Addendum R1 — corrections et recette ciblée
+
+Les deux écarts de cette recette ont été corrigés dans **PD-COR-01-R1** (`3c51af7`) :
+
+- la clarification fusionne désormais la réponse avec l'intention en attente et ne redemande plus
+  le domaine déjà connu ;
+- une modification ciblée persiste des drapeaux `needs_review` sur les artefacts dépendants, sans
+  réécriture ni perte des éditions humaines.
+
+La recette ciblée navigateur et les cinq tests dédiés sont consignés dans
+[`pd-cor-01-r1.md`](pd-cor-01-r1.md). **PD-COR-01 reste non accepté** : la décision appartient au
+propriétaire du produit.

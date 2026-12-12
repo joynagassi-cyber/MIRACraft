@@ -6,11 +6,13 @@
 ## PD-COR-01 — Fidélité à l'intention utilisateur
 
 **Statut :** implémenté et testé, acceptation du propriétaire non prononcée
-**Document :** [`pd-cor-01-intent-fidelity.md`](pd-cor-01-intent-fidelity.md)
+**Documents :** [`pd-cor-01-intent-fidelity.md`](pd-cor-01-intent-fidelity.md),
+[`pd-cor-01-r1.md`](pd-cor-01-r1.md)
 
 Corrige la substitution silencieuse du scénario de démonstration par une analyse d'intention et des
 blueprints contextualisés pour lecture, rendez-vous et budget. Clarifie les demandes incomplètes et
-signale les domaines hors périmètre.
+signale les domaines hors périmètre. **PD-COR-01-R1** ajoute la continuité de l'intention entre les
+tours et les drapeaux `needs_review` sur les dépendants.
 
 ## PD-COR-02 — Validation historique périmée
 
@@ -33,11 +35,13 @@ Cette correction ne doit pas être absorbée dans une tranche de génération ou
 
 ## Constats de la recette complémentaire PD-COR-01
 
-**Statut :** écarts constatés, non corrigés, à arbitrer avant acceptation.
+**Statut :** écarts corrigés par PD-COR-01-R1 (`3c51af7`), recette ciblée exécutée ; acceptation
+de PD-COR-01 toujours non prononcée.
 
-1. **Contexte de clarification** : une réponse qui ne complète que les champs manquants est analysée
-   isolément et perd le domaine du tour précédent. L'agent redemande une clarification complète.
-2. **Dépendances après modification** : l'exigence et le cas d'usage sont mis à jour, mais les écrans
-   et wireframes dépendants ne sont pas signalés comme nécessitant une révision.
+1. **Contexte de clarification** : corrigé. La réponse est fusionnée avec l'intention en attente ;
+   le domaine et les champs déjà fournis ne sont plus redemandés.
+2. **Dépendances après modification** : corrigé. Les artefacts dépendants sont signalés
+   `needs_review`, sans réécriture ni perte des éditions humaines.
 
-Détail et preuves : [`pd-cor-01-final-review.md`](pd-cor-01-final-review.md).
+Détail et preuves : [`pd-cor-01-final-review.md`](pd-cor-01-final-review.md) et
+[`pd-cor-01-r1.md`](pd-cor-01-r1.md).

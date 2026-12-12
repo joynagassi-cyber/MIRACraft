@@ -38,11 +38,12 @@ fonctionnelle non prononcée. Une demande naturelle produisait encore le scénar
 d’apprentissage » et la continuité agentique restait scriptée. **PD-COR-01** est implémenté pour
 corriger la fidélité à l’intention sur trois domaines (lecture, rendez-vous, budget), avec
 clarification des demandes incomplètes et refus hors périmètre ; l’acceptation du propriétaire
-n’est pas prononcée. La recette complémentaire relève deux écarts ouverts : reprise du contexte après
-clarification et signalement des dépendances après modification. Détail :
-[`integration/pd-cor-01-final-review.md`](./integration/pd-cor-01-final-review.md). La validation
-historique périmée reste `PD-COR-02`. La V1 complète n’est pas livrée : Operation Bus,
-agent généralisé, exports V1 et e2e Playwright restent ouverts.
+n’est pas prononcée. **PD-COR-01-R1** corrige les deux écarts de la recette complémentaire : la
+clarification reprend le contexte du tour précédent, et les dépendants sont signalés
+`needs_review` sans réécriture. Détail :
+[`integration/pd-cor-01-r1.md`](./integration/pd-cor-01-r1.md). La validation historique périmée
+reste `PD-COR-02`. La V1 complète n’est pas livrée : Operation Bus, agent généralisé, exports V1 et
+e2e Playwright restent ouverts.
 
 ## UX en cours
 

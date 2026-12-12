@@ -43,15 +43,14 @@ restent ouverts ; voir §5,
 [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md) et
 [`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md). La recette
 complémentaire [`integration/pd-cor-01-final-review.md`](integration/pd-cor-01-final-review.md)
-confirme les trois domaines, le hors périmètre, la reformulation et le changement de projet, mais
-relève deux écarts ouverts : reprise du contexte après clarification et signalement des dépendances
-après modification. L'acceptation n'est pas prononcée.
+avait relevé deux écarts : reprise du contexte après clarification et signalement des dépendances.
+**PD-COR-01-R1** (`3c51af7`) les corrige : l'intention en attente est fusionnée avec la réponse et
+les dépendants sont signalés `needs_review` sans réécriture. La recette ciblée est consignée dans
+[`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md). L'acceptation n'est pas prononcée.
 
-Prochaine étape ouverte : **arbitrage des deux écarts de la recette complémentaire** (contexte de
-clarification, signalement des dépendances), puis décision du propriétaire sur PD-COR-01. Voir
-[`integration/pd-cor-01-final-review.md`](integration/pd-cor-01-final-review.md). Aucune nouvelle
-tranche fonctionnelle ne doit démarrer avant cet arbitrage. La validation historique périmée reste
-une correction distincte `PD-COR-02` (voir
+Prochaine étape ouverte : **décision du propriétaire sur PD-COR-01** après la recette ciblée R1.
+Aucune nouvelle tranche fonctionnelle ne doit démarrer avant cette décision. La validation
+historique périmée reste une correction distincte `PD-COR-02` (voir
 [`integration/pd-corrections.md`](integration/pd-corrections.md)). Le stockage Supabase n'est
 plus une inconnue : migration appliquée sur `frhwxttcziluwwnnptnr`, 18 contrôles réels verts.
 Détails et rejeu : §6 et [`integration/supabase-projects.md`](integration/supabase-projects.md).
@@ -100,10 +99,12 @@ d'investir dans FigCraft/WASM.
   validation et handoff. La CI et les tests restent la référence ; la V1 complète n'est pas livrée.
 - **Recette Product Design du 2026-12-11** : base technique acceptée comme checkpoint, acceptation
   fonctionnelle du Jalon 2 non prononcée. **PD-COR-01** corrige la fidélité à l'intention pour trois
-  domaines supportés, avec clarification et refus hors périmètre ; il reste à valider par le
-  propriétaire. Détail :
-  [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md) et
-  [`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md).
+  domaines supportés, avec clarification et refus hors périmètre. **PD-COR-01-R1** (`3c51af7`)
+  conserve l'intention entre les clarifications et signale les dépendants `needs_review` ; il reste
+  à décider de l'acceptation par le propriétaire. Détail :
+  [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md),
+  [`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md) et
+  [`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md).
 
 Tant que ADR-037 et ADR-038 ne sont pas formellement validés, ne pas les présenter comme acceptés et
 ne pas présenter la V1 agent-first comme livrée.
@@ -256,9 +257,11 @@ de craft-libs, sinon `craft-pdf` échoue.
   prototype déclaratif, validation et handoff. Restent non implémentés : l'Operation Bus, l'agent
   simulé généralisé hors scénario de démonstration, l'éditeur SVG complet de la V1, les exports V1
   et les e2e Playwright. **Acceptation fonctionnelle Product Design non prononcée** : PD-COR-01
-  couvre trois domaines déterministes, pas la compréhension générale du langage ; voir
-  [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md) et
-  [`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md).
+  couvre trois domaines déterministes, pas la compréhension générale du langage ; PD-COR-01-R1
+  corrige la continuité de clarification et le signalement des dépendances, sans élargir ce
+  périmètre. Voir [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md),
+  [`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md) et
+  [`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md).
 - **Isolation entre deux comptes authentifiés** : les politiques RLS reposent sur
   `owner = auth.uid()`, mais seul l'écart anonyme / authentifié a été mesuré.
 - **Aucune authentification dans l'application** : `VITE_SUPABASE_*` n'est pas branché, le stockage
@@ -386,11 +389,12 @@ L'API REST classique des Projects est retirée : passer par GraphQL (`createProj
 `addProjectV2DraftIssue`, `updateProjectV2ItemFieldValue`, `updateProjectV2Field`,
 `deleteProjectV2Field`).
 
-Suite immédiate : **recette de PD-COR-01 par le propriétaire**. La base technique est livrée et la
-fidélité à l'intention est corrigée pour trois domaines, mais l'acceptation fonctionnelle n'est pas
-prononcée. Voir
-[`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md). La
-validation historique périmée reste `PD-COR-02`, distincte. Les autres travaux M0–M2 restent
+Suite immédiate : **décision du propriétaire sur PD-COR-01** après la recette ciblée R1. La base
+technique est livrée, la fidélité à l'intention est corrigée pour trois domaines, la clarification
+reprend son contexte et les dépendants sont signalés `needs_review` ; l'acceptation fonctionnelle
+n'est pas prononcée. Voir
+[`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md). La validation historique périmée
+reste `PD-COR-02`, distincte. Les autres travaux M0–M2 restent
 ouverts : Operation Bus, agent simulé généralisé, éditeur SVG complet, exports V1 et e2e Playwright.
 Plan d'exécution détaillé :
 [`integration/v1-agent-first-plan.md`](integration/v1-agent-first-plan.md). Le transport WASM

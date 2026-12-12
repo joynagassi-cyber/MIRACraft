@@ -1,0 +1,84 @@
+# PD-COR-01-R1 — Continuité de l'intention et dépendances
+
+**Date :** 2026-12-11
+**Commit d'implémentation :** `3c51af7`
+**Statut :** implémenté et recetté techniquement ; **PD-COR-01 non accepté**
+**Périmètre :** les deux corrections autorisées par le propriétaire, sans élargissement V1
+
+## 1. Corrections livrées
+
+### A. Continuité de l'intention
+
+- `analyzeProductIntent(request, previousIntent?)` fusionne la réponse de clarification avec
+  l'intention en attente.
+- Le domaine, l'audience et les fonctionnalités déjà exprimés sont conservés ; seuls les champs
+  encore absents sont redemandés.
+- Une réponse sans mot-clé de domaine est réanalysée avec le domaine précédent.
+- Un changement explicite de domaine (« finalement un budget ») repart de la nouvelle intention,
+  sans fusionner l'ancien contexte.
+- `ProductProposal.intent` porte le contexte ; `ProductStudio` le conserve entre les tours et le
+  réinitialise après construction, refus ou changement de projet.
+- Les tours sont conservés dans `ProductIntent.requestTurns` et dans la source « Intention
+  utilisateur ».
+
+### B. Dépendances après modification
+
+- `ProductProjectV1.reviewFlags` persiste les artefacts à revoir avec `status: needs_review`.
+- Le calcul part de l'exigence modifiée, puis parcourt ses critères d'acceptation, cas d'usage,
+  écrans, wireframes, parcours, architecture de l'information et prototype.
+- Les artefacts dépendants ne sont **pas réécrits** ; seuls leurs identifiants, titres, cause et
+  révision source sont signalés.
+- Une édition humaine d'un écran, d'un wireframe ou d'un parcours retire le drapeau de cet artefact.
+- L'impact de proposition expose `impact.needsReview` ; la vue d'ensemble affiche une section
+  « Artefacts à revoir », et les vues Exigences, Wireframes et Écrans affichent le badge
+  `à revoir`.
+
+## 2. Tests automatisés
+
+Cinq tests dédiés dans `src/product-studio/product-r1.test.ts` :
+
+1. clarification en deux tours : domaine conservé, intention complétée ;
+2. réponse partielle : hypothèses par défaut sans redemander le domaine ;
+3. changement explicite de domaine : pas de fusion avec l'ancien contexte ;
+4. modification ciblée : dépendants signalés, écrans/wireframes/parcours inchangés ;
+5. édition humaine : retrait du drapeau de l'artefact concerné.
+
+Résultat de la suite : **176 tests, 0 échec**.
+
+## 3. Recette navigateur ciblée
+
+Scénario exécuté sur le studio Product Design :
+
+```text
+tour 1 : « Je veux une application de suivi de lecture. »
+         → clarify, manquants = utilisateurs cibles, fonctionnalités principales
+
+tour 2 : « Pour des enfants de 8 ans, avec des objectifs hebdomadaires
+           et un journal de progression. »
+         → build « Suivi de lecture pour enfants »
+         → intention complétée par la clarification
+         → aucun nouveau champ manquant
+```
+
+Après acceptation, puis modification :
+
+```text
+« Modifie les objectifs hebdomadaires pour ajouter un rappel le dimanche. »
+→ impact.modifiés : requirement:req-2, useCase:uc-3
+→ impact.à revoir : acceptanceCriterion, useCase, screen:screen-welcome,
+  screen:screen-journal, wireframe:Accueil, wireframe:Journal
+→ proposition acceptée : la vue d'ensemble affiche « Artefacts à revoir »
+```
+
+La recette navigateur confirme que les écrans et wireframes restent inchangés et que les drapeaux
+sont visibles après acceptation.
+
+## 4. Limites maintenues
+
+- L'analyse reste déterministe et limitée à trois domaines : lecture, rendez-vous, budget.
+- Aucun fournisseur LLM n'est imposé pour M0–M2 ; le choix intervient à M3.
+- Les drapeaux signalent une révision nécessaire ; ils ne recalculent ni ne valident
+  automatiquement les artefacts dépendants.
+- La validation historique périmée reste `PD-COR-02`, non démarrée.
+- **L'acceptation de PD-COR-01 n'est pas prononcée** : elle appartient au propriétaire du produit
+  après cette recette ciblée.

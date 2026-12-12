@@ -158,6 +158,11 @@ Exigences, cas d'usage, hypothèses, flux, diagrammes React Flow (graphes unique
 écrans, composants, variantes, prototype DOM/CSS natif ; Penpot seulement après POC et ADR-026 ;
 responsive, clavier, accessibilité, états.
 
+**État au 2026-12-11 :** tranche M0–M2 livrée techniquement. PD-COR-01 et PD-COR-01-R1
+(continuité de clarification, dépendants `needs_review`) sont implémentés et testés ; l'acceptation
+fonctionnelle du propriétaire n'est pas prononcée. Operation Bus, agent généralisé, exports V1 et e2e
+Playwright restent ouverts.
+
 ### V11 — Collaboration, publication, échelle (12 semaines)
 
 Présence/commentaires/review/handoff (specs 43/44), versions/snapshots, recherche (34),

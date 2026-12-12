@@ -48,10 +48,10 @@ Détail : [`product-design-acceptance.md`](product-design-acceptance.md).
 objectifs, fonctionnalités, contraintes et informations manquantes, puis génère un projet
 contextualisé pour la lecture, les rendez-vous ou le budget. Les demandes incomplètes déclenchent
 une clarification et les domaines hors périmètre sont refusés. La recette complémentaire valide les
-trois domaines, le hors périmètre, la reformulation et le changement de projet, mais relève deux
-écarts ouverts : reprise du contexte après clarification et signalement des dépendances après
-modification. L'acceptation du propriétaire n'est pas prononcée. Détail :
-[`pd-cor-01-final-review.md`](pd-cor-01-final-review.md).
+trois domaines, le hors périmètre, la reformulation et le changement de projet. **PD-COR-01-R1**
+(`3c51af7`) corrige les deux écarts relevés : la clarification reprend le contexte du tour précédent
+et les dépendants sont signalés `needs_review` sans réécriture. L'acceptation du propriétaire n'est
+pas prononcée. Détail : [`pd-cor-01-r1.md`](pd-cor-01-r1.md).
 
 
 ## 1. Objectif

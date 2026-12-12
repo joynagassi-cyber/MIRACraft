@@ -31,9 +31,14 @@
   La validation historique périmée reste une correction distincte `PD-COR-02`
   (`integration/pd-corrections.md`).
 - Recette complémentaire PD-COR-01 : trois domaines, hors périmètre, reformulation, préservation
-  humaine et changement de projet validés. Deux écarts ouverts : reprise du contexte après
+  humaine et changement de projet validés. Deux écarts constatés : reprise du contexte après
   clarification et signalement des dépendances après modification. Acceptation non prononcée.
   Rapport : `integration/pd-cor-01-final-review.md`.
+- PD-COR-01-R1 (`3c51af7`) : fusion de la réponse de clarification avec l'intention en attente,
+  conservation du domaine et des champs déjà fournis, changement explicite de domaine non fusionné ;
+  drapeaux persistants `needs_review` sur les dépendants d'une exigence modifiée, sans réécriture
+  ni perte des éditions humaines. 176 tests, recette navigateur ciblée. PD-COR-01 reste non accepté.
+  Rapport : `integration/pd-cor-01-r1.md`.
 
 ## v1.5 — Supabase-first backend et architecture moteur
 

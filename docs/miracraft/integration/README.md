@@ -26,7 +26,8 @@ Product Design (DOM), avec un Brand System transversal.
 | [v1-agent-first-plan.md](v1-agent-first-plan.md) | **Plan V1 actif (ADR-037)** : boucle agentique, documents Graphic SVG et Product Design DOM, opérations ciblées, FigCraft hors chemin critique |
 | [product-design-acceptance.md](product-design-acceptance.md) | **Recette du 2026-12-11** : base technique Product Design acceptée comme checkpoint, acceptation fonctionnelle du Jalon 2 non prononcée |
 | [pd-cor-01-intent-fidelity.md](pd-cor-01-intent-fidelity.md) | **PD-COR-01** : fidélité à l'intention, analyse déterministe et blueprints lecture/rendez-vous/budget ; implémenté, acceptation non prononcée |
-| [pd-cor-01-final-review.md](pd-cor-01-final-review.md) | **Recette complémentaire PD-COR-01** : 3 domaines, hors périmètre, reformulation, projet ; 2 écarts ouverts (contexte de clarification, dépendances) |
+| [pd-cor-01-final-review.md](pd-cor-01-final-review.md) | **Recette complémentaire PD-COR-01** : 3 domaines, hors périmètre, reformulation, projet ; 2 écarts relevés puis corrigés par R1 |
+| [pd-cor-01-r1.md](pd-cor-01-r1.md) | **PD-COR-01-R1** : continuité de l'intention entre clarifications et drapeaux `needs_review` sur les dépendants ; implémenté et recetté, PD-COR-01 non accepté |
 | [pd-corrections.md](pd-corrections.md) | Suivi des corrections Product Design ; `PD-COR-02` (validation historique périmée) reste distincte |
 | [ADR-038](../architecture/v1.7/adr/ADR-038.md) | **Décision fonctionnelle active** : studio visuel unifié Graphic + Brand, modèles distincts, Brand System transversal, releases immuables |
 
@@ -66,11 +67,12 @@ les utilisateurs et les fonctionnalités, puis génère un projet contextualisé
 rendez-vous ou le budget. Une demande incomplète déclenche une clarification ; un domaine hors
 périmètre est refusé sans projet artificiel. L'acceptation du propriétaire n'est pas prononcée.
 Détail : [`pd-cor-01-intent-fidelity.md`](pd-cor-01-intent-fidelity.md). La recette complémentaire
-[`pd-cor-01-final-review.md`](pd-cor-01-final-review.md) confirme les trois domaines, le hors
-périmètre, la reformulation et le changement de projet, mais relève deux écarts : la clarification
-ne reprend pas le contexte du tour précédent, et les dépendances d'une exigence modifiée ne sont pas
-signalées. L'acceptation n'est pas prononcée. La validation historique périmée est enregistrée
-séparément comme `PD-COR-02` dans [`pd-corrections.md`](pd-corrections.md).
+[`pd-cor-01-final-review.md`](pd-cor-01-final-review.md) a relevé deux écarts, corrigés par
+**PD-COR-01-R1** : la clarification reprend désormais le contexte du tour précédent, et les
+dépendances d'une exigence modifiée sont signalées `needs_review` sans réécriture. La recette
+ciblée est consignée dans [`pd-cor-01-r1.md`](pd-cor-01-r1.md). **L'acceptation de PD-COR-01 n'est
+pas prononcée.** La validation historique périmée est enregistrée séparément comme `PD-COR-02`
+dans [`pd-corrections.md`](pd-corrections.md).
 
 ## Frontière — option historique FigCraft (ADR-031)
 
