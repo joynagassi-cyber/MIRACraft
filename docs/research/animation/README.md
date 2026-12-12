@@ -36,7 +36,7 @@ courbes, caméra, VFX et compositing, pipelines manga/anime, et l'orchestration 
 | `RND-AN-01` | [Workflows de production animée](studies/RND-AN-01-production-workflows.md) | Publiée | Types de production, rôles, pipelines, livrables |
 | `RND-AN-02` | [Motion design et animation de logo](studies/RND-AN-02-motion-design-logo.md) | Publiée | Timing, courbes, identité en mouvement, déclinaisons |
 | `RND-AN-03` | [Animation 2D](studies/RND-AN-03-animation-2d.md) | Publiée | Trois familles, assets de dessin, cut-out, patchs |
-| `RND-AN-04` | [Character design, rigging, skinning](studies/RND-AN-04-character-rigging.md) | Publiée | Quatre couches, contrat visuel, rigs, skinning |
+| `RND-AN-04` | [Character design, rigging, skinning](studies/RND-AN-04-character-design-rigging.md) | Publiée | Quatre couches, contrat visuel, rigs, skinning |
 
 ### 3.1 Le plan a été réordonné après la première étude
 

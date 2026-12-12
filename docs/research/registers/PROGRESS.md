@@ -72,7 +72,7 @@ registre. Un survol de deux pages ne compte pas.
 | `RND-AN-01` | Workflows de production animée | [`animation/studies/RND-AN-01-production-workflows.md`](../animation/studies/RND-AN-01-production-workflows.md) | 2026-12-12 | Cinq types de production, état par plan et par étape, impact en effort, continuité comme donnée, volume comme contrainte première |
 | `RND-AN-02` | Motion design et animation de logo | [`animation/studies/RND-AN-02-motion-design-logo.md`](../animation/studies/RND-AN-02-motion-design-logo.md) | 2026-12-12 | Sept paramètres de mouvement, origine liée au signe, réduction de mouvement obligatoire, projection avec rapport de perte |
 | `RND-AN-03` | Animation 2D | [`animation/studies/RND-AN-03-animation-2d.md`](../animation/studies/RND-AN-03-animation-2d.md) | 2026-12-12 | Trois familles coexistantes, dessins comme assets versionnés, cut-out par pièces, patchs de correction, modèle de remplissage séparé |
-| `RND-AN-04` | Character design, rigging et skinning | [`animation/studies/RND-AN-04-character-rigging.md`](../animation/studies/RND-AN-04-character-rigging.md) | 2026-12-12 | Quatre couches du personnage, contrat visuel vérifiable, trois niveaux de rig, skinning automatique corrigé, description partageable |
+| `RND-AN-04` | Character design, rigging et skinning | [`animation/studies/RND-AN-04-character-design-rigging.md`](../animation/studies/RND-AN-04-character-design-rigging.md) | 2026-12-12 | Quatre couches du personnage, contrat visuel vérifiable, trois niveaux de rig, skinning automatique corrigé, description partageable |
 
 ## 4. Études en cours
 
