@@ -29,7 +29,12 @@ registre. Un survol de deux pages ne compte pas.
 | Animation (`RND-AN`) | 0 | — | 12 identifiées | 0 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
-## 3. Études publiées
+## 3. Synthèse transversale
+
+[`product-design/SYNTHESIS-v0.1.md`](../product-design/SYNTHESIS-v0.1.md) — pipeline de bout en bout,
+cinq invariants, architecture de données et d'exécution, tensions non résolues, dette de recherche.
+
+## 3 bis. Études publiées
 
 | ID | Titre | Fichier | Date | Contenu clé |
 |---|---|---|---|---|
@@ -149,3 +154,4 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 | 2026-12-12 | 0.5 | Publication de `RND-PD-10` et `RND-PD-11`. Étude en cours : `RND-PD-12`. |
 | 2026-12-12 | 0.6 | Publication de `RND-PD-12` et `RND-PD-13`. Étude en cours : `RND-PD-14`. |
 | 2026-12-12 | 0.7 | Publication de `RND-PD-14`. Ajout du vérificateur `verify_research_docs.py` et de son exécution en CI. |
+| 2026-12-12 | 0.8 | Publication de la synthèse transversale `RND-PD-SYNTH` v0.1. |

@@ -64,6 +64,7 @@ docs/research/
 │   └── PROGRESS.md               ← avancement : étudié / en cours / restant
 ├── product-design/
 │   ├── README.md                 ← index du domaine + état des études
+│   ├── SYNTHESIS-v0.1.md         ← synthèse transversale des 14 études
 │   ├── 00-cadrage-vision.md      ← dossier initial v0.1 (préservé, annoté)
 │   ├── 01-workflow-professionnel.md
 │   ├── 02-product-discovery-agent.md

@@ -15,7 +15,13 @@ Le domaine ne se réduit ni à un générateur de maquettes, ni à un générate
 
 ## 2. Documents du domaine
 
-### 2.1 Études approfondies publiées
+### 2.1 Synthèse du domaine
+
+[`SYNTHESIS-v0.1.md`](SYNTHESIS-v0.1.md) — vue d'ensemble des quatorze études : pipeline de bout en
+bout, cinq invariants, architecture de données et d'exécution, ce qui est prêt à être décidé, et les
+cinq tensions non résolues. **À lire en premier** si l'on découvre le domaine.
+
+### 2.2 Études approfondies publiées
 
 | ID | Titre | Sujet | Statut |
 |---|---|---|---|
@@ -34,7 +40,7 @@ Le domaine ne se réduit ni à un générateur de maquettes, ni à un générate
 | [`RND-PD-13`](studies/RND-PD-13-versioning-change-management.md) | Versioning & Change Management | Quatre niveaux de version, jalons, espace d'exploration, statuts, migration | Publiée v0.1 |
 | [`RND-PD-14`](studies/RND-PD-14-developer-handoff.md) | Developer Handoff | Huit sections, trois formats, déclaration de pertes, deltas | Publiée v0.1 |
 
-### 2.2 Dossier initial v0.1 — préservé et annoté
+### 2.3 Dossier initial v0.1 — préservé et annoté
 
 Ces documents proviennent de l'archive livrée par le porteur le 2026-12-12. Ils conservent leur
 contenu d'origine ; seules des notes de provenance et des renvois ont été ajoutés en tête et pied
@@ -54,7 +60,7 @@ Les copies strictement identiques à l'archive livrée sont conservées dans
 [`archive/v0.1-source/`](archive/v0.1-source/) avec leurs empreintes SHA-256. Toute vérification de
 fidélité se fait sur ce dossier, jamais sur les versions de travail annotées.
 
-### 2.3 Registres transverses
+### 2.4 Registres transverses
 
 Les décisions, hypothèses, questions et sources sont suivies au niveau du programme de recherche :
 [`../../registers/`](../registers/).
@@ -107,3 +113,4 @@ questions suivantes :
 | 2026-12-12 | 0.5 | Ajout de `RND-PD-10` (tests) et `RND-PD-11` (retours). |
 | 2026-12-12 | 0.6 | Ajout de `RND-PD-12` (impact) et `RND-PD-13` (versioning). |
 | 2026-12-12 | 0.7 | Ajout de `RND-PD-14` (handoff). Tronc principal du domaine couvert. |
+| 2026-12-12 | 0.8 | Ajout de `SYNTHESIS-v0.1.md` (synthèse transversale). |
