@@ -107,6 +107,9 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-062 | Tokens d'interface et tokens de marque partagent **un mécanisme de résolution unique**, avec une famille explicite (`interface` / `brand`) | `RND-GB-10` | Extension du modèle (Q-089) | Avant la première release de tokens |
 | RND-PROP-063 | Le format de token est **compatible DTCG 2025.10 pour les champs communs** et étendu pour les projections d'impression | `RND-GB-10` | Dérive du format étendu | Avant la première release de tokens |
 | RND-PROP-064 | Un token de couleur se résout **par cible** (écran / impression) ; un changement de valeur perceptible est déclaré dans `breakingChanges` même sans incrément majeur | `RND-GB-10` | Charge de déclaration | Avant le premier export print de marque |
+| RND-PROP-065 | Un composant de marque n'est retenu que s'il est **récurrent, contraint et non décomposable** ; tout le reste est une composition libre | `RND-GB-11` | Perception d'arbitraire | Avant la bibliothèque de marque |
+| RND-PROP-066 | Chaque composant de marque déclare ses **capacités requises et ses dégradations** ; une projection insuffisante est déclarée, jamais silencieuse | `RND-GB-11` | Format courriel (Q-091) | Avant le premier composant multi-support |
+| RND-PROP-067 | La dépendance est **à sens unique** : un composant d'interface ne dépend jamais d'un composant de marque | `RND-GB-11` | Contraintes de composition | Avant l'intégration des deux bibliothèques |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -141,3 +144,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.14 | Ajout de RND-PROP-056 à 058 (`RND-GB-08`). |
 | 2026-12-12 | 0.15 | Ajout de RND-PROP-059 à 061 (`RND-GB-09`). |
 | 2026-12-12 | 0.16 | Ajout de RND-PROP-062 à 064 (`RND-GB-10`). |
+| 2026-12-12 | 0.17 | Ajout de RND-PROP-065 à 067 (`RND-GB-11`). |

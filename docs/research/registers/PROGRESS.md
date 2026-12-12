@@ -25,7 +25,7 @@ registre. Un survol de deux pages ne compte pas.
 | Domaine | Études publiées | Études en cours | Reste à faire | Couverture |
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
-| Graphic & Brand (`RND-GB`) | 10 sur 14 planifiées | RND-GB-11 | 4 | ~71 % |
+| Graphic & Brand (`RND-GB`) | 11 sur 14 planifiées | RND-GB-12 | 3 | ~79 % |
 | Animation (`RND-AN`) | 0 | — | 12 identifiées | 0 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
@@ -62,14 +62,14 @@ cinq invariants, architecture de données et d'exécution, tensions non résolue
 | `RND-GB-08` | Composition et moteur de rendu | [`graphic-brand/studies/RND-GB-08-composition-rendering.md`](../graphic-brand/studies/RND-GB-08-composition-rendering.md) | 2026-12-12 | Deux chemins un modèle, contrat de rendu par primitive, banc de parité, caches par empreinte |
 | `RND-GB-09` | Logos et systèmes de marque | [`graphic-brand/studies/RND-GB-09-logo-brand-systems.md`](../graphic-brand/studies/RND-GB-09-logo-brand-systems.md) | 2026-12-12 | Signe comme master + variantes contraintes, zone proportionnelle, matrice à trois états, verrouillage calibré |
 | `RND-GB-10` | Tokens de marque | [`graphic-brand/studies/RND-GB-10-brand-tokens.md`](../graphic-brand/studies/RND-GB-10-brand-tokens.md) | 2026-12-12 | Mécanisme unique deux familles, format DTCG-compatible étendu, résolution par cible, breakingChanges sur valeurs |
+| `RND-GB-11` | Composants de marque | [`graphic-brand/studies/RND-GB-11-brand-components.md`](../graphic-brand/studies/RND-GB-11-brand-components.md) | 2026-12-12 | Trois critères cumulatifs, inventaire de dix composants, capacités requises et dégradations déclarées, dépendance à sens unique |
 
 ## 4. Études en cours
 
-**`RND-GB-11` — Composants de marque.**
-Problème à traiter : quels composants sont réellement des composants de marque (en-tête, pied de
-page, cartouche, mention légale, bandeau, carte de visite, signature de courriel) et comment les
-définir une fois pour tous les supports — écran, document imprimé, présentation — sans dupliquer les
-composants d'interface de `RND-PD-07`.
+**`RND-GB-12` — Déclinaison multi-format.**
+Problème à traiter : comment décliner un contenu et un système de marque vers N formats (affiche,
+réseaux, presentation, courriel, facture) en préservant hiérarchie, lisibilité et cohérence, avec des
+règles de correspondance explicites plutôt qu'une copie manuelle.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -181,3 +181,4 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 | 2026-12-12 | 0.15 | Publication de `RND-GB-08`. Étude en cours passée à `RND-GB-09`. |
 | 2026-12-12 | 0.16 | Publication de `RND-GB-09`. Étude en cours passée à `RND-GB-10`. |
 | 2026-12-12 | 0.17 | Publication de `RND-GB-10`. Étude en cours passée à `RND-GB-11`. |
+| 2026-12-12 | 0.18 | Publication de `RND-GB-11`. Étude en cours passée à `RND-GB-12`. |

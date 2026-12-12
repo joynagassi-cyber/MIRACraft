@@ -117,6 +117,8 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-088 | Comment versionner un signe : nouvelle release du Brand System, nouvelle variante, ou nouvelle marque ? | Architecture + produit | Avant la première release de marque | Ouverte |
 | RND-Q-089 | Quels champs propres à MIRACraft ajouter au format de token, et comment préserver l'export DTCG lors des évolutions ? | Architecture | Avant la première release de tokens de marque | Ouverte |
 | RND-Q-090 | Un token `voice` (ton rédactionnel) est-il réellement un token, ou un artefact documentaire distinct ? | Produit + recherche | Avant le Brand Studio | Ouverte |
+| RND-Q-091 | Faut-il un format de projection « courriel » de première classe, ou une dégradation déclarée suffit-elle ? | Architecture | Avant le premier composant de marque | Ouverte |
+| RND-Q-092 | Où s'arrête un composant de marque et où commence un gabarit de document ? | Produit + architecture | Avant `RND-GB-12` | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -146,3 +148,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.14 | Ajout de RND-Q-086/087 (`RND-GB-08`). |
 | 2026-12-12 | 0.15 | Ajout de RND-Q-088 (`RND-GB-09`). |
 | 2026-12-12 | 0.16 | Ajout de RND-Q-089/090 (`RND-GB-10`). |
+| 2026-12-12 | 0.17 | Ajout de RND-Q-091/092 (`RND-GB-11`). |
