@@ -108,6 +108,8 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-079 | Faut-il autoriser l'import de polices sans licence vérifiée (avec avertissement) ou l'interdire pour garantir la portabilité ? | Produit + juridique | Avant l'ouverture du catalogue de polices | Ouverte |
 | RND-Q-080 | Quel profil de sortie par défaut proposer, et faut-il un profil par projet ou par organisation ? | Produit + prépresse | Avant l'export print | Ouverte |
 | RND-Q-081 | Quelle métrique de contraste retenir pour les documents imprimés, où WCAG ne s'applique pas directement ? | Recherche | Avant `RND-GB-13` | Ouverte |
+| RND-Q-082 | Faut-il un format de retouche propre pour l'échange (projection de la pile), ou la pile JSON suffit-elle ? | Architecture | Avant `RND-GB-08` | Ouverte |
+| RND-Q-083 | Quel niveau de retouche assistée exposer sans transformer le studio en éditeur photo généraliste ? | Produit | Avant la spécification de retouche | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -132,3 +134,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.9 | Ajout de RND-Q-078 (`RND-GB-03`). |
 | 2026-12-12 | 0.10 | Ajout de RND-Q-079 (`RND-GB-04`). |
 | 2026-12-12 | 0.11 | Ajout de RND-Q-080/081 (`RND-GB-05`). |
+| 2026-12-12 | 0.12 | Ajout de RND-Q-082/083 (`RND-GB-06`). |

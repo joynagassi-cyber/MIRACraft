@@ -1,6 +1,6 @@
 # Domaine R&D — Graphic & Brand Studio (`RND-GB`)
 
-**Version :** 0.4 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 5 études publiées
+**Version :** 0.5 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 6 études publiées
 
 Ce domaine couvre le **Graphic Studio** (composition graphique multipage) et le **Brand Studio**
 (ressources, règles et tokens de marque). Il applique une règle de vision déjà établie : **les deux
@@ -25,12 +25,12 @@ produit : une marque se manifeste en s'appliquant, et l'application se fait dans
 | `RND-GB-03` | [Composition éditoriale et multipage](studies/RND-GB-03-editorial-multipage.md) | Publiée | Trois couches, flux déterministe, overrides, éléments dérivés |
 | `RND-GB-04` | [Typographie professionnelle](studies/RND-GB-04-professional-typography.md) | Publiée | Compétences, licences, substitution déclarée, contrôles |
 | `RND-GB-05` | [Couleur et gestion colorimétrique](studies/RND-GB-05-color-management.md) | Publiée | OKLCH, projections, profils, hors-gamme, contraste |
+| `RND-GB-06` | [Image matricielle et retouche](studies/RND-GB-06-raster-image-retouching.md) | Publiée | Pile d'opérations, régimes, formats, contrôles |
 
 ### 2.1 Plan des études restantes
 
 | ID | Titre prévu | Priorité |
 |---|---|---|
-| `RND-GB-06` | Image matricielle et retouche | Moyenne |
 | `RND-GB-07` | Vectoriel et illustration | Haute |
 | `RND-GB-08` | Composition et moteur de rendu | Moyenne |
 | `RND-GB-09` | Logos et systèmes de marque | Haute |
@@ -55,3 +55,4 @@ produit : une marque se manifeste en s'appliquant, et l'application se fait dans
 | 2026-12-12 | 0.2 | Publication de `RND-GB-03`. |
 | 2026-12-12 | 0.3 | Publication de `RND-GB-04`. |
 | 2026-12-12 | 0.4 | Publication de `RND-GB-05`. |
+| 2026-12-12 | 0.5 | Publication de `RND-GB-06`. |

@@ -92,6 +92,9 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-047 | La couleur est stockée en **référence perceptuelle (OKLCH)** avec projections calculées : sRGB, P3, CMJN **liée à un profil nommé** | `RND-GB-05` | Choix des profils (Q-080) | Avant le premier jeton de couleur |
 | RND-PROP-048 | Le hors-gamme est signalé **au moment du choix**, sans correction automatique, et consolidé avant l'export | `RND-GB-05` | Charge d'alertes pour un non-professionnel | Avant l'export print |
 | RND-PROP-049 | Le contraste est calculé selon **WCAG 2.2 sur la pire zone**, APCA affiché en complément explicitement non normatif | `RND-GB-05` | Métrique pour l'imprimé (Q-081) | Avant le premier document de marque |
+| RND-PROP-050 | La retouche est une **pile d'opérations déclaratives** sur une source immuable, jamais une modification destructive | `RND-GB-06` | Performance sur images lourdes | Avant l'éditeur d'image |
+| RND-PROP-051 | Une sortie de modèle (masque, retouche) devient un **asset daté et tracé**, jamais recalculée silencieusement | `RND-GB-06` | Volume d'assets dérivés | Avant toute retouche assistée |
+| RND-PROP-052 | Le **JPEG est refusé comme format intermédiaire** ; il n'est utilisé qu'en export final | `RND-GB-06` | Habitudes des utilisateurs | Avant l'ouverture des imports |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -121,3 +124,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.9 | Ajout de RND-PROP-043/044 (`RND-GB-03`). |
 | 2026-12-12 | 0.10 | Ajout de RND-PROP-045/046 (`RND-GB-04`). |
 | 2026-12-12 | 0.11 | Ajout de RND-PROP-047 à 049 (`RND-GB-05`). |
+| 2026-12-12 | 0.12 | Ajout de RND-PROP-050 à 052 (`RND-GB-06`). |
