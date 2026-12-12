@@ -24,6 +24,8 @@ Le domaine ne se réduit ni à un générateur de maquettes, ni à un générate
 | [`RND-PD-03`](studies/RND-PD-03-information-architecture-journeys-flows.md) | Information Architecture, journeys, flows | Graphe d'information, séparation des trois niveaux, contrôles | Publiée v0.1 |
 | [`RND-PD-04`](studies/RND-PD-04-wireframe-generation.md) | Wireframe Generation | Wireframe comme projection, fidélités, contrôles déterministes | Publiée v0.1 |
 | [`RND-PD-05`](studies/RND-PD-05-ui-design-generation.md) | UI Design Generation | Origine du langage visuel, trois opérations, accessibilité par contrainte | Publiée v0.1 |
+| [`RND-PD-06`](studies/RND-PD-06-design-systems-engineering.md) | Design Systems Engineering | Cinq niveaux, releases immuables, rapport d'impact, gouvernance | Publiée v0.1 |
+| [`RND-PD-07`](studies/RND-PD-07-component-systems.md) | Component Systems | Définition/instance/override/slot, contrats d'accessibilité, propagation | Publiée v0.1 |
 
 ### 2.2 Dossier initial v0.1 — préservé et annoté
 
@@ -52,12 +54,12 @@ Les décisions, hypothèses, questions et sources sont suivies au niveau du prog
 
 ## 3. État d'avancement
 
-Couverture actuelle : **5 études sur 21 identifiées**, environ 25 %.
+Couverture actuelle : **7 études sur 21 identifiées**, environ 33 %.
 
 | Bloc | Sujets | État |
 |---|---|---|
 | Modélisation du produit | PEG, exigences, cas d'usage, règles, IA, journeys, flows | Étudié (3 études) |
-| Conception d'écrans | Wireframes, UI, design systems, composants | En cours (2 études : wireframes, UI) |
+| Conception d'écrans | Wireframes, UI, design systems, composants | Étudié (4 études) |
 | Exécution et validation | Prototype runtime, édition d'interactions, tests, analyse des retours | Reste à faire |
 | Propagation et transmission | Impact/synchronisation, versioning, handoff | Reste à faire |
 | Sujets découverts en cours de route | Qualité de conception IA, accessibilité, responsive, content design, data/form design, interopérabilité, UX d'agent | Identifiés, non commencés |
@@ -93,3 +95,4 @@ questions suivantes :
 |---|---|---|
 | 2026-12-12 | 0.1 | Création de l'index. Intégration du dossier v0.1 et publication des études `RND-PD-01` à `RND-PD-03`. |
 | 2026-12-12 | 0.2 | Ajout de `RND-PD-04` (wireframes) et `RND-PD-05` (UI). |
+| 2026-12-12 | 0.3 | Ajout de `RND-PD-06` (design systems) et `RND-PD-07` (composants). |

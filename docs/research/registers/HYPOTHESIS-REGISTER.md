@@ -47,6 +47,8 @@ les besoins de suivi transversal.
 | RND-HYP-017 | Un wireframe **structurel** (blocs typés, contenu réel) est mieux compris et mieux critiqué par un non-designer qu'une esquisse libre ou une maquette finie | Les non-designers préfèrent la maquette finie et critiquent moins le fond | Test comparatif à trois conditions sur le même écran, avec tâche de critique | Élevée | `RND-PD-04` |
 | RND-HYP-018 | Les **contrôles déterministes** (action sans cible, état manquant, contraste) détectent une majorité des défauts jugés importants en revue | Une revue experte trouve majoritairement des défauts hors du champ des contrôles | Revue experte de 20 écrans générés, puis croisement avec les alertes automatiques | Moyenne | `RND-PD-04`, `RND-PD-05` |
 | RND-HYP-019 | Un **profil visuel de projet** réduit la dérive de cohérence entre écrans générés successivement | La dérive persiste malgré le profil | Générer 10 écrans avec et sans profil ; mesurer la variance des tokens, densités et styles | Moyenne | `RND-PD-05` |
+| RND-HYP-023 | Un non-designer comprend les **trois surfaces de sens** (identité, densité, composants) sans formation, et n'a pas besoin d'accéder aux primitives | Les utilisateurs demandent et manipulent les valeurs brutes | Test d'usage sur système réel avec 5 participants | Moyenne | `RND-PD-06` |
+| RND-HYP-024 | Conserver les **overrides** en cas de conflit et signaler l'avertissement est préféré à une résolution automatique | Les utilisateurs veulent que le système tranche | Test de scénario de mise à jour avec deux politiques opposées | Moyenne | `RND-PD-07` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -55,7 +57,7 @@ les besoins de suivi transversal.
 | RND-HYP-020 | Un utilisateur non-professionnel peut produire une identité de marque cohérente et réutilisable sans compétence en direction artistique | Graphic & Brand | Bloquante avant la conception du Brand Studio |
 | RND-HYP-021 | Un modèle de scène commun (Brand/Graphic) supporte le multipage et la déclinaison de formats sans duplication de contenu | Graphic & Brand | Avant le choix du format natif Graphic |
 | RND-HYP-022 | Le pipeline d'animation peut être décomposé en étapes où des agents interviennent utilement sans rompre la réversibilité des décisions artistiques | Animation | Avant la conception de l'orchestration Animation |
-| RND-HYP-023 | Un même document peut être consommé par plusieurs studios (Brand, Product Design, Animation) par référence, sans copie destructive | Plateforme transverse | Avant ADR-038 d'acceptation |
+| RND-HYP-025 | Un même document peut être consommé par plusieurs studios (Brand, Product Design, Animation) par référence, sans copie destructive | Plateforme transverse | Avant l'acceptation d'ADR-038 |
 
 ## 5. Entretien
 
@@ -70,3 +72,4 @@ les besoins de suivi transversal.
 |---|---|---|
 | 2026-12-12 | 0.1 | Création. Reprise des 8 hypothèses v0.1. Ajout de RND-HYP-010 à 016 et de RND-HYP-020 à 023. |
 | 2026-12-12 | 0.2 | Ajout de RND-HYP-017 à 019 (`RND-PD-04`, `RND-PD-05`). |
+| 2026-12-12 | 0.3 | Ajout RND-HYP-023/024 (`RND-PD-06`, `RND-PD-07`) ; RND-HYP-023 d'origine renumérotée RND-HYP-025 pour éviter un doublon. |

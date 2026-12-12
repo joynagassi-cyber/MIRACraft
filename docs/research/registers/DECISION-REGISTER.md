@@ -57,6 +57,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-012 | Séparer la génération d'interface en **trois opérations** : sélection de pattern (IA), instanciation de composants (déterministe), habillage par tokens (déterministe) | `RND-PD-05` | Catalogue de patterns, périmètre réel de l'IA | Avant la conception du générateur d'UI |
 | RND-PROP-013 | Aucune interface n'est générée sans **design system référencé** ; l'accessibilité (contraste, noms, rôles, ordre de focus) est une contrainte de token et de schéma, pas un audit final | `RND-PD-05` | Niveau WCAG visé par défaut | Avant la génération visuelle en production |
 | RND-PROP-014 | Le **DOM HTML/CSS** est le substrat de rendu du Product Design ; le canvas est réservé au Graphic/Brand | `RND-PD-05` | Performance, isolation, export — à prouver par POC | Avant le choix du moteur Product Design (ADR-026) |
+| RND-PROP-015 | Structurer un design system en **cinq niveaux** (primitives, tokens sémantiques, composants, patterns, règles) ; un écran ne référence jamais une primitive | `RND-PD-06` | Adoption du format DTCG 2025.10 comme format d'échange | Avant la construction du premier système |
+| RND-PROP-016 | Publier un design system par **releases immuables** avec rapport d'impact obligatoire avant toute mise à jour de document | `RND-PD-06` | Format du rapport, granularité, ergonomie de validation | Avant le premier document consommant une release |
+| RND-PROP-017 | Distinguer **définition / instance / override déclaré / slot typé** ; un override survit à un changement de définition et le conflit est signalé, jamais résolu en silence | `RND-PD-07` | Périmètre des propriétés surchargeables par type | Avant le modèle de composant V1 |
+| RND-PROP-018 | Le **contrat d'accessibilité** (rôle, nom, clavier, cible, focus) fait partie de la définition du composant et bloque sa publication s'il est incomplet | `RND-PD-07` | Niveau cible, liste des composants exigeant un pattern APG | Avant la publication de la première release |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -77,3 +81,4 @@ porteur et sont réversibles.
 |---|---|---|
 | 2026-12-12 | 0.1 | Création. Décisions RND-DEC-001 à 010 et RND-DEC-100 à 104. Propositions RND-PROP-001 à 010 issues des études `RND-PD-01` à `RND-PD-03`. |
 | 2026-12-12 | 0.2 | Ajout de RND-PROP-011 à 014 (`RND-PD-04`, `RND-PD-05`). |
+| 2026-12-12 | 0.3 | Ajout de RND-PROP-015 à 018 (`RND-PD-06`, `RND-PD-07`). |

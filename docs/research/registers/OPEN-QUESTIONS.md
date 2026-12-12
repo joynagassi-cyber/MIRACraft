@@ -67,6 +67,9 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-044 | Quel catalogue de patterns fermé pour la V1, et à partir de quelles sources (APG, GOV.UK, patterns internes) ? | Recherche + design | Avant le générateur d'UI | Ouverte |
 | RND-Q-045 | Comment extraire un système visuel d'une référence existante (site, capture, charte) sans reproduire une identité protégée ? | Recherche + juridique | Avant l'extraction automatique | Ouverte |
 | RND-Q-046 | Quel est le niveau de fidélité perceptible acceptable entre rendu à l'écran et export (image/PDF) ? | Technique | Avant l'export de livrables | Ouverte |
+| RND-Q-047 | Quelle précédence entre Brand System et User Design System quand les deux définissent le même token sémantique ? | Architecture | Avant la coexistence des deux systèmes | Ouverte (`RND-PD-06`) |
+| RND-Q-048 | Comment modéliser les composants de données complexes (table, treegrid, data grid) sans explosion combinatoire de variantes ? | Recherche | Avant `RND-PD-19` | Ouverte (`RND-PD-07`) |
+| RND-Q-049 | Faut-il exposer les primitives de tokens à l'utilisateur avancé, et sous quelles garde-fous ? | Produit | Avant le lancement du studio | Ouverte |
 
 ## 7. Prototype, test et retour
 
@@ -102,3 +105,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 |---|---|---|
 | 2026-12-12 | 0.1 | Création. Questions RND-Q-001 à 072, dont les questions détaillées des études `RND-PD-01` à `RND-PD-03`. |
 | 2026-12-12 | 0.2 | Ajout de RND-Q-044 à 046 (`RND-PD-05`). |
+| 2026-12-12 | 0.3 | Ajout de RND-Q-047 à 049 (`RND-PD-06`, `RND-PD-07`). |
