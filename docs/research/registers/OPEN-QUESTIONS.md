@@ -142,6 +142,8 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-113 | Faut-il exposer un graphe de nœuds de compositing complet, ou un sous-ensemble fermé d'opérations ? | Produit + architecture | Avant la spécification compositing | Ouverte |
 | RND-Q-114 | Quel moteur de compositing (WebGL, WebGPU, WASM, service) pour tenir le calcul en flottant à une résolution de production ? | Architecture | Avant `RND-AN-14` | Ouverte |
 | RND-Q-115 | Comment reprendre une production sous-traitée (*gross*) : quelles données le studio partenaire voit-il, et comment éviter les divergences de version ? | Produit + architecture | Avant `RND-AN-11` | Ouverte |
+| RND-Q-116 | Quel seuil d'itération agentique déclenche la remontée à l'humain, et qui le fixe ? | Produit | Avant `RND-AN-11` en implémentation | Ouverte |
+| RND-Q-117 | Faut-il un rôle d'agent « directeur artistique » qui arbitre entre variantes, ou est-ce une dérive à refuser ? | Produit + recherche | Avant la conception de l'orchestration | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -184,3 +186,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.27 | Ajout de RND-Q-111/112 (`RND-AN-08`). |
 | 2026-12-12 | 0.28 | Ajout de RND-Q-113/114 (`RND-AN-09`). |
 | 2026-12-12 | 0.29 | Ajout de RND-Q-115 (`RND-AN-10`). |
+| 2026-12-12 | 0.30 | Ajout de RND-Q-116/117 (`RND-AN-11`). |

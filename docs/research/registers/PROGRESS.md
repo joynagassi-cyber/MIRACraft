@@ -26,7 +26,7 @@ registre. Un survol de deux pages ne compte pas.
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan initial** |
-| Animation (`RND-AN`) | 10 sur 14 planifiées | RND-AN-11 | 4 | ~71 % |
+| Animation (`RND-AN`) | 11 sur 14 planifiées | RND-AN-12 | 3 | ~79 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
 ## 3. Synthèses transversales
@@ -76,10 +76,11 @@ registre. Un survol de deux pages ne compte pas.
 
 ## 4. Études en cours
 
-**`RND-AN-11` — Orchestration d'agents de production et validation artistique.**
-Problème à traiter : quels rôles un agent peut-il tenir dans une production animée (proposer des
-variantes, préparer, vérifier, estimer) et où se situe la limite — sachant que la validation artistique
-n'est pas automatisable et que le coût d'une erreur en production est élevé.
+**`RND-AN-12` — Son, voix et synchronisation.**
+Problème à traiter : la bande-son comme piste temporelle de première classe — dialogues, effets, musique,
+mixage — et surtout les deux modèles opposés de synchronisation : occidental (dialogue enregistré avant,
+animation dessinée dessus) et japonais (voix enregistrées après, bouche par formes simplifiées). Le modèle
+doit supporter les deux.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -221,3 +222,4 @@ pratiques recommandées par la synthèse) :
 | 2026-12-12 | 0.29 | Publication de `RND-AN-08`. Étude en cours passée à `RND-AN-09`. |
 | 2026-12-12 | 0.30 | Publication de `RND-AN-09`. Étude en cours passée à `RND-AN-10`. |
 | 2026-12-12 | 0.31 | Publication de `RND-AN-10`. Étude en cours passée à `RND-AN-11`. |
+| 2026-12-12 | 0.32 | Publication de `RND-AN-11`. Étude en cours passée à `RND-AN-12`. |

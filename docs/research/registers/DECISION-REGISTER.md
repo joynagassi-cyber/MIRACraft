@@ -156,6 +156,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-111 | Le **crédit genga/nigen** est représentable dans le modèle, car le découpage existe pour le générique | `RND-AN-10` | Complexité administrative | Avant la première série |
 | RND-PROP-112 | Chaque épisode déclare un **état initial et final** des personnages et décors, ce qui rend la continuité inter-épisodes vérifiable | `RND-AN-10` | Qualité des déclarations | Avant la saison 2 |
 | RND-PROP-113 | La réutilisation d'un **bank shot** est déclarée, jamais implicite | `RND-AN-10` | Discipline de production | Avant la diffusion |
+| RND-PROP-114 | Un agent de production ne peut produire que dans le cadre d'une **porte de validation tracée** ; aucun livrable généré n'entre en production sans elle | `RND-AN-11` | Lenteur perçue | Avant la première production assistée |
+| RND-PROP-115 | Les agents sont alignés sur les **rôles humains** et ne les substituent pas : préparer, contrôler, estimer, proposer, documenter | `RND-AN-11` | Périmètre trop étroit | Avant l'orchestration |
+| RND-PROP-116 | Une **boucle agentique** est détectée par compteur d'itérations et remonte à l'humain au-delà d'un seuil | `RND-AN-11` | Calibrage du seuil (Q-116) | Avant l'orchestration |
+| RND-PROP-117 | Le coût agentique est **budgété par production** et son utilité mesurée ; une variante non examinée est déclarée inutile | `RND-AN-11` | Résistance des utilisateurs | Avant la mise en service |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -205,3 +209,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.28 | Ajout de RND-PROP-106 à 109 (`RND-AN-09`). |
 | 2026-12-12 | 0.28 | Ajout de RND-PROP-106 à 109 (`RND-AN-09`). |
 | 2026-12-12 | 0.29 | Ajout de RND-PROP-110 à 113 (`RND-AN-10`). |
+| 2026-12-12 | 0.30 | Ajout de RND-PROP-114 à 117 (`RND-AN-11`). |
