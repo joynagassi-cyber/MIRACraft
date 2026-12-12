@@ -139,6 +139,8 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-110 | Le modèle de caméra doit-il être unique avec un `kind`, ou deux objets distincts partageant un vocabulaire de mouvements ? | Architecture | Avant la spécification caméra | Ouverte |
 | RND-Q-111 | Faut-il orchestrer Blender (CLI) ou un autre moteur 3D, et comment gérer la licence GPL dans un produit distribué ? | Architecture + juridique | Avant `RND-AN-08` en implémentation | Ouverte |
 | RND-Q-112 | Quel niveau de qualité d'aperçu est acceptable pour que la divergence avec le rendu reste compréhensible ? | Produit + technique | Avant le premier rendu 3D | Ouverte |
+| RND-Q-113 | Faut-il exposer un graphe de nœuds de compositing complet, ou un sous-ensemble fermé d'opérations ? | Produit + architecture | Avant la spécification compositing | Ouverte |
+| RND-Q-114 | Quel moteur de compositing (WebGL, WebGPU, WASM, service) pour tenir le calcul en flottant à une résolution de production ? | Architecture | Avant `RND-AN-14` | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -179,3 +181,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.25 | Ajout de RND-Q-106 à 108 (`RND-AN-06`). |
 | 2026-12-12 | 0.26 | Ajout de RND-Q-109/110 (`RND-AN-07`). |
 | 2026-12-12 | 0.27 | Ajout de RND-Q-111/112 (`RND-AN-08`). |
+| 2026-12-12 | 0.28 | Ajout de RND-Q-113/114 (`RND-AN-09`). |

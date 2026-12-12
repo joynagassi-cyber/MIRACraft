@@ -148,6 +148,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-103 | Architecture hybride : **aperçu intégré, rendu délégué**, avec écarts déclarés comme pour le graphique | `RND-AN-08` | Licence GPL (Q-111) | Avant la spécification 3D |
 | RND-PROP-104 | Un rendu est un **travail long avec reprise, suivi et échec partiel**, produisant un rapport par plan | `RND-AN-08` | Infrastructure de tâches | Avant le premier rendu de production |
 | RND-PROP-105 | Une **scène 3D partielle** peut coexister avec un plan 2D sans basculer le projet | `RND-AN-08` | Complexité de composition | Avant la spécification de plan |
+| RND-PROP-106 | Le compositing calcule en **flottant** même si l'export final est en 8 bits | `RND-AN-09` | Coût de calcul (Q-114) | Avant le compositing |
+| RND-PROP-107 | L'**empilement de calques** est l'interface par défaut ; le graphe de nœuds est optionnel et jamais imposé | `RND-AN-09` | Perte de puissance pour experts | Avant l'interface compositing |
+| RND-PROP-108 | Tout **tracking** produit un indice de confiance et reste corrigeable image par image ; rien n'est présenté comme vérifié sans confirmation | `RND-AN-09` | Qualité de l'indice | Avant le premier tracking |
+| RND-PROP-109 | Le compositing est une **vue du plan**, pas un artefact séparé, et toute délégation externe est tracée | `RND-AN-09` | Complexité du modèle | Avant la post-production |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -194,3 +198,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.25 | Ajout de RND-PROP-093 à 097 (`RND-AN-06`). |
 | 2026-12-12 | 0.26 | Ajout de RND-PROP-098 à 101 (`RND-AN-07`). |
 | 2026-12-12 | 0.27 | Ajout de RND-PROP-102 à 105 (`RND-AN-08`). |
+| 2026-12-12 | 0.28 | Ajout de RND-PROP-106 à 109 (`RND-AN-09`). |

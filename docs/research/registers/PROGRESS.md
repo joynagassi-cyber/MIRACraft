@@ -26,7 +26,7 @@ registre. Un survol de deux pages ne compte pas.
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan initial** |
-| Animation (`RND-AN`) | 8 sur 14 planifiées | RND-AN-09 | 6 | ~57 % |
+| Animation (`RND-AN`) | 9 sur 14 planifiées | RND-AN-10 | 5 | ~64 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
 ## 3. Synthèses transversales
@@ -76,11 +76,11 @@ registre. Un survol de deux pages ne compte pas.
 
 ## 4. Études en cours
 
-**`RND-AN-09` — VFX, compositing et tracking.**
-Problème à traiter : l'assemblage final d'un plan — couches, ordre de composition, modes de fusion,
-masques, tracking 2D/3D, étalonnage — et ce qui distingue un compositing de studio d'un simple
-aplatissement. Question centrale : jusqu'où un studio intégré doit-il faire du compositing, et à partir
-de quand délègue-t-il à Nuke/DaVinci ?
+**`RND-AN-10` — Pipeline manga/anime : épisodes, séquences, plans, continuité.**
+Problème à traiter : le modèle de production sérielle — saison, épisode, séquence, plan — avec les
+notions propres au pipeline japonais (genga/dōga, sakuga, bank shots, layout japonais, adaptation de
+planche) et la continuité inter-épisodes. Point dur : la coordination de plusieurs épisodes en parallèle
+avec des équipes différentes.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -220,3 +220,4 @@ pratiques recommandées par la synthèse) :
 | 2026-12-12 | 0.27 | Publication de `RND-AN-06` (étude fondatrice du domaine). Étude en cours passée à `RND-AN-07`. |
 | 2026-12-12 | 0.28 | Publication de `RND-AN-07`. Étude en cours passée à `RND-AN-08`. |
 | 2026-12-12 | 0.29 | Publication de `RND-AN-08`. Étude en cours passée à `RND-AN-09`. |
+| 2026-12-12 | 0.30 | Publication de `RND-AN-09`. Étude en cours passée à `RND-AN-10`. |
