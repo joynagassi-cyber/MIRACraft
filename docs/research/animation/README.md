@@ -1,6 +1,6 @@
 # Domaine R&D — Animation Studio (`RND-AN`)
 
-**Version :** 0.12 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 13 études publiées
+**Version :** 1.0 — **Date :** 2026-12-12 — **Statut :** plan initial couvert, 14 études publiées
 
 Ce domaine couvre la **production animée** au sens large : motion design et habillage, animation de
 logo, vidéos, animation 2D et 3D, character design et rigging, storyboard et animatique, timelines et
@@ -46,6 +46,7 @@ courbes, caméra, VFX et compositing, pipelines manga/anime, et l'orchestration 
 | `RND-AN-11` | [Orchestration d'agents et validation artistique](studies/RND-AN-11-agent-orchestration.md) | Publiée | Trois niveaux, cinq rôles, boucles, budget, revue sans note |
 | `RND-AN-12` | [Son, voix et synchronisation](studies/RND-AN-12-sound-sync.md) | Publiée | Son comme piste, deux modèles, lip-sync, loudness |
 | `RND-AN-13` | [Interopérabilité](studies/RND-AN-13-interoperability.md) | Publiée | Couverture par format, quatre projections, pertes |
+| `RND-AN-14` | [Technologies](studies/RND-AN-14-technologies.md) | Publiée | Inventaire, quatre incompatibilités, modèle propre |
 
 ### 3.1 Le plan a été réordonné après la première étude
 
@@ -61,7 +62,6 @@ Le plan est donc réorganisé :
 |---|---|---|
 | `RND-AN-01` | Workflows de production animée (tous types) | Publiée |
 | `RND-AN-02` | Motion design et animation de logo | Publiée |
-| `RND-AN-14` | Technologies : moteurs, formats, licences | Moyenne |
 
 ## 4. Registres transverses
 
@@ -86,3 +86,4 @@ Le plan est donc réorganisé :
 | 2026-12-12 | 0.10 | Publication de `RND-AN-11`. |
 | 2026-12-12 | 0.11 | Publication de `RND-AN-12`. |
 | 2026-12-12 | 0.12 | Publication de `RND-AN-13`. |
+| 2026-12-12 | 1.0 | Publication de `RND-AN-14`. Les quatorze études sont publiées ; la synthèse du domaine reste à écrire. |

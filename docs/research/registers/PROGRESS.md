@@ -26,7 +26,7 @@ registre. Un survol de deux pages ne compte pas.
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan initial** |
-| Animation (`RND-AN`) | 13 sur 14 planifiées | RND-AN-14 | 1 | ~93 % |
+| Animation (`RND-AN`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan** |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
 ## 3. Synthèses transversales
@@ -76,10 +76,11 @@ registre. Un survol de deux pages ne compte pas.
 
 ## 4. Études en cours
 
-**`RND-AN-14` — Technologies : moteurs, formats, licences.**
-Dernière étude du plan. Inventaire des briques disponibles pour l'animation (Lottie, Rive, PixiJS, three,
-Remotion, GSAP, Theatre.js, OpenTimelineIO, outils de rendu), avec versions, licences et limites — dans le
-même esprit que `RND-GB-14`, sans choisir de moteur unique.
+**Synthèse du domaine Animation (`RND-AN-SYNTH`)** — à rédiger.
+Problème à traiter : assembler les quatorze études (types de production, modèle temporel, 2D/3D, caméra,
+compositing, pipeline japonais, agents, son, interopérabilité, technologies) en une architecture
+cohérente ; nommer les tensions et les décisions à trancher. Le domaine ne sera pas clos avant cette
+synthèse.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -170,7 +171,7 @@ portes de contrôle. Le plan est donc le plan exécuté, avec les sujets réordo
 | `RND-AN-11` | Orchestration d'agents et validation artistique | Publiée |
 | `RND-AN-12` | Son, voix et synchronisation | Publiée |
 | `RND-AN-13` | Interopérabilité (OpenTimelineIO, glTF, Lottie) | Publiée |
-| `RND-AN-14` | Technologies : moteurs, formats, licences | À faire |
+| `RND-AN-14` | Technologies : moteurs, formats, licences | Publiée |
 
 **Sujets identifiés en cours de route et non traités** (à ouvrir après la synthèse) :
 
@@ -238,3 +239,4 @@ portes de contrôle. Le plan est donc le plan exécuté, avec les sujets réordo
 | 2026-12-12 | 0.32 | Publication de `RND-AN-11`. Étude en cours passée à `RND-AN-12`. |
 | 2026-12-12 | 0.33 | Publication de `RND-AN-12`. Étude en cours passée à `RND-AN-13`. |
 | 2026-12-12 | 0.34 | Publication de `RND-AN-13`. Étude en cours passée à `RND-AN-14`. |
+| 2026-12-12 | 0.35 | Publication de `RND-AN-14`. Domaine Animation couvert à 100 % du plan. Synthèse à rédiger. |

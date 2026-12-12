@@ -167,6 +167,9 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-122 | L'interopérabilité est une **projection partielle avec rapport de perte**, jamais un aller-retour | `RND-AN-13` | Attente utilisateur d'un round-trip | Avant le premier export |
 | RND-PROP-123 | Quatre projections utiles : OTIO (éditorial), glTF (assets 3D), Lottie (diffusion), vidéo (master) | `RND-AN-13` | Formats additionnels imprévus | Avant `RND-AN-14` |
 | RND-PROP-124 | Aucun format externe n'est utilisé comme **modèle interne** ; OTIO est un format d'échange éditorial, pas une architecture | `RND-AN-13` | Interopérabilité perçue | Avant toute architecture |
+| RND-PROP-125 | Le **modèle temporel et le modèle d'animation sont propres à MIRACraft** ; les briques externes sont des exécuteurs et des projecteurs | `RND-AN-14` | Effort de développement | Avant la première ligne de code |
+| RND-PROP-126 | Aucun outil **GPL** n'est intégré comme bibliothèque ; il est orchestré en processus externe | `RND-AN-14` | Contraintes d'exploitation | Avant toute intégration |
+| RND-PROP-127 | Les quatre incompatibilités de l'inventaire (licence/capacité, temps réel/production, GPL/distribution, édition/lecture) sont des **contraintes de décision** documentées | `RND-AN-14` | Évolution du marché | Avant le choix de technologies |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -219,3 +222,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.30 | Ajout de RND-PROP-114 à 117 (`RND-AN-11`). |
 | 2026-12-12 | 0.31 | Ajout de RND-PROP-118 à 121 (`RND-AN-12`). |
 | 2026-12-12 | 0.32 | Ajout de RND-PROP-122 à 124 (`RND-AN-13`). |
+| 2026-12-12 | 0.33 | Ajout de RND-PROP-125 à 127 (`RND-AN-14`). |
