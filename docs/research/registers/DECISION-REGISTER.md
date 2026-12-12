@@ -77,6 +77,9 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-032 | **Dix règles de cohérence** exécutées en continu, indépendamment de toute modification ; la dette de cohérence est affichée | `RND-PD-12` | Liste définitive, seuils d'affichage | Avant l'interface projet |
 | RND-PROP-033 | Quatre **niveaux de version** distincts (révision d'artefact, jalon de projet, release de document, version de schéma) ; les jalons sont la seule interface visible du non-designer | `RND-PD-13` | Nombre de jalons, automatismes | Avant la persistance de l'historique |
 | RND-PROP-034 | Remplacer la notion de **branche** par un **espace d'exploration** jetable et fusionnable explicitement | `RND-PD-13` | Fusion en cas de modification concurrente | Avant l'édition par agent |
+| RND-PROP-035 | Le handoff est une **projection du modèle en huit sections** (périmètre, exigences, règles, parcours, écrans, composants, accessibilité, questions ouvertes), en trois formats (document, package structuré, spécification de test) | `RND-PD-14` | Schéma exact des fichiers, outils consommateurs | Avant le premier handoff livré |
+| RND-PROP-036 | Tout export comporte une **déclaration de pertes** ; le HTML n'est jamais livré comme source de vérité | `RND-PD-14` | Forme de la déclaration, seuil d'avertissement | Avant l'export V1 |
+| RND-PROP-037 | Le handoff est une **release versionnée** avec deltas adressables entre versions | `RND-PD-14` | Granularité du delta | Avant la première livraison externe |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -101,3 +104,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.4 | Ajout de RND-PROP-019 à 024 (`RND-PD-08`, `RND-PD-09`). |
 | 2026-12-12 | 0.5 | Ajout de RND-PROP-025 à 029 (`RND-PD-10`, `RND-PD-11`). |
 | 2026-12-12 | 0.6 | Ajout de RND-PROP-030 à 034 (`RND-PD-12`, `RND-PD-13`). |
+| 2026-12-12 | 0.7 | Ajout de RND-PROP-035 à 037 (`RND-PD-14`). |

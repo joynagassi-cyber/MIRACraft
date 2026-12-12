@@ -24,7 +24,7 @@ registre. Un survol de deux pages ne compte pas.
 
 | Domaine | Études publiées | Études en cours | Reste à faire | Couverture |
 |---|---|---|---|---|
-| Product Design (`RND-PD`) | 13 sur 21 planifiées | RND-PD-14 | 8 + domaines découverts | ~62 % |
+| Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 0 | — | 14 identifiées | 0 % |
 | Animation (`RND-AN`) | 0 | — | 12 identifiées | 0 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
@@ -46,13 +46,13 @@ registre. Un survol de deux pages ne compte pas.
 | `RND-PD-11` | Feedback Analysis | [`product-design/studies/RND-PD-11-feedback-analysis.md`](../product-design/studies/RND-PD-11-feedback-analysis.md) | 2026-12-12 | Observation → constat → recommandation avec preuve, 7 catégories, gravité multidimensionnelle, rapport déclarant ses limites |
 | `RND-PD-12` | Impact & Synchronization Engine | [`product-design/studies/RND-PD-12-impact-synchronization.md`](../product-design/studies/RND-PD-12-impact-synchronization.md) | 2026-12-12 | Diff typé, fermeture bornée, cinq classes d'impact, dix règles de cohérence continue, plans rejouables, trois protections |
 | `RND-PD-13` | Versioning & Change Management | [`product-design/studies/RND-PD-13-versioning-change-management.md`](../product-design/studies/RND-PD-13-versioning-change-management.md) | 2026-12-12 | Quatre niveaux de version, jalons en langage clair, espace d'exploration, refus comme donnée, migration non destructrice |
+| `RND-PD-14` | Developer Handoff | [`product-design/studies/RND-PD-14-developer-handoff.md`](../product-design/studies/RND-PD-14-developer-handoff.md) | 2026-12-12 | Huit sections obligatoires, trois formats, déclaration de pertes, deltas entre releases, package consommable par un agent |
 
 ## 4. Étude en cours
 
-**`RND-PD-14` — Developer Handoff.**
-Problème à traiter : produire un package de transmission exploitable par une équipe ou un agent de
-développement — exigences, états, tokens, contrats, critères d'acceptation, ce qui n'est pas
-implémenté — sans réduire le livrable à des captures ou du HTML.
+**`RND-PD-15` — Évaluation de la qualité de conception assistée par IA.**
+Problème à traiter : comment mesurer qu'une conception générée est défendable — cohérence,
+couverture, accessibilité, pertinence métier — sans prétendre produire une note de qualité créative.
 
 ## 5. Plan de recherche restant — Product Design
 
@@ -70,8 +70,8 @@ Planifié dans cet ordre, sous réserve de révision :
 | ~~`RND-PD-11`~~ | ~~Feedback Analysis~~ | PD-10 | Publiée |
 | ~~`RND-PD-12`~~ | ~~Impact & Synchronization Engine~~ | PD-01, PD-11 | Publiée |
 | ~~`RND-PD-13`~~ | ~~Versioning & Change Management~~ | PD-01, PD-12 | Publiée |
-| `RND-PD-14` | Developer Handoff | PD-02, PD-07, PD-13 | En cours — spécifications, contrats, critères d'acceptation |
-| `RND-PD-15` | Évaluation de la qualité de conception assistée par IA | transverse | Comment mesurer qu'une conception générée est bonne |
+| ~~`RND-PD-14`~~ | ~~Developer Handoff~~ | PD-02, PD-07, PD-13 | Publiée |
+| `RND-PD-15` | Évaluation de la qualité de conception assistée par IA | transverse | En cours — indicateurs, revue, absence de note créative |
 | `RND-PD-16` | Accessibilité comme contrainte de génération | PD-05 | WCAG dans le modèle, pas en audit final |
 | `RND-PD-17` | Responsive & contraintes de mise en page | PD-05 | Breakpoints, reflow, densité |
 | `RND-PD-18` | Content design & UX writing | PD-04 | Contenus réels, microcopie, états vides et erreurs |
@@ -129,7 +129,9 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 
 ## 9. Prochaine action recommandée
 
-1. Publier `RND-PD-14` (Developer Handoff) pour clore le tronc principal du domaine.
+1. Le tronc principal du Product Design est couvert (14 études). Publier `RND-PD-15` puis ouvrir le
+   Graphic & Brand Studio (`RND-GB-01`, `RND-GB-02`) : c'est la priorité 2 de la mission, et elle ne
+   doit pas attendre la fin des 7 études restantes du Product Design.
 2. Ouvrir `RND-GB-01` et `RND-GB-02` pour démarrer la priorité 2 sans attendre la fin du Product
    Design.
 3. Soumettre au porteur du projet les propositions `RND-PROP-001` à `RND-PROP-010` : elles
@@ -146,3 +148,4 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 | 2026-12-12 | 0.4 | Publication de `RND-PD-08` et `RND-PD-09`. Étude en cours : `RND-PD-10`. |
 | 2026-12-12 | 0.5 | Publication de `RND-PD-10` et `RND-PD-11`. Étude en cours : `RND-PD-12`. |
 | 2026-12-12 | 0.6 | Publication de `RND-PD-12` et `RND-PD-13`. Étude en cours : `RND-PD-14`. |
+| 2026-12-12 | 0.7 | Publication de `RND-PD-14`. Ajout du vérificateur `verify_research_docs.py` et de son exécution en CI. |

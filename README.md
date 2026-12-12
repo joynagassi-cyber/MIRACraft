@@ -30,6 +30,7 @@ npm run lint
 npm test
 npm run build
 python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py
+python3 docs/research/tools/verify_research_docs.py
 ```
 
 Le vérificateur documentaire contrôle la structure, les métadonnées, les liens et les identifiants de critères. Il ne prouve pas le fonctionnement en production, la qualité créative ou la validité d’un moteur.

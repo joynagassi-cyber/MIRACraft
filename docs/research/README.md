@@ -54,6 +54,8 @@ est datée et à revérifier avant une décision qui en dépend.
 docs/research/
 ├── README.md                     ← ce document (RND-00)
 ├── glossary.md                   ← termes transverses de la R&D
+├── tools/
+│   └── verify_research_docs.py   ← intégrité documentaire (liens, identifiants, métadonnées)
 ├── registers/
 │   ├── DECISION-REGISTER.md      ← décisions validées + propositions en attente
 │   ├── HYPOTHESIS-REGISTER.md    ← hypothèses et protocoles de test
@@ -115,6 +117,17 @@ vérifiables et une liste de questions ouvertes inscrites aux registres.
 - Aucune donnée utilisateur, aucun entretien, aucune métrique inventés.
 - Les capacités d'un produit concurrent ne sont décrites qu'à partir de sa documentation officielle ;
   l'inférence est signalée comme telle.
+
+## 5.2 Contrôle d'intégrité
+
+```sh
+python3 docs/research/tools/verify_research_docs.py
+```
+
+Le script vérifie l'unicité des identifiants de registre, l'existence des liens locaux, l'équilibre
+des blocs de code, la présence des métadonnées sur chaque étude et la cohérence entre les études
+publiées et le registre d'avancement. Il est exécuté par la CI. Il ne prouve pas la qualité de la
+recherche, seulement son intégrité documentaire.
 
 ## 6. Ce que ce programme ne fait pas
 

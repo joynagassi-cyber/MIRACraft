@@ -58,6 +58,8 @@ les besoins de suivi transversal.
 | RND-HYP-032 | La **détection d'incohérence continue** (règles R-01 à R-10) trouve des problèmes que la propagation seule ne détecte pas | Les règles font doublon avec l'analyse d'impact ou produisent du bruit | Mesurer sur un projet de référence le taux de problèmes trouvés par chaque mécanisme | Moyenne | `RND-PD-12` |
 | RND-HYP-033 | Des **jalons nommés** en langage clair sont utilisés par les non-designers, alors que des commits numérotés ne le sont pas | Les utilisateurs ignorent l'historique quel que soit son format | Étude d'usage de l'historique sur projet réel | Moyenne | `RND-PD-13` |
 | RND-HYP-034 | Un **espace d'exploration** suffit à isoler le travail d'agent sans introduire la notion de branche | Les utilisateurs demandent des branches nommées et parallèles | Test d'usage sur tâche de comparaison de variantes | Moyenne | `RND-PD-13` |
+| RND-HYP-035 | Un package de handoff **structuré et tracé** réduit le nombre de questions du développeur au designer plus que des captures annotées | Les questions restent aussi nombreuses, ou portent sur d'autres sujets | Comparer deux transmissions sur un même écran ; compter les questions et leur nature | Moyenne | `RND-PD-14` |
+| RND-HYP-036 | Un agent de développement peut **implémenter depuis le package** sans inventer de règle, à condition que les questions ouvertes soient déclarées | L'agent invente malgré la déclaration | Test d'implémentation à l'aveugle puis revue par un développeur | Élevée | `RND-PD-14` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -85,3 +87,4 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.4 | Ajout de RND-HYP-026 à 028 (`RND-PD-08`, `RND-PD-09`). |
 | 2026-12-12 | 0.5 | Ajout de RND-HYP-029 à 031 (`RND-PD-10`, `RND-PD-11`). |
 | 2026-12-12 | 0.6 | Ajout de RND-HYP-032 à 034 (`RND-PD-12`, `RND-PD-13`). |
+| 2026-12-12 | 0.7 | Ajout de RND-HYP-035 à 036 (`RND-PD-14`). |

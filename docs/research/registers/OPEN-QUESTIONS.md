@@ -79,6 +79,8 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-061 | Quelle matrice de classification d'impact par défaut, et qui la valide : produit, design ou utilisateur ? | Recherche + porteur | Avant le moteur d'impact | Ouverte (`RND-PD-12`) |
 | RND-Q-062 | Combien d'incohérences un utilisateur peut-il voir sans ignorer les alertes ? | Recherche UX | Avant l'affichage de la dette | Ouverte (`RND-PD-12`) |
 | RND-Q-063 | Quelle granularité de révision est perçue comme utile : par action, par session, par intention ? | Recherche UX | Avant l'interface d'historique | Ouverte (`RND-PD-13`) |
+| RND-Q-064 | Quel niveau de détail de handoff un développeur considère-t-il comme utile plutôt que bruyant ? | Recherche + entretiens développeurs | Avant le premier handoff livré | Ouverte (`RND-PD-14`) |
+| RND-Q-065 | Faut-il générer du code depuis le package de handoff, et à quelles conditions de validation ? | Porteur + architecture | Avant toute offre de génération de code | Ouverte (`RND-PD-14`) |
 
 ## 7. Prototype, test et retour
 
@@ -94,11 +96,11 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 
 | ID | Question | Répondant | Bloquante quand | Statut |
 |---|---|---|---|---|
-| RND-Q-060 | Quel format natif pour le document Graphic multipage ? | Architecture (ADR-023/029) | Avant le premier éditeur Graphic | Ouverte |
-| RND-Q-061 | Comment un Brand System versionné se propage-t-il sans altérer silencieusement les documents ? | Architecture (ADR-038) | Avant le premier document Graphic | Ouverte |
-| RND-Q-062 | Quel pipeline d'impression : RVB écran d'abord, CMJN et PDF/X ensuite ? | Produit | Avant l'export print | Ouverte |
-| RND-Q-063 | Faut-il construire un moteur d'animation natif ou composer avec des moteurs existants (Rive, Lottie, Remotion, PixiJS, Blender) ? | Architecture | Avant l'Animation Studio | Ouverte |
-| RND-Q-064 | Comment organiser un pipeline manga/anime (épisodes, séquences, plans, personnages) dans un modèle de données unique ? | Recherche | Avant la spécification Animation | Ouverte |
+| RND-Q-066 | Quel format natif pour le document Graphic multipage ? | Architecture (ADR-023/029) | Avant le premier éditeur Graphic | Ouverte |
+| RND-Q-067 | Comment un Brand System versionné se propage-t-il sans altérer silencieusement les documents ? | Architecture (ADR-038) | Avant le premier document Graphic | Ouverte |
+| RND-Q-068 | Quel pipeline d'impression : RVB écran d'abord, CMJN et PDF/X ensuite ? | Produit | Avant l'export print | Ouverte |
+| RND-Q-073 | Faut-il construire un moteur d'animation natif ou composer avec des moteurs existants (Rive, Lottie, Remotion, PixiJS, Blender) ? | Architecture | Avant l'Animation Studio | Ouverte |
+| RND-Q-074 | Comment organiser un pipeline manga/anime (épisodes, séquences, plans, personnages) dans un modèle de données unique ? | Recherche | Avant la spécification Animation | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -118,3 +120,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.4 | Ajout de RND-Q-055 à 057 (`RND-PD-08`, `RND-PD-09`). |
 | 2026-12-12 | 0.5 | Ajout de RND-Q-058 à 060 (`RND-PD-10`, `RND-PD-11`). |
 | 2026-12-12 | 0.6 | Ajout de RND-Q-061 à 063 (`RND-PD-12`, `RND-PD-13`). |
+| 2026-12-12 | 0.7 | Ajout de RND-Q-064 et 065 (`RND-PD-14`). |

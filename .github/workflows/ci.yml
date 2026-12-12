@@ -36,6 +36,8 @@ jobs:
         run: npm run check:render
       - name: Vérificateur documentaire v1.7
         run: python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py
+      - name: Vérificateur documentaire R&D
+        run: python3 docs/research/tools/verify_research_docs.py
       - name: SBOM npm
         run: npm run sbom
       - uses: actions/upload-artifact@v4
