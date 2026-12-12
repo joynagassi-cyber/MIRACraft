@@ -118,6 +118,11 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-073 | Tout export produit un **rapport versionné joint au document**, rejouable et daté | `RND-GB-13` | Volume de rapports | Avant la première livraison externe |
 | RND-PROP-074 | Toute brique technique adoptée a sa **licence vérifiée dans le fichier LICENSE**, pas dans les métadonnées du registre de paquets | `RND-GB-14` | Effort de vérification (Q-095) | Avant la première dépendance |
 | RND-PROP-075 | L'impossibilité de produire un **PDF/X certifié** avec les briques actuelles est documentée et assumée, pas contournée par une affirmation | `RND-GB-14` | Attente utilisateur | Avant l'annonce d'une fonctionnalité d'export print |
+| RND-PROP-076 | L'Animation Studio est structuré par **type de production** (habillage, logo, publicité, série, film), pas par technique | `RND-AN-01` | Poreosité des frontières | Avant la spécification Animation |
+| RND-PROP-077 | L'impact d'un changement est estimé en **effort** (secondes de plan × stade atteint), pas en nombre d'artefacts | `RND-AN-01` | Calibrage de l'unité (Q-097) | Avant `RND-AN-11` |
+| RND-PROP-078 | La **continuité** (personnage, décor, état) est modélisée comme donnée et vérifiée sur les attributs déclarés | `RND-AN-01` | Qualité des déclarations | Avant `RND-AN-10` |
+| RND-PROP-079 | Une animation de marque déclare obligatoirement une **stratégie de réduction de mouvement** et une **origine liée au signe** | `RND-AN-02` | Expressivité limitée | Avant la première animation de marque |
+| RND-PROP-080 | Aucun format de sortie unique : l'animation est une source, les formats sont des **projections avec rapport de perte** | `RND-AN-02` | Effort de projection multiple | Avant `RND-AN-13` |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -156,3 +161,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.18 | Ajout de RND-PROP-068 à 070 (`RND-GB-12`). |
 | 2026-12-12 | 0.19 | Ajout de RND-PROP-071 à 073 (`RND-GB-13`). |
 | 2026-12-12 | 0.20 | Ajout de RND-PROP-074/075 (`RND-GB-14`). |
+| 2026-12-12 | 0.21 | Ajout de RND-PROP-076 à 080 (`RND-AN-01`, `RND-AN-02`). |

@@ -122,6 +122,10 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-093 | Faut-il produire automatiquement toutes les compositions d'un contenu, ou laisser choisir un sous-ensemble ? | Produit + technique | Avant la spécification de déclinaison | Ouverte |
 | RND-Q-094 | Faut-il intégrer un validateur PDF/X (ou appeler un service) pour passer de « déclaré » à « vérifié », et à quel coût ? | Architecture + produit | Avant `RND-GB-13` en production | Ouverte |
 | RND-Q-095 | Quelle politique de licences pour le produit — permissif strict, ou acceptation ciblée du MPL-2.0 et des licences non standard ? | Architecture + juridique | Avant la première dépendance non permissive | Ouverte |
+| RND-Q-096 | Jusqu'où modéliser la série et la saison — un document par épisode lié, ou un document de saison englobant ? | Architecture | Avant `RND-AN-10` | Ouverte |
+| RND-Q-097 | Quelle unité d'effort pour l'estimation d'impact en production animée (secondes de plan, jours, points de complexité), et qui la calibre ? | Produit | Avant `RND-AN-11` | Ouverte |
+| RND-Q-098 | Faut-il un format d'échange propre pour les animations de marque, et lequel ? | Architecture | Avant `RND-AN-13` | Ouverte |
+| RND-Q-099 | Le type `brand.motion` relève-t-il du Brand System (ADR-038), des tokens (`RND-GB-10`), ou des deux ? | Architecture + produit | Avant la première animation de marque | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -155,3 +159,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.18 | Ajout de RND-Q-093 (`RND-GB-12`). |
 | 2026-12-12 | 0.19 | Ajout de RND-Q-094 (`RND-GB-13`). |
 | 2026-12-12 | 0.20 | Ajout de RND-Q-095 (`RND-GB-14`). |
+| 2026-12-12 | 0.21 | Ajout de RND-Q-096 à 099 (`RND-AN-01`, `RND-AN-02`). |

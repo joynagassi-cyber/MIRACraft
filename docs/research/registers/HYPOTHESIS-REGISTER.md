@@ -71,6 +71,8 @@ les besoins de suivi transversal.
 | RND-HYP-045 | Le critère « récurrent, contraint, non décomposable » limite le nombre de composants de marque à un ensemble maîtrisable (moins de 15) | Les projets réels en réclament davantage | Recensement sur 3 projets | Moyenne | `RND-GB-11` |
 | RND-HYP-046 | Un utilisateur non-professionnel accepte un rapport d'impact avant reprise plutôt qu'une recomposition immédiate de tous les formats | Il perd confiance en voyant des supports « en attente » | Test d'usage sur une correction de titre | Moyenne | `RND-GB-12` |
 | RND-HYP-047 | Un rapport d'export à trois états est compris par un non-professionnel mieux qu'un verdict binaire « prêt / pas prêt » | Le troisième état « non vérifié » sème le doute et il ignore le rapport | Test de compréhension sur le rapport | Moyenne | `RND-GB-13` |
+| RND-HYP-048 | La majorité des besoins d'animation de marque (≈70 %) sont des **déclinaisons** d'un mouvement existant, automatisables depuis les tokens | Les utilisateurs demandent un mouvement original à chaque fois | Recensement sur projets réels | Moyenne | `RND-AN-02` |
+| RND-HYP-049 | Un modèle de continuité déclarée détecte des incohérences qu'un studio ne voit qu'en projection finale | Les artistes trouvent la déclaration trop coûteuse et la contournent | Comparaison avec un contrôle manuel | Moyenne | `RND-AN-01` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -109,3 +111,4 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.15 | Ajout de RND-HYP-045 (`RND-GB-11`). |
 | 2026-12-12 | 0.16 | Ajout de RND-HYP-046 (`RND-GB-12`). |
 | 2026-12-12 | 0.17 | Ajout de RND-HYP-047 (`RND-GB-13`). |
+| 2026-12-12 | 0.18 | Ajout de RND-HYP-048/049 (`RND-AN-01`, `RND-AN-02`). |

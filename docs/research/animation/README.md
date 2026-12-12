@@ -1,0 +1,77 @@
+# Domaine R&D — Animation Studio (`RND-AN`)
+
+**Version :** 0.1 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 2 études publiées
+
+Ce domaine couvre la **production animée** au sens large : motion design et habillage, animation de
+logo, vidéos, animation 2D et 3D, character design et rigging, storyboard et animatique, timelines et
+courbes, caméra, VFX et compositing, pipelines manga/anime, et l'orchestration d'agents de production.
+
+## 1. Deux contraintes de mission, rappelées
+
+1. **L'animation ne doit pas être réduite au mouvement de composants d'interface.** Un logo animé, un
+   épisode de série et une transition d'écran ne sont pas le même problème ; le domaine les traite
+   séparément avant de chercher ce qu'ils partagent.
+2. **Aucun moteur unique ne doit être choisi prématurément.** Les études comparent les familles
+   d'approches (rendu temps réel, rendu hors ligne, description déclarative, moteurs existants) et
+   laissent la décision au porteur du projet.
+
+## 2. Périmètre
+
+| Inclus | Exclu |
+|---|---|
+| Motion design, habillage, animation de logo | Composants d'interface animés (→ `RND-PD`) |
+| Animation 2D (image par image, cut-out, rigged) | Génération d'images fixes (→ `RND-GB`, `RND-PL`) |
+| Animation 3D, caméra, lumière, rendu | Son et musique en tant que produit (traité comme piste) |
+| Character design, rigging, skinning | Montage vidéo généraliste (partiellement couvert) |
+| Storyboard, animatique, découpage | Distribution et plateformes |
+| Timelines, keyframes, courbes, interpolation | |
+| VFX, compositing, tracking | |
+| Pipelines manga/anime : épisodes, séquences, plans | |
+| Orchestration d'agents de production | |
+
+## 3. Études
+
+| ID | Titre | Statut | Sujet |
+|---|---|---|---|
+| `RND-AN-01` | [Workflows de production animée](studies/RND-AN-01-production-workflows.md) | Publiée | Types de production, rôles, pipelines, livrables |
+| `RND-AN-02` | [Motion design et animation de logo](studies/RND-AN-02-motion-design-logo.md) | Publiée | Timing, courbes, identité en mouvement, déclinaisons |
+
+### 3.1 Le plan a été réordonné après la première étude
+
+Le plan initial (rédigé avant toute recherche) classait les sujets par technique : motion design,
+vidéo, 2D, 3D, rigging, storyboard, timeline… La première étude a montré que **ce découpage ne
+correspond pas au travail réel** : une production animée se structure par **type de production**
+(habillage, publicité, série, film, temps réel), pas par technique. Un studio ne dit pas « je fais de
+la 3D », il dit « je fais un épisode de 22 minutes en 2D avec trois plans 3D ».
+
+Le plan est donc réorganisé :
+
+| ID | Sujet réel visé | Priorité |
+|---|---|---|
+| `RND-AN-01` | Workflows de production animée (tous types) | Publiée |
+| `RND-AN-02` | Motion design et animation de logo | Publiée |
+| `RND-AN-03` | Animation 2D : image par image, cut-out, rigged | Haute |
+| `RND-AN-04` | Character design, rigging, skinning | Haute |
+| `RND-AN-05` | Storyboard, layout et animatique | Haute |
+| `RND-AN-06` | Modèle temporel : timeline, keyframes, courbes, interpolation | **Critique** — fonde tout le reste |
+| `RND-AN-07` | Caméra, profondeur de champ, mise en scène | Moyenne |
+| `RND-AN-08` | Animation 3D et rendu hors ligne | Moyenne |
+| `RND-AN-09` | VFX, compositing, tracking | Moyenne |
+| `RND-AN-10` | Pipeline manga/anime : épisodes, séquences, plans, continuité | Haute |
+| `RND-AN-11` | Orchestration d'agents de production et validation artistique | Haute |
+| `RND-AN-12` | Son, voix et synchronisation | Moyenne |
+| `RND-AN-13` | Interopérabilité : OpenTimelineIO, Lottie, glTF, EDL | Haute |
+| `RND-AN-14` | Technologies : moteurs, formats, licences | Moyenne |
+
+## 4. Registres transverses
+
+[Registre des sources](../registers/SOURCE-REGISTER.md) ·
+[Décisions et propositions](../registers/DECISION-REGISTER.md) ·
+[Hypothèses](../registers/HYPOTHESIS-REGISTER.md) ·
+[Questions ouvertes](../registers/OPEN-QUESTIONS.md)
+
+## 5. Journal des changements
+
+| Date | Version | Changement |
+| --- | --- | --- |
+| 2026-12-12 | 0.1 | Ouverture du domaine. `RND-AN-01` et `RND-AN-02` publiées. Plan réordonné par type de production plutôt que par technique. |
