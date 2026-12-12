@@ -75,6 +75,7 @@ les besoins de suivi transversal.
 | RND-HYP-049 | Un modèle de continuité déclarée détecte des incohérences qu'un studio ne voit qu'en projection finale | Les artistes trouvent la déclaration trop coûteuse et la contournent | Comparaison avec un contrôle manuel | Moyenne | `RND-AN-01` |
 | RND-HYP-050 | Un recoloriage automatique vérifié (zones appariées + signalement des ruptures) fait gagner du temps sans introduire d'erreur invisible | Les ruptures sont trop fréquentes et le recoloriage manuel reste plus sûr | Mesure sur 20 dessins réels | Moyenne | `RND-AN-03` |
 | RND-HYP-051 | Générer automatiquement les poses de test d'un rig permet à un non-spécialiste de repérer les déformations cassées sans savoir les chercher | Il ne sait pas juger ce qu'il voit | Test d'usage avec 5 riggers | Moyenne | `RND-AN-04` |
+| RND-HYP-052 | Un storyboard structuré réduit les reprises en production, parce que les oublis de raccord sont détectés avant l'animation | Les contrôles produisent trop de faux positifs et sont ignorés | Comparaison de deux séquences, avec et sans contrôles | Élevée | `RND-AN-05` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -116,3 +117,4 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.18 | Ajout de RND-HYP-048/049 (`RND-AN-01`, `RND-AN-02`). |
 | 2026-12-12 | 0.19 | Ajout de RND-HYP-050 (`RND-AN-03`). |
 | 2026-12-12 | 0.20 | Ajout de RND-HYP-051 (`RND-AN-04`). |
+| 2026-12-12 | 0.21 | Ajout de RND-HYP-052 (`RND-AN-05`). |

@@ -26,7 +26,7 @@ registre. Un survol de deux pages ne compte pas.
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan initial** |
-| Animation (`RND-AN`) | 4 sur 14 planifiées | RND-AN-05 | 10 | ~29 % |
+| Animation (`RND-AN`) | 5 sur 14 planifiées | RND-AN-06 | 9 | ~36 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
 ## 3. Synthèses transversales
@@ -76,10 +76,11 @@ registre. Un survol de deux pages ne compte pas.
 
 ## 4. Études en cours
 
-**`RND-AN-05` — Storyboard, layout et animatique.**
-Problème à traiter : comment passer du récit au découpage en plans, puis à l'animatique temporelle —
-avec un modèle qui relie scénario, planche dessinée, cadrage/caméra et durée, et qui permet de détecter
-qu'un plan manque ou qu'un récit ne tient pas dans la durée.
+**`RND-AN-06` — Modèle temporel : timeline, keyframes, courbes et interpolation.**
+Problème à traiter : la brique qui fonde tout le reste du domaine. Comment représenter le temps
+(cadence, temps source vs temps montage, ralenti), les pistes et leur hiérarchie, les keyframes et
+leurs interpolations (linéaire, Bézier, courbes personnalisées, hold), les groupes et la composition
+d'effets — avec un modèle déterministe, sérialisable et vérifiable.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -215,3 +216,4 @@ pratiques recommandées par la synthèse) :
 | 2026-12-12 | 0.23 | Ouverture du domaine Animation : `RND-AN-01`, `RND-AN-02`. Étude en cours passée à `RND-AN-03`. |
 | 2026-12-12 | 0.24 | Publication de `RND-AN-03`. Étude en cours passée à `RND-AN-04`. |
 | 2026-12-12 | 0.25 | Publication de `RND-AN-04`. Étude en cours passée à `RND-AN-05`. |
+| 2026-12-12 | 0.26 | Publication de `RND-AN-05`. Étude en cours passée à `RND-AN-06`. |

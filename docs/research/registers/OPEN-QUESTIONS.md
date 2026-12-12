@@ -130,6 +130,8 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-101 | Quel niveau de rigging automatique est atteignable sans peinture de poids manuelle ? | Recherche + technique | Avant `RND-AN-04` | Ouverte |
 | RND-Q-102 | La chronologie narrative (événements, états de personnage) se modélise-t-elle dans le studio d'animation ou s'importe-t-elle depuis le Product Design Studio ? | Architecture | Avant `RND-AN-10` | Ouverte |
 | RND-Q-103 | Quel format de rig 2D adopter ou définir (rig propriétaire, export Spine, autre) ? | Architecture | Avant `RND-AN-14` | Ouverte |
+| RND-Q-104 | Le layout doit-il être un artefact distinct du plan, ou un état de complétion du plan ? | Architecture | Avant `RND-AN-06` | Ouverte |
+| RND-Q-105 | Faut-il modéliser le script avec une structure narrative (scènes, actes, beats) ou comme une suite de répliques et d'actions ? | Produit + architecture | Avant `RND-AN-10` | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -166,3 +168,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.21 | Ajout de RND-Q-096 à 099 (`RND-AN-01`, `RND-AN-02`). |
 | 2026-12-12 | 0.22 | Ajout de RND-Q-100/101 (`RND-AN-03`). |
 | 2026-12-12 | 0.23 | Ajout de RND-Q-102/103 (`RND-AN-04`). |
+| 2026-12-12 | 0.24 | Ajout de RND-Q-104/105 (`RND-AN-05`). |

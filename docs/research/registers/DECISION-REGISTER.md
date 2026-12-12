@@ -131,6 +131,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-086 | Le modèle visuel est un **contrat vérifiable** : proportions en ratio, traits signature, éléments interdits, palette | `RND-AN-04` | Couverture des contrôles | Avant la production |
 | RND-PROP-087 | Le skinning retenu est **automatique puis corrigé**, avec génération de poses de test pour signaler les déformations suspectes | `RND-AN-04` | Qualité du signalement | Avant le premier rig |
 | RND-PROP-088 | La **description** du personnage est partageable entre pipelines ; seules les **représentations** sont spécifiques | `RND-AN-04` | Divergence 2D/3D | Avant un projet multi-pipeline |
+| RND-PROP-089 | Le **plan** est l'unité de données centrale, avec durée + cadence explicite et statut par étape | `RND-AN-05` | Projets à cadences mixtes | Avant `RND-AN-06` |
+| RND-PROP-090 | Les **raccords** (regard, mouvement, lieu, temps) et la couverture du script sont déclarés et vérifiables | `RND-AN-05` | Qualité des déclarations | Avant la production |
+| RND-PROP-091 | L'**animatique** est une vue recalculable du modèle, jamais un export vidéo figé | `RND-AN-05` | Coût de recalcul | Avant la préproduction |
+| RND-PROP-092 | Le modèle de storyboard **réutilise la structure de document** de `RND-GB-03` au lieu d'inventer un modèle séparé | `RND-AN-05` | Adéquation imparfaite | Avant la spécification storyboard |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -172,3 +176,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.21 | Ajout de RND-PROP-076 à 080 (`RND-AN-01`, `RND-AN-02`). |
 | 2026-12-12 | 0.22 | Ajout de RND-PROP-081 à 084 (`RND-AN-03`). |
 | 2026-12-12 | 0.23 | Ajout de RND-PROP-085 à 088 (`RND-AN-04`). |
+| 2026-12-12 | 0.24 | Ajout de RND-PROP-089 à 092 (`RND-AN-05`). |
