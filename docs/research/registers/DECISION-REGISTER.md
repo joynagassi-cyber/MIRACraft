@@ -89,6 +89,9 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-044 | Le flux de texte multipage passe par un **moteur de composition déterministe versionné**, pas par CSS | `RND-GB-03` | Coût et propriété du moteur (Q-078) | Avant l'implémentation du flux |
 | RND-PROP-045 | Toute police disponible porte une **fiche de droits** renseignée ; une licence inconnue est déclarée et signalée à l'export | `RND-GB-04` | Imports utilisateur (Q-079) | Avant l'ouverture du catalogue |
 | RND-PROP-046 | Une police manquante déclenche une **substitution déclarée** avec rapport d'impact, jamais une substitution silencieuse | `RND-GB-04` | Qualité des propositions de substitution | Avant le premier document partagé |
+| RND-PROP-047 | La couleur est stockée en **référence perceptuelle (OKLCH)** avec projections calculées : sRGB, P3, CMJN **liée à un profil nommé** | `RND-GB-05` | Choix des profils (Q-080) | Avant le premier jeton de couleur |
+| RND-PROP-048 | Le hors-gamme est signalé **au moment du choix**, sans correction automatique, et consolidé avant l'export | `RND-GB-05` | Charge d'alertes pour un non-professionnel | Avant l'export print |
+| RND-PROP-049 | Le contraste est calculé selon **WCAG 2.2 sur la pire zone**, APCA affiché en complément explicitement non normatif | `RND-GB-05` | Métrique pour l'imprimé (Q-081) | Avant le premier document de marque |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -117,3 +120,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.8 | Ajout de RND-PROP-038 à 042 (`RND-GB-01`, `RND-GB-02`). |
 | 2026-12-12 | 0.9 | Ajout de RND-PROP-043/044 (`RND-GB-03`). |
 | 2026-12-12 | 0.10 | Ajout de RND-PROP-045/046 (`RND-GB-04`). |
+| 2026-12-12 | 0.11 | Ajout de RND-PROP-047 à 049 (`RND-GB-05`). |

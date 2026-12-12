@@ -25,7 +25,7 @@ registre. Un survol de deux pages ne compte pas.
 | Domaine | Études publiées | Études en cours | Reste à faire | Couverture |
 |---|---|---|---|---|
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
-| Graphic & Brand (`RND-GB`) | 4 sur 14 planifiées | RND-GB-05 | 10 | ~29 % |
+| Graphic & Brand (`RND-GB`) | 5 sur 14 planifiées | RND-GB-06 | 9 | ~36 % |
 | Animation (`RND-AN`) | 0 | — | 12 identifiées | 0 % |
 | Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
 
@@ -56,13 +56,14 @@ cinq invariants, architecture de données et d'exécution, tensions non résolue
 | `RND-GB-02` | Branding et direction artistique | [`graphic-brand/studies/RND-GB-02-branding-art-direction.md`](../graphic-brand/studies/RND-GB-02-branding-art-direction.md) | 2026-12-12 | Six couches d'identité, quatre mécanismes de cohérence, identité/charte/système, limites du logo, territoire en axes, règles vérifiables |
 | `RND-GB-03` | Composition éditoriale et multipage | [`graphic-brand/studies/RND-GB-03-editorial-multipage.md`](../graphic-brand/studies/RND-GB-03-editorial-multipage.md) | 2026-12-12 | Trois couches contenu/composition/sérialisation, flux déterministe, overrides de placement tracés, folios et sommaire dérivés |
 | `RND-GB-04` | Typographie professionnelle | [`graphic-brand/studies/RND-GB-04-professional-typography.md`](../graphic-brand/studies/RND-GB-04-professional-typography.md) | 2026-12-12 | Six compétences typographiques, substitution déclarée, douze contrôles automatiques, césure en trois niveaux, fiches de droits des polices |
+| `RND-GB-05` | Couleur et gestion colorimétrique | [`graphic-brand/studies/RND-GB-05-color-management.md`](../graphic-brand/studies/RND-GB-05-color-management.md) | 2026-12-12 | Jeton de couleur à trois faces, référence OKLCH, projection CMJN liée à un profil, hors-gamme signalé tôt, contraste sur pire zone |
 
 ## 4. Études en cours
 
-**`RND-GB-05` — Couleur et gestion colorimétrique.**
-Problème à traiter : ce qu'un studio doit garantir en couleur — espaces, profils, conversion,
-contraste, rendu écran, préparation CMJN — sans imposer à un non-professionnel un vocabulaire de
-technicien de la couleur.
+**`RND-GB-06` — Image matricielle et retouche.**
+Problème à traiter : quel modèle de retouche (non destructif, calques de réglage, masques) est
+réellement nécessaire, ce qui peut être délégué à un traitement par opérations reproductibles, et
+comment ne pas transformer le studio en éditeur de photos généraliste.
 
 **`RND-PD-15` — Évaluation de la qualité de conception assistée par IA** (en pause, reprise après
 l'ouverture du domaine Graphic & Brand).
@@ -168,3 +169,4 @@ initiale de 16 sujets. Ils sont ajoutés au programme, pas retirés à la missio
 | 2026-12-12 | 0.9 | Ouverture du domaine Graphic & Brand : `RND-GB-01`, `RND-GB-02`. Étude en cours passée à `RND-GB-03`. |
 | 2026-12-12 | 0.10 | Publication de `RND-GB-03`. Étude en cours passée à `RND-GB-04`. |
 | 2026-12-12 | 0.11 | Publication de `RND-GB-04`. Étude en cours passée à `RND-GB-05`. |
+| 2026-12-12 | 0.12 | Publication de `RND-GB-05`. Étude en cours passée à `RND-GB-06`. |
