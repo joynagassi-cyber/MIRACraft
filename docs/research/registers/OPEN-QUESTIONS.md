@@ -121,6 +121,7 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-092 | Où s'arrête un composant de marque et où commence un gabarit de document ? | Produit + architecture | Avant `RND-GB-12` | Ouverte |
 | RND-Q-093 | Faut-il produire automatiquement toutes les compositions d'un contenu, ou laisser choisir un sous-ensemble ? | Produit + technique | Avant la spécification de déclinaison | Ouverte |
 | RND-Q-094 | Faut-il intégrer un validateur PDF/X (ou appeler un service) pour passer de « déclaré » à « vérifié », et à quel coût ? | Architecture + produit | Avant `RND-GB-13` en production | Ouverte |
+| RND-Q-095 | Quelle politique de licences pour le produit — permissif strict, ou acceptation ciblée du MPL-2.0 et des licences non standard ? | Architecture + juridique | Avant la première dépendance non permissive | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -153,3 +154,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.17 | Ajout de RND-Q-091/092 (`RND-GB-11`). |
 | 2026-12-12 | 0.18 | Ajout de RND-Q-093 (`RND-GB-12`). |
 | 2026-12-12 | 0.19 | Ajout de RND-Q-094 (`RND-GB-13`). |
+| 2026-12-12 | 0.20 | Ajout de RND-Q-095 (`RND-GB-14`). |
