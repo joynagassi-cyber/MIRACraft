@@ -105,6 +105,7 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-076 | Comment traiter la similarité d'un signe généré avec des marques existantes, sans accès aux registres de marques, et que promet-on exactement à l'utilisateur ? | Produit + juridique | Avant toute génération de logo présentée comme finale | Ouverte |
 | RND-Q-077 | Quelle place donner à la stratégie de marque quand l'utilisateur n'en a pas formulé et ne souhaite pas en formuler ? | Produit | Avant le parcours d'entrée du Brand Studio | Ouverte |
 | RND-Q-078 | Quel moteur de composition pour le flux de texte multipage — moteur maison, bibliothèque existante, ou génération programmatique de PDF ? | Architecture + typographie | Avant `RND-GB-08` (moteur de composition) | Ouverte |
+| RND-Q-079 | Faut-il autoriser l'import de polices sans licence vérifiée (avec avertissement) ou l'interdire pour garantir la portabilité ? | Produit + juridique | Avant l'ouverture du catalogue de polices | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -127,3 +128,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.7 | Ajout de RND-Q-064 et 065 (`RND-PD-14`). |
 | 2026-12-12 | 0.8 | Ajout de RND-Q-075 à 077 (`RND-GB-01`, `RND-GB-02`). |
 | 2026-12-12 | 0.9 | Ajout de RND-Q-078 (`RND-GB-03`). |
+| 2026-12-12 | 0.10 | Ajout de RND-Q-079 (`RND-GB-04`). |

@@ -62,6 +62,7 @@ les besoins de suivi transversal.
 | RND-HYP-036 | Un agent de développement peut **implémenter depuis le package** sans inventer de règle, à condition que les questions ouvertes soient déclarées | L'agent invente malgré la déclaration | Test d'implémentation à l'aveugle puis revue par un développeur | Élevée | `RND-PD-14` |
 | RND-HYP-037 | Un non-professionnel accepte de suivre la séquence stratégie → territoire → signe si chaque étape produit un livrable visible | Il juge l'étape stratégique inutile et l'abandonne | Parcours observé avec 5 utilisateurs, mesure de l'abandon par étape | Moyenne | `RND-GB-02` |
 | RND-HYP-038 | Exprimer les contraintes de marque dans le schéma réduit les écarts de charte par rapport à une charte en PDF seule | Les utilisateurs contournent les règles | Comparaison de deux groupes sur un même brief | Élevée | `RND-GB-02` |
+| RND-HYP-039 | Un non-professionnel accepte une substitution de police déclarée si une alternative visuellement proche lui est proposée avec justification | Il préfère choisir n'importe quelle police disponible | Test d'usage sur document partagé | Moyenne | `RND-GB-04` |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -91,3 +92,4 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.6 | Ajout de RND-HYP-032 à 034 (`RND-PD-12`, `RND-PD-13`). |
 | 2026-12-12 | 0.7 | Ajout de RND-HYP-035 à 036 (`RND-PD-14`). |
 | 2026-12-12 | 0.8 | Ajout de RND-HYP-037/038 (`RND-GB-01`, `RND-GB-02`). |
+| 2026-12-12 | 0.9 | Ajout de RND-HYP-039 (`RND-GB-04`). |

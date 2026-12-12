@@ -1,6 +1,6 @@
 # Domaine R&D — Graphic & Brand Studio (`RND-GB`)
 
-**Version :** 0.2 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 3 études publiées
+**Version :** 0.3 — **Date :** 2026-12-12 — **Statut :** domaine ouvert, 4 études publiées
 
 Ce domaine couvre le **Graphic Studio** (composition graphique multipage) et le **Brand Studio**
 (ressources, règles et tokens de marque). Il applique une règle de vision déjà établie : **les deux
@@ -23,12 +23,12 @@ produit : une marque se manifeste en s'appliquant, et l'application se fait dans
 | `RND-GB-01` | [Workflows des studios graphiques](studies/RND-GB-01-professional-workflows.md) | Publiée | Rôles, déroulé métier, déclinaison, critères de qualité |
 | `RND-GB-02` | [Branding et direction artistique](studies/RND-GB-02-branding-art-direction.md) | Publiée | Couches d'identité, cohérence, charte vs système, limites du logo |
 | `RND-GB-03` | [Composition éditoriale et multipage](studies/RND-GB-03-editorial-multipage.md) | Publiée | Trois couches, flux déterministe, overrides, éléments dérivés |
+| `RND-GB-04` | [Typographie professionnelle](studies/RND-GB-04-professional-typography.md) | Publiée | Compétences, licences, substitution déclarée, contrôles |
 
 ### 2.1 Plan des études restantes
 
 | ID | Titre prévu | Priorité |
 |---|---|---|
-| `RND-GB-04` | Typographie professionnelle (OpenType, variable, couleur) | Haute |
 | `RND-GB-05` | Couleur et gestion colorimétrique | Haute |
 | `RND-GB-06` | Image matricielle et retouche | Moyenne |
 | `RND-GB-07` | Vectoriel et illustration | Haute |
@@ -53,3 +53,4 @@ produit : une marque se manifeste en s'appliquant, et l'application se fait dans
 | --- | --- | --- |
 | 2026-12-12 | 0.1 | Ouverture du domaine. Publication de `RND-GB-01` et `RND-GB-02`. |
 | 2026-12-12 | 0.2 | Publication de `RND-GB-03`. |
+| 2026-12-12 | 0.3 | Publication de `RND-GB-04`. |

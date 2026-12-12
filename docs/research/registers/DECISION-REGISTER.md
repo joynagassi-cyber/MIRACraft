@@ -87,6 +87,8 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-042 | Les règles de marque sont **exprimées dans le schéma** et vérifiées automatiquement ; une règle non exprimée n'est pas appliquée | `RND-GB-02` | Coût d'expression des règles | Avant le premier Brand System |
 | RND-PROP-043 | Un document multipage est **contenu éditorial + composition + N sérialisations**, jamais un fichier de pages fixes | `RND-GB-03` | Friction pour les habitués de la PAO page | Avant la spécification Graphic multipage |
 | RND-PROP-044 | Le flux de texte multipage passe par un **moteur de composition déterministe versionné**, pas par CSS | `RND-GB-03` | Coût et propriété du moteur (Q-078) | Avant l'implémentation du flux |
+| RND-PROP-045 | Toute police disponible porte une **fiche de droits** renseignée ; une licence inconnue est déclarée et signalée à l'export | `RND-GB-04` | Imports utilisateur (Q-079) | Avant l'ouverture du catalogue |
+| RND-PROP-046 | Une police manquante déclenche une **substitution déclarée** avec rapport d'impact, jamais une substitution silencieuse | `RND-GB-04` | Qualité des propositions de substitution | Avant le premier document partagé |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -114,3 +116,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.7 | Ajout de RND-PROP-035 à 037 (`RND-PD-14`). |
 | 2026-12-12 | 0.8 | Ajout de RND-PROP-038 à 042 (`RND-GB-01`, `RND-GB-02`). |
 | 2026-12-12 | 0.9 | Ajout de RND-PROP-043/044 (`RND-GB-03`). |
+| 2026-12-12 | 0.10 | Ajout de RND-PROP-045/046 (`RND-GB-04`). |
