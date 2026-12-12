@@ -29,6 +29,10 @@ function Provenance({ value, lang }: { value: string; lang: Lang }) {
   return <Badge tone="provenance">{provenanceNames[lang][value] ?? value}</Badge>
 }
 
+function reviewFlag(project: ProductProjectV1, artifactType: string, artifactId: string) {
+  return project.reviewFlags.find((flag) => flag.artifactType === artifactType && flag.artifactId === artifactId)
+}
+
 function Section({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return <section className="pd-section"><div className="pd-section-heading"><h2>{title}</h2>{action}</div>{children}</section>
 }
@@ -67,6 +71,9 @@ export function OverviewView({ project, t, lang }: { project: ProductProjectV1; 
         <div className="pd-meta-row">{project.handoff ? <Badge tone="success">{t('handoffReady')}</Badge> : <Badge>{t('noHandoff')}</Badge>}</div>
       </Section>
     </div>
+    {project.reviewFlags.length > 0 && <Section title={t('reviewTitle')}>
+      <div className="pd-trace-list">{project.reviewFlags.map((flag) => <div key={flag.id} className="pd-trace-row"><Badge tone="warn">{t('needsReview')}</Badge><code>{flag.artifactType}:{flag.artifactId}</code><span>{flag.artifactTitle}</span><small>{t('reviewCause')} {flag.causedByType}:{flag.causedById} · r{flag.sourceRevision}</small></div>)}</div>
+    </Section>}
     <Section title={t('decisions')}>
       {project.decisions.length ? <div className="pd-card-grid">{project.decisions.map((decision) => <article key={decision.id} className="pd-card"><div className="pd-meta-row"><Badge>{decision.status}</Badge><Provenance value={decision.provenance} lang={lang} /></div><h3>{decision.title}</h3><p>{decision.decision}</p><small>{decision.rationale}</small></article>)}</div> : <Empty>{t('impactNone')}</Empty>}
     </Section>
@@ -118,12 +125,13 @@ export function RequirementsView({ project, t, lang }: { project: ProductProject
       <div className="pd-stack">{project.requirements.map((requirement) => {
         const criteria = project.acceptanceCriteria.filter((criterion) => criterion.requirementId === requirement.id)
         const useCases = project.useCases.filter((useCase) => requirement.useCaseIds.includes(useCase.id))
+        const requirementReview = reviewFlag(project, 'requirement', requirement.id)
         return <article key={requirement.id} className="pd-card pd-requirement">
-          <div className="pd-meta-row"><Badge tone="accent">{requirement.id}</Badge><Badge>{requirement.type === 'functional' ? t('functional') : t('nonFunctional')}</Badge><Badge>{requirement.priority}</Badge><Provenance value={requirement.provenance} lang={lang} /></div>
+          <div className="pd-meta-row"><Badge tone="accent">{requirement.id}</Badge><Badge>{requirement.type === 'functional' ? t('functional') : t('nonFunctional')}</Badge><Badge>{requirement.priority}</Badge>{requirementReview && <Badge tone="warn">{t('needsReview')}</Badge>}<Provenance value={requirement.provenance} lang={lang} /></div>
           <h3>{requirement.title}</h3><p>{requirement.description}</p>
           <div className="pd-two-col">
-            <div><h4>{t('acceptanceCriteria')}</h4><ul>{criteria.map((criterion) => <li key={criterion.id}><span className={`pd-status-dot is-${criterion.status}`} />{criterion.statement} <Badge tone={criterion.status === 'verified' ? 'success' : 'warn'}>{criterion.status}</Badge></li>)}</ul></div>
-            <div><h4>{t('useCases')}</h4><ul>{useCases.map((useCase) => <li key={useCase.id}><strong>{useCase.title}</strong><br /><small>{useCase.steps.join(' → ')}</small></li>)}</ul></div>
+            <div><h4>{t('acceptanceCriteria')}</h4><ul>{criteria.map((criterion) => <li key={criterion.id}><span className={`pd-status-dot is-${criterion.status}`} />{criterion.statement} <Badge tone={criterion.status === 'verified' ? 'success' : 'warn'}>{criterion.status}</Badge>{reviewFlag(project, 'acceptanceCriterion', criterion.id) && <Badge tone="warn">{t('needsReview')}</Badge>}</li>)}</ul></div>
+            <div><h4>{t('useCases')}</h4><ul>{useCases.map((useCase) => <li key={useCase.id}><strong>{useCase.title}</strong>{reviewFlag(project, 'useCase', useCase.id) && <Badge tone="warn">{t('needsReview')}</Badge>}<br /><small>{useCase.steps.join(' → ')}</small></li>)}</ul></div>
           </div>
         </article>
       })}</div>
@@ -160,7 +168,7 @@ export function WireframesView({ project, t, selectedBlockId, onSelectBlock, onU
   const block = wireframe?.blocks.find((item) => item.id === selectedBlockId)
   return <div className="pd-view">
     <p className="pd-hint">{t('wireframeHint')}</p>
-    <div className="pd-wireframe-grid">{project.wireframes.map((item) => <article key={item.id} className="pd-wireframe-card"><div className="pd-meta-row"><h3>{item.name}</h3><Badge>{item.width} × {item.height}</Badge></div><WireframePreview wireframe={item} selectedBlockId={selectedBlockId} onSelectBlock={onSelectBlock} /></article>)}</div>
+    <div className="pd-wireframe-grid">{project.wireframes.map((item) => <article key={item.id} className="pd-wireframe-card"><div className="pd-meta-row"><h3>{item.name}</h3>{reviewFlag(project, 'wireframe', item.id) && <Badge tone="warn">{t('needsReview')}</Badge>}<Badge>{item.width} × {item.height}</Badge></div><WireframePreview wireframe={item} selectedBlockId={selectedBlockId} onSelectBlock={onSelectBlock} /></article>)}</div>
     {wireframe && block && <Section title={`${t('properties')} · ${block.id}`}>
       <div className="pd-form-grid">
         <label className="pd-field"><span>{t('textContent')}</span><input key={`${block.id}-label`} defaultValue={block.label} onBlur={(event) => onUpdateBlock(wireframe.id, block.id, { label: event.target.value })} /></label>
@@ -195,7 +203,7 @@ export function ScreensView({ project, t, selectedScreenId, selectedNodeId, onSe
   const selected = screen ? findNode(screen.root, selectedNodeId ?? '') : undefined
   const width = viewport === 'desktop' ? 1280 : viewport === 'tablet' ? 768 : 390
   return <div className="pd-view pd-screens-view">
-    <div className="pd-screen-tabs" role="tablist" aria-label={t('screens')}>{project.screens.map((item) => <button key={item.id} type="button" role="tab" aria-selected={item.id === screen?.id} onClick={() => onSelectScreen(item.id)}>{item.name}</button>)}</div>
+    <div className="pd-screen-tabs" role="tablist" aria-label={t('screens')}>{project.screens.map((item) => <button key={item.id} type="button" role="tab" aria-selected={item.id === screen?.id} onClick={() => onSelectScreen(item.id)}>{item.name}{reviewFlag(project, 'screen', item.id) ? ` · ${t('needsReview')}` : ''}</button>)}</div>
     <div className="pd-viewport-row"><span>{t('viewport')}</span>{(['mobile', 'tablet', 'desktop'] as const).map((value) => <button key={value} type="button" aria-pressed={viewport === value} onClick={() => onViewport(value)}>{t(value)}</button>)}</div>
     {screen ? <div className="pd-screens-layout">
       <div className="pd-screen-stage" style={{ maxWidth: `${width}px` }}><UIScreenView screen={screen} system={project.designSystem} selectedNodeId={selectedNodeId} onSelectNode={onSelectNode} editable /></div>

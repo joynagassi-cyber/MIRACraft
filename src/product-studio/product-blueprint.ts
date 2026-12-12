@@ -668,6 +668,7 @@ export function createProductProjectFromIntent(
       },
     ],
     handoff: null,
+    reviewFlags: [],
     links,
   }
   return validateProductProject(project)

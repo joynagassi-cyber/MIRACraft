@@ -378,6 +378,20 @@ export const TraceLinkSchema = z.object({
 })
 export type TraceLink = z.infer<typeof TraceLinkSchema>
 
+export const ProductReviewFlagSchema = z.object({
+  id,
+  artifactType: z.string().min(1).max(80),
+  artifactId: id,
+  artifactTitle: z.string().min(1).max(200),
+  status: z.literal('needs_review'),
+  reason: z.string().min(1).max(1200),
+  causedByType: z.string().min(1).max(80),
+  causedById: id,
+  sourceRevision: z.number().int().positive(),
+  provenance,
+})
+export type ProductReviewFlag = z.infer<typeof ProductReviewFlagSchema>
+
 export const ProductMetadataSchema = z.object({
   locale: z.enum(['fr', 'en']),
   fictional: z.literal(true),
@@ -415,6 +429,7 @@ export const ProductProjectV1Schema = z.object({
   validationRuns: z.array(ValidationRunSchema),
   decisions: z.array(DecisionRecordSchema),
   handoff: HandoffPackageSchema.nullable(),
+  reviewFlags: z.array(ProductReviewFlagSchema).default([]),
   links: z.array(TraceLinkSchema),
 })
 export type ProductProjectV1 = z.infer<typeof ProductProjectV1Schema>
@@ -604,6 +619,7 @@ export function createEmptyProductProject(projectId: string, brandRef: BrandRef,
     validationRuns: [],
     decisions: [],
     handoff: null,
+    reviewFlags: [],
     links: [],
   }
 }
@@ -617,6 +633,7 @@ export type ProductArtifactRef = {
 export type ProductImpact = {
   created: ProductArtifactRef[]
   updated: ProductArtifactRef[]
+  needsReview: ProductArtifactRef[]
   notes: string[]
 }
 
@@ -659,9 +676,25 @@ export function diffProductProjects(before: ProductProjectV1 | null, after: Prod
     else if (canonicalJson(old.value) !== canonicalJson(entry.value)) updated.push({ type: entry.type, id: entry.id, title: entry.title })
     previous.delete(key)
   }
+  const previousFlags = new Map((before?.reviewFlags ?? []).map((flag) => [`${flag.artifactType}:${flag.artifactId}`, canonicalJson(flag)]))
+  const needsReview = after.reviewFlags
+    .filter((flag) => previousFlags.get(`${flag.artifactType}:${flag.artifactId}`) !== canonicalJson(flag))
+    .map((flag) => ({ type: flag.artifactType, id: flag.artifactId, title: flag.artifactTitle }))
   return {
     created,
     updated,
+    needsReview,
     notes: previous.size ? [`${previous.size} artefact(s) supprimé(s)`] : [],
+  }
+}
+
+export function reviewFlagsFor(project: ProductProjectV1, artifactType: string, artifactId: string): ProductReviewFlag[] {
+  return project.reviewFlags.filter((flag) => flag.artifactType === artifactType && flag.artifactId === artifactId)
+}
+
+export function clearReviewFlagsFor(project: ProductProjectV1, artifactType: string, artifactId: string): ProductProjectV1 {
+  return {
+    ...project,
+    reviewFlags: project.reviewFlags.filter((flag) => !(flag.artifactType === artifactType && flag.artifactId === artifactId)),
   }
 }

@@ -16,6 +16,9 @@ export type ProductIntent = {
   complete: boolean
   supported: boolean
   clarification?: string
+  explicitAudience: string | null
+  explicitFeatures: string[]
+  requestTurns: string[]
 }
 
 type DomainDefinition = {
@@ -167,7 +170,64 @@ function titleFor(domain: DomainDefinition, audience: string | undefined): strin
   return audience?.toLowerCase().includes('famille') || audience?.toLowerCase().includes('foyer') ? 'Budget familial' : 'Gestion du budget'
 }
 
-export function analyzeProductIntent(request: string): ProductIntent {
+function domainByKey(key: ProductDomain): DomainDefinition | undefined {
+  return DOMAINS.find((domain) => domain.key === key)
+}
+
+function unique(values: string[]): string[] {
+  return values.filter((value, index, list) => list.indexOf(value) === index)
+}
+
+function buildIntent(input: {
+  requestTurns: string[]
+  domain: DomainDefinition
+  explicitAudience: string | null
+  explicitFeatures: string[]
+  constraints: string[]
+  platforms: string[]
+}): ProductIntent {
+  const { domain } = input
+  const features = input.explicitFeatures.length ? input.explicitFeatures : domain.defaultFeatures
+  const assumptions: string[] = []
+  if (!input.explicitAudience) assumptions.push(`Utilisateurs cibles supposés : ${domain.defaultAudience}.`)
+  if (!input.explicitFeatures.length) assumptions.push(`Fonctionnalités de base supposées : ${domain.defaultFeatures.join(', ')}.`)
+  const missing: string[] = []
+  if (!input.explicitAudience && !input.explicitFeatures.length) missing.push('utilisateurs cibles', 'fonctionnalités principales')
+  const complete = missing.length === 0
+  return {
+    rawRequest: input.requestTurns.join('\n'),
+    domain: domain.key,
+    domainLabel: domain.label,
+    title: titleFor(domain, input.explicitAudience ?? undefined),
+    problem: domain.problem,
+    audience: input.explicitAudience ?? domain.defaultAudience,
+    objectives: domain.objectives,
+    features,
+    constraints: input.constraints,
+    platforms: input.platforms,
+    assumptions,
+    missing,
+    complete,
+    supported: true,
+    clarification: complete ? undefined : `Précisez ${missing.join(' et ')} pour construire un projet fidèle à votre intention.`,
+    explicitAudience: input.explicitAudience,
+    explicitFeatures: input.explicitFeatures,
+    requestTurns: input.requestTurns,
+  }
+}
+
+function analyzeWithDomain(request: string, domain: DomainDefinition, requestTurns: string[]): ProductIntent {
+  return buildIntent({
+    requestTurns,
+    domain,
+    explicitAudience: detectedAudience(request, domain) ?? null,
+    explicitFeatures: detectedFeatures(request, domain),
+    constraints: detectedConstraints(request),
+    platforms: detectedPlatforms(request),
+  })
+}
+
+function analyzeSingleRequest(request: string): ProductIntent {
   const domain = domainFor(request)
   if (!domain) {
     const unsupported = UNSUPPORTED_HINTS.test(normalize(request))
@@ -189,36 +249,31 @@ export function analyzeProductIntent(request: string): ProductIntent {
       clarification: unsupported
         ? 'Je ne couvre pas encore ce domaine. Précisez s’il s’agit de lecture, de rendez-vous ou de budget, ou décrivez le produit dans un périmètre couvert.'
         : 'Précisez le domaine du produit, les utilisateurs cibles et les fonctionnalités principales pour que je puisse construire le bon projet.',
+      explicitAudience: null,
+      explicitFeatures: [],
+      requestTurns: [request],
     }
   }
+  return analyzeWithDomain(request, domain, [request])
+}
 
-  const audience = detectedAudience(request, domain)
-  const explicitFeatures = detectedFeatures(request, domain)
-  const features = explicitFeatures.length ? explicitFeatures : domain.defaultFeatures
-  const assumptions: string[] = []
-  if (!audience) assumptions.push(`Utilisateurs cibles supposés : ${domain.defaultAudience}.`)
-  if (!explicitFeatures.length) assumptions.push(`Fonctionnalités de base supposées : ${domain.defaultFeatures.join(', ')}.`)
-  const missing: string[] = []
-  if (!audience && !explicitFeatures.length) missing.push('utilisateurs cibles', 'fonctionnalités principales')
-  const complete = missing.length === 0
-
-  return {
-    rawRequest: request,
-    domain: domain.key,
-    domainLabel: domain.label,
-    title: titleFor(domain, audience),
-    problem: domain.problem,
-    audience: audience ?? domain.defaultAudience,
-    objectives: domain.objectives,
-    features,
-    constraints: detectedConstraints(request),
-    platforms: detectedPlatforms(request),
-    assumptions,
-    missing,
-    complete,
-    supported: true,
-    clarification: complete ? undefined : `Précisez ${missing.join(' et ')} pour construire un projet fidèle à votre intention.`,
-  }
+export function analyzeProductIntent(request: string, previous?: ProductIntent): ProductIntent {
+  const current = analyzeSingleRequest(request)
+  if (!previous || !previous.supported || previous.domain === 'unknown') return current
+  if (!current.supported) return current
+  if (current.domain !== 'unknown' && current.domain !== previous.domain) return current
+  const domain = domainByKey(current.domain !== 'unknown' ? current.domain : previous.domain)
+  if (!domain) return current
+  const detected = analyzeWithDomain(request, domain, [request])
+  const requestTurns = [...previous.requestTurns, request]
+  return buildIntent({
+    requestTurns,
+    domain,
+    explicitAudience: detected.explicitAudience ?? previous.explicitAudience,
+    explicitFeatures: unique([...previous.explicitFeatures, ...detected.explicitFeatures]),
+    constraints: unique([...previous.constraints, ...detected.constraints]),
+    platforms: unique([...previous.platforms, ...detected.platforms]),
+  })
 }
 
 export function intentSummary(intent: ProductIntent): string {

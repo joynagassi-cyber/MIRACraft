@@ -13,8 +13,10 @@ import {
   type FlowNode,
   type HandoffPackage,
   type InformationArchitecture,
+  type ProductArtifactRef,
   type ProductImpact,
   type ProductProjectV1,
+  type ProductReviewFlag,
   type PrototypeInteraction,
   type Requirement,
   type UIComponentDefinition,
@@ -37,6 +39,7 @@ export type ProductProposal = {
   baseRevision: number
   project: ProductProjectV1
   impact: ProductImpact
+  intent?: ProductIntent
   state: 'awaiting_approval' | 'accepted' | 'rejected' | 'stale'
 }
 
@@ -381,7 +384,7 @@ export function createDemoProductProject(projectId: string, brandSystem: BrandSy
     prototype: demoPrototype(), validationRuns: [], decisions: [{
       id: 'dec-1', title: 'Périmètre du premier prototype', decision: 'Trois écrans suffisent pour valider la boucle découverte → compte.', rationale: 'Le scénario doit rester lisible et testable de bout en bout.', status: 'proposed', createdAt: now, provenance: 'ai_suggestion',
     }],
-    handoff: null, links: [
+    handoff: null, reviewFlags: [], links: [
       { id: 'link-req-uc-1', fromType: 'requirement', fromId: 'req-1', toType: 'useCase', toId: 'uc-1', relation: 'covers', provenance: 'ai_suggestion' },
       { id: 'link-uc-screen-1', fromType: 'useCase', fromId: 'uc-1', toType: 'screen', toId: 'screen-welcome', relation: 'uses', provenance: 'ai_suggestion' },
       { id: 'link-uc-screen-2', fromType: 'useCase', fromId: 'uc-1', toType: 'screen', toId: 'screen-discover', relation: 'uses', provenance: 'ai_suggestion' },
@@ -481,9 +484,67 @@ function clarificationProposal(project: ProductProjectV1, request: string, inten
   return {
     id: makeId('product-proposal'), request, kind: intent.supported ? 'clarify' : 'unsupported',
     summary: intent.clarification ?? 'Précisez votre intention pour que je puisse construire le projet.',
-    missing: intent.missing, baseRevision: project.revision, project: clone(project),
-    impact: { created: [], updated: [], notes: [] }, state: 'awaiting_approval',
+    missing: intent.missing, baseRevision: project.revision, project: clone(project), intent,
+    impact: { created: [], updated: [], needsReview: [], notes: [] }, state: 'awaiting_approval',
   }
+}
+
+function collectIaArtifacts(items: InformationArchitecture['items'], screenIds: Set<string>, found: { value: boolean }) {
+  for (const item of items) {
+    if (item.screenId && screenIds.has(item.screenId)) found.value = true
+    collectIaArtifacts(item.children, screenIds, found)
+  }
+}
+
+function downstreamArtifacts(project: ProductProjectV1, requirementId: string): ProductArtifactRef[] {
+  const requirement = project.requirements.find((item) => item.id === requirementId)
+  if (!requirement) return []
+  const useCaseIds = new Set(requirement.useCaseIds)
+  const useCases = project.useCases.filter((item) => useCaseIds.has(item.id) || item.requirementIds.includes(requirement.id))
+  const screenIds = new Set(useCases.flatMap((item) => item.screenIds))
+  const refs: ProductArtifactRef[] = []
+  const push = (type: string, item: { id: string }, title: string) => refs.push({ type, id: item.id, title })
+  for (const criterion of project.acceptanceCriteria.filter((item) => item.requirementId === requirement.id)) {
+    push('acceptanceCriterion', criterion, criterion.statement.slice(0, 120))
+  }
+  for (const useCase of useCases) push('useCase', useCase, useCase.title)
+  for (const screen of project.screens.filter((item) => screenIds.has(item.id))) push('screen', screen, screen.name)
+  for (const wireframe of project.wireframes.filter((item) => item.screenId && screenIds.has(item.screenId))) push('wireframe', wireframe, wireframe.name)
+  for (const flow of project.flows.filter((item) => item.nodes.some((node) => node.screenId && screenIds.has(node.screenId)))) push('flow', flow, flow.name)
+  if (project.informationArchitecture) {
+    const found = { value: false }
+    collectIaArtifacts(project.informationArchitecture.items, screenIds, found)
+    if (found.value) push('informationArchitecture', project.informationArchitecture, project.informationArchitecture.name)
+  }
+  if (project.prototype?.interactions.some((item) => screenIds.has(item.screenId))) push('prototype', project.prototype, project.prototype.name)
+  const seen = new Set<string>()
+  return refs.filter((item) => {
+    const key = `${item.type}:${item.id}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+function reviewFlagsForChange(project: ProductProjectV1, requirement: Requirement, sourceRevision: number): ProductReviewFlag[] {
+  return downstreamArtifacts(project, requirement.id).map((artifact) => ({
+    id: `review-${artifact.type}-${artifact.id}`,
+    artifactType: artifact.type,
+    artifactId: artifact.id,
+    artifactTitle: artifact.title,
+    status: 'needs_review' as const,
+    reason: `Dépend de l’exigence ${requirement.id} modifiée à la révision ${sourceRevision} ; une révision humaine est requise.`,
+    causedByType: 'requirement',
+    causedById: requirement.id,
+    sourceRevision,
+    provenance: 'ai_suggestion' as const,
+  }))
+}
+
+function mergeReviewFlags(existing: ProductReviewFlag[], incoming: ProductReviewFlag[]): ProductReviewFlag[] {
+  const byArtifact = new Map(existing.map((flag) => [`${flag.artifactType}:${flag.artifactId}`, flag]))
+  for (const flag of incoming) byArtifact.set(`${flag.artifactType}:${flag.artifactId}`, flag)
+  return [...byArtifact.values()]
 }
 
 function modifyFeature(project: ProductProjectV1, request: string, now: string): ProductProjectV1 | null {
@@ -511,24 +572,27 @@ function modifyFeature(project: ProductProjectV1, request: string, now: string):
   }
   next.decisions.push({
     id: nextId('dec', next.decisions.map((item) => item.id)), title: request.slice(0, 120) || 'Demande produit', decision: request.slice(0, 2000),
-    rationale: `Mise à jour ciblée de l’exigence ${requirement.id} et de ses cas d’usage ; les autres artefacts restent inchangés.`, status: 'proposed', createdAt: now, provenance: 'ai_suggestion',
+    rationale: `Mise à jour ciblée de l’exigence ${requirement.id} et de ses cas d’usage ; les artefacts dépendants sont signalés à revoir et les autres restent inchangés.`, status: 'proposed', createdAt: now, provenance: 'ai_suggestion',
   })
+  next.reviewFlags = mergeReviewFlags(next.reviewFlags, reviewFlagsForChange(next, requirement, project.revision))
   next.updatedAt = now
   return validateProductProject(next)
 }
 
-export function proposeProductResponse(project: ProductProjectV1, request: string, brandSystem: BrandSystemV1, releaseId: string, now = new Date().toISOString()): ProductProposal {
+export function proposeProductResponse(project: ProductProjectV1, request: string, brandSystem: BrandSystemV1, releaseId: string, now = new Date().toISOString(), previousIntent?: ProductIntent): ProductProposal {
   const before = project.brief ? project : null
   let next: ProductProjectV1
   let summary: string
   let kind: ProductProposalKind = 'modify'
+  let intent: ProductIntent | undefined
   if (!project.brief || !project.screens.length) {
-    const intent = analyzeProductIntent(request)
+    intent = analyzeProductIntent(request, previousIntent)
     if (!intent.supported || !intent.complete) return clarificationProposal(project, request, intent)
     next = createProductProjectFromIntent(projectIdFromProduct(project), brandSystem, releaseId, intent, now)
     next = validateProductProject({ ...next, validationRuns: [runProductValidation(next)] })
     next = validateProductProject({ ...next, handoff: buildHandoffPackage(next) })
-    summary = `Projet « ${next.title} » construit à partir de l’intention. ${intentSummary(intent)}`
+    const continued = intent.requestTurns.length > 1
+    summary = `Projet « ${next.title} » construit à partir de l’intention${continued ? ' complétée par la clarification' : ''}. ${intentSummary(intent)}`
     kind = 'build'
   } else if (isDiscoverFirstRequest(request)) {
     next = modifyDiscoverFirst(project, now)
@@ -561,7 +625,7 @@ export function proposeProductResponse(project: ProductProjectV1, request: strin
   }
   const impact = diffProductProjects(before, next)
   return {
-    id: makeId('product-proposal'), request, kind, summary, baseRevision: project.revision, project: next, impact, state: 'awaiting_approval',
+    id: makeId('product-proposal'), request, kind, summary, baseRevision: project.revision, project: next, impact, intent, state: 'awaiting_approval',
   }
 }
 

@@ -13,7 +13,9 @@ import {
   runProductValidation,
   type ProductProposal,
 } from './product-agent.ts'
+import type { ProductIntent } from './product-intent.ts'
 import {
+  clearReviewFlagsFor,
   validateProductProject,
   type FlowEdge,
   type ProductProjectV1,
@@ -76,7 +78,8 @@ function ProposalCard({ proposal, t, onAccept, onReject }: { proposal: ProductPr
       <strong>{t('impactTitle')}</strong>
       {proposal.impact.created.length > 0 && <div><span>{t('impactCreated')}</span><ul>{proposal.impact.created.map((item) => <li key={`${item.type}:${item.id}`}><code>{item.type}</code> {item.title}</li>)}</ul></div>}
       {proposal.impact.updated.length > 0 && <div><span>{t('impactUpdated')}</span><ul>{proposal.impact.updated.map((item) => <li key={`${item.type}:${item.id}`}><code>{item.type}</code> {item.title}</li>)}</ul></div>}
-      {proposal.impact.created.length === 0 && proposal.impact.updated.length === 0 && <p>{t('impactNone')}</p>}
+      {proposal.impact.needsReview.length > 0 && <div><span>{t('impactNeedsReview')}</span><ul>{proposal.impact.needsReview.map((item) => <li key={`${item.type}:${item.id}`}><code>{item.type}</code> {item.title}</li>)}</ul></div>}
+      {proposal.impact.created.length === 0 && proposal.impact.updated.length === 0 && proposal.impact.needsReview.length === 0 && <p>{t('impactNone')}</p>}
     </div>}
     <div className="pd-proposal-actions"><button type="button" className="mc-button mc-button--quiet" onClick={onReject}>{actionable ? t('proposalReject') : t('proposalClose')}</button>{actionable && <button type="button" className="mc-button mc-button--action" onClick={onAccept} disabled={proposal.state !== 'awaiting_approval'}>{t('proposalAccept')}</button>}</div>
   </section>
@@ -101,6 +104,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [runState, setRunState] = useState<'idle' | 'thinking' | 'ready' | 'failed'>('idle')
   const [proposal, setProposal] = useState<ProductProposal | null>(null)
+  const [pendingIntent, setPendingIntent] = useState<ProductIntent | null>(null)
   const [busy, setBusy] = useState(false)
   const [toast, setToast] = useState('')
   const [conversationOpen, setConversationOpen] = useState(() => window.innerWidth >= 1080)
@@ -124,6 +128,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
     let cancelled = false
     setMessages([])
     setProposal(null)
+    setPendingIntent(null)
     setPrompt('')
     setRunState('idle')
     async function load() {
@@ -212,6 +217,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       const wireframe = draft.wireframes.find((item) => item.id === wireframeId)
       if (!wireframe) return
       wireframe.blocks = wireframe.blocks.map((block) => block.id === blockId ? { ...block, ...changes, provenance: 'human_decision' } : block)
+      draft.reviewFlags = clearReviewFlagsFor(draft, 'wireframe', wireframeId).reviewFlags
     }, t('saved'))
   }
 
@@ -220,6 +226,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       const screen = draft.screens.find((item) => item.id === screenId)
       if (!screen) return
       screen.root = updateNode(screen.root, nodeId, changes)
+      draft.reviewFlags = clearReviewFlagsFor(draft, 'screen', screenId).reviewFlags
     }, t('saved'))
   }
 
@@ -228,6 +235,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       const flow = draft.flows[0]
       if (!flow) return
       flow.nodes = flow.nodes.map((node) => node.id === nodeId ? { ...node, x, y, provenance: 'human_decision' } : node)
+      draft.reviewFlags = clearReviewFlagsFor(draft, 'flow', flow.id).reviewFlags
     }, t('saved'))
   }
 
@@ -236,6 +244,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       const flow = draft.flows[0]
       if (!flow) return
       flow.edges = [...flow.edges, edge]
+      draft.reviewFlags = clearReviewFlagsFor(draft, 'flow', flow.id).reviewFlags
     }, t('saved'))
   }
 
@@ -244,6 +253,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       const flow = draft.flows[0]
       if (!flow) return
       flow.edges = flow.edges.filter((edge) => !ids.includes(edge.id))
+      draft.reviewFlags = clearReviewFlagsFor(draft, 'flow', flow.id).reviewFlags
     }, t('saved'))
   }
 
@@ -290,8 +300,9 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
     setRunState('thinking')
     const timer = window.setTimeout(() => {
       try {
-        const next = proposeProductResponse(project, request, brandSystem, brandSystem.currentReleaseId)
+        const next = proposeProductResponse(project, request, brandSystem, brandSystem.currentReleaseId, new Date().toISOString(), pendingIntent ?? undefined)
         setProposal(next)
+        setPendingIntent(next.kind === 'clarify' ? next.intent ?? null : null)
         setRunState('ready')
         setMessages((current) => [...current, { id: makeId('message'), role: 'agent', text: next.summary }])
       } catch (error) {
@@ -324,6 +335,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
 
   function rejectProposal() {
     if (proposal) setProposal({ ...proposal, state: 'rejected' })
+    setPendingIntent(null)
     setRunState('idle')
     notify(t('proposalRejected'))
   }
