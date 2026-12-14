@@ -88,6 +88,7 @@ les besoins de suivi transversal.
 | RND-HYP-062 | Un avertissement explicite à la lecture d'un document déclarant un mode différé (`follow-latest`, `selective`) suffit à éviter le faux espoir, sans coût de migration | L'avertissement est ignoré ou désactive des documents d'essai légitimes | Test : document `follow-latest` ouvert dans Graphic et Product |
 | RND-HYP-063 | L'absence de `confidence` n'est pas gênante pour un non-professionnel, qui lit la provenance comme une confiance suffisante | Un utilisateur traite une suggestion d'agent comme un fait établi et ne la vérifie pas | Test d'usage avec un artefact mélangeant provenance et confiance |
 | RND-HYP-064 | Une règle de marque à sévérité stockée sans évaluateur est perçue comme une promesse tenue, alors qu'elle n'a aucun effet | Un utilisateur publie un document contre une règle `severity: error` sans être averti | Test : document violant une règle déclarée |
+| RND-HYP-065 | Une enveloppe d'identité minimale suffit à lister, renommer et exporter un projet multi-documents, sans qu'un schéma `DocumentV1` commun soit nécessaire | Une opération transverse exige de lire un champ métier de l'un des trois documents | Prototype de l'export multi-documents |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -140,3 +141,4 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.29 | Ajout de RND-HYP-061 (`RND-AN-13`). |
 | 2026-12-14 | 0.30 | Ajout de RND-HYP-062 à 064 (`RND-PL-01`) — hypothèses issues de la confrontation recherche ↔ V1. |
 | 2026-12-14 | 0.31 | `RND-HYP-062` reformulée (`RND-PL-01` v0.3) : l'hypothèse porte sur l'efficacité de l'avertissement, non sur la suppression du mode. |
+| 2026-12-14 | 0.32 | Ajout de RND-HYP-065 (`RND-PL-02`). |

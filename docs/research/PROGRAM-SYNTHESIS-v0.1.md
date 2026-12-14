@@ -27,7 +27,7 @@ les décisions doivent être prises.
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | `SYNTHESIS-v0.1` | Couvert au tronc principal ; 7 sujets restants identifiés |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 | `SYNTHESIS-v0.1` | Couvert |
 | Animation (`RND-AN`) | 14 sur 14 | `SYNTHESIS-v0.1` | Couvert |
-| Transverse (`RND-PL`) | 1 (`RND-PL-01`) + 4 registres, glossaire, vérificateur | ce document | Socle posé ; confrontation au code engagée |
+| Transverse (`RND-PL`) | 2 (`RND-PL-01`, `RND-PL-02`) + 4 registres, glossaire, vérificateur | ce document | Socle posé ; `RND-Q-122` instruite |
 
 | Registre | Volume |
 |---|---|
@@ -254,3 +254,4 @@ prototypes.
 | --- | --- | --- |
 | 2026-12-12 | 0.1 | Création. Comparaison des trois domaines, sept invariants, socle commun, cinq décisions ordonnées, dette de recherche nommée. |
 | 2026-12-14 | 0.2 | Après la fusion de la V1 (PR #8) : renvoi vers `RND-PL-01` (confrontation recherche ↔ implémentation), compteurs de registres remis à jour. |
+| 2026-12-14 | 0.3 | `RND-PL-02` instruit `RND-Q-122` : recommandation « bibliothèque de mécanismes + enveloppe minimale ». |

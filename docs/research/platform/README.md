@@ -1,6 +1,6 @@
 # Domaine R&D — Plateforme transverse (`RND-PL`)
 
-**Version :** 1.0 — **Date :** 2026-12-14 — **Statut :** ouvert par `RND-PL-01`
+**Version :** 1.1 — **Date :** 2026-12-14 — **Statut :** ouvert par `RND-PL-01`, instruit `RND-Q-122`
 
 Le domaine transverse porte ce qui ne se décide dans aucun studio isolé : socle de données commun,
 identifiants, provenance, confiance, orchestration d'agents, performance, coût, sécurité — et la
@@ -20,6 +20,7 @@ identifiants, provenance, confiance, orchestration d'agents, performance, coût,
 | ID | Titre | Sujet | Statut |
 |---|---|---|---|
 | [`RND-PL-01`](studies/RND-PL-01-research-to-implementation.md) | [Confrontation recherche ↔ implémentation V1](studies/RND-PL-01-research-to-implementation.md) | Ce que la V1 applique, contredit ou ignore du corpus ; 4 tensions | Publiée v0.2 |
+| [`RND-PL-02`](studies/RND-PL-02-common-core-decision.md) | [Socle commun : modèle unique ou bibliothèque de mécanismes](studies/RND-PL-02-common-core-decision.md) | Instruit `RND-Q-122` sur les trois documents réels : bibliothèque de mécanismes + enveloppe minimale | Publiée v0.1 |
 
 ## 2. Ce que `RND-PL-01` a établi
 
@@ -47,8 +48,9 @@ raison contre le code sans que celui-ci l'ait décidé (`confidence`, provenance
 
 | ID | Question | Sujet |
 |---|---|---|
-| `RND-Q-122` | Socle : modèle unique ou bibliothèque de mécanismes ? | Architecture de programme |
+| `RND-Q-122` | Socle : modèle unique ou bibliothèque de mécanismes ? — **instruite par `RND-PL-02`** (réponse recommandée : bibliothèque + enveloppe minimale) | Architecture de programme |
 | `RND-Q-123` | Un format d'identifiant ou deux, avec règle écrite ? | Identifiants |
+| `RND-Q-126` | `name` (Brand) vs `title` (Graphic, Product) : unifier ou assumer ? | Enveloppe commune |
 | `RND-Q-124` | Modes différés (ADR-038) : déclarer le non-exécuté à la lecture, ou implémenter ? | Contrat |
 | `RND-Q-125` | `confidence` et provenance visuelle : maintenant ou après ? | Contrat |
 
@@ -60,3 +62,18 @@ Elle produit des constats vérifiables et des questions, pas des architectures.
 
 Une confrontation statique ne prouve rien sur l'exécution : elle dit ce que le code **déclare**, pas
 ce qu'il **fait**. La limite est écrite dans chaque étude (§7 de `RND-PL-01`).
+
+## 5. Ce que `RND-PL-02` a établi
+
+[FAIT] Comparaison des trois racines (`BrandSystemV1`, `GraphicDocumentV1`, `ProductProjectV1`) :
+7 champs communs ou presque, mais —
+
+- `revision` **n'a pas le même sens** dans les trois (numéro de release Brand, contrôle optimiste
+  Product, entier doublé d'un SHA-256 canonique Graphic) ;
+- `ADR-038` **interdit de fusionner** les modèles métier : « passent les composants d'édition, pas
+  le modèle de document » ;
+- les rythmes d'évolution diffèrent (Product bouge le plus vite).
+
+[PROPOSITION] Ni modèle unique, ni schémas isolés : **bibliothèque de mécanismes partagés**
+(identité, hachage canonique, codes d'erreur) **+ enveloppe d'identité minimale** (`schema`, `id`,
+`title`, `revision`, `updatedAt`). Le schéma métier de chacun reste intact.

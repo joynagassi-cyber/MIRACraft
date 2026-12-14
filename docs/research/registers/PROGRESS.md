@@ -27,7 +27,7 @@ registre. Un survol de deux pages ne compte pas.
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan initial** |
 | Animation (`RND-AN`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan** |
-| Transverse (`RND-PL`) | 1 (`RND-PL-01` confrontation) + registres, glossaire, synthèse de programme | — | Alimenté au fil des études | Socle posé |
+| Transverse (`RND-PL`) | 2 (`RND-PL-01` confrontation, `RND-PL-02` socle commun) | — | Alimenté au fil des études | Socle posé |
 
 ## 3. Synthèses transversales
 
@@ -81,6 +81,7 @@ toute spécification.
 | `RND-AN-03` | Animation 2D | [`animation/studies/RND-AN-03-animation-2d.md`](../animation/studies/RND-AN-03-animation-2d.md) | 2026-12-12 | Trois familles coexistantes, dessins comme assets versionnés, cut-out par pièces, patchs de correction, modèle de remplissage séparé |
 | `RND-AN-04` | Character design, rigging et skinning | [`animation/studies/RND-AN-04-character-design-rigging.md`](../animation/studies/RND-AN-04-character-design-rigging.md) | 2026-12-12 | Quatre couches du personnage, contrat visuel vérifiable, trois niveaux de rig, skinning automatique corrigé, description partageable |
 | `RND-PL-01` | Confrontation recherche ↔ implémentation V1 | [`platform/studies/RND-PL-01-research-to-implementation.md`](../platform/studies/RND-PL-01-research-to-implementation.md) | 2026-12-14 | 11 éléments appliqués, 6 écarts (modes de liaison, statuts, règles évaluées, confiance, provenance visuelle, identifiants), 4 tensions, 7 critères |
+| `RND-PL-02` | Socle commun : modèle unique ou bibliothèque de mécanismes | [`platform/studies/RND-PL-02-common-core-decision.md`](../platform/studies/RND-PL-02-common-core-decision.md) | 2026-12-14 | Comparaison des trois racines ; ni modèle unique ni schémas isolés : socle de mécanismes + enveloppe minimale ; `revision` n'a pas le même sens dans les trois |
 
 ## 4. Études en cours
 
@@ -108,6 +109,15 @@ La leçon : le corpus a été **validé par le produit** sur son tronc ; les éc
 runtime accepte sans l'exécuter ni le déclarer. Recommandation : **déclarer ce que le runtime n'exécute
 pas** (mode différé signalé à la lecture, contrôle en échec → `error` jamais `fail`), sans retirer la
 cible qu'ADR-038 et la spec 23 ont fixée.
+
+**`RND-PL-02` — Socle commun : modèle unique ou bibliothèque de mécanismes** (publiée le
+2026-12-14, domaine transverse). Instruit `RND-Q-122` sur les trois documents réels
+(`BrandSystemV1`, `GraphicDocumentV1`, `ProductProjectV1`) : 7 champs communs, mais `revision` n'a
+pas le même sens dans les trois, ADR-038 interdit de fusionner les modèles métier, et les rythmes
+d'évolution diffèrent. Réponse recommandée : **bibliothèque de mécanismes partagés** (identité,
+hachage canonique, codes d'erreur) **+ une enveloppe d'identité minimale** (`schema`, `id`, `title`,
+`revision`, `updatedAt`) — ni modèle unique, ni schémas isolés. Nouvelle question `RND-Q-126` sur
+`name` vs `title`.
 
 ## 5. Plan de recherche restant — Product Design
 
@@ -266,3 +276,4 @@ portes de contrôle. Le plan est donc le plan exécuté, avec les sujets réordo
 | 2026-12-12 | 0.37 | Publication de la synthèse de programme. Cinq décisions à trancher avant toute spécification. |
 | 2026-12-14 | 0.38 | Publication de `RND-PL-01` (confrontation recherche ↔ implémentation V1). Premier document du domaine `RND-PL` ; 6 propositions, 3 questions, 3 hypothèses. |
 | 2026-12-14 | 0.39 | `RND-PL-01` v0.3 : les modes de liaison viennent d'ADR-038 et les sept statuts de la spec 23 — la recommandation passe de « réduire le schéma » à « déclarer ce que le runtime n'exécute pas ». |
+| 2026-12-14 | 0.40 | Publication de `RND-PL-02` : `RND-Q-122` instruite (bibliothèque de mécanismes + enveloppe minimale). |
