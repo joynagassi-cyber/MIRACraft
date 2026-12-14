@@ -27,7 +27,7 @@ registre. Un survol de deux pages ne compte pas.
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan initial** |
 | Animation (`RND-AN`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan** |
-| Transverse (`RND-PL`) | Registres et glossaire | — | Alimenté au fil des études | Socle posé |
+| Transverse (`RND-PL`) | 1 (`RND-PL-01` confrontation) + registres, glossaire, synthèse de programme | — | Alimenté au fil des études | Socle posé |
 
 ## 3. Synthèses transversales
 
@@ -80,6 +80,7 @@ toute spécification.
 | `RND-AN-02` | Motion design et animation de logo | [`animation/studies/RND-AN-02-motion-design-logo.md`](../animation/studies/RND-AN-02-motion-design-logo.md) | 2026-12-12 | Sept paramètres de mouvement, origine liée au signe, réduction de mouvement obligatoire, projection avec rapport de perte |
 | `RND-AN-03` | Animation 2D | [`animation/studies/RND-AN-03-animation-2d.md`](../animation/studies/RND-AN-03-animation-2d.md) | 2026-12-12 | Trois familles coexistantes, dessins comme assets versionnés, cut-out par pièces, patchs de correction, modèle de remplissage séparé |
 | `RND-AN-04` | Character design, rigging et skinning | [`animation/studies/RND-AN-04-character-design-rigging.md`](../animation/studies/RND-AN-04-character-design-rigging.md) | 2026-12-12 | Quatre couches du personnage, contrat visuel vérifiable, trois niveaux de rig, skinning automatique corrigé, description partageable |
+| `RND-PL-01` | Confrontation recherche ↔ implémentation V1 | [`platform/studies/RND-PL-01-research-to-implementation.md`](../platform/studies/RND-PL-01-research-to-implementation.md) | 2026-12-14 | 11 éléments appliqués, 6 écarts (modes de liaison, statuts, règles évaluées, confiance, provenance visuelle, identifiants), 4 tensions, 7 critères |
 
 ## 4. Études en cours
 
@@ -98,6 +99,15 @@ consulter.
 l'ouverture du domaine Graphic & Brand).
 Problème à traiter : comment mesurer qu'une conception générée est défendable — cohérence,
 couverture, accessibilité, pertinence métier — sans prétendre produire une note de qualité créative.
+
+**`RND-PL-01` — Confrontation recherche ↔ implémentation V1** (publiée le 2026-12-14, domaine
+transverse). Première étude `RND-PL`. Elle confronte le corpus (écrit avant la V1) au code livré par
+la PR #8 : 11 éléments retrouvés dans le code (plusieurs partiels), 6 écarts dont deux où le code est en retard sur la recherche
+sans l'avoir décidé (`confidence`, provenance visuelle), et 3 questions ouvertes (`RND-Q-123` à `125`).
+La leçon : le corpus a été **validé par le produit** sur son tronc ; les écarts portent sur ce que le
+runtime accepte sans l'exécuter ni le déclarer. Recommandation : **déclarer ce que le runtime n'exécute
+pas** (mode différé signalé à la lecture, contrôle en échec → `error` jamais `fail`), sans retirer la
+cible qu'ADR-038 et la spec 23 ont fixée.
 
 ## 5. Plan de recherche restant — Product Design
 
@@ -254,3 +264,5 @@ portes de contrôle. Le plan est donc le plan exécuté, avec les sujets réordo
 | 2026-12-12 | 0.35 | Publication de `RND-AN-14`. Domaine Animation couvert à 100 % du plan. Synthèse à rédiger. |
 | 2026-12-12 | 0.36 | Publication de la synthèse Animation. Les trois domaines sont couverts et synthétisés ; passage en phase de consolidation. |
 | 2026-12-12 | 0.37 | Publication de la synthèse de programme. Cinq décisions à trancher avant toute spécification. |
+| 2026-12-14 | 0.38 | Publication de `RND-PL-01` (confrontation recherche ↔ implémentation V1). Premier document du domaine `RND-PL` ; 6 propositions, 3 questions, 3 hypothèses. |
+| 2026-12-14 | 0.39 | `RND-PL-01` v0.3 : les modes de liaison viennent d'ADR-038 et les sept statuts de la spec 23 — la recommandation passe de « réduire le schéma » à « déclarer ce que le runtime n'exécute pas ». |

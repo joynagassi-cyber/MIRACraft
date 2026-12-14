@@ -85,6 +85,9 @@ les besoins de suivi transversal.
 | RND-HYP-059 | Un agent utilisé en pilotage par exception (sur l'anormal seulement) coûte moins et sert plus qu'un agent sollicité sur chaque plan | Les anomalies sont trop nombreuses pour être traitées par exception | Comparaison de deux modes sur une production simulée | Élevée | `RND-AN-11` |
 | RND-HYP-060 | Le lip-flap simplifié (trois formes) est jugé suffisant par des spectateurs sur une série animée, alors qu'il ne l'est pas dans un gros plan de dialogue | Les spectateurs remarquent le décalage même en plan large | Test de perception sur deux extraits | Moyenne | `RND-AN-12` |
 | RND-HYP-061 | Une projection OTIO suffit à échanger avec un monteur qui ne veut que le montage, sans qu'il ait besoin du reste du modèle | Le monteur demande les animations, les rigs ou les contrôles | Test avec un monteur sur un projet réel | Moyenne | `RND-AN-13` |
+| RND-HYP-062 | Un avertissement explicite à la lecture d'un document déclarant un mode différé (`follow-latest`, `selective`) suffit à éviter le faux espoir, sans coût de migration | L'avertissement est ignoré ou désactive des documents d'essai légitimes | Test : document `follow-latest` ouvert dans Graphic et Product |
+| RND-HYP-063 | L'absence de `confidence` n'est pas gênante pour un non-professionnel, qui lit la provenance comme une confiance suffisante | Un utilisateur traite une suggestion d'agent comme un fait établi et ne la vérifie pas | Test d'usage avec un artefact mélangeant provenance et confiance |
+| RND-HYP-064 | Une règle de marque à sévérité stockée sans évaluateur est perçue comme une promesse tenue, alors qu'elle n'a aucun effet | Un utilisateur publie un document contre une règle `severity: error` sans être averti | Test : document violant une règle déclarée |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -135,3 +138,5 @@ les besoins de suivi transversal.
 | 2026-12-12 | 0.27 | Ajout de RND-HYP-059 (`RND-AN-11`). |
 | 2026-12-12 | 0.28 | Ajout de RND-HYP-060 (`RND-AN-12`). |
 | 2026-12-12 | 0.29 | Ajout de RND-HYP-061 (`RND-AN-13`). |
+| 2026-12-14 | 0.30 | Ajout de RND-HYP-062 à 064 (`RND-PL-01`) — hypothèses issues de la confrontation recherche ↔ V1. |
+| 2026-12-14 | 0.31 | `RND-HYP-062` reformulée (`RND-PL-01` v0.3) : l'hypothèse porte sur l'efficacité de l'avertissement, non sur la suppression du mode. |

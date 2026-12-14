@@ -27,18 +27,22 @@ les décisions doivent être prises.
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | `SYNTHESIS-v0.1` | Couvert au tronc principal ; 7 sujets restants identifiés |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 | `SYNTHESIS-v0.1` | Couvert |
 | Animation (`RND-AN`) | 14 sur 14 | `SYNTHESIS-v0.1` | Couvert |
-| Transverse (`RND-PL`) | 4 registres, glossaire, vérificateur | ce document | Socle posé |
+| Transverse (`RND-PL`) | 1 (`RND-PL-01`) + 4 registres, glossaire, vérificateur | ce document | Socle posé ; confrontation au code engagée |
 
 | Registre | Volume |
 |---|---|
-| Sources | 66 entrées (SRC-001 à 074, numérotation avec trous sans référence) |
-| Propositions | 127 (RND-PROP-001 à 127) |
-| Hypothèses | 60 (RND-HYP-001 à 061) |
-| Questions ouvertes | 103 (RND-Q-001 à 121) |
+| Sources | 62 entrées (SRC-001 à 074, numérotation avec trous sans référence) |
+| Propositions | 133 (RND-PROP-001 à 133) |
+| Hypothèses | 63 (RND-HYP-001 à 064) |
+| Questions ouvertes | 107 (RND-Q-001 à 125) |
 | Décisions validées par le porteur | 10 (RND-DEC-001 à 010) |
 | Décisions de conduite de recherche | 5 (RND-DEC-100 à 104) |
 
-**Aucun code applicatif n'a été écrit.** Conformément à `RND-DEC-001`.
+**La mission de recherche n'a écrit aucun code applicatif**, conformément à `RND-DEC-001`. Depuis la
+PR #8, une **V1 applicative existe** — livrée par un autre chantier (`BrandSystemV1`,
+`GraphicDocumentV1`, `ProductProjectV1`). La recherche l'a confrontée au corpus : `RND-PL-01`
+(2026-12-14) constate 11 éléments appliqués, 6 écarts et 4 tensions. Ce document se lit donc
+désormais avec cette étude.
 
 ## 3. Question 1 — Un produit ou trois ?
 
@@ -187,16 +191,18 @@ suivantes triviales ou impossibles.
 
 ## 6. La dette de recherche du programme
 
-[PROPOSITION] Le programme a produit 42 études et 127 propositions **sans un seul utilisateur consulté,
-sans un seul prototype, sans une seule mesure de performance**. C'est son état réel.
+[PROPOSITION] Le programme a produit 43 études et 133 propositions **sans un seul utilisateur consulté,
+sans un seul entretien, sans une seule mesure de performance**. C'est son état réel. (La V1 existe
+depuis la PR #8, mais elle n'a été confrontée au corpus que statiquement par `RND-PL-01` : aucun test
+d'usage n'en est sorti.)
 
 | Dette | Ampleur | Risque |
 |---|---|---|
-| **Aucun test d'usage** | 60 hypothèses non instruites | Les modèles peuvent être élégants et inutilisables |
-| **Aucun prototype** | 42 études argumentées, 0 éprouvée | Le risque le plus élevé porte sur les fondations (temps, composition) |
+| **Aucun test d'usage** | 63 hypothèses non instruites | Les modèles peuvent être élégants et inutilisables |
+| **Aucun prototype** | 43 études argumentées ; une V1 existe, confrontée seulement en lecture (`RND-PL-01`) | Le risque le plus élevé porte sur la temporalité et la composition, non implémentées |
 | **Aucune mesure** | Performances inconnues | Les volumes annoncés ne sont pas tenables peut-être |
 | **Aucun entretien de terrain** | Aucune observation de studio | Les pipelines décrits viennent de la littérature |
-| **Licences non auditées** | 66 sources, 0 fichier LICENSE lu | Risque juridique non quantifié |
+| **Licences non auditées** | 62 sources, 0 fichier LICENSE lu | Risque juridique non quantifié |
 
 **Ce n'est pas un échec** : c'est exactement ce qu'une phase de recherche documentaire produit. Mais
 c'est une raison de ne pas ouvrir la phase de spécification avant d'avoir réduit cette dette.
@@ -247,3 +253,4 @@ prototypes.
 | Date | Version | Changement |
 | --- | --- | --- |
 | 2026-12-12 | 0.1 | Création. Comparaison des trois domaines, sept invariants, socle commun, cinq décisions ordonnées, dette de recherche nommée. |
+| 2026-12-14 | 0.2 | Après la fusion de la V1 (PR #8) : renvoi vers `RND-PL-01` (confrontation recherche ↔ implémentation), compteurs de registres remis à jour. |

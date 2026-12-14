@@ -56,6 +56,9 @@ docs/research/
 ├── glossary.md                   ← termes transverses de la R&D
 ├── tools/
 │   └── verify_research_docs.py   ← intégrité documentaire (liens, identifiants, métadonnées)
+├── platform/                     ← domaine transverse RND-PL (ouvert par RND-PL-01)
+│   ├── README.md                 ← index du domaine
+│   └── studies/                  ← études RND-PL
 ├── registers/
 │   ├── DECISION-REGISTER.md      ← décisions validées + propositions en attente
 │   ├── HYPOTHESIS-REGISTER.md    ← hypothèses et protocoles de test
@@ -99,7 +102,7 @@ elles conservent le contenu d'origine et n'y ajoutent que des notes de provenanc
 | `RND-PD` | Product Design Studio | Modéliser, spécifier, concevoir et valider un produit numérique avec des agents, pour un non-designer | En cours — priorité 1 |
 | `RND-GB` | Graphic & Brand Studio | Comprendre les workflows d'identité et de composition graphique ; concevoir un studio unifié | [Couvert](graphic-brand/README.md) — 14 études + [synthèse](graphic-brand/SYNTHESIS-v0.1.md) |
 | `RND-AN` | Animation Studio | Comprendre les pipelines d'animation, de motion design et de production animée | [Couvert](animation/README.md) — 14 études + [synthèse](animation/SYNTHESIS-v0.1.md) |
-| `RND-PL` | Plateforme transverse | Données, agents, collaboration, performance, coût, sécurité applicables aux trois studios | Transverse, alimenté au fil des études |
+| `RND-PL` | Plateforme transverse | Données, agents, collaboration, performance, coût, sécurité applicables aux trois studios ; confrontation recherche ↔ implémentation | [1 étude](platform/README.md) — `RND-PL-01` publiée |
 
 La priorité indiquée est celle de la mission de recherche, pas un ordre de construction logicielle.
 L'ordre de construction reste régi par `ENGINE-IMPLEMENTATION-ROADMAP-v1.7.md` et par ADR-037 /

@@ -40,7 +40,7 @@ coupe, zone de sécurité, résolution d'image (300 ppp à la taille finale), po
 sortie déclaré.
 
 [PRATIQUE] Les imprimeurs demandent souvent des choses différentes, et parfois contradictoires avec
-lePDF/X. Un bon outil ne peut pas supposer un standard unique : il doit permettre de déclarer un
+le PDF/X. Un bon outil ne peut pas supposer un standard unique : il doit permettre de déclarer un
 **profil de sortie d'imprimeur**.
 
 ## 3. Le problème de la confiance

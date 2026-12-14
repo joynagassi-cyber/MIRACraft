@@ -1,10 +1,10 @@
 # Index transverse du corpus
 
 **Document :** `RND-PL-INDEX`  
-**Version :** 0.1  
+**Version :** 0.2  
 **Statut :** Outil de navigation — ne contient aucune conclusion propre  
 **Date :** 2026-12-12  
-**Portée :** les 43 documents de `docs/research/`
+**Portée :** l'ensemble des documents de `docs/research/`
 
 Ce document est une **carte**, pas une étude. Il indique où trouver quoi quand on entre dans le corpus
 sans savoir par où commencer. Le raisonnement est dans les documents liés ; rien n'est résumé ici qui ne
@@ -24,7 +24,7 @@ le soit déjà là-bas.
 |---|---|---|
 | **Synthèse de programme** | `PROGRAM-SYNTHESIS-v0.1.md` | Compare les trois domaines, ordonne les décisions |
 | **Synthèses de domaine** | `product-design/SYNTHESIS-v0.1.md`, `graphic-brand/SYNTHESIS-v0.1.md`, `animation/SYNTHESIS-v0.1.md` | Ce que le domaine a établi, en 8–10 pages |
-| **Études** | 42 fichiers `studies/RND-*.md` | Une question par étude, avec sources et raisonnement |
+| **Études** | 43 fichiers `studies/RND-*.md` | Une question par étude, avec sources et raisonnement |
 | **Registres** | 4 fichiers dans `registers/` | Sources, propositions, hypothèses, questions |
 | **Outil** | `tools/verify_research_docs.py` | Contrôle automatique d'intégrité |
 | **Archive** | `archive/v0.1-source/` | Documents d'origine, avec empreintes |
@@ -88,6 +88,12 @@ le soit déjà là-bas.
 | Interopérabilité : OpenTimelineIO, glTF, Lottie | `RND-AN-13` |
 | Technologies : moteurs, formats, licences | `RND-AN-14` |
 
+### 3.4 Plateforme transverse
+
+| Sujet | Étude |
+|---|---|
+| Confrontation recherche ↔ implémentation V1 | `RND-PL-01` |
+
 ## 4. Trouver une réponse par registre
 
 | Registre | Quand l'ouvrir |
@@ -125,3 +131,4 @@ raisonnement.
 | Date | Version | Changement |
 | --- | --- | --- |
 | 2026-12-12 | 0.1 | Création. Carte du corpus, entrées par nature et par sujet, conventions de lecture. |
+| 2026-12-14 | 0.2 | Ajout du domaine `RND-PL` (section 3.4) après `RND-PL-01`. |
