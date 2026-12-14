@@ -177,6 +177,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-132 | Une règle de marque à sévérité est **évaluée par un validateur**, sinon elle est renommée en consigne non contraignante | `RND-PL-01`, `RND-PROP-042` | Coût de l'évaluateur | Avant la première vérification de marque |
 | RND-PROP-133 | La confrontation recherche ↔ code est **rejouée à chaque fusion produit** et son inventaire mis à jour | `RND-PL-01` | Effort de revue | Dès la prochaine fusion de code |
 | RND-PROP-134 | Un contrôle qui échoue à s'exécuter produit **`error`**, jamais `fail` : « la règle est violée » et « le contrôle n'a pas pu s'exécuter » restent distincts | `RND-PL-01`, spec 23 `QAV-005` | — | Avant le premier rapport de validation externe |
+| RND-PROP-135 | Le socle commun est une **bibliothèque de mécanismes** (`newId`, `hashDocument`, `canonicalJson`, codes d'erreur), pas un schéma `DocumentV1` fusionné : les trois schémas métier restent distincts | `RND-PL-02`, `RND-Q-122` | Duplication de quelques champs | Avant le socle |
+| RND-PROP-136 | Une **enveloppe d'identité minimale** (`schema`, `id`, `title`, `revision`, `updatedAt`) sert de contrat de stockage — lisible par tous, sans contenir aucun contenu métier | `RND-PL-02` | Un titre sous deux noms | Avant l'espace de travail multi-documents |
+| RND-PROP-137 | `brandRef` est la **seule référence de marque** d'un document ; la copie `brand` de Graphic (`brief`, palette, typographie) n'est qu'une compatibilité de lecture, jamais une seconde source | `RND-PL-02` | Migration de lecture des documents existants | Avant le retrait de `brand` |
+| RND-PROP-138 | Les trois documents partagent **un même module de hachage canonique et un même vocabulaire de codes d'erreur** (`INVALID`, `CONFLICT`, `BROKEN_REFERENCE`, `PROVENANCE`) | `RND-PL-02` | Une passe de renommage des codes | Avec le socle |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -232,3 +236,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.33 | Ajout de RND-PROP-125 à 127 (`RND-AN-14`). |
 | 2026-12-14 | 0.34 | Ajout de RND-PROP-128 à 133 (`RND-PL-01`) — confrontation recherche ↔ implémentation V1. |
 | 2026-12-14 | 0.35 | `RND-PROP-128` reformulée (v0.3 de `RND-PL-01`) : l'architecture garde la cible, le runtime déclare ce qu'il n'exécute pas ; ajout de `RND-PROP-134` (`error` ≠ `fail`). |
+| 2026-12-14 | 0.36 | Ajout de RND-PROP-135 à 138 (`RND-PL-02`) — socle de mécanismes et enveloppe minimale. |
