@@ -170,12 +170,13 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-125 | Le **modèle temporel et le modèle d'animation sont propres à MIRACraft** ; les briques externes sont des exécuteurs et des projecteurs | `RND-AN-14` | Effort de développement | Avant la première ligne de code |
 | RND-PROP-126 | Aucun outil **GPL** n'est intégré comme bibliothèque ; il est orchestré en processus externe | `RND-AN-14` | Contraintes d'exploitation | Avant toute intégration |
 | RND-PROP-127 | Les quatre incompatibilités de l'inventaire (licence/capacité, temps réel/production, GPL/distribution, édition/lecture) sont des **contraintes de décision** documentées | `RND-AN-14` | Évolution du marché | Avant le choix de technologies |
-| RND-PROP-128 | Le **schéma déclare ce que le code exécute** : aucun mode de liaison, statut ou règle n'est accepté sans chemin d'exécution — sinon il est retiré du schéma | `RND-PL-01` | Perte d'expressivité du contrat | Avant la prochaine tranche de spécification |
+| RND-PROP-128 | Le **runtime déclare ce qu'il n'exécute pas** : tout mode, statut ou règle accepté sans chemin d'exécution est signalé à la lecture ou émis — jamais ignoré en silence ; la cible reste dans l'architecture (ADR-038, spec 23) | `RND-PL-01` | Verbiage d'avertissements, ergonomie | Avant la prochaine tranche de spécification |
 | RND-PROP-129 | La **confiance** (`stated` / `inferred` / `unknown`) est une dimension distincte de la provenance, portée par les artefacts qui portent déjà la provenance | `RND-PL-01`, `RND-PD-01` | Migration, ergonomie de saisie | Avant la stabilisation du contrat produit |
 | RND-PROP-130 | La **provenance couvre aussi la conception visuelle** (tokens, règles, objets de canevas) ou son absence est déclarée par écrit | `RND-PL-01` | Volume de données, ergonomie | Avant la première release Brand externe |
 | RND-PROP-131 | Les identifiants suivent **une règle écrite** : lisible pour les racines, UUID pour l'interne — ou un format unique ; jamais deux sans règle | `RND-PL-01`, `RND-PROP-004` | Migration des identifiants existants | Avant l'import/export produit |
 | RND-PROP-132 | Une règle de marque à sévérité est **évaluée par un validateur**, sinon elle est renommée en consigne non contraignante | `RND-PL-01`, `RND-PROP-042` | Coût de l'évaluateur | Avant la première vérification de marque |
 | RND-PROP-133 | La confrontation recherche ↔ code est **rejouée à chaque fusion produit** et son inventaire mis à jour | `RND-PL-01` | Effort de revue | Dès la prochaine fusion de code |
+| RND-PROP-134 | Un contrôle qui échoue à s'exécuter produit **`error`**, jamais `fail` : « la règle est violée » et « le contrôle n'a pas pu s'exécuter » restent distincts | `RND-PL-01`, spec 23 `QAV-005` | — | Avant le premier rapport de validation externe |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -230,3 +231,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.32 | Ajout de RND-PROP-122 à 124 (`RND-AN-13`). |
 | 2026-12-12 | 0.33 | Ajout de RND-PROP-125 à 127 (`RND-AN-14`). |
 | 2026-12-14 | 0.34 | Ajout de RND-PROP-128 à 133 (`RND-PL-01`) — confrontation recherche ↔ implémentation V1. |
+| 2026-12-14 | 0.35 | `RND-PROP-128` reformulée (v0.3 de `RND-PL-01`) : l'architecture garde la cible, le runtime déclare ce qu'il n'exécute pas ; ajout de `RND-PROP-134` (`error` ≠ `fail`). |

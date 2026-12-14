@@ -105,8 +105,9 @@ transverse). Première étude `RND-PL`. Elle confronte le corpus (écrit avant l
 la PR #8 : 11 éléments retrouvés dans le code (plusieurs partiels), 6 écarts dont deux où le code est en retard sur la recherche
 sans l'avoir décidé (`confidence`, provenance visuelle), et 3 questions ouvertes (`RND-Q-123` à `125`).
 La leçon : le corpus a été **validé par le produit** sur son tronc ; les écarts portent sur ce que le
-schéma promet au-delà de ce que le code exécute. Recommandation : **réduire le schéma à ce que le code
-exécute** avant la prochaine tranche de spécification.
+runtime accepte sans l'exécuter ni le déclarer. Recommandation : **déclarer ce que le runtime n'exécute
+pas** (mode différé signalé à la lecture, contrôle en échec → `error` jamais `fail`), sans retirer la
+cible qu'ADR-038 et la spec 23 ont fixée.
 
 ## 5. Plan de recherche restant — Product Design
 
@@ -264,3 +265,4 @@ portes de contrôle. Le plan est donc le plan exécuté, avec les sujets réordo
 | 2026-12-12 | 0.36 | Publication de la synthèse Animation. Les trois domaines sont couverts et synthétisés ; passage en phase de consolidation. |
 | 2026-12-12 | 0.37 | Publication de la synthèse de programme. Cinq décisions à trancher avant toute spécification. |
 | 2026-12-14 | 0.38 | Publication de `RND-PL-01` (confrontation recherche ↔ implémentation V1). Premier document du domaine `RND-PL` ; 6 propositions, 3 questions, 3 hypothèses. |
+| 2026-12-14 | 0.39 | `RND-PL-01` v0.3 : les modes de liaison viennent d'ADR-038 et les sept statuts de la spec 23 — la recommandation passe de « réduire le schéma » à « déclarer ce que le runtime n'exécute pas ». |

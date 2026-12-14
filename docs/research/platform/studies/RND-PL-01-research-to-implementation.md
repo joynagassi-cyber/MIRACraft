@@ -1,7 +1,7 @@
 # RND-PL-01 — Confrontation recherche ↔ implémentation V1
 
 **Document :** `RND-PL-01`  
-**Version :** 0.2  
+**Version :** 0.3  
 **Statut :** Étude de recherche — constat, non approbation  
 **Date :** 2026-12-14  
 **Type :** Étude transverse — audit de réception  
@@ -103,18 +103,27 @@ vient) et **confiance** (à quel point c'est affirmé) sont deux questions disti
 première et perdu la seconde. **Recommandation** : ajouter `confidence` avec `unknown` par défaut —
 sans migration destructive, aucun test ne casse.
 
-### 4.4 Modes de liaison : trois acceptés, un exécuté
+### 4.4 Modes de liaison : trois déclarés, un seul nommé, aucun lu
 
-[FAIT] `RND-PD-06` §5.1 définit trois modes de liaison (`pinned`, `follow-latest`, `selective`). Dans le
-code, `BrandRefSchema.mode` les accepte tous les trois, dans trois fichiers
-(`src/workspace/model.ts:37`, `product-model.ts:410`, `graphic-document.ts:46`). Or
-`follow-latest` et `selective` n'apparaissent **que dans les schémas** : aucun code ne les traite.
-Le plan V1 le reconnaît (« seul `pinned` est implémenté »).
+[FAIT] `ADR-038` (actif, validation formelle en attente) définit trois modes de liaison et précise :
+« la conception conserve les trois modes. La première implémentation se limite à `pinned` et à
+l'application **explicite** d'une nouvelle release ; les modes `follow-latest` et `selective`
+restent spécifiés mais sont différés après la V1 ». Le même texte est repris par `RND-PD-06` §5.1,
+la spec 53 et le plan V1.
 
-[PROPOSITION] Laisser un mode accepté et non exécuté est le **mensonge de conformité** que la
-recherche a combattu ensemble (`RND-PROP-071`, `RND-PD-14`). Un document qui déclare `follow-latest`
-passe le schéma puis ne suivra jamais rien. Pour une V1, la bonne issue est de **restreindre le schéma
-à `pinned`** jusqu'à implémentation. Question ouverte `RND-Q-124`.
+[FAIT] Dans le code, `BrandRefSchema.mode` accepte les trois valeurs dans trois fichiers
+(`src/workspace/model.ts:37`, `product-model.ts:410`, `graphic-document.ts:46`). Tous les producteurs
+écrivent `mode: 'pinned'`. Surtout, **aucun code ne lit jamais `mode`** : la résolution d'une page se
+fait par `brandReleaseId` (`StudioWorkspace.tsx:133,323`), pas par le mode. Un document qui
+déclarerait `follow-latest` se comporterait exactement comme un document `pinned`, **sans qu'aucun
+message ne le signale**. Aucun test ne couvre `follow-latest` ni `selective`.
+
+[PROPOSITION] L'écart n'est donc pas « le schéma accepte trop » — le schéma suit `ADR-038`, qui
+garde les trois modes délibérément. L'écart est que **le runtime ne vérifie pas le mode qu'il
+accepte**. Le correctif minimal ne coûte ni migration ni rupture de contrat : à la lecture d'un
+document, si `mode !== 'pinned'`, émettre un avertissement explicite (« mode différé, traité comme
+`pinned` ») plutôt que de l'ignorer. C'est l'application de `RND-PROP-071` : ce qui n'est pas exécuté
+est **déclaré** comme non exécuté, jamais tu. Question ouverte `RND-Q-124` (reformulée).
 
 ### 4.5 Règles de marque : stockées, jamais évaluées
 
@@ -128,19 +137,30 @@ pas la seconde. Rejoindre la proposition : implémenter un évaluateur (au moins
 token interdit, contraste, police non autorisée), ou renommer en `guidelines` qui existe déjà sans
 sévérité. Aujourd'hui, deux champs se ressemblent et un seul promet quelque chose.
 
-### 4.6 Statuts de contrôle : sept définis, quatre produits
+### 4.6 Statuts de contrôle : sept définis par la spec, quatre produits
 
 [FAIT] `ValidationCheckSchema.status` a **7 valeurs** (`pass`, `fail`, `warning`, `inconclusive`,
 `not_applicable`, `skipped`, `error`) et `ValidationRun.status` en a 5 (`passed`,
-`passed_with_warnings`, `blocked`, `inconclusive`, `partial`). Or `runProductValidation()` ne produit
-que `pass`, `fail`, `warning`, `inconclusive` pour les contrôles (4 sur 7), et `blocked`,
-`inconclusive`, `passed_with_warnings`, `passed` pour le run (4 sur 5). **`partial`,
-`not_applicable`, `skipped`, `error` ne sont jamais produits** — `not_applicable` est seulement lu,
-par le filtre de `buildHandoffPackage`.
+`passed_with_warnings`, `blocked`, `inconclusive`, `partial`). Ce ne sont pas des inventions du code :
+la **spec 23 §9.2** (`23-quality-assurance-validation-foundation.md`, statut « Proposition
+d'architecture à valider », critère `QAV-004`) définit exactement ces sept états « distincts » et
+précise que « `inconclusive`, `skipped` et `error` ne sont jamais assimilés à `pass` ». Le résumé de
+run (`§9.3`) définit les cinq états correspondants.
 
-[PROPOSITION] La recherche a dérivé le principe des **trois états** (`RND-PROP-071` : conforme / non
-conforme / non vérifié). Le code en a sept (et cinq pour le run), dont quatre jamais produits. Un statut que rien ne peut
-produire est du bruit dans le contrat. Soit les produire, soit les retirer.
+[FAIT] Or `runProductValidation()` ne produit que `pass`, `fail`, `warning`, `inconclusive` pour les
+contrôles (4 sur 7), et `blocked`, `inconclusive`, `passed_with_warnings`, `passed` pour le run
+(4 sur 5). **`partial`, `not_applicable`, `skipped`, `error` ne sont jamais produits** — `not_applicable`
+est seulement lu, par le filtre de `buildHandoffPackage`. Le code antérieur à la spec 23 avait trois
+états (c'est le principe de `RND-PROP-071`) ; la spec 23 en a fixé sept ; le runtime en produit quatre.
+
+[PROPOSITION] Il ne s'agit pas de « retirer les statuts morts » — ils sont le contrat cible de la
+spec 23. Le runtime V1 n'en implémente qu'une partie, et deux états de la spec ne sont jamais émis :
+`error` (contrôle tenté qui échoue — or `runProductValidation` attrape toute exception de structure en
+`fail`, jamais en `error`) et `skipped` (contrôle désactivé). Le manque utile à combler est donc
+**`error`** : un contrôle qui plante aujourd'hui est compté `fail`, ce qui mélange « la règle est
+violée » et « le contrôle n'a pas pu s'exécuter » — précisément ce que la spec 23 `§9.2` interdit
+d'assimiler. `not_applicable`, `partial` et `skipped` peuvent rester réservés à des validateurs futurs
+sans être du bruit : ils sont dans la spec.
 
 ## 5. Ce que la V1 ne fait pas encore
 
@@ -159,9 +179,13 @@ produire est du bruit dans le contrat. Soit les produire, soit les retirer.
 
 [PROPOSITION]
 
-1. **Le schéma promet plus que le code ne tient.** Trois modes de liaison pour un exécuté, sept
-   statuts pour quatre produits, des règles à sévérité jamais évaluées. **Aligner le schéma sur le
-   code**, pas l'inverse — sinon tout document valide est un mensonge potentiel.
+1. **L'architecture promet plus que le runtime ne tient — et ne le dit pas.** Les trois modes de
+   liaison viennent d'`ADR-038` (différés après la V1), les sept statuts de la spec 23 (`QAV-004`).
+   Ces documents sont la cible, pas une erreur du schéma. L'écart est que le runtime **accepte ce
+   qu'il n'exécute pas sans le déclarer** : `mode` n'est jamais lu, `error` n'est jamais émis. La
+   règle commune des trois domaines (`RND-PROP-071`) s'applique : ce qui n'est pas exécuté est
+   déclaré non exécuté, jamais ignoré en silence. Les correctifs ne coûtent ni migration ni rupture
+   de contrat.
 
 2. **La recherche a deux dimensions que le code n'a pas : `confidence` et la provenance visuelle.**
    Ce sont les seuls écarts où le code est **en retard sur la recherche sans l'avoir décidé**.
@@ -188,8 +212,8 @@ produire est du bruit dans le contrat. Soit les produire, soit les retirer.
 | `RND-PL-01-C01` | Un format d'identifiant par nature d'objet, et la règle est écrite | Lire `makeId`, `projectId`, les schémas |
 | `RND-PL-01-C02` | `confidence` présent là où `provenance` l'est, ou absence assumée par écrit | Recherche `confidence` dans `src/` |
 | `RND-PL-01-C03` | Provenance présente sur les objets de conception visuelle, ou absence assumée | Recherche `provenance` dans `brand-system.ts`, `graphic-document.ts` |
-| `RND-PL-01-C04` | Aucun mode de `BrandRef` accepté sans exécution | Recherche `follow-latest`, `selective` hors schémas |
-| `RND-PL-01-C05` | Chaque valeur de `ValidationCheck.status` est produite par au moins un chemin | Lecture de `runProductValidation()` |
+| `RND-PL-01-C04` | Tout `BrandRef.mode` non exécuté produit un avertissement explicite à la lecture, jamais un silence | Test : document `follow-latest` → message |
+| `RND-PL-01-C05` | Un contrôle qui échoue à s'exécuter est `error`, jamais `fail` (spec 23 `QAV-005`) | Test : injecter une erreur dans un contrôle |
 | `RND-PL-01-C06` | Chaque `BrandRule.severity` a un effet observable sur un validateur | Lecture des validateurs |
 | `RND-PL-01-C07` | L'inventaire « appliqué / contredit / absent » est révisé à chaque fusion produit | Revue de changement |
 
@@ -197,7 +221,7 @@ produire est du bruit dans le contrat. Soit les produire, soit les retirer.
 
 - `RND-Q-123` : un seul format d'identifiant, ou deux (racine lisible / interne UUIDv7) avec une
   règle écrite ?
-- `RND-Q-124` : pour les modes de liaison non exécutés, réduire le schéma ou implémenter ?
+- `RND-Q-124` : pour les modes de liaison différés après la V1 : déclarer le non-exécuté à la lecture, ou implémenter ?
 - `RND-Q-125` : `confidence` et provenance visuelle — ajouter maintenant (défaut neutre) ou
   reporter après stabilisation du contrat ?
 
@@ -205,8 +229,10 @@ produire est du bruit dans le contrat. Soit les produire, soit les retirer.
 
 [PROPOSITION] Trois gestes avant la prochaine tranche de spécification :
 
-1. **Réduire le schéma à ce que le code exécute** : `pinned` seul, statuts réellement produits.
-   Un schéma honnête se relit ; un schéma cible se lit comme une promesse.
+1. **Déclarer ce que le runtime n'exécute pas, sans retirer la cible de l'architecture** :
+   `ADR-038` garde les trois modes, la spec 23 garde les sept statuts — mais à la lecture d'un
+   document, un mode différé est signalé, et un contrôle qui échoue produit `error` (spec 23
+   `QAV-005`), pas `fail`. Deux petits changements de code, aucun changement de contrat.
 2. **Trancher `confidence` et la provenance visuelle** — les deux seuls écarts où la recherche a
    raison contre le code sans que le code l'ait décidé.
 3. **Faire de l'inventaire un réflexe** : cette confrontation est la première d'une série ; elle doit

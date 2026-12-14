@@ -30,14 +30,18 @@ identifiants, provenance, confiance, orchestration d'agents, performance, coût,
   la déclaration des non-vérifiés dans le handoff, le rejet des références brisées, les releases
   immuables à empreinte.
 - **6 écarts** : identifiants UUIDv4 au lieu d'UUIDv7 ; provenance absente des documents Brand et
-  Graphic ; `confidence` absente de tout `src/` ; trois modes de liaison acceptés pour un exécuté ;
-  règles de marque à sévérité jamais évaluées ; sept statuts de contrôle définis pour quatre produits.
-- **4 tensions**, dont la principale : **le schéma promet plus que le code n'exécute**.
+  Graphic ; `confidence` absente de tout `src/` ; `BrandRef.mode` accepté mais jamais lu (trois modes
+  déclarés, aucun consulté) ; règles de marque à sévérité jamais évaluées ; quatre statuts de
+  contrôle produits sur les sept de la spec 23, dont `error` jamais émis.
+- **4 tensions**, dont la principale : **l'architecture promet plus que le runtime ne tient — et ne
+  le dit pas**. Les trois modes viennent d'`ADR-038` (différés après la V1), les sept statuts de la
+  spec 23 (`QAV-004`) : le schéma suit la cible. L'écart est que le runtime accepte ce qu'il
+  n'exécute pas sans le déclarer.
 
-[PROPOSITION] Recommandation principale : **aligner le schéma sur le code** (réduire `BrandRef` à
-`pinned`, retirer les statuts jamais produits) avant la prochaine tranche de spécification, et
-trancher les deux seuls écarts où la recherche a raison contre le code sans que celui-ci l'ait décidé
-(`confidence`, provenance visuelle).
+[PROPOSITION] Recommandation principale : **déclarer ce que le runtime n'exécute pas** sans retirer
+la cible de l'architecture (un mode différé signalé à la lecture ; un contrôle qui échoue produit
+`error`, jamais `fail` per spec 23 `QAV-005`), puis trancher les deux seuls écarts où la recherche a
+raison contre le code sans que celui-ci l'ait décidé (`confidence`, provenance visuelle).
 
 ## 3. Questions ouvertes du domaine
 
@@ -45,7 +49,7 @@ trancher les deux seuls écarts où la recherche a raison contre le code sans qu
 |---|---|---|
 | `RND-Q-122` | Socle : modèle unique ou bibliothèque de mécanismes ? | Architecture de programme |
 | `RND-Q-123` | Un format d'identifiant ou deux, avec règle écrite ? | Identifiants |
-| `RND-Q-124` | Modes non exécutés : réduire le schéma ou implémenter ? | Contrat |
+| `RND-Q-124` | Modes différés (ADR-038) : déclarer le non-exécuté à la lecture, ou implémenter ? | Contrat |
 | `RND-Q-125` | `confidence` et provenance visuelle : maintenant ou après ? | Contrat |
 
 ## 4. Méthode des études `RND-PL`
