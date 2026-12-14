@@ -186,6 +186,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-141 | Chaque **dépendance directe** figure dans `THIRD_PARTY_NOTICES.md` (nom, version, licence lue, décision) | `RND-PL-03` | Effort de rédaction | Avant la première livraison publique |
 | RND-PROP-142 | Le dépôt déclare une **licence de produit** explicite, ou assume par écrit son statut « tous droits réservés » | `RND-PL-03`, `RND-Q-127` | Décision du propriétaire | Avant toute diffusion du dépôt |
 | RND-PROP-143 | Toute licence inconnue sur un paquet transitif est lue dans son texte, ou documentée comme non distribuée | `RND-PL-03` | Effort ponctuel | Avant la mise en production |
+| RND-PROP-144 | Écrire un **moteur temporel propre** (temps rationnel, hiérarchie sans état, aucun `requestAnimationFrame` dans le modèle) plutôt que dépendre de GSAP, Remotion ou `@theatre/*` | `RND-PL-04`, `RND-Q-121` | Coût initial ~550–800 lignes | Avant la première ligne de code d'animation |
+| RND-PROP-145 | Le moteur s'écrit en **trois lots** : arithmétique rationnelle, schéma `TimelineV1`, évaluation pure — cet ordre | `RND-PL-04` | — | Avant l'implémentation |
+| RND-PROP-146 | Aucune brique temporelle externe n'entre dans `package.json` (critère `RND-PL-04-C01`) | `RND-PL-04`, `RND-PL-03` | Réécriture de ce que GSAP aurait donné | Revue de dépendances |
+| RND-PROP-147 | `@theatre/core` reste une **référence à lire**, jamais une dépendance : gelée depuis mai 2024, éditeur AGPL | `RND-PL-04` | — | Revue de dépendances |
 ## 4. Décisions de conduite de recherche prises par l'agent
 
 Ces décisions portent sur la méthode, pas sur le produit. Elles ne requièrent pas d'arbitrage du
@@ -242,3 +246,4 @@ porteur et sont réversibles.
 | 2026-12-14 | 0.35 | `RND-PROP-128` reformulée (v0.3 de `RND-PL-01`) : l'architecture garde la cible, le runtime déclare ce qu'il n'exécute pas ; ajout de `RND-PROP-134` (`error` ≠ `fail`). |
 | 2026-12-14 | 0.36 | Ajout de RND-PROP-135 à 138 (`RND-PL-02`) — socle de mécanismes et enveloppe minimale. |
 | 2026-12-14 | 0.37 | Ajout de RND-PROP-139 à 143 (`RND-PL-03`) — politique de licences permissive, contrôle SBOM, notices, licence du produit. |
+| 2026-12-14 | 0.38 | Ajout de RND-PROP-144 à 147 (`RND-PL-04`) — moteur temporel propre, trois lots, aucune brique externe. |

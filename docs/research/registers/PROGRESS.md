@@ -27,7 +27,7 @@ registre. Un survol de deux pages ne compte pas.
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan initial** |
 | Animation (`RND-AN`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan** |
-| Transverse (`RND-PL`) | 3 (`RND-PL-01` confrontation, `RND-PL-02` socle commun, `RND-PL-03` licences) | — | Alimenté au fil des études | Socle posé |
+| Transverse (`RND-PL`) | 4 (`RND-PL-01` confrontation, `RND-PL-02` socle commun, `RND-PL-03` licences, `RND-PL-04` moteur temporel) | — | Alimenté au fil des études | Socle posé |
 
 ## 3. Synthèses transversales
 
@@ -83,6 +83,7 @@ toute spécification.
 | `RND-PL-01` | Confrontation recherche ↔ implémentation V1 | [`platform/studies/RND-PL-01-research-to-implementation.md`](../platform/studies/RND-PL-01-research-to-implementation.md) | 2026-12-14 | 11 éléments appliqués, 6 écarts (modes de liaison, statuts, règles évaluées, confiance, provenance visuelle, identifiants), 4 tensions, 7 critères |
 | `RND-PL-02` | Socle commun : modèle unique ou bibliothèque de mécanismes | [`platform/studies/RND-PL-02-common-core-decision.md`](../platform/studies/RND-PL-02-common-core-decision.md) | 2026-12-14 | Comparaison des trois racines ; ni modèle unique ni schémas isolés : socle de mécanismes + enveloppe minimale ; `revision` n'a pas le même sens dans les trois |
 | `RND-PL-03` | Politique de licences : ce que le dépôt contient réellement | [`platform/studies/RND-PL-03-license-policy.md`](../platform/studies/RND-PL-03-license-policy.md) | 2026-12-14 | Dépôt public sans licence ; 0 MPL en production ; 1 paquet prod sans licence (khroma) ; le SBOM ne voit pas MPL ; GSAP/Remotion/tldraw non libres ; 3 options |
+| `RND-PL-04` | Moteur temporel : écrire ou louer | [`platform/studies/RND-PL-04-temporal-engine-decision.md`](../platform/studies/RND-PL-04-temporal-engine-decision.md) | 2026-12-14 | Aucun code d'animation ; aucune brique libre ne satisfait le modèle exigé (`@theatre/core` gelée ~31 mois, éditeur AGPL) ; moteur propre en 3 lots, zéro dépendance, ~550–800 lignes |
 
 ## 4. Études en cours
 
@@ -128,6 +129,15 @@ son rapport en contient 13 ; GSAP, Remotion et tldraw sont non libres d'après l
 Recommandation : **politique permissive stricte** (elle formalise l'existant), corriger le SBOM,
 inscrire les 15 dépendances directes dans les notices. La licence du **produit** lui-même reste une
 décision séparée (`RND-Q-127`).
+
+**`RND-PL-04` — Moteur temporel : écrire ou louer** (publiée le 2026-12-14, domaine transverse).
+Instruit `RND-Q-121`, décision n° 3 du programme, débloquée par `RND-PL-03` (GSAP exclu). Faits :
+`src/` ne contient **aucun code d'animation** (0 `BigInt`, 0 timeline, 0 keyframe), aucune brique
+temporelle n'est installée ; parmi les briques libres, seule `@theatre/core` a un modèle de timeline
+sérialisable — **gelée depuis mai 2024** (~31 mois) et son éditeur `@theatre/studio` est **AGPL** ;
+`motion` et `animejs` (MIT, actifs) n'exposent pas de modèle temporel. Recommandation : **moteur
+propre en trois lots** (arithmétique rationnelle → schéma `TimelineV1` → évaluation pure),
+**zéro dépendance**, ~550–800 lignes et ~90 tests, contre les huit critères `RND-AN-06-C01…C08`.
 
 ## 5. Plan de recherche restant — Product Design
 
@@ -288,3 +298,4 @@ portes de contrôle. Le plan est donc le plan exécuté, avec les sujets réordo
 | 2026-12-14 | 0.39 | `RND-PL-01` v0.3 : les modes de liaison viennent d'ADR-038 et les sept statuts de la spec 23 — la recommandation passe de « réduire le schéma » à « déclarer ce que le runtime n'exécute pas ». |
 | 2026-12-14 | 0.40 | Publication de `RND-PL-02` : `RND-Q-122` instruite (bibliothèque de mécanismes + enveloppe minimale). |
 | 2026-12-14 | 0.41 | Publication de `RND-PL-03` : `RND-Q-095` instruite (permissif strict), SBOM à corriger, licence du produit à trancher (`RND-Q-127`). |
+| 2026-12-14 | 0.42 | Publication de `RND-PL-04` : `RND-Q-121` instruite (moteur temporel propre, 3 lots, zéro dépendance), `RND-Q-129` ajoutée. |

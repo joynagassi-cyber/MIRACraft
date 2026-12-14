@@ -155,6 +155,7 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-126 | `BrandSystemV1.name` porte le titre, mais les deux autres documents l'appellent `title` : unifier le nom, ou assumer l'écart dans une enveloppe commune ? | Architecture | Avant l'enveloppe commune | Ouverte |
 | RND-Q-127 | Quelle **licence pour le produit MIRACraft lui-même** ? Le dépôt est public, sans fichier LICENSE ni champ `license` — donc tous droits réservés par défaut | Propriétaire du produit | Avant toute diffusion ou collaboration externe | Ouverte |
 | RND-Q-128 | `khroma` 2.1.0 n'a aucune licence déclarée (transitif de `mermaid`) : lire son texte, ou documenter qu'il n'est pas distribué dans `src/` ? | Architecture | Avant la mise en production | Ouverte |
+| RND-Q-129 | Le lot T1 (arithmétique rationnelle) doit-il être un module partagé par les trois studios, ou rester privé à l'Animation ? | Architecture | Avant le lot T1 | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -206,3 +207,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-14 | 0.36 | `RND-Q-124` reformulée (`RND-PL-01` v0.3) : les modes viennent d'ADR-038 et sont différés à dessein — la question porte sur la déclaration du non-exécuté, pas sur la suppression du mode. |
 | 2026-12-14 | 0.37 | Ajout de RND-Q-126 (`RND-PL-02`). `RND-Q-122` instruite : réponse recommandée « bibliothèque de mécanismes + enveloppe minimale ». |
 | 2026-12-14 | 0.38 | Ajout de RND-Q-127/128 (`RND-PL-03`). `RND-Q-095` instruite : quatre options, recommandation permissif strict. |
+| 2026-12-14 | 0.39 | Ajout de RND-Q-129 (`RND-PL-04`). `RND-Q-121` instruite : moteur propre en trois lots, aucune brique externe, ~550–800 lignes. |
