@@ -1,6 +1,7 @@
 import { sha256Hex } from '../engines/container.ts'
 import type { BrandRef } from '../workspace/model.ts'
 import type { KeyValueStorage } from '../workspace/asset-store.ts'
+import { canonicalJson } from '../workspace/revision-store.ts'
 import {
   ProductModelError,
   canonicalProductJson,
@@ -55,8 +56,12 @@ export class ProductProjectStore {
       throw new ProductStoreError('CORRUPT_STORAGE', error instanceof Error ? error.message : String(error))
     }
     const expected = record.sha256
-    if (expected && expected !== sha256Hex(new TextEncoder().encode(canonicalProductJson(project)))) {
-      throw new ProductStoreError('CORRUPT_STORAGE', `empreinte produit invalide pour ${projectId}`)
+    if (expected) {
+      const rawHash = sha256Hex(new TextEncoder().encode(canonicalJson(projectValue)))
+      const parsedHash = sha256Hex(new TextEncoder().encode(canonicalProductJson(project)))
+      if (expected !== rawHash && expected !== parsedHash) {
+        throw new ProductStoreError('CORRUPT_STORAGE', `empreinte produit invalide pour ${projectId}`)
+      }
     }
     return project
   }

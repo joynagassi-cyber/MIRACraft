@@ -657,6 +657,7 @@ export function createProductProjectFromIntent(
     designSystem: designSystem(brandSystem, releaseId, blueprint.designSystemName, blueprint.key),
     prototype: builtPrototype,
     validationRuns: [],
+    humanReviews: [],
     decisions: [
       {
         id: `dec-${blueprint.key}-intent`, title: 'Intention initiale', decision: `Domaine : ${intent.domainLabel}. Utilisateurs : ${blueprint.audience}. Fonctionnalités : ${intent.features.join(', ')}.`,

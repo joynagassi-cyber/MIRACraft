@@ -93,6 +93,7 @@
 .pd-section small { color: var(--mc-text-3); }
 .pd-empty { margin: 0; padding: 14px; border: 1px dashed var(--mc-line-strong); border-radius: 12px; color: var(--mc-text-3); font-size: 13px; }
 .pd-hint { margin: 0; color: var(--mc-text-3); font-size: 12px; line-height: 18px; }
+.pd-validation-warning { margin: 0; padding: 8px 10px; border-left: 3px solid var(--mc-warn); border-radius: 0 8px 8px 0; background: rgba(254,176,85,.08); color: var(--mc-text-2); font-size: 12px; line-height: 18px; }
 
 .pd-hero-card {
   display: flex;

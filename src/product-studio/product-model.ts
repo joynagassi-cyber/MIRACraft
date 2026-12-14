@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { sha256Hex } from '../engines/container.ts'
 import type { BrandRef } from '../workspace/model.ts'
 import { canonicalJson } from '../workspace/revision-store.ts'
 
@@ -325,12 +326,27 @@ export type ValidationCheck = z.infer<typeof ValidationCheckSchema>
 export const ValidationRunSchema = z.object({
   id,
   revision: z.number().int().nonnegative(),
+  contentHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  engineVersion: z.string().min(1).max(80).default('product-validation/legacy'),
   createdAt: z.string().datetime(),
   status: z.enum(['passed', 'passed_with_warnings', 'blocked', 'inconclusive', 'partial']),
   checks: z.array(ValidationCheckSchema),
+  warnings: z.array(z.string().max(1200)).default([]),
+  unverifiedCriteria: z.array(z.string().max(200)).default([]),
   provenance: z.literal('validated_result'),
 })
 export type ValidationRun = z.infer<typeof ValidationRunSchema>
+
+export const HumanReviewAttestationSchema = z.object({
+  id,
+  revision: z.number().int().positive(),
+  createdAt: z.string().datetime(),
+  reviewer: z.string().min(1).max(160).optional(),
+  status: z.literal('attested'),
+  validationRunId: id.optional(),
+  provenance: z.literal('human_decision'),
+})
+export type HumanReviewAttestation = z.infer<typeof HumanReviewAttestationSchema>
 
 export const DecisionRecordSchema = z.object({
   id,
@@ -427,6 +443,7 @@ export const ProductProjectV1Schema = z.object({
   designSystem: DesignSystemReferenceSchema.nullable(),
   prototype: PrototypeSchema.nullable(),
   validationRuns: z.array(ValidationRunSchema),
+  humanReviews: z.array(HumanReviewAttestationSchema).default([]),
   decisions: z.array(DecisionRecordSchema),
   handoff: HandoffPackageSchema.nullable(),
   reviewFlags: z.array(ProductReviewFlagSchema).default([]),
@@ -448,6 +465,68 @@ export class ProductModelError extends Error {
 
 export function canonicalProductJson(project: ProductProjectV1): string {
   return canonicalJson(project)
+}
+
+function stripFlowLayout(flow: { nodes: FlowNode[] }): unknown {
+  return {
+    ...flow,
+    nodes: flow.nodes.map((node) => {
+      // La position et la provenance du nœud décrivent le layout, pas le contenu métier.
+      const { x, y, provenance, ...rest } = node
+      void x
+      void y
+      void provenance
+      return rest
+    }),
+  }
+}
+
+function productContentSnapshot(project: ProductProjectV1): Record<string, unknown> {
+  const snapshot = { ...project } as Record<string, unknown>
+  for (const key of ['revision', 'updatedAt', 'validationRuns', 'humanReviews', 'reviewFlags', 'handoff']) delete snapshot[key]
+  snapshot.flows = project.flows.map(stripFlowLayout)
+  snapshot.diagrams = project.diagrams.map(stripFlowLayout)
+  return snapshot
+}
+
+export function productContentHash(project: ProductProjectV1): string {
+  return sha256Hex(new TextEncoder().encode(canonicalJson(productContentSnapshot(project))))
+}
+
+export function nextProductRevision(before: ProductProjectV1, after: ProductProjectV1): number {
+  return productContentHash(before) === productContentHash(after) ? before.revision : before.revision + 1
+}
+
+export type ValidationDisplayState = 'none' | 'current' | 'stale'
+
+export function latestValidationRun(project: ProductProjectV1): ValidationRun | undefined {
+  return project.validationRuns.at(-1)
+}
+
+export function latestCurrentValidationRun(project: ProductProjectV1): ValidationRun | undefined {
+  return [...project.validationRuns].reverse().find((run) => run.revision === project.revision)
+}
+
+export function validationIsStale(project: ProductProjectV1, run: ValidationRun): boolean {
+  return run.revision !== project.revision
+}
+
+export function validationDisplayState(project: ProductProjectV1, run = latestValidationRun(project)): ValidationDisplayState {
+  if (!run) return 'none'
+  return validationIsStale(project, run) ? 'stale' : 'current'
+}
+
+export function latestHumanReview(project: ProductProjectV1): HumanReviewAttestation | undefined {
+  return project.humanReviews.at(-1)
+}
+
+export function humanReviewIsStale(project: ProductProjectV1, review: HumanReviewAttestation): boolean {
+  return review.revision !== project.revision
+}
+
+export function humanReviewDisplayState(project: ProductProjectV1, review = latestHumanReview(project)): ValidationDisplayState {
+  if (!review) return 'none'
+  return humanReviewIsStale(project, review) ? 'stale' : 'current'
 }
 
 function allIds(project: ProductProjectV1): Map<string, string> {
@@ -473,6 +552,7 @@ function allIds(project: ProductProjectV1): Map<string, string> {
   if (project.designSystem) push('designSystem', project.designSystem)
   if (project.prototype) push('prototype', project.prototype)
   for (const item of project.validationRuns) push('validationRun', item)
+  for (const item of project.humanReviews) push('humanReview', item)
   for (const item of project.decisions) push('decision', item)
   if (project.handoff) push('handoff', project.handoff)
   for (const item of project.links) push('link', item)
@@ -568,6 +648,12 @@ export function validateProductProject(project: ProductProjectV1): ProductProjec
     require(link.fromId, `link ${link.id}`)
     require(link.toId, `link ${link.id}`)
   }
+  for (const run of value.validationRuns) {
+    if (run.revision > value.revision) throw new ProductModelError('INVALID', `validation ${run.id} référence une révision future`)
+  }
+  for (const review of value.humanReviews) {
+    if (review.revision > value.revision) throw new ProductModelError('INVALID', `attestation ${review.id} référence une révision future`)
+  }
   const validatedCandidates: Array<{ id: string; provenance: Provenance }> = [
     ...(value.brief ? [value.brief] : []),
     ...(value.problem ? [value.problem] : []),
@@ -617,6 +703,7 @@ export function createEmptyProductProject(projectId: string, brandRef: BrandRef,
     designSystem: null,
     prototype: null,
     validationRuns: [],
+    humanReviews: [],
     decisions: [],
     handoff: null,
     reviewFlags: [],

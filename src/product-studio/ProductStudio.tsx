@@ -8,6 +8,7 @@ import { getWorkspaceDocument } from '../workspace/repository.ts'
 import {
   ProductProposalError,
   acceptProductProposal,
+  attestHumanReview,
   buildHandoffPackage,
   proposeProductResponse,
   runProductValidation,
@@ -15,6 +16,8 @@ import {
 } from './product-agent.ts'
 import type { ProductIntent } from './product-intent.ts'
 import {
+  canonicalProductJson,
+  nextProductRevision,
   resolveReviewFlag,
   validateProductProject,
   type FlowEdge,
@@ -110,6 +113,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
   const [conversationOpen, setConversationOpen] = useState(() => window.innerWidth >= 1080)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const persistedRevisionRef = useRef<number | null>(null)
+  const persistedSnapshotRef = useRef<string | null>(null)
   const timersRef = useRef<number[]>([])
 
   const t = useCallback((key: string, vars?: Record<string, string | number>) => {
@@ -145,6 +149,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
         setBrandSystem(brand)
         setProject(product)
         persistedRevisionRef.current = product.revision
+        persistedSnapshotRef.current = canonicalProductJson(product)
         setSelectedScreenId(product.screens[0]?.id ?? '')
         setPrototypeScreenId(product.prototype?.startScreenId ?? product.screens[0]?.id ?? '')
         setPrototypeState(product.prototype?.states ?? {})
@@ -157,13 +162,16 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
   }, [projectId])
 
   useEffect(() => {
-    if (!project || persistedRevisionRef.current === project.revision) return
+    if (!project) return
+    const snapshot = canonicalProductJson(project)
+    if (persistedSnapshotRef.current === snapshot) return
     setSaveState('saving')
     const timer = window.setTimeout(() => {
       const expected = persistedRevisionRef.current
       void productProjects.save(project, expected)
         .then(() => {
           persistedRevisionRef.current = project.revision
+          persistedSnapshotRef.current = snapshot
           setSaveState('saved')
           setSaveError('')
           setConflict(false)
@@ -192,7 +200,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
     if (!project) return
     const next = clone(project)
     mutator(next)
-    next.revision = project.revision + 1
+    next.revision = nextProductRevision(project, next)
     next.updatedAt = new Date().toISOString()
     if (next.handoff) next.handoff = buildHandoffPackage(next, next.updatedAt)
     try {
@@ -262,6 +270,12 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
     mutateProject((draft) => {
       draft.validationRuns = [...draft.validationRuns, runProductValidation(draft)]
     }, t('validationAdded'))
+  }
+
+  function attestReview() {
+    mutateProject((draft) => {
+      draft.humanReviews = attestHumanReview(draft, draft.metadata.author).humanReviews
+    }, t('humanReviewAttested'))
   }
 
   function generateHandoff() {
@@ -347,6 +361,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       if (!stored) return
       setProject(stored)
       persistedRevisionRef.current = stored.revision
+      persistedSnapshotRef.current = canonicalProductJson(stored)
       setSaveState('saved')
       setConflict(false)
       setSaveError('')
@@ -430,7 +445,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
           {view === 'screens' && <ScreensView project={project} t={t} selectedScreenId={selectedScreenId} selectedNodeId={selectedNodeId} onSelectScreen={(id) => { setSelectedScreenId(id); setSelectedNodeId(undefined) }} onSelectNode={setSelectedNodeId} viewport={viewport} onViewport={setViewport} onUpdateNode={updateScreenNode} />}
           {view === 'components' && <ComponentsView project={project} t={t} lang={lang} />}
           {view === 'prototype' && <PrototypeView project={project} t={t} screenId={prototypeScreenId} onScreen={setPrototypeScreenId} onReset={() => setPrototypeState(project.prototype?.states ?? {})} state={prototypeState} onStateChange={(key, value) => setPrototypeState((current) => ({ ...current, [key]: value }))} />}
-          {view === 'validation' && <ValidationView project={project} t={t} onRun={runValidation} />}
+          {view === 'validation' && <ValidationView project={project} t={t} lang={lang} onRun={runValidation} onAttest={attestReview} />}
           {view === 'handoff' && <HandoffView project={project} t={t} lang={lang} onGenerate={generateHandoff} onExport={exportHandoff} />}
         </div>
       </main>
