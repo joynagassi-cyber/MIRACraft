@@ -1,26 +1,27 @@
 # MIRACraft — Feuille de route technique des moteurs (V0–V12)
 
-**Version :** réécrite le 2026-12-05
+**Version :** réécrite le 2026-12-05 ; réorientée le 2026-12-11
 **Remplace :** la feuille de route « quatre moteurs v1.7 » (phases 0–10), périmée pour Graphic.
-**Décisions qui gouvernent :** [ADR-031](adr/ADR-031.md), [ADR-032](adr/ADR-032.md),
-[ADR-033](adr/ADR-033.md), [ADR-034](adr/ADR-034.md), [ADR-035](adr/ADR-035.md),
-[ADR-036](adr/ADR-036.md). Backend : ADR-028. Plateformes : ADR-030.
+**Décisions qui gouvernent :** [ADR-037](adr/ADR-037.md) et [ADR-038](adr/ADR-038.md) (actifs V1,
+validation formelle en attente). [ADR-031](adr/ADR-031.md) (FigCraft/PhotoCraft/VectorCraft) est
+supersédé : cette feuille de route est conservée comme option historique. Backend : ADR-028.
+Plateformes : ADR-030.
 
-> **Amendement 2026-12-10 — ADR-037 et ADR-038 (proposés).** Pour la première version utile,
-> l'intégration FigCraft/WASM est suspendue et la séquence V1/V2 de cette feuille de route n'est plus
-> le chemin critique. Le plan V1 agent-first (studio visuel unifié Brand + Graphic, Brand System
-> transversal, document Product Design DOM) est dans
-> [v1-agent-first-plan.md](../../integration/v1-agent-first-plan.md). Cette feuille de route reste
-> la référence de l'option moteur long terme.
+> **Réorientation 2026-12-11 — ADR-037 et ADR-038 actifs.** Pour la première version utile,
+> FigCraft/WASM, PhotoCraft et VectorCraft sont hors chemin critique. La séquence V0–V12 ci-dessous
+> n'est plus le plan de livraison actif ; elle est conservée comme option historique, sans engagement
+> de réintégration. Le plan V1 agent-first (studio visuel unifié Brand + Graphic, Brand System
+> transversal, document Graphic SVG, document Product Design DOM) est dans
+> [v1-agent-first-plan.md](../../integration/v1-agent-first-plan.md).
 
 ## Pourquoi cette réécriture
 
 L'ancienne feuille de route construisait un `GraphicDocument` MIRACraft puis choisissait un
-renderer (CanvasKit/Skia, Paper.js, Fabric.js) par POC comparatif. ADR-031 supprime cette étape :
-FigCraft est le socle de composition, PhotoCraft le raster, VectorCraft le vecteur. Les phases 1 à 4
-de l'ancien document — « GraphicDocument indépendant du renderer », « POC renderer », « Graphic
-vectoriel », « Graphic photo » — ne doivent plus être exécutées. Les phases 5 à 10 sont reprises,
-réordonnées et conditionnées par des portes GO/NO-GO.
+renderer (CanvasKit/Skia, Paper.js, Fabric.js) par POC comparatif. ADR-031 (aujourd'hui supersédé)
+supprimait cette étape au profit de FigCraft. ADR-037 retient un document `GraphicDocumentV1` SVG et
+place FigCraft, PhotoCraft et VectorCraft hors chemin critique. Les phases 1 à 4 de l'ancien document
+— « GraphicDocument indépendant du renderer », « POC renderer », « Graphic vectoriel », « Graphic
+photo » — ne doivent plus être exécutées. Les phases 5 à 10 sont conservées comme option historique.
 
 ## Constats de départ (2026-12-05, vérifiés)
 
@@ -36,7 +37,10 @@ réordonnées et conditionnées par des portes GO/NO-GO.
 | Export inter-moteurs | non prouvé |
 | Prototype Graphic | `GraphicDocument` gelé, import one-way à écrire (ADR-036) |
 
-## Principes de livraison
+## Principes de livraison (option historique FigCraft)
+
+> Ces principes décrivent l'option moteur historique. La V1 active suit les principes du plan
+> agent-first : opérations ciblées, documents structurés, agent simulé en M0–M2.
 
 - Une tranche verticale complète avant d'étendre un moteur.
 - Une seule source de vérité par document ; MIRACraft ne désérialise jamais un document natif.
@@ -65,9 +69,10 @@ réordonnées et conditionnées par des portes GO/NO-GO.
 | V11 | Collaboration, publication, échelle | bêta externe ; SLO ; revue sécurité ; facturation sandbox | 12 sem. | V7–V10 |
 | V12 | Mobile puis desktop | Capacitor iOS/Android ; Electron isolé ; POC-07 | 8 sem. | V11 |
 
-Chemin critique : **V0 → V1 → V2 → V3 → V4 → V5 → V6 → V7**. Ordre de grandeur : 9–12 mois pour le
-premier parcours commercial, 18–24 mois pour l'ensemble. Le suivi détaillé vit dans le GitHub
-Project « MIRACraft — Développement » (plan issu de l'issue #6).
+Chemin critique historique : **V0 → V1 → V2 → V3 → V4 → V5 → V6 → V7**. Cette séquence n'est plus
+le chemin critique de la V1 active ; elle décrit l'option FigCraft. Ordre de grandeur historique :
+9–12 mois pour le premier parcours commercial, 18–24 mois pour l'ensemble. Le plan actif est
+[v1-agent-first-plan.md](../../integration/v1-agent-first-plan.md).
 
 ## Détail des vagues
 
@@ -152,6 +157,11 @@ idempotents, annulation, reprise ; rendu depuis une révision épinglée.
 Exigences, cas d'usage, hypothèses, flux, diagrammes React Flow (graphes uniquement), wireframes,
 écrans, composants, variantes, prototype DOM/CSS natif ; Penpot seulement après POC et ADR-026 ;
 responsive, clavier, accessibilité, états.
+
+**État au 2026-12-11 :** tranche M0–M2 livrée techniquement. PD-COR-01 et PD-COR-01-R1
+(continuité de clarification, dépendants `needs_review`) sont implémentés et testés. **PD-COR-01 est
+accepté dans son périmètre le 2026-12-11 ; le Jalon 2 reste non accepté.** Operation Bus, agent
+généralisé, exports V1 et e2e Playwright restent ouverts.
 
 ### V11 — Collaboration, publication, échelle (12 semaines)
 

@@ -156,3 +156,12 @@ Les commandes génèrent des objets et opérations typés. Le dessin réel est e
 ---
 
 **Limite :** Brand Engine est spécifié comme moteur métier qui réutilise Graphic. Le parcours complet est à prouver par POC avant d'ouvrir la construction de toutes les fonctionnalités avancées.
+
+## Amendement du 2026-12-11 — ADR-037 et ADR-038
+
+Brand et Graphic partagent un même environnement de création et des composants d'édition, mais
+conservent des modèles métier distincts : Brand produit un `BrandSystemV1`, Graphic un
+`GraphicDocumentV1`. `BrandDocument` désigne ici le modèle métier historique de Brand ; il ne
+fusionne pas avec le document Graphic. Les releases Brand sont immuables (snapshot et empreintes) ;
+les modes `pinned`, `follow-latest` et `selective` restent conçus, l'implémentation initiale se
+limitant à `pinned` et à l'application explicite d'une nouvelle release.

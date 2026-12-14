@@ -1,7 +1,7 @@
 # Format de projet .miracraft
 
 **Version de schéma :** 1
-**Statut :** Retenu par ADR-031 ; conteneur, stockage local et ouverture/retéléchargement dans l'interface implémentés et testés ; édition par moteur et adaptateur Supabase à faire
+**Statut :** Conteneur historique de l'option FigCraft (ADR-031, supersédé par ADR-037) ; conteneur, stockage local et ouverture/retéléchargement dans l'interface implémentés et testés ; hors chemin critique V1 ; édition par moteur et adaptateur Supabase à faire
 **Propriétaire :** MIRACraft
 **Portée :** conteneur de projet, manifeste, liens entre documents natifs. Les schémas internes `.figcraft`, `.pcraft` et `.vectorcraft` restent la propriété de leurs moteurs.
 

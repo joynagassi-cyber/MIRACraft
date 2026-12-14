@@ -1,5 +1,10 @@
 # Transition — 2026-12-05
 
+> **Document historique.** Cette transition décrit l'état et le plan FigCraft au 2026-12-05. Depuis
+> ADR-037 et ADR-038 (2026-12-11), FigCraft, PhotoCraft et VectorCraft sont hors chemin critique.
+> Ne pas suivre le prompt ci-dessous comme plan actif : la référence est
+> [`HANDOFF.md`](HANDOFF.md) et le [plan V1 agent-first](integration/v1-agent-first-plan.md).
+
 **Objet :** permettre à un autre agent de reprendre sans relire toute la conversation.
 **État de `main` :** voir `git log -1` ; ce document a été mergé en `--no-ff`.
 

@@ -127,9 +127,10 @@ Un export signale l'aplatissement, la fonte manquante, l'effet non pris en charg
 
 **Limite :** ce document définit les mécanismes nécessaires. Leur faisabilité et leur performance sur les appareils ciblés restent à établir par POC ; aucune parité avec Photoshop ou Illustrator n'est prétendue à ce stade.
 
-## Amendement du 2026-12-05 — renderer FigCraft et pipeline photo non prouvé
+## Amendement du 2026-12-05 — renderer FigCraft et pipeline photo non prouvé (historique)
 
-ADR-031 et [ADR-032](../adr/ADR-032.md) remplacent la partie « rendu Graphic » de ce document.
+ADR-031 et [ADR-032](../adr/ADR-032.md) remplaçaient la partie « rendu Graphic » de ce document ;
+ADR-037 les supersède et retient une projection SVG de `GraphicDocumentV1`.
 
 - **Rendu Graphic** : la projection interne décrite plus haut existe dans FigCraft, et non dans un
   renderer MIRACraft. Le renderer CPU de FigCraft sert le canvas, les aperçus et les exports ; il
@@ -143,3 +144,10 @@ ADR-031 et [ADR-032](../adr/ADR-032.md) remplacent la partie « rendu Graphic »
   prononcée, le raster reste un asset lié dans FigCraft, pas un moteur intégré.
 - **Polices** : le scan système natif n'existe pas dans un navigateur ; un sous-ensemble embarqué et
   licencié est requis (ADR-032). Le comportement des polices en WASM n'est pas mesuré.
+
+## Amendement du 2026-12-11 — ADR-037 : rendu Graphic V1
+
+ADR-037 supersède ADR-031 pour Graphic. Le rendu V1 est une projection SVG de
+`GraphicDocumentV1` ; le renderer CPU FigCraft et le transport WASM sont historiques, hors chemin
+critique. Le pipeline raster/PhotoCraft reste hors V1. Les assets restent adressés par contenu
+(ADR-034).

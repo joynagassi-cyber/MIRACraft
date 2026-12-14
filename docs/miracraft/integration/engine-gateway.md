@@ -1,7 +1,7 @@
 # MiraEngineGateway — contrat commun des trois moteurs
 
 **Version du contrat :** 1.0.0
-**Statut :** Retenu par ADR-031 ; implémentation de référence versionnée dans `engines/mira-engine-figcraft` (§11), transport Web non validé
+**Statut :** Contrat historique de l'option FigCraft (ADR-031, supersédé par ADR-037) ; implémentation de référence versionnée dans `engines/mira-engine-figcraft` (§11) ; hors chemin critique V1 ; transport Web non validé
 **Propriétaire :** MIRACraft
 **Portée :** frontière entre l'expérience MIRACraft et les moteurs FigCraft, PhotoCraft et VectorCraft. Ce document ne décrit pas les modèles internes des moteurs.
 

@@ -1,9 +1,60 @@
 # Plan V1 — plateforme agentique, documents structurés
 
-**Statut :** Proposé — dépend de l'approbation d'[ADR-037](../architecture/v1.7/adr/ADR-037.md)
-**Date :** 2026-12-10
+**Statut :** Actif pour l'exécution M0–M2 — [ADR-037](../architecture/v1.7/adr/ADR-037.md) et
+[ADR-038](../architecture/v1.7/adr/ADR-038.md) sont actifs, leur validation formelle par le
+propriétaire est en attente
+
+**Date :** 2026-12-10, révisé le 2026-12-11
 **Propriétaire :** architecture produit MIRACraft
 **Maquette de référence :** [miracraft-studios-v5.html](../../../miracraft-studios-v5.html)
+
+## 0. État d'implémentation au 2026-12-11
+
+La première tranche de M0/M1 est livrée **techniquement** dans le prototype React/TypeScript :
+
+- `BrandSystemV1` : tokens, assets, règles, releases immuables (snapshot + empreintes), migration
+  depuis le `BrandDocument` historique, stockage local avec contrôle d'immuabilité ;
+- `GraphicDocumentV1` : schéma Zod, `brandRef` et résolution des tokens à la release épinglée ;
+- agent simulé déterministe : demande de campagne reconnue, trois supports créés et épinglés à la
+  release courante, aucune dépendance LLM ;
+- éditeur Brand + Graphic partagé : publication d'une release, impact des tokens, application
+  explicite aux pages, deux portes d'entrée et modes de studio distincts ;
+- **Product Design Studio** : `ProductProjectV1` comme ensemble de documents métier typés et reliés
+  (`ProductBrief`, `ProblemStatement`, sources/observations, hypothèses, exigences, critères, cas
+  d'usage, architecture de l'information, parcours, wireframes, `UIScreen` DOM/CSS, composants,
+  Design System produit, prototype, validations, décisions, handoff). Les artefacts ont des IDs
+  stables, une provenance explicite et des relations traçables ; le Brand System est consommé par
+  un mapping explicite de tokens vers variables CSS ;
+- agent Product Design simulé et déterministe : création du scénario complet, modification ciblée
+  du parcours d'inscription (découvrir avant de créer un compte), impact limité aux exigences, cas
+  d'usage, parcours, écran, interaction et décision concernés ;
+- interface Product Design : conversation, navigation d'artefacts, parcours éditable avec
+  `@xyflow/react` 13.1.0 (MIT), wireframes structurés, écrans DOM/CSS éditables, prototype
+  déclaratif avec navigation clavier, validation déterministe et package de handoff ;
+- sauvegarde locale du `ProductProjectV1` avec contrôle de révision et réouverture.
+
+Non livré : Operation Bus, agent simulé généralisé hors scénario de démonstration, éditeur SVG
+complet de la V1, exports PNG/SVG/PDF, tests Playwright de bout en bout et isolation entre deux
+comptes authentifiés. Les modes `follow-latest` et `selective` restent conçus mais ne sont pas
+implémentés ; seul `pinned` avec application explicite l'est.
+
+**Recette d'acceptation Product Design (2026-12-11) :** partielle. La chaîne complète, l'édition
+structurée, le prototype et la persistance sont démontrés. En revanche, une demande naturelle
+produisait encore le scénario fixe « Carnet d'apprentissage » et la continuité agentique restait
+limitée aux intentions scriptées. L'acceptation fonctionnelle du Jalon 2 n'est pas prononcée.
+Détail : [`product-design-acceptance.md`](product-design-acceptance.md).
+
+**PD-COR-01 (2026-12-11) :** implémenté et testé. L'agent simulé extrait domaine, utilisateurs,
+objectifs, fonctionnalités, contraintes et informations manquantes, puis génère un projet
+contextualisé pour la lecture, les rendez-vous ou le budget. Les demandes incomplètes déclenchent
+une clarification et les domaines hors périmètre sont refusés. La recette complémentaire valide les
+trois domaines, le hors périmètre, la reformulation et le changement de projet. **PD-COR-01-R1**
+(`3c51af7`, `e104e25`) corrige les deux écarts relevés : la clarification reprend le contexte du tour précédent
+et les dépendants sont signalés `needs_review` sans réécriture ; une édition humaine ne lève plus
+le drapeau, seule une résolution explicite le fait. **PD-COR-01 est accepté dans son périmètre
+depuis le 2026-12-11** ; le Jalon 2 reste non accepté. Détail :
+[`pd-cor-01-r1.md`](pd-cor-01-r1.md).
+
 
 ## 1. Objectif
 
@@ -33,8 +84,8 @@ DOCUMENTS STRUCTURÉS
         │
         ├───────────────────────────┐
         ▼                           ▼
-  GraphicDocumentV1            ProductDocumentV1
-  (SVG, brandRef)              (HTML/CSS/React, brandRef)
+  GraphicDocumentV1            ProductProjectV1
+  (SVG, brandRef)              (documents produit typés, DOM/CSS, brandRef)
         │                           │
         ▼                           ▼
   éditeur SVG + export PNG/PDF  éditeur DOM + aperçu + export HTML/PNG/PDF
@@ -63,7 +114,10 @@ partage le même éditeur ; Product Design conserve sa surface DOM.
 ## 3 bis. Modèle à quatre niveaux et Brand System transversal
 
 Graphic et Brand ne sont pas deux studios indépendants. Ils partagent le même environnement de
-création visuelle ; la distinction est portée par les documents, les workflows et les ressources.
+création visuelle et des composants d'édition ; la distinction est portée par les documents, les
+workflows et les ressources. Le Hub conserve **deux portes d'entrée** (Brand, Graphic) qui ouvrent
+le même environnement, avec un mode actif visible. Les modèles métier restent distincts :
+`BrandSystemV1` pour Brand, `GraphicDocumentV1` pour Graphic.
 
 | Niveau | Rôle | Exemple |
 |---|---|---|
@@ -94,10 +148,18 @@ type BrandRelease = {
   version: string;          // semver
   createdAt: string;
   immutable: true;
+  manifestSha256: string;   // empreinte du manifeste canonique
+  resourceVersions: BrandResourceVersion[]; // versions exactes ou snapshots figés
   tokenIds: string[];
   assetIds: string[];
   componentIds: string[];
   ruleIds: string[];
+};
+
+type BrandResourceVersion = {
+  resourceId: string;
+  version: string;          // version exacte consommée
+  sha256?: string;          // empreinte du snapshot si la ressource est figée
 };
 
 type BrandToken = {
@@ -141,9 +203,14 @@ type BrandRef = {
 Les tokens ne suffisent pas : les assets, composants et règles font partie du Brand System. La V1
 se limite volontairement à un Brand System, une release, 6–8 tokens, un wordmark et 1–2 règles.
 
+Une release est **techniquement immuable** : son manifeste canonique porte une empreinte SHA-256,
+les ressources qu'elle référence sont versionnées ou figées par snapshot, et la release est stockée
+en append-only. Toute modification crée une nouvelle release ; une release publiée n'est jamais
+réécrite.
+
 ### 3 bis.2 Consommation et versionnement
 
-- Chaque `GraphicDocumentV1` et `ProductDocumentV1` porte un `brandRef`.
+- Chaque `GraphicDocumentV1` et `ProductProjectV1` porte un `brandRef`.
 - Le rendu résout les tokens et assets depuis la release référencée.
 - `pinned` : le document reste sur la release choisie.
 - `follow-latest` : le document suit la dernière release, mais l'application est proposée avec un
@@ -151,6 +218,10 @@ se limite volontairement à un Brand System, une release, 6–8 tokens, un wordm
 - `selective` : l'utilisateur choisit les tokens/assets à mettre à jour.
 - Aucune duplication implicite : les documents référencent, ils ne copient pas.
 - Product Design convertit les tokens en variables CSS ; Graphic les applique aux objets.
+
+**Périmètre d'implémentation initial.** La conception conserve les trois modes. M0–M2 implémentent
+`pinned` et l'**application explicite** d'une nouvelle release ; `follow-latest` et `selective` sont
+spécifiés mais différés après la V1. Aucun mode ne met à jour un document silencieusement.
 
 
 ## 4. Document Graphic V1
@@ -242,45 +313,77 @@ type GraphicStyle = {
 
 ### 5.1 Schéma
 
+`ProductDocumentV1` désigne la famille de documents produit. L'implémentation V1 est
+`ProductProjectV1`, un conteneur versionné d'artefacts métier typés et reliés — et non un objet JSON
+indifférencié. Chaque artefact possède un identifiant stable, une provenance explicite et des
+relations traçables.
+
 ```ts
-type ProductDocumentV1 = {
+type ProductProjectV1 = {
   schema: 'miracraft.product/1';
   id: string;
   title: string;
   revision: number;
   updatedAt: string;
-  tokens: DesignToken[];
   brandRef: BrandRef;
-  screens: ProductScreen[];
-  links: PrototypeLink[];
-  metadata: { locale: 'fr' | 'en'; };
+  metadata: { locale: 'fr' | 'en'; fictional: boolean };
+  brief: ProductBrief | null;
+  problem: ProblemStatement | null;
+  sources: ResearchSource[];
+  observations: ResearchObservation[];
+  hypotheses: Hypothesis[];
+  requirements: Requirement[];
+  acceptanceCriteria: AcceptanceCriterion[];
+  useCases: UseCase[];
+  informationArchitecture: InformationArchitecture | null;
+  flows: UserFlow[];
+  diagrams: Diagram[];
+  wireframes: Wireframe[];
+  screens: UIScreen[];
+  components: UIComponentDefinition[];
+  designSystem: DesignSystemReference | null;
+  prototype: Prototype | null;
+  validationRuns: ValidationRun[];
+  decisions: DecisionRecord[];
+  handoff: HandoffPackage | null;
+  links: TraceLink[];
 };
 
-type ProductScreen = {
+type UIScreen = {
   id: string;
   name: string;
   width: number;
   height: number;
-  root: ProductNode;
+  root: UINode;
+  breakpoints: Breakpoint[];
 };
 
-type ProductNode = {
+type UINode = {
   id: string;
-  type: 'frame' | 'text' | 'button' | 'input' | 'image' | 'list' | 'icon';
+  type: 'frame' | 'stack' | 'text' | 'button' | 'input' | 'image' | 'nav' | 'card' | 'list' | 'icon';
   name: string;
   props: Record<string, string | number | boolean>;
-  style: Record<string, string | number>;
-  children?: ProductNode[];
+  style: Record<string, string | number | boolean>;
+  componentRef?: { componentId: string; variantId?: string };
+  children: UINode[];
 };
 
-type PrototypeLink = {
+type PrototypeInteraction = {
   id: string;
-  fromScreenId: string;
-  fromNodeId: string;
-  toScreenId: string;
-  trigger: 'tap' | 'hover';
+  screenId: string;
+  nodeId: string;
+  trigger: 'tap' | 'hover' | 'focus' | 'submit';
+  action: {
+    type: 'navigate' | 'set-state' | 'open-overlay' | 'close-overlay';
+    targetScreenId?: string;
+    stateKey?: string;
+    stateValue?: string | boolean;
+  };
 };
 ```
+
+Les parcours et diagrammes sont des graphes natifs de nœuds et transitions ; React Flow n'est
+qu'une surface d'édition. Les wireframes restent des structures de blocs, pas des captures.
 
 ### 5.2 Règles
 
@@ -358,6 +461,9 @@ C'est cette règle qui garantit que les ajustements précédents de l'utilisateu
 
 ### 7.1 Boucle
 
+En M0–M2, l'agent est **simulé** : il expose les mêmes entrées/sorties que l'orchestrateur cible et
+produit des opérations **déterministes**. Aucun fournisseur LLM n'est requis avant M3.
+
 1. **Comprendre** : intention, contraintes, studio, document courant, sélection.
 2. **Clarifier** : au maximum 1–2 questions si une information bloque la création.
 3. **Planifier** : choix du type de document, des capacités et des opérations.
@@ -408,10 +514,10 @@ Pas de pixels, pas de fichiers binaires, pas de secrets.
 | Sujet | Choix | Alternative / limite |
 |---|---|---|
 | Frontend | React 19 + TypeScript + Vite (existant) | conserver le shell Aurora |
-| Graphic | Fabric.js + `GraphicDocumentV1` | SVG natif/SVG.js si Fabric bloque ; Konva rejeté comme fondation |
-| Product Design | React DOM + `ProductDocumentV1` | pas de Canvas |
-| Agent | orchestrateur unique, outils typés, sortie Zod | multi-agent hors V1 |
-| Modèle | fournisseur côté serveur, clé serveur | fournisseur à choisir |
+| Graphic | Fabric.js + `GraphicDocumentV1` | SVG natif/SVG.js si Fabric bloque ; Konva rejeté comme fondation ; Polotno est une référence fonctionnelle/concurrentielle uniquement, pas une dépendance approuvée |
+| Product Design | React DOM + `ProductProjectV1` | pas de Canvas |
+| Agent | orchestrateur unique, outils typés, sortie Zod ; **agent simulé en M0–M2** | fournisseur réel à M3 ; multi-agent hors V1 |
+| Modèle | **aucun fournisseur LLM imposé en M0–M2** ; opérations déterministes | fournisseur et clé serveur choisis à M3 |
 | Stockage | IndexedDB pour documents/assets, localStorage pour préférences | Supabase plus tard |
 | Export Graphic | SVG, PNG, PDF via Chromium | PDF professionnel complet hors V1 |
 | Export Product | HTML, PNG, PDF via Chromium | code de production hors V1 |
@@ -439,7 +545,9 @@ accessible. »
 **Preuves :**
 
 - tokens et assets ont des `id` stables ;
-- une release est immuable ;
+- une release est immuable : manifeste canonique, empreinte vérifiable, ressources versionnées ou
+  figées par snapshot ;
+- une release publiée n'est jamais réécrite ; `v1.1` crée une nouvelle release ;
 - un document Graphic peut référencer explicitement `v1.0` ou `v1.1`.
 
 ### 9.2 Graphic — affiche 3:4 consommant le Brand System
@@ -504,10 +612,11 @@ Acme. »
 | M0 — socle | 2 jours | schémas Brand/Graphic/Product, Operation Bus, agent mocké, shell branché |
 | M1 — Brand System + Graphic | 6 jours | Brand System v1, affiche qui le consomme, propagation contrôlée, tests Playwright, export PNG/PDF |
 | M2 — Product Design | 4 jours | écrans qui consomment les mêmes tokens, aperçu, export HTML/PNG |
-| M3 — preuve | 3 jours | agent réel, tests utilisateurs courts, corrections, démo déployée |
+| M3 — preuve | 3 jours | fournisseur LLM choisi et branché, tests utilisateurs courts, corrections, démo déployée |
 
 **Cible :** une démo verticale Brand System + Graphic en 1 semaine, une version utilisable des
-trois boucles en 2–3 semaines, si le fournisseur LLM et la clé sont disponibles.
+trois boucles en 2–3 semaines. M0–M2 ne dépendent d'**aucun fournisseur LLM** ; M3 introduit le
+fournisseur réel et la clé serveur.
 
 ## 11. Critères de succès
 
@@ -532,6 +641,7 @@ nombre de documents liés à une release de marque.
 - multi-agent autonome ;
 - édition vectorielle avancée, retouche photo, animation ;
 - génération de code de production ;
+- intégration de Polotno sans autorisation commerciale écrite compatible avec MIRACraft ;
 - Design System Manager complet, bibliothèque de composants, gestion multi-marques et
   synchronisation temps réel des releases.
 
@@ -552,19 +662,21 @@ nombre de documents liés à une release de marque.
 
 ## 14. Relation avec FigCraft
 
-FigCraft reste l'option moteur long terme. Le `GraphicDocumentV1` doit rester :
+FigCraft n'est **ni la cible long terme ni le chemin critique**. ADR-031 est supersédé ; les forks,
+commits épinglés, documents historiques et preuves POC sont conservés **sans engagement de
+réintégration**. Aucune migration vers FigCraft n'est planifiée ni engagée.
+
+Le `GraphicDocumentV1` doit rester :
 
 - versionné et documenté ;
-- exprimable en opérations proches du vocabulaire du gateway ;
-- importable un jour en one-way vers FigCraft (ADR-036) ;
+- exprimable en opérations ciblées sur des identifiants stables ;
 - indépendant de Fabric.js et de tout renderer.
 
-Aucun fork n'est supprimé. Aucun commit épinglé n'est perdu. La suspension est une décision de
-séquencement, pas un abandon.
+Aucun fork n'est supprimé et aucun commit épinglé n'est perdu.
 
 ## 15. Décisions ouvertes
 
-1. Fournisseur LLM et clé serveur du prototype.
+1. Fournisseur LLM et clé serveur : décision à M3 ; aucun fournisseur n'est imposé en M0–M2.
 2. Première tranche : Brand System + Graphic (recommandé) ou Product Design d'abord.
 3. Fabric.js ou SVG natif/SVG.js comme première couche d'édition visuelle.
 4. Niveau de fidélité PDF attendu pour la V1.
@@ -573,5 +685,5 @@ séquencement, pas un abandon.
 7. Conditions d'accès à l'agent : prototype local, démo privée, ou auth/quotas dès la première
    mise en ligne.
 8. Périmètre du Brand System v1 : quels tokens, assets et règles exactement.
-9. Mode de liaison par défaut des documents : `pinned` ou `follow-latest`.
+9. Mode de liaison par défaut : `pinned` pour M0–M2 ; `follow-latest` et `selective` sont différés.
 10. Un Brand System par projet ou un Brand System partagé entre plusieurs projets.

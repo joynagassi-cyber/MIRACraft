@@ -1,5 +1,9 @@
 # MIRACraft — Recommandation d'architecture technique v1.7
 
+> **Document historique.** Version antérieure conservée pour l'historique. La référence est
+> [`TECHNICAL-ARCHITECTURE-RECOMMENDATION-v1.7.md`](./TECHNICAL-ARCHITECTURE-RECOMMENDATION-v1.7.md),
+> alignée sur ADR-037 et ADR-038.
+
 **Date :** 3 décembre 2026  
 **Revue documentaire :** 3 décembre 2026
 **Statut :** Supabase et ordre des plateformes retenus ; frameworks et moteurs créatifs soumis aux ADR/POC  

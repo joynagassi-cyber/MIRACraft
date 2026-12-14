@@ -26,6 +26,15 @@ export type CanvasObject = {
   locked: boolean
   imageData?: string
   asset?: AssetRef
+  /** Token Brand résolu à la release de la page, jamais copié dans le document. */
+  fillToken?: string
+  strokeToken?: string
+}
+
+export type BrandRef = {
+  brandSystemId: string
+  brandReleaseId: string
+  mode: 'pinned' | 'follow-latest' | 'selective'
 }
 
 export type ArtboardPage = {
@@ -38,6 +47,7 @@ export type ArtboardPage = {
   dpi: number
   background: string
   releaseId?: string
+  brandRef?: BrandRef
   objects: CanvasObject[]
 }
 
@@ -51,6 +61,7 @@ export type BrandDocument = {
 }
 
 export type GraphicDocument = {
+  schema?: 'miracraft.graphic/1'
   id: string
   title: string
   revision: number
@@ -61,8 +72,9 @@ export type GraphicDocument = {
 
 export type ProposalPatch =
   | { kind: 'add'; object: CanvasObject }
-  | { kind: 'update'; objectId: string; changes: Partial<Pick<CanvasObject, 'name' | 'x' | 'y' | 'width' | 'height' | 'fill' | 'stroke' | 'strokeWidth' | 'text' | 'fontSize'>> }
+  | { kind: 'update'; objectId: string; changes: Partial<Pick<CanvasObject, 'name' | 'x' | 'y' | 'width' | 'height' | 'fill' | 'stroke' | 'strokeWidth' | 'text' | 'fontSize' | 'fillToken'>> }
   | { kind: 'variant'; page: ArtboardPage }
+  | { kind: 'pages'; pages: ArtboardPage[] }
 
 export type AgentProposal = {
   id: string
@@ -98,25 +110,27 @@ export function clone<T>(value: T): T {
 }
 
 export function createDemoDocument(): GraphicDocument {
+  const brandRef = { brandSystemId: 'brand-miracraft-demo-project', brandReleaseId: 'brand-release-draft', mode: 'pinned' as const }
   const brandPage: ArtboardPage = {
     id: 'page-brand', name: 'Identité · brouillon', mode: 'brand', width: 1080, height: 1080, unit: 'px', dpi: 300,
-    background: '#FBFCFF', releaseId: 'brand-release-draft',
+    background: '#FBFCFF', releaseId: 'brand-release-draft', brandRef,
     objects: [
-      { id: 'brand-mark', name: 'Marque temporaire', kind: 'ellipse', x: 150, y: 150, width: 180, height: 180, fill: '#000000', stroke: '#000000', strokeWidth: 0, visible: true, locked: false },
+      { id: 'brand-mark', name: 'Marque temporaire', kind: 'ellipse', x: 150, y: 150, width: 180, height: 180, fill: '#000000', stroke: '#000000', strokeWidth: 0, visible: true, locked: false, fillToken: 'color.primary' },
       { id: 'brand-name', name: 'Nom provisoire', kind: 'text', x: 150, y: 390, width: 760, height: 132, fill: '#000000', stroke: 'none', strokeWidth: 0, text: 'Votre marque', fontSize: 92, visible: true, locked: false },
       { id: 'brand-caption', name: 'Mention de démonstration', kind: 'text', x: 154, y: 560, width: 700, height: 60, fill: '#66666B', stroke: 'none', strokeWidth: 0, text: 'Brouillon de démonstration · à personnaliser', fontSize: 28, visible: true, locked: false },
     ],
   }
   const graphicPage: ArtboardPage = {
     id: 'page-graphic', name: 'Visuel · brouillon', mode: 'graphic', width: 1080, height: 1350, unit: 'px', dpi: 300,
-    background: '#FBFCFF', releaseId: 'brand-release-draft',
+    background: '#FBFCFF', releaseId: 'brand-release-draft', brandRef,
     objects: [
       { id: 'graphic-title', name: 'Titre', kind: 'text', x: 96, y: 165, width: 820, height: 190, fill: '#000000', stroke: 'none', strokeWidth: 0, text: 'Une idée,\nplusieurs formats', fontSize: 76, visible: true, locked: false },
-      { id: 'graphic-shape', name: 'Forme de démonstration', kind: 'ellipse', x: 630, y: 500, width: 280, height: 280, fill: butterflyStops[0], stroke: 'none', strokeWidth: 0, visible: true, locked: false },
+      { id: 'graphic-shape', name: 'Forme de démonstration', kind: 'ellipse', x: 630, y: 500, width: 280, height: 280, fill: butterflyStops[0], stroke: 'none', strokeWidth: 0, visible: true, locked: false, fillToken: 'color.primary' },
       { id: 'graphic-caption', name: 'Légende', kind: 'text', x: 96, y: 1120, width: 880, height: 60, fill: '#55555A', stroke: 'none', strokeWidth: 0, text: 'Composition de démonstration · contenu modifiable', fontSize: 28, visible: true, locked: false },
     ],
   }
   return {
+    schema: 'miracraft.graphic/1',
     id: 'miracraft-demo-project', title: 'Projet de démonstration', revision: 1, updatedAt: new Date().toISOString(), pages: [brandPage, graphicPage],
     brand: {
       brief: 'Exemple local uniquement. Aucun brief réel ni contenu personnel n’est transmis.',

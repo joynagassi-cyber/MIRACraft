@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createDemoDocument } from '../workspace/model.ts';
+import { brandSystemIdForProject, isGraphicDocumentV1, parseGraphicDocument } from './graphic-document.ts';
+
+test('le document de démonstration respecte GraphicDocumentV1', () => {
+  const document = createDemoDocument();
+  assert.equal(isGraphicDocumentV1(document), true);
+});
+
+test('un document antérieur reçoit des brandRef épinglées sans perdre ses pages', () => {
+  const document = createDemoDocument();
+  const legacy = structuredClone(document) as Record<string, unknown>;
+  delete legacy.schema;
+  for (const page of legacy.pages as Array<Record<string, unknown>>) delete page.brandRef;
+  const parsed = parseGraphicDocument(legacy, 'projet-historique');
+  assert.ok(parsed);
+  assert.equal(parsed.schema, 'miracraft.graphic/1');
+  assert.equal(parsed.pages.length, 2);
+  assert.equal(parsed.pages[0].brandRef?.brandSystemId, brandSystemIdForProject('projet-historique'));
+  assert.equal(parsed.pages[0].brandRef?.mode, 'pinned');
+  assert.equal(parsed.pages[0].brandRef?.brandReleaseId, parsed.pages[0].releaseId);
+});
+
+test('un document hors contrat est refusé', () => {
+  assert.equal(parseGraphicDocument({ id: 'x', pages: [] }, 'p'), null);
+  assert.equal(isGraphicDocumentV1({ schema: 'miracraft.graphic/1' }), false);
+});

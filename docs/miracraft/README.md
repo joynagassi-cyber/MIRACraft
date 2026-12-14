@@ -9,18 +9,42 @@ La baseline documentaire principale du produit est [`architecture/v1.7/README.md
 - `architecture/v1.7/playbooks/` — procédures de travail ;
 - `architecture/v1.7/templates/` et `tools/` — modèles et vérificateurs documentaires.
 
-Les spécifications modulaires sont la source éditable. Le document consolidé est une sortie de lecture générée. Les propositions techniques restent des propositions tant que le statut de l’ADR correspondant ne les accepte pas.
+Les spécifications modulaires sont la source éditable. Le document consolidé est une sortie de lecture générée ; l’instantané versionné est antérieur au 2026-12-11 et porte un avertissement explicite, les sources modulaires faisant foi. Les propositions techniques restent des propositions tant que le statut de l’ADR correspondant ne les accepte pas.
 
-## Pivot V1 proposé — architecture agent-first
+## Stratégie V1 active — architecture agent-first
 
-[ADR-037](./architecture/v1.7/adr/ADR-037.md) propose une première version utile centrée sur la
-boucle « décrire → l’agent crée un document structuré → l’utilisateur ajuste ». [ADR-038](./architecture/v1.7/adr/ADR-038.md)
-précise que **Graphic et Brand partagent un même environnement de création visuelle** et que le
-**Brand System est une ressource transversale** consommée par Graphic et Product Design. Les
-documents V1 sont le Brand System, le document Graphic (SVG) et le document Product Design
-(HTML/CSS/React). FigCraft/WASM est suspendu pour cette première version, sans suppression des forks
-ni des preuves. Plan d’exécution :
+[ADR-037](./architecture/v1.7/adr/ADR-037.md) définit la **stratégie active de la V1**, centrée sur
+la boucle « décrire → l’agent crée un document structuré → l’utilisateur ajuste » (validation
+formelle du propriétaire en attente). [ADR-038](./architecture/v1.7/adr/ADR-038.md) est la
+**décision fonctionnelle du studio visuel unifié Graphic + Brand** : le Hub conserve deux portes
+d’entrée, qui ouvrent le même environnement de création avec un mode actif et des workflows
+distincts. Brand et Graphic partagent les composants d’édition mais conservent des modèles métier
+distincts (`BrandSystemV1`, `GraphicDocumentV1`).
+
+Les documents V1 sont le Brand System, le document Graphic (SVG) et le document Product Design
+(HTML/CSS/React). Les releases Brand sont **immuables** (snapshot et empreintes). M0–M2 utilisent
+un **agent simulé** et des opérations déterministes, sans fournisseur LLM imposé ; le choix du
+fournisseur intervient à M3. FigCraft/WASM, PhotoCraft et VectorCraft ne sont **ni la cible long
+terme ni le chemin critique** ; les forks et preuves POC sont conservés sans engagement de
+réintégration. ADR-031 est supersédé comme stratégie active. Plan d’exécution :
 [`integration/v1-agent-first-plan.md`](./integration/v1-agent-first-plan.md).
+
+**État au 2026-12-11 :** les tranches Brand/Graphic et Product Design sont implémentées et testées
+(`BrandSystemV1`, `GraphicDocumentV1`, releases immuables, agent simulé de campagne, application
+explicite d’une release ; `ProductProjectV1`, agent Product Design déterministe, parcours React
+Flow, wireframes, écrans DOM/CSS, prototype déclaratif, validation et handoff). La **recette
+d’acceptation Product Design** est partielle : base technique acceptée comme checkpoint, acceptation
+fonctionnelle non prononcée. Une demande naturelle produisait encore le scénario fixe « Carnet
+d’apprentissage » et la continuité agentique restait scriptée. **PD-COR-01** est implémenté pour
+corriger la fidélité à l’intention sur trois domaines (lecture, rendez-vous, budget), avec
+clarification des demandes incomplètes et refus hors périmètre ; **PD-COR-01 est accepté dans son
+périmètre depuis le 2026-12-11**. **PD-COR-01-R1** corrige les deux écarts de la recette complémentaire : la
+clarification reprend le contexte du tour précédent, et les dépendants sont signalés
+`needs_review` sans réécriture ; une édition humaine ne lève plus le drapeau, seule une résolution
+explicite le fait. Détail :
+[`integration/pd-cor-01-r1.md`](./integration/pd-cor-01-r1.md). La validation historique périmée
+reste `PD-COR-02`. La V1 complète n’est pas livrée : Operation Bus, agent généralisé, exports V1 et
+e2e Playwright restent ouverts.
 
 ## UX en cours
 

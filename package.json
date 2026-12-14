@@ -30,6 +30,7 @@
     "@copilotkit/runtime": "1.85.0",
     "@grida/canvas-wasm": "0.91.0-canary.22",
     "@xmldom/xmldom": "0.9.12",
+    "@xyflow/react": "13.1.0",
     "fflate": "^0.8.2",
     "lucide-react": "^0.468.0",
     "nanoid": "^5.1.0",

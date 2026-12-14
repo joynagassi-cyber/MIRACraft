@@ -1,9 +1,9 @@
 # MIRACraft — Architecture, produit et exécution
 
 **Version documentaire :** 1.7  
-**Date :** 3 décembre 2026  
-**Statut :** baseline architecturale et technique ; intégration et performance non déclarées en production.  
-**Studios prioritaires :** Graphic, Brand, Animation, Product Design.  
+**Date :** 3 décembre 2026 ; révision du 11 décembre 2026  
+**Statut :** stratégie active V1 = ADR-037/ADR-038 (validation formelle du propriétaire en attente) ; intégration et performance non déclarées en production.  
+**Studios V1 :** Brand, Graphic, Product Design. Animation reste un studio futur, hors V1.  
 **Backend retenu :** Supabase dans le périmètre ADR-028.  
 **Ordre plateforme retenu :** Web → Capacitor iOS/Android → Electron desktop.
 
@@ -13,10 +13,10 @@
 2. [`TECHNICAL-ARCHITECTURE-RECOMMENDATION-v1.7.md`](./TECHNICAL-ARCHITECTURE-RECOMMENDATION-v1.7.md) — architecture technique Supabase-first.
 3. [`OPEN-SOURCE-COMPONENT-CATALOG-v1.7.md`](./OPEN-SOURCE-COMPONENT-CATALOG-v1.7.md) — composants candidats, rôles, licences et limites.
 4. [`TECHNICAL-POC-PLAN-v1.7.md`](./TECHNICAL-POC-PLAN-v1.7.md) — preuves techniques avant acceptation des moteurs.
-5. [`ENGINE-IMPLEMENTATION-ROADMAP-v1.7.md`](./ENGINE-IMPLEMENTATION-ROADMAP-v1.7.md) — ordre de réalisation des quatre moteurs.
+5. [`ENGINE-IMPLEMENTATION-ROADMAP-v1.7.md`](./ENGINE-IMPLEMENTATION-ROADMAP-v1.7.md) — option historique FigCraft, hors chemin critique depuis ADR-037.
 6. [`TECHNICAL-RESEARCH-SOURCES-v1.7.md`](./TECHNICAL-RESEARCH-SOURCES-v1.7.md) — sources primaires consultées.
 7. [`TECHNICAL-DECISION-REVIEW-v1.7.md`](./TECHNICAL-DECISION-REVIEW-v1.7.md) — corrections et arbitrages techniques documentés.
-8. [`DECISION-REGISTER.md`](./DECISION-REGISTER.md) — ADR-001 à ADR-030.
+8. [`DECISION-REGISTER.md`](./DECISION-REGISTER.md) — ADR-001 à ADR-038.
 9. [`DOCUMENTATION-STANDARD.md`](./DOCUMENTATION-STANDARD.md) — règles pour écrire et maintenir les documents.
 10. [`INDUSTRY-STANDARDS-REGISTER.md`](./INDUSTRY-STANDARDS-REGISTER.md) — référentiels, portée et limites.
 11. [`GLOSSARY.md`](./GLOSSARY.md) — vocabulaire du produit et des moteurs.
@@ -99,7 +99,7 @@ Les documents 00–57 sont des domaines et approfondissements documentaires. Ils
 ## Architecture technique v1.7
 
 - `specs/51-platform-technical-stack.md` : socle Web-first et frontières Supabase/workers.
-- `specs/52-graphic-engine-technical-design.md` et `specs/57-graphic-scene-rendering-and-photo-pipeline.md` : document natif, rendu, géométrie et photo non destructive.
+- `specs/52-graphic-engine-technical-design.md` et `specs/57-graphic-scene-rendering-and-photo-pipeline.md` : document structuré Graphic SVG, rendu, géométrie et photo non destructive ; les passages FigCraft sont historiques et portent une note d'alignement ADR-037.
 - `specs/53-brand-engine-technical-design.md` : Brand réutilise Graphic.
 - `specs/54-animation-engine-technical-design.md` : motion design, timeline et modèle long format.
 - `specs/55-product-design-engine-technical-design.md` : brief, flows, wireframes, UI et prototype.
@@ -107,17 +107,19 @@ Les documents 00–57 sont des domaines et approfondissements documentaires. Ils
 
 ## Décisions retenues
 
+- ADR-037 est la stratégie active de la V1 : agent-first, documents structurés, Graphic SVG et Product Design DOM ; FigCraft, PhotoCraft et VectorCraft sont hors chemin critique.
+- ADR-038 est la décision fonctionnelle du studio visuel unifié Graphic + Brand : deux portes d'entrée, un même environnement, des modèles de document distincts.
 - Supabase pour Auth, PostgreSQL/RLS, Storage, Realtime, Edge Functions et Queues/pgmq dans le périmètre ADR-028.
 - Web en premier ; Capacitor pour iOS/Android après validation Web ; Electron pour desktop ultérieurement (ADR-030).
-- Les documents natifs, opérations et modèles des moteurs restent sous contrôle de MIRACraft.
-- Graphic est le noyau visuel réutilisé par Brand ; les modèles métier et documentaires restent distincts.
+- Les documents structurés, opérations et modèles des studios restent sous contrôle de MIRACraft.
+- Graphic et Brand partagent l'environnement et les composants d'édition ; leurs modèles métier et documentaires restent distincts (`GraphicDocumentV1`, `BrandSystemV1`).
 - Les traitements médias/vidéo/IA lourds s'exécutent hors des Edge Functions.
 - L'identité visuelle interne de MIRACraft conserve le fond OLED `#000000` et utilise exclusivement les couleurs du papillon fourni ; les boutons utilisent le gradient conique de ce logo et des surfaces dark/light selon le contexte.
 
 ## Décisions techniques encore proposées
 
 - React/TypeScript/Vite comme frontend de départ (POC build, lazy-load et éditeurs).
-- CanvasKit/Skia, Paper.js et Fabric.js selon des rôles à comparer pour Graphic ; aucun choix renderer final avant POC.
+- Graphic V1 : document SVG édité avec Fabric.js en première intention, ou SVG natif/SVG.js en repli ; CanvasKit et Paper.js ne sont plus candidats. Le renderer FigCraft est historique.
 - PixiJS/WebGL2 pour preview Animation ; FFmpeg worker comme chemin d'export de référence à valider.
 - Penpot intégré contre éditeur Product Design natif DOM/CSS.
 - Supabase Queues comme file initiale ; le besoin d'une queue externe reste conditionné par mesures.
@@ -135,7 +137,7 @@ Les documents 00–57 sont des domaines et approfondissements documentaires. Ils
 
 ## ADR
 
-Les ADR 028 et 030 sont acceptés dans leur périmètre. ADR-029 reste proposé et attend les résultats du POC renderer. ADR-020 à ADR-022 sont supersédés par ADR-028 et conservés comme historique. Les autres ADR restent ouverts ou différés selon leur statut. Aucun ADR proposé n'est une autorisation implicite de construire.
+ADR-037 et ADR-038 sont **actifs pour la V1**, avec validation formelle du propriétaire en attente. ADR-031 est supersédé comme stratégie active ; les ADR 028, 030 et 034 sont acceptés dans leur périmètre. ADR-029 est remplacé pour Graphic par ADR-037. ADR-020 à ADR-022 sont supersédés par ADR-028 et conservés comme historique. Les autres ADR restent ouverts ou différés selon leur statut. Aucun ADR non formellement accepté n'est une autorisation implicite de construire.
 
 ## Vérifier le dossier
 
@@ -144,13 +146,13 @@ Exécuter à partir de cette racine : `python tools/verify_docs.py`. Le script c
 Le résultat courant est conservé dans [`VERIFICATION-REPORT-v1.7.json`](./VERIFICATION-REPORT-v1.7.json).
 
 
-## Architecture technique v1.7 — Supabase et quatre moteurs
+## Architecture technique v1.7 — Supabase, stratégie V1 et option historique
 
-- `TECHNICAL-ARCHITECTURE-RECOMMENDATION-v1.7.md` is the current technical recommendation.
+- `TECHNICAL-ARCHITECTURE-RECOMMENDATION-v1.7.md` is the current technical recommendation, aligned with ADR-037/ADR-038.
 - `TECHNICAL-DECISION-REVIEW-v1.7.md` records facts checked against official sources, corrections and unresolved choices.
 - `OPEN-SOURCE-COMPONENT-CATALOG-v1.7.md` records responsibilities, licences and limitations; Mediabunny is MPL-2.0.
 - `TECHNICAL-POC-PLAN-v1.7.md` defines reproducible evidence before accepting renderer/engine ADRs.
 - `TECHNICAL-RESEARCH-SOURCES-v1.7.md` records primary documentation.
-- `ENGINE-IMPLEMENTATION-ROADMAP-v1.7.md` sequences the four engine vertical slices.
-- `specs/51`–`57` contain updated stack, studio and Supabase integration details.
-- Frameworks and renderer libraries remain proposals pending POC; Supabase and platform order are user decisions (ADR-028/030).
+- `ENGINE-IMPLEMENTATION-ROADMAP-v1.7.md` sequences the historical FigCraft option; it is not the V1 critical path.
+- `specs/51`–`57` contain updated stack, studio and Supabase integration details; specs 02, 06, 12, 30, 52, 53 and 57 carry an ADR-037/ADR-038 alignment note.
+- Graphic V1 uses SVG with Fabric.js as first intention; FigCraft is historical. Supabase and platform order are user decisions (ADR-028/030).

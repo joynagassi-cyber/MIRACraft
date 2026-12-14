@@ -1,5 +1,9 @@
 # MIRACraft — Revue technique et décision Supabase v1.7
 
+> **Document historique.** Version antérieure conservée pour l'historique. La référence est
+> [`TECHNICAL-DECISION-REVIEW-v1.7.md`](./TECHNICAL-DECISION-REVIEW-v1.7.md), alignée sur ADR-037
+> et ADR-038.
+
 **Date :** 3 décembre 2026  
 **Statut :** recommandation technique documentaire ; POC non exécutés dans un dépôt MIRACraft.
 

@@ -1,29 +1,31 @@
 # MIRACraft — Recommandation d'architecture technique v1.7
 
-**Date :** 3 décembre 2026  
-**Revue documentaire :** 3 décembre 2026
-**Statut :** Supabase et ordre des plateformes retenus ; frameworks et moteurs créatifs soumis aux ADR/POC  
-**Portée :** Web-first, quatre premiers studios, traitement créatif séparé
+**Date :** 3 décembre 2026 ; révision du 11 décembre 2026  
+**Revue documentaire :** 3 décembre 2026 ; révisée le 11 décembre 2026
+**Statut :** stratégie active V1 = ADR-037/ADR-038 (validation formelle du propriétaire en attente) ; Supabase et ordre des plateformes retenus ; frameworks soumis aux ADR/POC  
+**Portée :** Web-first, studios V1 Brand, Graphic et Product Design ; Animation futur, hors V1 ; traitement créatif séparé
 
 ## 1. Décisions déjà prises
 
 - Supabase pour Auth, PostgreSQL, RLS, Storage, Realtime, Edge Functions et Queues/pgmq, dans le périmètre ADR-028.
 - Web en premier ; Capacitor ensuite pour iOS et Android ; Electron plus tard pour desktop (ADR-030).
-- Les quatre moteurs initiaux sont Graphic, Brand, Animation et Product Design.
-- Brand réutilise le Graphic Engine pour le dessin et le rendu.
-- Les documents natifs et opérations restent sous le contrôle de MIRACraft.
-- Les documents et moteurs ne sont pas fusionnés dans un format universel unique.
+- ADR-037 est la stratégie active de la V1 : agent-first, documents structurés, Graphic SVG et Product Design DOM ; FigCraft, PhotoCraft et VectorCraft sont hors chemin critique.
+- ADR-038 est la décision fonctionnelle du studio visuel unifié : deux portes d'entrée Brand et Graphic, un même environnement, des modèles de document distincts.
+- Studios V1 : Brand, Graphic et Product Design. Animation reste un studio futur, hors V1.
+- Brand et Graphic partagent l'environnement et les composants d'édition ; leurs modèles métier restent distincts.
+- Les documents structurés et opérations restent sous le contrôle de MIRACraft.
+- Les documents et studios ne sont pas fusionnés dans un format universel unique.
 
 ## 2. Recommandation générale
 
-Construire une application Web modulaire et un backend managé Supabase. Conserver les traitements lourds dans des workers conteneurisés qui consomment des jobs Supabase. Les quatre studios partagent le shell, l'identité, les projets, les ressources, les permissions, la collaboration et l'assistant ; chaque studio conserve son modèle natif et son expérience de création.
+Construire une application Web modulaire et un backend managé Supabase. Conserver les traitements lourds dans des workers conteneurisés qui consomment des jobs Supabase. Les studios partagent le shell, l'identité, les projets, les ressources, les permissions, la collaboration et l'assistant ; chaque studio conserve son modèle métier et son expérience de création. Animation reste un studio futur, hors V1.
 
 ```text
 WEB CLIENT — React + TypeScript + Vite (candidats)
   ├── Shared App Shell / Projects / Assets / Assistant
   ├── Graphic Studio
   ├── Brand Studio
-  ├── Animation Studio
+  ├── Animation Studio (futur, hors V1)
   └── Product Design Studio
           │
           ├── supabase-js + publishable key
