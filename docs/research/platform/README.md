@@ -1,6 +1,6 @@
 # Domaine R&D — Plateforme transverse (`RND-PL`)
 
-**Version :** 1.2 — **Date :** 2026-12-14 — **Statut :** ouvert par `RND-PL-01`, instruit `RND-Q-122` et `RND-Q-095`
+**Version :** 1.3 — **Date :** 2026-12-14 — **Statut :** ouvert par `RND-PL-01`, instruit `RND-Q-122`, `RND-Q-095` et `RND-Q-121`
 
 Le domaine transverse porte ce qui ne se décide dans aucun studio isolé : socle de données commun,
 identifiants, provenance, confiance, orchestration d'agents, performance, coût, sécurité — et la
@@ -22,6 +22,7 @@ identifiants, provenance, confiance, orchestration d'agents, performance, coût,
 | [`RND-PL-01`](studies/RND-PL-01-research-to-implementation.md) | [Confrontation recherche ↔ implémentation V1](studies/RND-PL-01-research-to-implementation.md) | Ce que la V1 applique, contredit ou ignore du corpus ; 4 tensions | Publiée v0.2 |
 | [`RND-PL-02`](studies/RND-PL-02-common-core-decision.md) | [Socle commun : modèle unique ou bibliothèque de mécanismes](studies/RND-PL-02-common-core-decision.md) | Instruit `RND-Q-122` sur les trois documents réels : bibliothèque de mécanismes + enveloppe minimale | Publiée v0.1 |
 | [`RND-PL-03`](studies/RND-PL-03-license-policy.md) | [Politique de licences](studies/RND-PL-03-license-policy.md) | Instruit `RND-Q-095` sur le lockfile réel : permissif strict, SBOM à corriger, licence du produit à trancher | Publiée v0.1 |
+| [`RND-PL-04`](studies/RND-PL-04-temporal-engine-decision.md) | [Moteur temporel : écrire ou louer](studies/RND-PL-04-temporal-engine-decision.md) | Instruit `RND-Q-121` : aucune brique libre ne satisfait le modèle exigé ; moteur propre en 3 lots, zéro dépendance | Publiée v0.1 |
 
 ## 2. Ce que `RND-PL-01` a établi
 
@@ -54,6 +55,7 @@ raison contre le code sans que celui-ci l'ait décidé (`confidence`, provenance
 | `RND-Q-126` | `name` (Brand) vs `title` (Graphic, Product) : unifier ou assumer ? | Enveloppe commune |
 | `RND-Q-127` | Licence du produit MIRACraft lui-même (dépôt public sans LICENSE) | Licence |
 | `RND-Q-128` | `khroma` sans licence déclarée : lire ou documenter | Licence |
+| `RND-Q-129` | Le lot T1 (arithmétique rationnelle) est-il partagé par les trois studios ou privé à l'Animation ? | Moteur temporel |
 | `RND-Q-124` | Modes différés (ADR-038) : déclarer le non-exécuté à la lecture, ou implémenter ? | Contrat |
 | `RND-Q-125` | `confidence` et provenance visuelle : maintenant ou après ? | Contrat |
 
@@ -97,3 +99,16 @@ ce qu'il **fait**. La limite est écrite dans chaque étude (§7 de `RND-PL-01`)
 [PROPOSITION] Recommandation : **politique permissive stricte** (elle formalise l'existant sans rien
 casser), corriger le SBOM, inscrire les 15 dépendances directes dans `THIRD_PARTY_NOTICES.md`.
 La licence du **produit** lui-même (`RND-Q-127`) est une décision séparée.
+
+## 7. Ce que `RND-PL-04` a établi
+
+[FAIT] Au 2026-12-14 (SRC-077) : `src/` ne contient **aucun code d'animation** (aucune timeline,
+aucun keyframe, aucun `BigInt`) ; aucune brique temporelle n'est installée (`three` seul). Seule
+`@theatre/core` (Apache-2.0) offre une timeline sérialisable — **gelée depuis mai 2024** — et son
+éditeur `@theatre/studio` est **AGPL-3.0-only**. `motion` et `animejs` (MIT, actifs) n'exposent pas
+de modèle temporel.
+
+[PROPOSITION] Écrire un **moteur temporel propre** en trois lots — arithmétique rationnelle, schéma
+`TimelineV1`, évaluation pure — **sans aucune dépendance nouvelle** : ~550–800 lignes et ~90 tests
+pour satisfaire les critères `RND-AN-06-C01…C08`. GSAP est exclu par `RND-PL-03` ; il n'apporterait
+de toute façon ni temps rationnel ni les quatre temps.

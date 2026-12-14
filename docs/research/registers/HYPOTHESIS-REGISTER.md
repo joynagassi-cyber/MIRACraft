@@ -91,6 +91,8 @@ les besoins de suivi transversal.
 | RND-HYP-065 | Une enveloppe d'identité minimale suffit à lister, renommer et exporter un projet multi-documents, sans qu'un schéma `DocumentV1` commun soit nécessaire | Une opération transverse exige de lire un champ métier de l'un des trois documents | Prototype de l'export multi-documents |
 | RND-HYP-066 | La politique permissive stricte ne bloque aucun besoin réel du produit : aucune brique non libre n'est actuellement indispensable à la V1 | Une fonctionnalité de la V1 exige GSAP, Remotion ou tldraw | Revue des dépendances à la prochaine tranche |
 | RND-HYP-067 | Un paquet transitif sans licence déclarée (`khroma`) ne crée pas de risque tant qu'il n'est pas distribué directement dans le code livré | Le paquet se retrouve dans un artefact distribué | Analyse du bundle de production |
+| RND-HYP-068 | Un moteur temporel propre tient en ~550–800 lignes et ~90 tests, de l'ordre d'un seul module V1 (`brand-system.ts` fait 426 lignes) | L'implémentation dépasse 1 500 lignes ou 150 tests | Mesure après les lots T1–T3 |
+| RND-HYP-069 | L'arithmétique rationnelle ne coûte pas cher en performance sur quelques milliers de keyframes | Une évaluation de timeline dépasse le budget d'une image | Banc de mesure sur une timeline réelle |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -145,3 +147,4 @@ les besoins de suivi transversal.
 | 2026-12-14 | 0.31 | `RND-HYP-062` reformulée (`RND-PL-01` v0.3) : l'hypothèse porte sur l'efficacité de l'avertissement, non sur la suppression du mode. |
 | 2026-12-14 | 0.32 | Ajout de RND-HYP-065 (`RND-PL-02`). |
 | 2026-12-14 | 0.33 | Ajout de RND-HYP-066/067 (`RND-PL-03`). |
+| 2026-12-14 | 0.34 | Ajout de RND-HYP-068/069 (`RND-PL-04`). |
