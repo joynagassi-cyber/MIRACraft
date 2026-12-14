@@ -48,6 +48,12 @@ palette, typographie, persistance, ajout de release), Graphic (affiche A4, typog
 [`mvp-pillars-validation-2026-12-11.md`](mvp-pillars-validation-2026-12-11.md). ADR-037 et ADR-038
 restent en attente de validation formelle ; le Jalon 2 n'est pas accepté fonctionnellement.
 
+**Audit bêta privée (2026-12-11) :** la recette `npm run smoke:private-beta` rejoue trois piliers
+avec 15 captures, deux Brand, quatre demandes Graphic et trois projets Product, dont les exports,
+la persistance et la clarification. Recommandation : **GO conditionnel** pour une bêta fermée,
+**NO-GO** pour une bêta ouverte. Détail : [`private-beta/README.md`](private-beta/README.md). Cet
+audit ne prononce pas l'acceptation des ADR-037/038.
+
 **Recette d'acceptation Product Design (2026-12-11) :** partielle. La chaîne complète, l'édition
 structurée, le prototype et la persistance sont démontrés. En revanche, une demande naturelle
 produisait encore le scénario fixe « Carnet d'apprentissage » et la continuité agentique restait
@@ -478,7 +484,8 @@ C'est cette règle qui garantit que les ajustements précédents de l'utilisateu
 ### 7.1 Boucle
 
 En M0–M2, l'agent est **simulé** : il expose les mêmes entrées/sorties que l'orchestrateur cible et
-produit des opérations **déterministes**. Aucun fournisseur LLM n'est requis avant M3.
+produit des opérations **déterministes**. Aucun fournisseur LLM n'est requis avant M3. Le serveur hérité Agnes/CopilotKit n'est pas branché sur les studios V1 et ne
+constitue pas un choix de fournisseur.
 
 1. **Comprendre** : intention, contraintes, studio, document courant, sélection.
 2. **Clarifier** : au maximum 1–2 questions si une information bloque la création.

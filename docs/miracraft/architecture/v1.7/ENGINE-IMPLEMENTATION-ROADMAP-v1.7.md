@@ -14,6 +14,12 @@ Plateformes : ADR-030.
 > transversal, document Graphic SVG, document Product Design DOM) est dans
 > [v1-agent-first-plan.md](../../integration/v1-agent-first-plan.md).
 
+> **Audit bêta privée (2026-12-11).** La recette `npm run smoke:private-beta` couvre Brand, Graphic
+> et Product Design avec 15 captures et recommande un **GO conditionnel** pour une bêta fermée, un
+> **NO-GO** pour une bêta ouverte. Rapport :
+> [private-beta/README.md](../../integration/private-beta/README.md). Cet audit ne réactive pas la
+> séquence V0–V12 et ne prononce pas l'acceptation des ADR-037/038.
+
 ## Pourquoi cette réécriture
 
 L'ancienne feuille de route construisait un `GraphicDocument` MIRACraft puis choisissait un

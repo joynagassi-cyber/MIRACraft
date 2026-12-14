@@ -25,6 +25,7 @@ Product Design (DOM), avec un Brand System transversal.
 | [v1-wasm-plan.md](v1-wasm-plan.md) | Plan historique de l'option WASM FigCraft, hors chemin critique |
 | [v1-agent-first-plan.md](v1-agent-first-plan.md) | **Plan V1 actif (ADR-037)** : boucle agentique, documents Graphic SVG et Product Design DOM, opérations ciblées, FigCraft hors chemin critique |
 | [mvp-pillars-validation-2026-12-11.md](mvp-pillars-validation-2026-12-11.md) | **Validation MVP du 2026-12-11** : recette navigateur Brand + Graphic + Product Design, corrections et réserves |
+| [private-beta/README.md](private-beta/README.md) | **Audit de préparation à la bêta privée** : 15 captures, 3 piliers, défauts corrigés, risques résiduels et recommandation GO conditionnel |
 | [product-design-acceptance.md](product-design-acceptance.md) | **Recette du 2026-12-11** : base technique Product Design acceptée comme checkpoint, acceptation fonctionnelle du Jalon 2 non prononcée |
 | [pd-cor-01-intent-fidelity.md](pd-cor-01-intent-fidelity.md) | **PD-COR-01** : fidélité à l'intention, analyse déterministe et blueprints lecture/rendez-vous/budget ; implémenté, **accepté le 2026-12-11** |
 | [pd-cor-01-final-review.md](pd-cor-01-final-review.md) | **Recette complémentaire PD-COR-01** : 3 domaines, hors périmètre, reformulation, projet ; 2 écarts relevés puis corrigés par R1 |
@@ -85,6 +86,14 @@ La validation MVP du 2026-12-11 est consignée dans
 Product Design sont validés techniquement de bout en bout par une recette navigateur, avec un agent
 simulé. Les exports Graphic SVG/PNG sont livrés ; l'export PDF, les exports Product HTML/PNG/PDF et
 les e2e Playwright restent ouverts. ADR-037 et ADR-038 restent en attente de validation formelle.
+
+L'audit de préparation à la bêta privée du 2026-12-11 est consigné dans
+[`private-beta/README.md`](private-beta/README.md) : 15 captures, deux Brand, quatre demandes
+Graphic, trois projets Product, exports, persistance et clarification. Il recommande un **GO
+conditionnel** pour une bêta fermée et un **NO-GO** pour une bêta ouverte. Les défauts bloquants
+corrigés incluent le contraste des boutons d'action, la synchronisation du canvas Brand, la
+lisibilité du rail de pages et les libellés de release exposés. ADR-037 et ADR-038 restent actifs
+avec validation formelle en attente.
 
 ## Frontière — option historique FigCraft (ADR-031)
 

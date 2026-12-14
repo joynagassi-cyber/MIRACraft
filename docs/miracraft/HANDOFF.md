@@ -118,6 +118,13 @@ d'investir dans FigCraft/WASM.
   [`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md) et
   [`integration/pd-cor-02-validation-versioning.md`](integration/pd-cor-02-validation-versioning.md).
 
+- **Audit de préparation à la bêta privée du 2026-12-11** : recette navigateur
+  `npm run smoke:private-beta` (15 captures, deux Brand, quatre demandes Graphic, trois projets
+  Product, exports, persistance, clarification), consignée dans
+  [`integration/private-beta/README.md`](integration/private-beta/README.md). Recommandation :
+  **GO conditionnel** pour une bêta fermée, **NO-GO** pour une bêta ouverte. Défauts bloquants
+  corrigés : contraste des boutons d'action, synchronisation du canvas Brand, rail de pages
+  lisible, libellés de release sans identifiant interne.
 Tant que ADR-037 et ADR-038 ne sont pas formellement validés, ne pas les présenter comme acceptés et
 ne pas présenter la V1 agent-first comme livrée.
 

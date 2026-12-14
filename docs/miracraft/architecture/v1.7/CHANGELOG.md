@@ -69,6 +69,13 @@
 - **PD-COR-01 accepté** dans son périmètre le 2026-12-11, après R1, les vérifications A/B et la
   revue documentaire finale. Le Jalon 2 reste non accepté ; PD-COR-02 est implémenté séparément et
   reste non accepté.
+- Audit de préparation à la bêta privée : recette `npm run smoke:private-beta` (15 captures, deux
+  Brand, quatre demandes Graphic, trois projets Product, exports, persistance, clarification).
+  Recommandation **GO conditionnel** pour une bêta fermée, **NO-GO** pour une bêta ouverte. Défauts
+  bloquants corrigés : contraste des boutons d'action, synchronisation du canvas Brand, rail de
+  pages lisible, libellés de release sans identifiant interne. Rapport :
+  `integration/private-beta/README.md`. ADR-037 et ADR-038 restent actifs avec validation formelle
+  en attente.
 
 ## v1.5 — Supabase-first backend et architecture moteur
 

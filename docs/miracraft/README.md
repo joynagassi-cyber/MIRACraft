@@ -51,6 +51,13 @@ HTML/PNG/PDF et e2e Playwright restent ouverts. Les exports Graphic SVG et PNG s
 recette navigateur des trois piliers est consignée dans
 [`integration/mvp-pillars-validation-2026-12-11.md`](./integration/mvp-pillars-validation-2026-12-11.md).
 
+L’audit de préparation à la bêta privée du 2026-12-11 est consigné dans
+[`integration/private-beta/README.md`](./integration/private-beta/README.md) : 15 captures, deux
+Brand, quatre demandes Graphic, trois projets Product, exports, persistance et clarification. Il
+recommande un **GO conditionnel** pour une bêta fermée et un **NO-GO** pour une bêta ouverte. ADR-037
+et ADR-038 restent actifs avec validation formelle en attente ; cet audit ne les déclare pas
+acceptés.
+
 ## Recherche et développement (R&D)
 
 Le programme de recherche qui alimente cette baseline vit dans [`../research/`](../research/README.md).

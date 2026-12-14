@@ -1,0 +1,353 @@
+{
+  "id": "handoff-5",
+  "generatedAt": "2026-12-14T14:34:08.776Z",
+  "revision": 5,
+  "summary": "Handoff du produit fictif « Gestion des rendez-vous » : 3 écrans, 5 composants, 4 exigences. Les éléments non vérifiés restent explicitement listés.",
+  "artifacts": [
+    {
+      "type": "brief",
+      "id": "brief-appointments",
+      "title": "Gestion des rendez-vous"
+    },
+    {
+      "type": "requirement",
+      "id": "req-appt-1",
+      "title": "Afficher les créneaux disponibles"
+    },
+    {
+      "type": "requirement",
+      "id": "req-appt-2",
+      "title": "Éviter les doubles réservations"
+    },
+    {
+      "type": "requirement",
+      "id": "req-appt-3",
+      "title": "Gérer le planning du jour"
+    },
+    {
+      "type": "requirement",
+      "id": "req-appt-4",
+      "title": "Interface responsive et accessible"
+    },
+    {
+      "type": "useCase",
+      "id": "uc-appt-1",
+      "title": "Choisir un créneau disponible"
+    },
+    {
+      "type": "useCase",
+      "id": "uc-appt-2",
+      "title": "Confirmer un rendez-vous"
+    },
+    {
+      "type": "useCase",
+      "id": "uc-appt-3",
+      "title": "Consulter le planning du jour"
+    },
+    {
+      "type": "useCase",
+      "id": "uc-appt-4",
+      "title": "Utiliser l’agenda sur mobile et desktop"
+    },
+    {
+      "type": "flow",
+      "id": "flow-appointments",
+      "title": "Parcours de réservation"
+    },
+    {
+      "type": "wireframe",
+      "id": "wf-appt-home",
+      "title": "Agenda"
+    },
+    {
+      "type": "wireframe",
+      "id": "wf-appt-booking",
+      "title": "Réservation"
+    },
+    {
+      "type": "wireframe",
+      "id": "wf-appt-planning",
+      "title": "Planning"
+    },
+    {
+      "type": "screen",
+      "id": "appt-home",
+      "title": "Agenda"
+    },
+    {
+      "type": "screen",
+      "id": "appt-booking",
+      "title": "Réservation"
+    },
+    {
+      "type": "screen",
+      "id": "appt-planning",
+      "title": "Planning"
+    },
+    {
+      "type": "component",
+      "id": "cmp-button",
+      "title": "Bouton"
+    },
+    {
+      "type": "component",
+      "id": "cmp-input",
+      "title": "Champ"
+    },
+    {
+      "type": "component",
+      "id": "cmp-card",
+      "title": "Carte"
+    },
+    {
+      "type": "component",
+      "id": "cmp-nav",
+      "title": "Navigation"
+    },
+    {
+      "type": "component",
+      "id": "cmp-list",
+      "title": "Liste"
+    },
+    {
+      "type": "designSystem",
+      "id": "design-system-appointments",
+      "title": "Design System · Gestion des rendez-vous"
+    },
+    {
+      "type": "prototype",
+      "id": "proto-appointments",
+      "title": "Prototype · réservation et planning"
+    }
+  ],
+  "unverified": [
+    "ac-appt-1 — Les créneaux disponibles sont visibles et sélectionnables.",
+    "ac-appt-2 — Un créneau réservé ne peut pas être réservé une seconde fois.",
+    "ac-appt-3 — Le planning du jour liste les rendez-vous confirmés.",
+    "PD-AC-001 — 3 critère(s) restent non vérifiés : ac-appt-1, ac-appt-2, ac-appt-3.",
+    "PD-HUMAN-001 — La qualité perçue et la pertinence du contenu nécessitent une revue humaine ; aucune certification automatique."
+  ],
+  "dependencies": [
+    {
+      "from": "requirement:req-appt-1",
+      "to": "useCase:uc-appt-1",
+      "type": "requirement-use-case"
+    },
+    {
+      "from": "requirement:req-appt-2",
+      "to": "useCase:uc-appt-2",
+      "type": "requirement-use-case"
+    },
+    {
+      "from": "requirement:req-appt-3",
+      "to": "useCase:uc-appt-3",
+      "type": "requirement-use-case"
+    },
+    {
+      "from": "requirement:req-appt-4",
+      "to": "useCase:uc-appt-4",
+      "type": "requirement-use-case"
+    },
+    {
+      "from": "useCase:uc-appt-1",
+      "to": "flow:flow-appointments",
+      "type": "use-case-flow"
+    },
+    {
+      "from": "useCase:uc-appt-1",
+      "to": "screen:appt-home",
+      "type": "use-case-screen"
+    },
+    {
+      "from": "useCase:uc-appt-1",
+      "to": "screen:appt-booking",
+      "type": "use-case-screen"
+    },
+    {
+      "from": "useCase:uc-appt-2",
+      "to": "flow:flow-appointments",
+      "type": "use-case-flow"
+    },
+    {
+      "from": "useCase:uc-appt-2",
+      "to": "screen:appt-booking",
+      "type": "use-case-screen"
+    },
+    {
+      "from": "useCase:uc-appt-2",
+      "to": "screen:appt-planning",
+      "type": "use-case-screen"
+    },
+    {
+      "from": "useCase:uc-appt-3",
+      "to": "flow:flow-appointments",
+      "type": "use-case-flow"
+    },
+    {
+      "from": "useCase:uc-appt-3",
+      "to": "screen:appt-planning",
+      "type": "use-case-screen"
+    },
+    {
+      "from": "useCase:uc-appt-3",
+      "to": "screen:appt-home",
+      "type": "use-case-screen"
+    },
+    {
+      "from": "useCase:uc-appt-4",
+      "to": "flow:flow-appointments",
+      "type": "use-case-flow"
+    },
+    {
+      "from": "useCase:uc-appt-4",
+      "to": "screen:appt-home",
+      "type": "use-case-screen"
+    },
+    {
+      "from": "useCase:uc-appt-4",
+      "to": "screen:appt-planning",
+      "type": "use-case-screen"
+    },
+    {
+      "from": "flow:flow-appointments",
+      "to": "screen:appt-home",
+      "type": "flow-screen"
+    },
+    {
+      "from": "flow:flow-appointments",
+      "to": "screen:appt-booking",
+      "type": "flow-screen"
+    },
+    {
+      "from": "flow:flow-appointments",
+      "to": "screen:appt-planning",
+      "type": "flow-screen"
+    },
+    {
+      "from": "screen:appt-home",
+      "to": "component:cmp-nav",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-home",
+      "to": "component:cmp-list",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-home",
+      "to": "component:cmp-card",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-home",
+      "to": "component:cmp-card",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-home",
+      "to": "component:cmp-card",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-home",
+      "to": "component:cmp-button",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-home",
+      "to": "component:cmp-button",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-booking",
+      "to": "component:cmp-nav",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-booking",
+      "to": "component:cmp-list",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-booking",
+      "to": "component:cmp-card",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-booking",
+      "to": "component:cmp-card",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-booking",
+      "to": "component:cmp-card",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-booking",
+      "to": "component:cmp-button",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-booking",
+      "to": "component:cmp-button",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-planning",
+      "to": "component:cmp-nav",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-planning",
+      "to": "component:cmp-list",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-planning",
+      "to": "component:cmp-card",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-planning",
+      "to": "component:cmp-card",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-planning",
+      "to": "component:cmp-card",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-planning",
+      "to": "component:cmp-button",
+      "type": "screen-component"
+    },
+    {
+      "from": "screen:appt-planning",
+      "to": "component:cmp-button",
+      "type": "screen-component"
+    },
+    {
+      "from": "designSystem:design-system-appointments",
+      "to": "brand:color.primary",
+      "type": "brand-token"
+    },
+    {
+      "from": "designSystem:design-system-appointments",
+      "to": "brand:color.surface",
+      "type": "brand-token"
+    },
+    {
+      "from": "designSystem:design-system-appointments",
+      "to": "brand:color.text",
+      "type": "brand-token"
+    },
+    {
+      "from": "designSystem:design-system-appointments",
+      "to": "brand:font.display",
+      "type": "brand-token"
+    }
+  ],
+  "provenance": "ai_suggestion"
+}

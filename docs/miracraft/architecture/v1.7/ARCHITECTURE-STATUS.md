@@ -115,9 +115,11 @@ réintégration.
 M0–M2 n'imposent **aucun fournisseur LLM** : l'agent est simulé et les opérations déterministes. Le
 fournisseur et la clé serveur sont choisis à M3.
 
-Le statut est **Actif pour la V1**, avec validation formelle du propriétaire en attente : aucune
-capacité V1 n'est déclarée livrée. Le plan d'exécution et les critères de preuve sont dans [le plan
-V1 agent-first](../../integration/v1-agent-first-plan.md). L'ADR est dans
+Le statut est **Actif pour la V1**, avec validation formelle du propriétaire en attente. Les
+tranches Brand, Graphic et Product Design sont livrées **techniquement** et validées par recette,
+mais aucune capacité n'est déclarée **acceptée** et la V1 complète n'est pas livrée. Le plan
+d'exécution et les critères de preuve sont dans [le plan V1
+agent-first](../../integration/v1-agent-first-plan.md). L'ADR est dans
 [ADR-037](adr/ADR-037.md).
 
 ## Amendement du 2026-12-10 — ADR-038 (actif le 2026-12-11)
@@ -138,6 +140,13 @@ explicite d'une nouvelle release ; `follow-latest` et `selective` sont différé
 ADR-038 est la décision fonctionnelle du studio visuel unifié ; ADR-037 reste la stratégie active
 de la V1 et ADR-031 est supersédé. Détails : [ADR-038](adr/ADR-038.md) et
 [plan V1](../../integration/v1-agent-first-plan.md).
+
+**Preuve de préparation bêta privée (2026-12-11).** L'audit navigateur
+[`integration/private-beta/README.md`](../../integration/private-beta/README.md) couvre Brand,
+Graphic et Product Design avec 15 captures et recommande un **GO conditionnel** pour une bêta
+fermée, un **NO-GO** pour une bêta ouverte. Les releases Brand y sont vérifiées comme immuables
+(snapshot, `manifestSha256`, empreintes de ressources, refus de réécriture). ADR-037 et ADR-038
+restent actifs avec validation formelle en attente.
 
 ## Amendement du 2026-12-05 — V0, ADR-032 à ADR-036
 
