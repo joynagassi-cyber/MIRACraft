@@ -1,6 +1,6 @@
 # Domaine R&D — Plateforme transverse (`RND-PL`)
 
-**Version :** 1.4 — **Date :** 2026-12-14 — **Statut :** ouvert par `RND-PL-01`, instruit `RND-Q-122`, `RND-Q-095`, `RND-Q-121` et `RND-Q-078`
+**Version :** 1.5 — **Date :** 2026-12-14 — **Statut :** ouvert par `RND-PL-01`, instruit les cinq décisions du programme (`RND-Q-122`, `RND-Q-095`, `RND-Q-121`, `RND-Q-078`, `RND-Q-094`)
 
 Le domaine transverse porte ce qui ne se décide dans aucun studio isolé : socle de données commun,
 identifiants, provenance, confiance, orchestration d'agents, performance, coût, sécurité — et la
@@ -24,6 +24,7 @@ identifiants, provenance, confiance, orchestration d'agents, performance, coût,
 | [`RND-PL-03`](studies/RND-PL-03-license-policy.md) | [Politique de licences](studies/RND-PL-03-license-policy.md) | Instruit `RND-Q-095` sur le lockfile réel : permissif strict, SBOM à corriger, licence du produit à trancher | Publiée v0.1 |
 | [`RND-PL-04`](studies/RND-PL-04-temporal-engine-decision.md) | [Moteur temporel : écrire ou louer](studies/RND-PL-04-temporal-engine-decision.md) | Instruit `RND-Q-121` : aucune brique libre ne satisfait le modèle exigé ; moteur propre en 3 lots, zéro dépendance | Publiée v0.1 |
 | [`RND-PL-05`](studies/RND-PL-05-composition-engine-decision.md) | [Moteur de composition : qui coupe la ligne](studies/RND-PL-05-composition-engine-decision.md) | Instruit `RND-Q-078` : S1–S4, briques complètes écartées, moteur de flux propre sur briques MIT étroites | Publiée v0.1 |
+| [`RND-PL-06`](studies/RND-PL-06-verification-policy-decision.md) | [Politique de vérification : trois états, et ce qu'on achète](studies/RND-PL-06-verification-policy-decision.md) | Instruit `RND-Q-094` : sept statuts pour quatre émis ; aucun validateur PDF/X libre ; trois états + preuve tierce | Publiée v0.1 |
 
 ## 2. Ce que `RND-PL-01` a établi
 
@@ -58,6 +59,7 @@ raison contre le code sans que celui-ci l'ait décidé (`confidence`, provenance
 | `RND-Q-128` | `khroma` sans licence déclarée : lire ou documenter | Licence |
 | `RND-Q-129` | Le lot T1 (arithmétique rationnelle) est-il partagé par les trois studios ou privé à l'Animation ? | Moteur temporel |
 | `RND-Q-130` | `harfbuzzjs` : quelles polices embarquer pour le shaping, et à quel poids ? | Composition |
+| `RND-Q-131` | Preuve tierce (`verifiedWith`) : quel canal, qui peut la signer ? | Vérification |
 | `RND-Q-124` | Modes différés (ADR-038) : déclarer le non-exécuté à la lecture, ou implémenter ? | Contrat |
 | `RND-Q-125` | `confidence` et provenance visuelle : maintenant ou après ? | Contrat |
 
@@ -127,3 +129,15 @@ briques « complètes » sont écartées (`pagedjs` stable 2023 et navigateur, `
 `weasyprint` Python, `@react-pdf/renderer` React, `@vivliostyle/core` AGPL). Recommandation :
 **moteur de flux propre** — S1 `harfbuzzjs` (MIT), S2 `linebreak`+`hypher`, S3 selon `RND-GB-03` ;
 S4 hors de ce moteur (`RND-Q-086`).
+
+## 9. Ce que `RND-PL-06` a établi
+
+[FAIT] Le schéma accepte **sept** statuts de contrôle ; `runProductValidation` n'en émet que
+**quatre** (`skipped`, `error`, `not_applicable` jamais produits, `partial` jamais produit). Le
+troisième état n'existe qu'au niveau du `HandoffPackage.unverified`. Brand et Graphic n'ont aucun
+rapport de contrôle. Aucun validateur PDF/X libre n'existe : `veraPDF` (GPLv3+/MPLv2+) valide
+PDF/A, PDF/UA et WTPDF, pas PDF/X ; les validateurs PDF/X sont commerciaux.
+
+[PROPOSITION] La politique de vérification est une **règle de représentation** — trois états,
+sept statuts réellement émis — et non un achat. Recommandation : trois états purs + **preuve tierce**
+(`verifiedWith`), aucun validateur PDF/X intégré par défaut.

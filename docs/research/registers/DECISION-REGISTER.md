@@ -194,6 +194,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-149 | Le **shaping (S1)** est isolé derrière une interface unique, implémentable d'abord par `harfbuzzjs` (MIT) | `RND-PL-05` | Poids WASM à mesurer | Avant le lot C1 |
 | RND-PROP-150 | La **coupure de lignes (S2)** s'appuie sur `linebreak` + `hypher` (MIT / BSD-3) ; la césure suit `RND-GB-04` | `RND-PL-05`, `RND-GB-04` | — | Avant le lot C2 |
 | RND-PROP-151 | La **pagination (S3)** suit le modèle `RND-GB-03` (text chains) ; l'écrivain PDF (S4) reste hors de ce moteur (`RND-Q-086`) | `RND-PL-05`, `RND-GB-03` | — | Avant le lot C3 |
+| RND-PROP-152 | La politique de vérification est la **trois-états** (conforme / non conforme / non vérifié) : c'est une règle de représentation, pas un achat | `RND-PL-06`, `RND-Q-094`, `QAV-005` | — | Avant tout rapport de contrôle |
+| RND-PROP-153 | Émettre réellement **les sept statuts** de la spec 23 dans le runtime (`skipped`, `error`, `not_applicable` produits ; `partial` au niveau du run) | `RND-PL-06`, `RND-PL-01` | — | Avant la prochaine version du validateur |
+| RND-PROP-154 | **Ne pas intégrer de validateur PDF/X** : il n'en existe pas de libre ; un service commercial reste une décision déclenchée par un besoin démontré | `RND-PL-06`, `RND-Q-094` | Pas de certification PDF/X | Revue de dépendances |
+| RND-PROP-155 | Un export validé par un outil externe porte une **preuve tierce** (`verifiedWith` : outil, version, date, auteur, empreinte) pour passer de « non vérifié » à « vérifié » | `RND-PL-06`, `RND-AN-13`, `RND-GB-13` | Confiance déclarée, pas vérifiée | Avant le premier champ de preuve |
 ## 4. Décisions de conduite de recherche prises par l'agent
 
 Ces décisions portent sur la méthode, pas sur le produit. Elles ne requièrent pas d'arbitrage du
@@ -252,3 +256,4 @@ porteur et sont réversibles.
 | 2026-12-14 | 0.37 | Ajout de RND-PROP-139 à 143 (`RND-PL-03`) — politique de licences permissive, contrôle SBOM, notices, licence du produit. |
 | 2026-12-14 | 0.38 | Ajout de RND-PROP-144 à 147 (`RND-PL-04`) — moteur temporel propre, trois lots, aucune brique externe. |
 | 2026-12-14 | 0.39 | Ajout de RND-PROP-148 à 151 (`RND-PL-05`) — moteur de flux propre, shaping isolé, pagination selon `RND-GB-03`. |
+| 2026-12-14 | 0.40 | Ajout de RND-PROP-152 à 155 (`RND-PL-06`) — politique trois états, sept statuts émis, pas de validateur PDF/X intégré, preuve tierce. |

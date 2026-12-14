@@ -157,6 +157,7 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-128 | `khroma` 2.1.0 n'a aucune licence déclarée (transitif de `mermaid`) : lire son texte, ou documenter qu'il n'est pas distribué dans `src/` ? | Architecture | Avant la mise en production | Ouverte |
 | RND-Q-129 | Le lot T1 (arithmétique rationnelle) doit-il être un module partagé par les trois studios, ou rester privé à l'Animation ? | Architecture | Avant le lot T1 | Ouverte |
 | RND-Q-130 | `harfbuzzjs` (WASM) : quelles polices embarquer dans le shaping, et à quel poids — une seule DejaVu sous-ensemblée aujourd'hui ? | Architecture + typographie | Avant le lot C1 | Ouverte |
+| RND-Q-131 | Preuve tierce (`verifiedWith`) : quel canal (téléversement d'un fichier, référence saisie, service) et qui peut la signer (utilisateur, imprimeur, organisation) ? | Architecture + produit | Avant le premier champ de preuve | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -210,3 +211,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-14 | 0.38 | Ajout de RND-Q-127/128 (`RND-PL-03`). `RND-Q-095` instruite : quatre options, recommandation permissif strict. |
 | 2026-12-14 | 0.39 | Ajout de RND-Q-129 (`RND-PL-04`). `RND-Q-121` instruite : moteur propre en trois lots, aucune brique externe, ~550–800 lignes. |
 | 2026-12-14 | 0.40 | Ajout de RND-Q-130 (`RND-PL-05`). `RND-Q-078` instruite : moteur de flux propre, S1 `harfbuzzjs`, S3 selon `RND-GB-03`. |
+| 2026-12-14 | 0.41 | Ajout de RND-Q-131 (`RND-PL-06`). `RND-Q-094` instruite : trois états purs + preuve tierce, aucun validateur PDF/X intégré. |
