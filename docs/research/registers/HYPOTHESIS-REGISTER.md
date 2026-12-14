@@ -89,6 +89,8 @@ les besoins de suivi transversal.
 | RND-HYP-063 | L'absence de `confidence` n'est pas gênante pour un non-professionnel, qui lit la provenance comme une confiance suffisante | Un utilisateur traite une suggestion d'agent comme un fait établi et ne la vérifie pas | Test d'usage avec un artefact mélangeant provenance et confiance |
 | RND-HYP-064 | Une règle de marque à sévérité stockée sans évaluateur est perçue comme une promesse tenue, alors qu'elle n'a aucun effet | Un utilisateur publie un document contre une règle `severity: error` sans être averti | Test : document violant une règle déclarée |
 | RND-HYP-065 | Une enveloppe d'identité minimale suffit à lister, renommer et exporter un projet multi-documents, sans qu'un schéma `DocumentV1` commun soit nécessaire | Une opération transverse exige de lire un champ métier de l'un des trois documents | Prototype de l'export multi-documents |
+| RND-HYP-066 | La politique permissive stricte ne bloque aucun besoin réel du produit : aucune brique non libre n'est actuellement indispensable à la V1 | Une fonctionnalité de la V1 exige GSAP, Remotion ou tldraw | Revue des dépendances à la prochaine tranche |
+| RND-HYP-067 | Un paquet transitif sans licence déclarée (`khroma`) ne crée pas de risque tant qu'il n'est pas distribué directement dans le code livré | Le paquet se retrouve dans un artefact distribué | Analyse du bundle de production |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -142,3 +144,4 @@ les besoins de suivi transversal.
 | 2026-12-14 | 0.30 | Ajout de RND-HYP-062 à 064 (`RND-PL-01`) — hypothèses issues de la confrontation recherche ↔ V1. |
 | 2026-12-14 | 0.31 | `RND-HYP-062` reformulée (`RND-PL-01` v0.3) : l'hypothèse porte sur l'efficacité de l'avertissement, non sur la suppression du mode. |
 | 2026-12-14 | 0.32 | Ajout de RND-HYP-065 (`RND-PL-02`). |
+| 2026-12-14 | 0.33 | Ajout de RND-HYP-066/067 (`RND-PL-03`). |
