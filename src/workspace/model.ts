@@ -1,4 +1,5 @@
-import { newId } from '../socle/identity.ts'
+import type { BrandSystemV1 } from '../studio/brand-system.ts'
+
 export type Unit = 'px' | 'mm' | 'cm' | 'in' | 'pt'
 export type StudioMode = 'brand' | 'graphic'
 export type ToolId = 'select' | 'text' | 'shape' | 'image' | 'path'
@@ -30,6 +31,9 @@ export type CanvasObject = {
   /** Token Brand résolu à la release de la page, jamais copié dans le document. */
   fillToken?: string
   strokeToken?: string
+  /** Token Brand typographique résolu à la release de la page. */
+  fontToken?: string
+  fontFamily?: string
 }
 
 export type BrandRef = {
@@ -73,9 +77,10 @@ export type GraphicDocument = {
 
 export type ProposalPatch =
   | { kind: 'add'; object: CanvasObject }
-  | { kind: 'update'; objectId: string; changes: Partial<Pick<CanvasObject, 'name' | 'x' | 'y' | 'width' | 'height' | 'fill' | 'stroke' | 'strokeWidth' | 'text' | 'fontSize' | 'fillToken'>> }
+  | { kind: 'update'; objectId: string; changes: Partial<Pick<CanvasObject, 'name' | 'x' | 'y' | 'width' | 'height' | 'fill' | 'stroke' | 'strokeWidth' | 'text' | 'fontSize' | 'fillToken' | 'fontToken' | 'fontFamily'>> }
   | { kind: 'variant'; page: ArtboardPage }
   | { kind: 'pages'; pages: ArtboardPage[] }
+  | { kind: 'brand'; system: BrandSystemV1 }
 
 export type AgentProposal = {
   id: string
@@ -103,7 +108,7 @@ export type HistoryEntry = {
 const butterflyStops = ['#46CEFA', '#2D86F9', '#415AF8', '#8445FA', '#E061FA', '#FE78C7', '#FE8280', '#FEB055', '#FED268']
 
 export function makeId(prefix = 'id') {
-  return newId(prefix)
+  return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`}`
 }
 
 export function clone<T>(value: T): T {
@@ -165,7 +170,23 @@ export function displayDimensionInPx(value: number, unit: Unit, dpi: number) {
   return unit === 'px' ? value : (value / unitsPerInch(unit)) * dpi
 }
 
+function requestedReplacement(request: string): string | undefined {
+  const quoted = request.match(/[«"]([^»"]{2,160})[»"]/u)
+  if (quoted) return quoted[1].trim()
+  const after = request.match(/(?:en|par|:|=>)\s+(.+)$/iu)
+  return after ? after[1].replace(/^[\s"'«]+|[\s"'»]+$/g, '').trim() : undefined
+}
+
 export function createAgentPatch(request: string, page: ArtboardPage, selected: CanvasObject | undefined): ProposalPatch {
+  const targetedText = /(?:change|modifie|remplace|mets|mettre|ajuste|corrige).*(?:titre|texte|accroche|sous-titre)/iu.test(request)
+  if (targetedText) {
+    const replacement = requestedReplacement(request)
+    const target = selected?.kind === 'text'
+      ? selected
+      : page.objects.find((object) => object.kind === 'text' && /titre/iu.test(object.name))
+        ?? page.objects.find((object) => object.kind === 'text')
+    if (target && replacement) return { kind: 'update', objectId: target.id, changes: { text: replacement } }
+  }
   const textIntent = /text|titre|mot|phrase|nom|typo|écri|ecri/i.test(request)
   if (selected && !selected.locked && !textIntent) {
     if (selected.kind === 'text') {

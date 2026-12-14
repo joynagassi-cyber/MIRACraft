@@ -2,10 +2,12 @@ import { clone, makeId } from '../workspace/model.ts'
 import type { BrandSystemV1 } from '../studio/brand-system.ts'
 import { analyzeProductIntent, intentSummary, type ProductIntent } from './product-intent.ts'
 import { createProductProjectFromIntent } from './product-blueprint.ts'
-import { currentValidationRun } from './product-validation-state.ts'
 import {
   ProductModelError,
   diffProductProjects,
+  latestCurrentValidationRun,
+  nextProductRevision,
+  productContentHash,
   validateProductProject,
   type AcceptanceCriterion,
   type Breakpoint,
@@ -14,6 +16,7 @@ import {
   type FlowEdge,
   type FlowNode,
   type HandoffPackage,
+  type HumanReviewAttestation,
   type InformationArchitecture,
   type ProductArtifactRef,
   type ProductImpact,
@@ -177,7 +180,7 @@ function demoComponents(): UIComponentDefinition[] {
 }
 
 function demoWireframes(): Wireframe[] {
-  const block = (id: string, type: Wireframe['blocks'][number]['type'], x: number, y: number, width: number, height: number, label: string) => ({ id, type, x, y, width, height, label, provenance: 'ai_suggestion' as const, confidence: 'inferred' as const })
+  const block = (id: string, type: Wireframe['blocks'][number]['type'], x: number, y: number, width: number, height: number, label: string): Wireframe['blocks'][number] => ({ id, type, x, y, width, height, label, provenance: 'ai_suggestion', confidence: 'inferred' })
   return [
     {
       id: 'wf-welcome', name: 'Accueil', screenId: 'screen-welcome', width: 390, height: 844, provenance: 'ai_suggestion', confidence: 'inferred',
@@ -383,7 +386,7 @@ export function createDemoProductProject(projectId: string, brandSystem: BrandSy
     requirements, acceptanceCriteria, useCases,
     informationArchitecture: demoIA(), flows: demoFlows(), diagrams: [],
     wireframes: demoWireframes(), screens: demoScreens(), components: demoComponents(), designSystem,
-    prototype: demoPrototype(), validationRuns: [], decisions: [{
+    prototype: demoPrototype(), validationRuns: [], humanReviews: [], decisions: [{
       id: 'dec-1', title: 'Périmètre du premier prototype', decision: 'Trois écrans suffisent pour valider la boucle découverte → compte.', rationale: 'Le scénario doit rester lisible et testable de bout en bout.', status: 'proposed', createdAt: now, provenance: 'ai_suggestion', confidence: 'inferred',
     }],
     handoff: null, reviewFlags: [], links: [
@@ -394,7 +397,7 @@ export function createDemoProductProject(projectId: string, brandSystem: BrandSy
       { id: 'link-uc-screen-3', fromType: 'useCase', fromId: 'uc-2', toType: 'screen', toId: 'screen-signup', relation: 'uses', provenance: 'ai_suggestion', confidence: 'inferred' },
     ],
   }
-  const run = runProductValidation(base)
+  const run = runProductValidation(base, now)
   const withRun: ProductProjectV1 = { ...base, validationRuns: [run] }
   const handoff = buildHandoffPackage(withRun)
   return validateProductProject({ ...withRun, handoff })
@@ -591,7 +594,7 @@ export function proposeProductResponse(project: ProductProjectV1, request: strin
     intent = analyzeProductIntent(request, previousIntent)
     if (!intent.supported || !intent.complete) return clarificationProposal(project, request, intent)
     next = createProductProjectFromIntent(projectIdFromProduct(project), brandSystem, releaseId, intent, now)
-    next = validateProductProject({ ...next, validationRuns: [runProductValidation(next)] })
+    next = validateProductProject({ ...next, validationRuns: [runProductValidation(next, now)] })
     next = validateProductProject({ ...next, handoff: buildHandoffPackage(next) })
     const continued = intent.requestTurns.length > 1
     summary = `Projet « ${next.title} » construit à partir de l’intention${continued ? ' complétée par la clarification' : ''}. ${intentSummary(intent)}`
@@ -603,7 +606,7 @@ export function proposeProductResponse(project: ProductProjectV1, request: strin
     next = modifyMobile(project, now)
     summary = 'Viewport tablette ajouté et contraintes responsive déclarées sur les écrans.'
   } else if (/(validation|valider|vérifier)/i.test(request)) {
-    const run = runProductValidation(project)
+    const run = runProductValidation(project, now)
     next = validateProductProject({ ...clone(project), validationRuns: [...project.validationRuns, run], updatedAt: now })
     summary = 'Validation déterministe exécutée sur la révision courante ; les critères non testés restent signalés.'
   } else if (/(handoff|livraison|transmission)/i.test(request)) {
@@ -635,15 +638,15 @@ export function acceptProductProposal(project: ProductProjectV1, proposal: Produ
   if (proposal.kind === 'clarify' || proposal.kind === 'unsupported') throw new ProductProposalError('INVALID', 'cette proposition attend une clarification, elle ne peut pas être acceptée')
   if (proposal.baseRevision !== project.revision) throw new ProductProposalError('STALE', 'la proposition ne correspond plus à la révision courante')
   const next = clone(proposal.project)
-  const previousRevision = project.revision
-  next.revision = previousRevision + 1
+  const revision = nextProductRevision(project, next)
+  const knownRuns = new Set(project.validationRuns.map((run) => run.id))
+  next.validationRuns = next.validationRuns.map((run) => knownRuns.has(run.id) ? run : {
+    ...run,
+    revision,
+    contentHash: productContentHash(next),
+  })
+  next.revision = revision
   next.updatedAt = now
-  // Un run calculé sur le contenu de la proposition pendant sa préparation porte la révision
-  // de base ; une fois la proposition acceptée, il s'applique à la nouvelle révision.
-  const baseRunCount = project.validationRuns.length
-  next.validationRuns = next.validationRuns.map((run, index) => index >= baseRunCount && run.revision === previousRevision
-    ? { ...run, revision: next.revision, id: `val-${next.revision}` }
-    : run)
   if (next.handoff) next.handoff = buildHandoffPackage(next, now)
   return validateProductProject(next)
 }
@@ -657,7 +660,7 @@ function allUINodes(node: UINode, visit: (item: UINode) => void) {
   for (const child of node.children) allUINodes(child, visit)
 }
 
-export type ValidationEvaluator = (project: ProductProjectV1) => { status: ValidationCheck['status']; message: string; evidence?: string }
+export type ValidationEvaluator = (project: ProductProjectV1) => { status: ValidationCheck['status']; message: string; evidence?: string; confidence?: ValidationCheck['confidence'] }
 
 export type ValidationRuleDefinition = {
   id: string
@@ -670,7 +673,7 @@ export type ValidationRuleDefinition = {
 /**
  * Dix contrôles déterministes du studio Product (PD-STRUCT-001 … PD-HUMAN-001).
  * Chaque évaluateur est pur : il rend un statut et un message, ou lève une exception —
- * une exception inattendue est convertie en `error` par `runProductValidation`,
+ * une exception inattendue est convertie en `error` par `startProductValidation`,
  * jamais en `fail` (RND-PROP-134, spec 23 `QAV-005`).
  */
 export const PRODUCT_VALIDATION_RULES: readonly ValidationRuleDefinition[] = [
@@ -682,7 +685,7 @@ export const PRODUCT_VALIDATION_RULES: readonly ValidationRuleDefinition[] = [
         return { status: 'pass', message: 'Schémas, identifiants et références valides.' }
       } catch (error) {
         // Une violation constatée du contrat (schéma, identifiant, référence, provenance) est un
-        // `fail` ; toute autre exception remonte et devient `error` dans runProductValidation.
+        // `fail` ; toute autre exception remonte et devient `error` dans startProductValidation.
         if (error instanceof ProductModelError) return { status: 'fail', message: error.message }
         throw error
       }
@@ -808,6 +811,7 @@ function recordRule(rule: ValidationRuleDefinition, project: ProductProjectV1): 
       id: rule.id, ruleId: rule.ruleId, label: rule.label, category: rule.category,
       status: outcome.status, message: outcome.message,
       ...(outcome.evidence ? { evidence: outcome.evidence } : {}),
+      ...(outcome.confidence ? { confidence: outcome.confidence } : {}),
       provenance,
     }
   } catch (error) {
@@ -834,11 +838,51 @@ export function validationRunStatus(checks: ValidationCheck[]): ValidationRun['s
   return 'passed'
 }
 
-export function runProductValidation(project: ProductProjectV1, rules: readonly ValidationRuleDefinition[] = PRODUCT_VALIDATION_RULES): ValidationRun {
+export type ProductValidationStart = {
+  id: string
+  revision: number
+  contentHash: string
+  startedAt: string
+  status: ValidationRun['status']
+  checks: ValidationCheck[]
+  warnings: string[]
+  unverifiedCriteria: string[]
+}
+
+export const PRODUCT_VALIDATION_ENGINE_VERSION = 'product-validation/1'
+
+export function startProductValidation(project: ProductProjectV1, now = new Date().toISOString(), rules: readonly ValidationRuleDefinition[] = PRODUCT_VALIDATION_RULES): ProductValidationStart {
   const checks = rules.map((rule) => recordRule(rule, project))
+  const unverifiedCriteria = project.acceptanceCriteria.filter((criterion) => criterion.status !== 'verified').map((criterion) => criterion.id)
   return {
-    id: `val-${project.revision}`, revision: project.revision, createdAt: new Date().toISOString(), status: validationRunStatus(checks), checks, provenance: 'validated_result',
+    id: nextId('val', project.validationRuns.map((run) => run.id)),
+    revision: project.revision,
+    contentHash: productContentHash(project),
+    startedAt: now,
+    status: validationRunStatus(checks),
+    checks,
+    warnings: checks.filter((item) => item.status === 'warning').map((item) => `${item.ruleId} — ${item.message}`),
+    unverifiedCriteria,
   }
+}
+
+export function finishProductValidation(start: ProductValidationStart): ValidationRun {
+  return {
+    id: start.id,
+    revision: start.revision,
+    contentHash: start.contentHash,
+    engineVersion: PRODUCT_VALIDATION_ENGINE_VERSION,
+    createdAt: start.startedAt,
+    status: start.status,
+    checks: start.checks,
+    warnings: start.warnings,
+    unverifiedCriteria: start.unverifiedCriteria,
+    provenance: 'validated_result',
+  }
+}
+
+export function runProductValidation(project: ProductProjectV1, now = new Date().toISOString(), rules: readonly ValidationRuleDefinition[] = PRODUCT_VALIDATION_RULES): ValidationRun {
+  return finishProductValidation(startProductValidation(project, now, rules))
 }
 
 export function buildHandoffPackage(project: ProductProjectV1, now = new Date().toISOString()): HandoffPackage {
@@ -874,9 +918,9 @@ export function buildHandoffPackage(project: ProductProjectV1, now = new Date().
     }
   }
   const unverified = project.acceptanceCriteria.filter((criterion) => criterion.status !== 'verified').map((criterion) => `${criterion.id} — ${criterion.statement}`)
-  // PD-COR-02 : seuls les contrôles de la révision courante sont repris ; un run périmé n'est
-  // jamais présenté comme la validation du projet, il est déclaré comme non vérifié.
-  const run = currentValidationRun(project)
+  // PD-COR-02 : seuls les contrôles de la révision courante (empreinte de contenu comprise) sont
+  // repris ; un run périmé n'est jamais présenté comme la validation du projet.
+  const run = latestCurrentValidationRun(project)
   if (run) {
     for (const item of run.checks) {
       if (item.status !== 'pass' && item.status !== 'not_applicable') unverified.push(`${item.ruleId} — ${item.message}`)
@@ -895,7 +939,22 @@ export function buildHandoffPackage(project: ProductProjectV1, now = new Date().
 }
 
 export function addValidationRun(project: ProductProjectV1, now = new Date().toISOString()): ProductProjectV1 {
-  return validateProductProject({ ...clone(project), validationRuns: [...project.validationRuns, runProductValidation(project)], updatedAt: now })
+  return validateProductProject({ ...clone(project), validationRuns: [...project.validationRuns, runProductValidation(project, now)], updatedAt: now })
+}
+
+export function attestHumanReview(project: ProductProjectV1, reviewer?: string, now = new Date().toISOString()): ProductProjectV1 {
+  const currentRun = latestCurrentValidationRun(project)
+  const review: HumanReviewAttestation = {
+    id: nextId('human-review', project.humanReviews.map((item) => item.id)),
+    revision: project.revision,
+    contentHash: productContentHash(project),
+    createdAt: now,
+    ...(reviewer?.trim() ? { reviewer: reviewer.trim().slice(0, 160) } : {}),
+    status: 'attested',
+    ...(currentRun ? { validationRunId: currentRun.id } : {}),
+    provenance: 'human_decision',
+  }
+  return validateProductProject({ ...clone(project), humanReviews: [...project.humanReviews, review], updatedAt: now })
 }
 
 export function addHandoff(project: ProductProjectV1, now = new Date().toISOString()): ProductProjectV1 {

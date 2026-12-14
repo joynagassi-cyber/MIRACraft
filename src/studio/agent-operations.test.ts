@@ -17,6 +17,7 @@ test('la demande de campagne est reconnue sans imposer de fournisseur LLM', () =
   assert.equal(isCampaignRequest('Crée une campagne avec affiche, post et flyer'), true);
   assert.equal(isCampaignRequest('Décline ce visuel en trois formats'), true);
   assert.equal(isCampaignRequest('Déplace ce cercle de 20 px'), false);
+  assert.equal(isCampaignRequest('Crée une publication sociale pour une campagne éducative'), false);
 });
 
 test('l’opération crée exactement les trois supports et les épingle à la release', () => {

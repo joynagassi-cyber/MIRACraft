@@ -1,6 +1,6 @@
 # Corrections Product Design — suivi
 
-**Date :** 2026-12-11
+**Date :** 2026-12-11, mise à jour 2026-12-14
 **Périmètre :** corrections ciblées du studio Product Design, sans élargissement V1
 
 ## PD-COR-01 — Fidélité à l'intention utilisateur
@@ -14,36 +14,25 @@ blueprints contextualisés pour lecture, rendez-vous et budget. Clarifie les dem
 signale les domaines hors périmètre. **PD-COR-01-R1** ajoute la continuité de l'intention entre les
 tours et les drapeaux `needs_review` sur les dépendants.
 
-## PD-COR-02 — Validation historique périmée
+## PD-COR-02 — Validation versionnée et résultats périmés
 
-**Statut :** implémenté et testé le 2026-12-14 (non accepté par le porteur ; à recetter)
+**Statut :** implémenté et testé techniquement, **non accepté** (décision propriétaire attendue)
+**Document :** [`pd-cor-02-validation-versioning.md`](pd-cor-02-validation-versioning.md)
 
-Un run de validation est lié à une révision. Aujourd'hui, après une édition, le panneau peut encore
-afficher un run ancien (`Validation r1`) alors que le projet est à une révision ultérieure. Le
-libellé de révision est exact, mais l'interface ne signale pas assez explicitement que la validation
-ne s'applique plus à la révision courante.
+Chaque exécution de validation conserve désormais son identifiant, la révision évaluée, une
+empreinte du contenu, la version du moteur, ses contrôles, avertissements et critères non vérifiés.
+L'historique est immuable. Un run est **périmé** lorsque `run.revision !== project.revision`.
 
-Critères de sortie proposés :
+Les attestations humaines sont rattachées à une révision exacte et deviennent périmées après toute
+évolution métier. La politique de révision ignore les validations, attestations, handoffs,
+résolutions `needs_review` et le layout visuel des flux.
 
-- un run dont `run.revision !== project.revision` est présenté comme **périmé** ;
-- l'action « Lancer la validation » est mise en avant lorsqu'un run périmé existe ;
-- le handoff ne présente jamais un run périmé comme validation courante ;
-- aucune règle de validation humaine n'est modifiée ;
-- tests de révision et de rendu associés.
+`needs_review` reste strictement indépendant de `validation_stale` : aucune résolution implicite
+n'est introduite. La vue Validation affiche la révision évaluée, la révision courante, l'état
+courant/périmé, l'historique et l'action « Relancer la validation ». La persistance réutilise le
+store local existant, avec rétrocompatibilité des anciens runs.
 
-Cette correction ne doit pas être absorbée dans une tranche de génération ou de refonte.
-
-**Implémentation (2026-12-14).** Le run porte la révision qu'il valide réellement : dans l'UI, la
-révision est incrémentée avant le mutateur (`ProductStudio.tsx`, `mutateProject`) et l'acceptation
-d'une proposition reporte un run calculé pendant la préparation sur la nouvelle révision
-(`acceptProductProposal`). `product-validation-state.ts` expose `validationRunIsStale`,
-`currentValidationRun`, `summarizeValidation` et `validationPanel` ; `ValidationPanelView.ts` rend
-la vue (testable par `renderToStaticMarkup`). Un run dont `run.revision !== project.revision` est
-étiqueté « Périmée », n'affiche pas de compteurs à trois états et met en avant le bouton « Lancer la
-validation » (`data-primary="true"`). `buildHandoffPackage` n'utilise plus qu'un run de la révision
-courante ; à défaut il déclare la validation périmée ou absente dans `unverified`. Aucune règle de
-validation n'est modifiée. Tests : `product-corrections-r2.test.ts` (révision, handoff, panneau,
-rendu).
+PD-COR-02 ne vaut pas acceptation et ne prononce pas l'acceptation du Jalon 2.
 
 ## Constats de la recette complémentaire PD-COR-01
 

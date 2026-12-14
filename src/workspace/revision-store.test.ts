@@ -186,3 +186,23 @@ test('prune conserve les derniers snapshots et laisse une chaîne vérifiable', 
   assert.deepEqual(await store.load('p'), makeDocument(5));
   assert.deepEqual(await store.verify('p'), { ok: true, issues: [] });
 });
+
+test('prune ne supprime pas un snapshot partagé par un autre projet', async () => {
+  const storage = memoryAssetStorage();
+  const store = new RevisionStore(storage);
+  const shared = makeDocument(1, 'Partagé');
+  const first = await store.commit({ projectId: 'p', document: shared, expectedSha256: null, label: 'p1' });
+  assert.equal(first.status, 'committed');
+  if (first.status !== 'committed') return;
+  await store.commit({ projectId: 'q', document: shared, expectedSha256: null, label: 'q1' });
+
+  await store.commit({ projectId: 'p', document: makeDocument(2, 'Deux'), expectedSha256: first.sha256, label: 'p2' });
+  const third = await store.commit({ projectId: 'p', document: makeDocument(3, 'Trois'), expectedSha256: documentHash(makeDocument(2, 'Deux')), label: 'p3' });
+  assert.equal(third.status, 'committed');
+  if (third.status !== 'committed') return;
+
+  await store.prune('p', 1);
+  assert.deepEqual(await store.load('p'), makeDocument(3, 'Trois'));
+  assert.deepEqual(await store.load('q'), shared);
+  assert.equal((await store.history('q')).length, 1);
+});

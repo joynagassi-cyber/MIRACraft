@@ -306,9 +306,9 @@ function requirements(blueprint: ProductBlueprint): {
   const acceptanceCriteria: AcceptanceCriterion[] = blueprint.requirements.flatMap((requirement) => requirement.acceptance.map((criterion) => ({
     id: criterion.id, requirementId: requirement.id, statement: criterion.statement, status: 'unverified' as const, provenance: 'ai_suggestion', confidence: 'inferred' as const,
   })))
-  const useCases = blueprint.requirements.flatMap((requirement) => requirement.useCases.map((useCase) => ({
+  const useCases: UseCase[] = blueprint.requirements.flatMap((requirement) => requirement.useCases.map((useCase) => ({
     id: useCase.id, title: useCase.title, actor: useCase.actor, goal: useCase.goal, steps: useCase.steps,
-    requirementIds: [requirement.id], screenIds: useCase.screenIds, flowId: blueprint.flowId, provenance: 'ai_suggestion' as const, confidence: 'inferred' as const,
+    requirementIds: [requirement.id], screenIds: useCase.screenIds, flowId: blueprint.flowId, provenance: 'ai_suggestion', confidence: 'inferred' as const,
   })))
   const projectRequirements: Requirement[] = blueprint.requirements.map((requirement) => ({
     id: requirement.id, title: requirement.title, description: requirement.description,
@@ -657,6 +657,7 @@ export function createProductProjectFromIntent(
     designSystem: designSystem(brandSystem, releaseId, blueprint.designSystemName, blueprint.key),
     prototype: builtPrototype,
     validationRuns: [],
+    humanReviews: [],
     decisions: [
       {
         id: `dec-${blueprint.key}-intent`, title: 'Intention initiale', decision: `Domaine : ${intent.domainLabel}. Utilisateurs : ${blueprint.audience}. Fonctionnalités : ${intent.features.join(', ')}.`,

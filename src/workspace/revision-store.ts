@@ -221,8 +221,24 @@ export class RevisionStore {
     const index = await this.readIndex(projectId);
     if (!index || index.entries.length <= keep || keep < 1) return 0;
     const kept = index.entries.slice(-keep).map((entry, position) => position === 0 ? { ...entry, previousSha256: null } : entry);
+    await this.writeIndex({ ...index, entries: kept });
     const referenced = new Set(kept.map((entry) => entry.sha256));
     const keys = await this.storage.keys();
+    // Les snapshots sont adressés par contenu et partagés entre projets :
+    // ne supprimer que ceux qui ne sont référencés par aucun index.
+    for (const key of keys) {
+      if (!key.startsWith(INDEX_PREFIX)) continue;
+      const raw = await this.storage.get(key);
+      if (!raw) continue;
+      try {
+        const other = JSON.parse(raw) as unknown;
+        if (isIndex(other)) for (const entry of other.entries) referenced.add(entry.sha256);
+      } catch {
+        // Un index illisible est signalé par verify/load ; prune ne doit pas
+        // supprimer de snapshot sur cette base.
+        continue;
+      }
+    }
     let removed = 0;
     for (const key of keys) {
       if (!key.startsWith(SNAPSHOT_PREFIX)) continue;
@@ -231,7 +247,6 @@ export class RevisionStore {
         removed += 1;
       }
     }
-    await this.writeIndex({ ...index, entries: kept });
     return removed;
   }
 

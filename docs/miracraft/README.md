@@ -29,7 +29,7 @@ terme ni le chemin critique** ; les forks et preuves POC sont conservés sans en
 réintégration. ADR-031 est supersédé comme stratégie active. Plan d’exécution :
 [`integration/v1-agent-first-plan.md`](./integration/v1-agent-first-plan.md).
 
-**État au 2026-12-11 :** les tranches Brand/Graphic et Product Design sont implémentées et testées
+**État au 2026-12-14 :** les tranches Brand/Graphic et Product Design sont implémentées et testées
 (`BrandSystemV1`, `GraphicDocumentV1`, releases immuables, agent simulé de campagne, application
 explicite d’une release ; `ProductProjectV1`, agent Product Design déterministe, parcours React
 Flow, wireframes, écrans DOM/CSS, prototype déclaratif, validation et handoff). La **recette
@@ -42,9 +42,21 @@ périmètre depuis le 2026-12-11**. **PD-COR-01-R1** corrige les deux écarts de
 clarification reprend le contexte du tour précédent, et les dépendants sont signalés
 `needs_review` sans réécriture ; une édition humaine ne lève plus le drapeau, seule une résolution
 explicite le fait. Détail :
-[`integration/pd-cor-01-r1.md`](./integration/pd-cor-01-r1.md). La validation historique périmée
-reste `PD-COR-02`. La V1 complète n’est pas livrée : Operation Bus, agent généralisé, exports V1 et
-e2e Playwright restent ouverts.
+[`integration/pd-cor-01-r1.md`](./integration/pd-cor-01-r1.md). **PD-COR-02** est implémenté et
+testé techniquement : validations versionnées, historique immuable, état `validation_stale` et
+attestations humaines liées aux révisions ; il reste **non accepté**. Détail :
+[`integration/pd-cor-02-validation-versioning.md`](./integration/pd-cor-02-validation-versioning.md).
+La V1 complète n’est pas livrée : Operation Bus, agent généralisé, export PDF, exports Product
+HTML/PNG/PDF et e2e Playwright restent ouverts. Les exports Graphic SVG et PNG sont livrés, et la
+recette navigateur des trois piliers est consignée dans
+[`integration/mvp-pillars-validation-2026-12-11.md`](./integration/mvp-pillars-validation-2026-12-11.md).
+
+L’audit de préparation à la bêta privée du 2026-12-11 est consigné dans
+[`integration/private-beta/README.md`](./integration/private-beta/README.md) : 15 captures, deux
+Brand, quatre demandes Graphic, trois projets Product, exports, persistance et clarification. Il
+recommande un **GO conditionnel** pour une bêta fermée et un **NO-GO** pour une bêta ouverte. ADR-037
+et ADR-038 restent actifs avec validation formelle en attente ; cet audit ne les déclare pas
+acceptés.
 
 ## Recherche et développement (R&D)
 

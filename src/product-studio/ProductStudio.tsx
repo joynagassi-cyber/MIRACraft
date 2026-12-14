@@ -3,11 +3,12 @@ import { Icon } from '../miracraft-icons'
 import messages from '../registry/product-studio.i18n.json'
 import { BrandSystemStore, createBrandSystemFromLegacy, type BrandSystemV1 } from '../studio/brand-system.ts'
 import { localStorageAssetStorage, memoryAssetStorage } from '../workspace/asset-store.ts'
-import { clone, makeId } from '../workspace/model.ts'
-import { getWorkspaceDocument } from '../workspace/repository.ts'
+import { clone, createDemoDocument, makeId } from '../workspace/model.ts'
+import { findWorkspaceDocument } from '../workspace/repository.ts'
 import {
   ProductProposalError,
   acceptProductProposal,
+  attestHumanReview,
   buildHandoffPackage,
   proposeProductResponse,
   runProductValidation,
@@ -15,6 +16,8 @@ import {
 } from './product-agent.ts'
 import type { ProductIntent } from './product-intent.ts'
 import {
+  canonicalProductJson,
+  nextProductRevision,
   resolveReviewFlag,
   validateProductProject,
   type FlowEdge,
@@ -64,7 +67,7 @@ function updateNode(node: UINode, id: string, changes: { props?: Record<string, 
     ...node,
     props: { ...node.props, ...changes.props },
     style: { ...node.style, ...changes.style },
-    provenance: 'human_decision', confidence: 'stated',
+    provenance: 'human_decision',
   }
   return { ...node, children: node.children.map((child) => updateNode(child, id, changes)) }
 }
@@ -111,6 +114,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
   const [conversationOpen, setConversationOpen] = useState(() => window.innerWidth >= 1080)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const persistedRevisionRef = useRef<number | null>(null)
+  const persistedSnapshotRef = useRef<string | null>(null)
   const timersRef = useRef<number[]>([])
 
   const t = useCallback((key: string, vars?: Record<string, string | number>) => {
@@ -134,10 +138,12 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
     setRunState('idle')
     async function load() {
       try {
-        const document = getWorkspaceDocument(projectId)
+        const document = findWorkspaceDocument(projectId)
         let brand = await brandSystems.load(projectId)
         if (!brand) {
-          brand = createBrandSystemFromLegacy(projectId, document.brand)
+          brand = createBrandSystemFromLegacy(projectId, document?.brand ?? createDemoDocument().brand, {
+            releaseId: `brand-${projectId}-release-0`,
+          })
           await brandSystems.saveDraft(brand)
         }
         const ref = { brandSystemId: brand.id, brandReleaseId: brand.currentReleaseId, mode: 'pinned' as const }
@@ -146,6 +152,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
         setBrandSystem(brand)
         setProject(product)
         persistedRevisionRef.current = product.revision
+        persistedSnapshotRef.current = canonicalProductJson(product)
         setSelectedScreenId(product.screens[0]?.id ?? '')
         setPrototypeScreenId(product.prototype?.startScreenId ?? product.screens[0]?.id ?? '')
         setPrototypeState(product.prototype?.states ?? {})
@@ -158,13 +165,16 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
   }, [projectId])
 
   useEffect(() => {
-    if (!project || persistedRevisionRef.current === project.revision) return
+    if (!project) return
+    const snapshot = canonicalProductJson(project)
+    if (persistedSnapshotRef.current === snapshot) return
     setSaveState('saving')
     const timer = window.setTimeout(() => {
       const expected = persistedRevisionRef.current
       void productProjects.save(project, expected)
         .then(() => {
           persistedRevisionRef.current = project.revision
+          persistedSnapshotRef.current = snapshot
           setSaveState('saved')
           setSaveError('')
           setConflict(false)
@@ -192,11 +202,9 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
   function mutateProject(mutator: (draft: ProductProjectV1) => void, label: string) {
     if (!project) return
     const next = clone(project)
-    // La révision est incrémentée **avant** le mutateur : tout artefact dérivé de la révision
-    // (run de validation PD-COR-02, handoff) porte la révision qu'il valide réellement.
-    next.revision = project.revision + 1
-    next.updatedAt = new Date().toISOString()
     mutator(next)
+    next.revision = nextProductRevision(project, next)
+    next.updatedAt = new Date().toISOString()
     if (next.handoff) next.handoff = buildHandoffPackage(next, next.updatedAt)
     try {
       const validated = validateProductProject(next)
@@ -211,7 +219,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
   function updateBrief(changes: Partial<NonNullable<ProductProjectV1['brief']>>) {
     mutateProject((draft) => {
       if (!draft.brief) return
-      draft.brief = { ...draft.brief, ...changes, provenance: 'human_decision', confidence: 'stated' }
+      draft.brief = { ...draft.brief, ...changes, provenance: 'human_decision' }
     }, t('saved'))
   }
 
@@ -219,7 +227,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
     mutateProject((draft) => {
       const wireframe = draft.wireframes.find((item) => item.id === wireframeId)
       if (!wireframe) return
-      wireframe.blocks = wireframe.blocks.map((block) => block.id === blockId ? { ...block, ...changes, provenance: 'human_decision', confidence: 'stated' } : block)
+      wireframe.blocks = wireframe.blocks.map((block) => block.id === blockId ? { ...block, ...changes, provenance: 'human_decision' } : block)
     }, t('saved'))
   }
 
@@ -235,7 +243,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
     mutateProject((draft) => {
       const flow = draft.flows[0]
       if (!flow) return
-      flow.nodes = flow.nodes.map((node) => node.id === nodeId ? { ...node, x, y, provenance: 'human_decision', confidence: 'stated' } : node)
+      flow.nodes = flow.nodes.map((node) => node.id === nodeId ? { ...node, x, y, provenance: 'human_decision' } : node)
     }, t('saved'))
   }
 
@@ -265,6 +273,12 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
     mutateProject((draft) => {
       draft.validationRuns = [...draft.validationRuns, runProductValidation(draft)]
     }, t('validationAdded'))
+  }
+
+  function attestReview() {
+    mutateProject((draft) => {
+      draft.humanReviews = attestHumanReview(draft, draft.metadata.author).humanReviews
+    }, t('humanReviewAttested'))
   }
 
   function generateHandoff() {
@@ -350,6 +364,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       if (!stored) return
       setProject(stored)
       persistedRevisionRef.current = stored.revision
+      persistedSnapshotRef.current = canonicalProductJson(stored)
       setSaveState('saved')
       setConflict(false)
       setSaveError('')
@@ -396,10 +411,9 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
   const viewTitle = navItems.find((item) => item.view === view)?.label ?? t('overview')
   const proposalStale = proposal?.state === 'awaiting_approval' && proposal.baseRevision !== project.revision
 
-  const productBrandWarnings = brandLinkWarnings([project.brandRef])
   return <section className="studio-workspace product-studio" data-theme={resolvedTheme} data-text={textSize} data-contrast={highContrast ? 'high' : 'normal'} data-motion={reduceMotion ? 'reduce' : 'normal'} data-studio="product" aria-label={`${t('productStudio')} · ${project.title}`}>
     <a className="mc-skip" href="#pd-workspace">{t('productStudio')}</a>
-    {productBrandWarnings.length > 0 && <div className="pd-brand-link-warning" role="status" data-warning="BRAND_MODE_NOT_EXECUTED">
+    {brandLinkWarnings([project.brandRef]).length > 0 && <div className="pd-brand-link-warning" role="status" data-warning="BRAND_MODE_NOT_EXECUTED">
       <strong>{t('brandModeNotExecuted')}</strong>
       <span>{t('brandModeNotExecutedHint', { release: project.brandRef.brandReleaseId })}</span>
     </div>}
@@ -407,7 +421,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       <button type="button" className="mc-icon-button" aria-label={t('backProjects')} title={t('backProjects')} onClick={onBack}><Icon name="x-back" /></button>
       <div className="mc-project-title-wrap"><label className="mc-sr-only" htmlFor="pd-project-title">{t('projectName')}</label><input id="pd-project-title" className="mc-project-title" defaultValue={project.title} key={project.title} onBlur={(event) => setProjectTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { setProjectTitle(event.currentTarget.value); event.currentTarget.blur() } }} /><span className="mc-demo-badge">{t('demoProject')}</span></div>
       <span className="pd-revision-pill">{t('projectRevision', { revision: project.revision })}</span>
-      <span className="pd-brand-pill" title={project.brandRef.brandReleaseId}><Icon name="brand" />{t('brandRelease')} · {project.brandRef.brandReleaseId.slice(-12)}</span>
+      <span className="pd-brand-pill" title={project.brandRef.brandReleaseId}><Icon name="brand" />{brandSystem?.name ?? t('brandRelease')} · {brandSystem?.releases.find((release) => release.id === project.brandRef.brandReleaseId)?.version ?? project.brandRef.brandReleaseId.slice(-12)}</span>
       <div className="mc-header-actions">
         <button type="button" className="mc-icon-button" aria-label={t('conversation')} title={t('conversation')} aria-pressed={conversationOpen} onClick={() => setConversationOpen((open) => !open)}><Icon name="auto" /></button>
         <button type="button" className="mc-icon-button" aria-label={t('runValidation')} title={t('runValidation')} onClick={runValidation}><Icon name="x-key" /></button>
@@ -428,7 +442,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       <main className="pd-workspace" id="pd-workspace">
         <div className="pd-workspace-heading"><div><h1>{viewTitle}</h1><p>{t('projectRevision', { revision: project.revision })} · {t('demoProject')}</p></div><div className="pd-heading-actions">{view === 'validation' && <button type="button" className="mc-button mc-button--action" onClick={runValidation}>{t('runValidation')}</button>}{view === 'handoff' && <button type="button" className="mc-button mc-button--action" onClick={generateHandoff}>{t('generateHandoff')}</button>}</div></div>
         <div className="pd-view-scroll">
-          {view === 'overview' && <OverviewView project={project} t={t} lang={lang} onResolveReview={resolveReview} />}
+          {view === 'overview' && <OverviewView project={project} t={t} lang={lang} onResolveReview={resolveReview} brandLabel={brandSystem ? `${brandSystem.name} · ${brandSystem.releases.find((release) => release.id === project.brandRef.brandReleaseId)?.version ?? project.brandRef.brandReleaseId.slice(-12)}` : undefined} />}
           {view === 'brief' && <BriefView project={project} t={t} lang={lang} onUpdateBrief={updateBrief} />}
           {view === 'research' && <ResearchView project={project} t={t} lang={lang} />}
           {view === 'requirements' && <RequirementsView project={project} t={t} lang={lang} />}
@@ -438,7 +452,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
           {view === 'screens' && <ScreensView project={project} t={t} selectedScreenId={selectedScreenId} selectedNodeId={selectedNodeId} onSelectScreen={(id) => { setSelectedScreenId(id); setSelectedNodeId(undefined) }} onSelectNode={setSelectedNodeId} viewport={viewport} onViewport={setViewport} onUpdateNode={updateScreenNode} />}
           {view === 'components' && <ComponentsView project={project} t={t} lang={lang} />}
           {view === 'prototype' && <PrototypeView project={project} t={t} screenId={prototypeScreenId} onScreen={setPrototypeScreenId} onReset={() => setPrototypeState(project.prototype?.states ?? {})} state={prototypeState} onStateChange={(key, value) => setPrototypeState((current) => ({ ...current, [key]: value }))} />}
-          {view === 'validation' && <ValidationView project={project} t={t} onRun={runValidation} />}
+          {view === 'validation' && <ValidationView project={project} t={t} lang={lang} onRun={runValidation} onAttest={attestReview} />}
           {view === 'handoff' && <HandoffView project={project} t={t} lang={lang} onGenerate={generateHandoff} onExport={exportHandoff} />}
         </div>
       </main>

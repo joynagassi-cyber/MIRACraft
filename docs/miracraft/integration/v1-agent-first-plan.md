@@ -33,10 +33,26 @@ La première tranche de M0/M1 est livrée **techniquement** dans le prototype Re
   déclaratif avec navigation clavier, validation déterministe et package de handoff ;
 - sauvegarde locale du `ProductProjectV1` avec contrôle de révision et réouverture.
 
-Non livré : Operation Bus, agent simulé généralisé hors scénario de démonstration, éditeur SVG
-complet de la V1, exports PNG/SVG/PDF, tests Playwright de bout en bout et isolation entre deux
-comptes authentifiés. Les modes `follow-latest` et `selective` restent conçus mais ne sont pas
-implémentés ; seul `pinned` avec application explicite l'est.
+Livré en complément : exports Graphic **SVG** et **PNG** depuis l'interface, édition manuelle des
+textes et des éléments, modification ciblée du titre par l'agent, et recette navigateur des trois
+piliers (`npm run smoke:mvp-pillars`). Non livré : Operation Bus, agent simulé généralisé hors
+scénario de démonstration, éditeur SVG complet de la V1, export PDF, exports Product HTML/PNG/PDF,
+tests Playwright de bout en bout et isolation entre deux comptes authentifiés. Les modes
+`follow-latest` et `selective` restent conçus mais ne sont pas implémentés ; seul `pinned` avec
+application explicite l'est.
+
+**Validation MVP (2026-12-11) :** la recette navigateur valide de bout en bout Brand (création,
+palette, typographie, persistance, ajout de release), Graphic (affiche A4, typographie Brand résolue,
+édition manuelle et agentique, exports SVG/PNG) et Product Design (artefacts, prototype, validation
+`r2`, handoff, persistance). Elle utilise l'agent simulé, sans fournisseur LLM. Détail et réserves :
+[`mvp-pillars-validation-2026-12-11.md`](mvp-pillars-validation-2026-12-11.md). ADR-037 et ADR-038
+restent en attente de validation formelle ; le Jalon 2 n'est pas accepté fonctionnellement.
+
+**Audit bêta privée (2026-12-11) :** la recette `npm run smoke:private-beta` rejoue trois piliers
+avec 15 captures, deux Brand, quatre demandes Graphic et trois projets Product, dont les exports,
+la persistance et la clarification. Recommandation : **GO conditionnel** pour une bêta fermée,
+**NO-GO** pour une bêta ouverte. Détail : [`private-beta/README.md`](private-beta/README.md). Cet
+audit ne prononce pas l'acceptation des ADR-037/038.
 
 **Recette d'acceptation Product Design (2026-12-11) :** partielle. La chaîne complète, l'édition
 structurée, le prototype et la persistance sont démontrés. En revanche, une demande naturelle
@@ -54,6 +70,12 @@ et les dépendants sont signalés `needs_review` sans réécriture ; une éditio
 le drapeau, seule une résolution explicite le fait. **PD-COR-01 est accepté dans son périmètre
 depuis le 2026-12-11** ; le Jalon 2 reste non accepté. Détail :
 [`pd-cor-01-r1.md`](pd-cor-01-r1.md).
+
+**PD-COR-02 (2026-12-14) :** implémenté et testé techniquement, non accepté. Les validations sont
+versionnées par exécution, avec révision évaluée, empreinte de contenu, version de moteur et
+historique immuable. `validation_stale` est calculé indépendamment de `needs_review`. Les
+attestations humaines sont rattachées à une révision exacte et deviennent périmées après toute
+évolution métier. Détail : [`pd-cor-02-validation-versioning.md`](pd-cor-02-validation-versioning.md).
 
 
 ## 1. Objectif
@@ -462,7 +484,8 @@ C'est cette règle qui garantit que les ajustements précédents de l'utilisateu
 ### 7.1 Boucle
 
 En M0–M2, l'agent est **simulé** : il expose les mêmes entrées/sorties que l'orchestrateur cible et
-produit des opérations **déterministes**. Aucun fournisseur LLM n'est requis avant M3.
+produit des opérations **déterministes**. Aucun fournisseur LLM n'est requis avant M3. Le serveur hérité Agnes/CopilotKit n'est pas branché sur les studios V1 et ne
+constitue pas un choix de fournisseur.
 
 1. **Comprendre** : intention, contraintes, studio, document courant, sélection.
 2. **Clarifier** : au maximum 1–2 questions si une information bloque la création.

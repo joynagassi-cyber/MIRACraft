@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react'
-import type {
-  IAItem,
-  ProductProjectV1,
-  UINode,
-  Wireframe,
+import {
+  humanReviewDisplayState,
+  latestHumanReview,
+  latestValidationRun,
+  validationDisplayState,
+  type IAItem,
+  type ProductProjectV1,
+  type UINode,
+  type ValidationRun,
+  type Wireframe,
 } from './product-model.ts'
 import { UIScreenView, WireframePreview } from './ProductUI.tsx'
-import { summarizeValidation, validationPanel } from './product-validation-state.ts'
-import { ValidationPanelView } from './ValidationPanelView.ts'
 
 type T = (key: string, vars?: Record<string, string | number>) => string
 type Lang = 'fr' | 'en'
@@ -31,16 +34,24 @@ function Provenance({ value, lang }: { value: string; lang: Lang }) {
   return <Badge tone="provenance">{provenanceNames[lang][value] ?? value}</Badge>
 }
 
-const runStatusKey: Record<string, string> = {
-  passed: 'validationStatusPassed',
-  passed_with_warnings: 'validationStatusWarnings',
-  blocked: 'validationStatusBlocked',
-  inconclusive: 'validationStatusInconclusive',
-  partial: 'validationStatusPartial',
-}
-
 function reviewFlag(project: ProductProjectV1, artifactType: string, artifactId: string) {
   return project.reviewFlags.find((flag) => flag.artifactType === artifactType && flag.artifactId === artifactId)
+}
+
+function validationStatusLabel(run: ValidationRun, t: T): string {
+  if (run.status === 'passed_with_warnings') return t('validationStatusWarnings')
+  if (run.status === 'blocked') return t('validationStatusBlocked')
+  if (run.status === 'inconclusive') return t('validationStatusInconclusive')
+  if (run.status === 'partial') return t('validationStatusPartial')
+  return t('validationStatusPassed')
+}
+
+function formatDate(value: string, lang: Lang): string {
+  try {
+    return new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
+  } catch {
+    return value
+  }
 }
 
 function Section({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
@@ -51,8 +62,11 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="pd-empty">{children}</p>
 }
 
-export function OverviewView({ project, t, lang, onResolveReview }: { project: ProductProjectV1; t: T; lang: Lang; onResolveReview: (flagId: string) => void }) {
-  const summary = summarizeValidation(project)
+export function OverviewView({ project, t, lang, onResolveReview, brandLabel }: { project: ProductProjectV1; t: T; lang: Lang; onResolveReview: (flagId: string) => void; brandLabel?: string }) {
+  const run = latestValidationRun(project)
+  const runState = validationDisplayState(project, run)
+  const review = latestHumanReview(project)
+  const reviewState = humanReviewDisplayState(project, review)
   const counts = [
     ['requirements', project.requirements.length],
     ['useCases', project.useCases.length],
@@ -64,7 +78,7 @@ export function OverviewView({ project, t, lang, onResolveReview }: { project: P
   return <div className="pd-view pd-overview">
     <div className="pd-hero-card">
       <div><Badge tone="accent">{t('demoProject')}</Badge><h1>{project.title}</h1><p>{project.brief?.problem ?? t('emptyBody')}</p></div>
-      <div className="pd-hero-meta"><span>{t('projectRevision', { revision: project.revision })}</span><span>{t('brandRelease')} · {project.brandRef.brandReleaseId.slice(-12)}</span></div>
+      <div className="pd-hero-meta"><span>{t('projectRevision', { revision: project.revision })}</span><span>{brandLabel ?? `${t('brandRelease')} · ${project.brandRef.brandReleaseId.slice(-12)}`}</span></div>
     </div>
     <div className="pd-stat-grid">{counts.map(([label, count]) => <div key={label} className="pd-stat"><strong>{count}</strong><span>{t(label)}</span></div>)}</div>
     <div className="pd-two-col">
@@ -77,8 +91,19 @@ export function OverviewView({ project, t, lang, onResolveReview }: { project: P
         </div> : <Empty>{t('emptyBody')}</Empty>}
       </Section>
       <Section title={t('validation')}>
-        {summary.current ? <div className="pd-stack"><div className="pd-meta-row"><Badge tone={summary.current.status === 'blocked' ? 'danger' : summary.current.status === 'passed' ? 'success' : 'warn'}>{t(runStatusKey[summary.current.status] ?? summary.current.status)}</Badge><span>{t('validationRun', { revision: summary.current.revision })}</span></div><p>{summary.current.checks.filter((check) => check.status !== 'pass' && check.status !== 'not_applicable').length} contrôle(s) à examiner.</p></div> : summary.stale ? <div className="pd-stack" data-stale-run={summary.staleRevision ?? ''}><div className="pd-meta-row"><Badge tone="warn">{t('validationStatusStale')}</Badge><span>{t('validationRun', { revision: summary.staleRevision ?? 0 })}</span></div><p className="pd-hint">{t('validationStaleHint', { revision: project.revision })}</p></div> : <Empty>{t('noValidation')}</Empty>}
-        <div className="pd-meta-row">{project.handoff ? <Badge tone="success">{t('handoffReady')}</Badge> : <Badge>{t('noHandoff')}</Badge>}</div>
+        {run ? <div className="pd-stack">
+          <div className="pd-meta-row">
+            <Badge tone={runState === 'stale' ? 'warn' : 'success'}>{runState === 'stale' ? t('validationStale') : t('validationCurrent')}</Badge>
+            <Badge tone={run.status === 'blocked' ? 'danger' : run.status === 'passed' ? 'success' : 'warn'}>{validationStatusLabel(run, t)}</Badge>
+            <span>{t('validationEvaluatedRevision', { revision: run.revision })}</span>
+          </div>
+          {runState === 'stale' && <p className="pd-validation-warning">{t('validationStaleHint', { evaluated: run.revision, current: project.revision })}</p>}
+          <p>{run.checks.filter((check) => check.status !== 'pass').length} contrôle(s) à examiner.</p>
+        </div> : <Empty>{t('noValidation')}</Empty>}
+        <div className="pd-meta-row">
+          {review ? <><Badge tone={reviewState === 'stale' ? 'warn' : 'success'}>{reviewState === 'stale' ? t('humanReviewStale') : t('humanReviewCurrent')}</Badge><span>{t('humanReviewRevision', { revision: review.revision })}</span></> : <Badge>{t('humanReviewNoneShort')}</Badge>}
+          {project.handoff ? <Badge tone="success">{t('handoffReady')}</Badge> : <Badge>{t('noHandoff')}</Badge>}
+        </div>
       </Section>
     </div>
     {project.reviewFlags.length > 0 && <Section title={t('reviewTitle')}>
@@ -251,27 +276,75 @@ export function ComponentsView({ project, t, lang }: { project: ProductProjectV1
   </div>
 }
 
-export function ValidationView({ project, t, onRun }: { project: ProductProjectV1; t: T; onRun: () => void }) {
-  // Le rendu vit dans ValidationPanelView (sans JSX) pour être testé par renderToStaticMarkup.
-  return <ValidationPanelView panel={validationPanel(project)} t={t} productRevision={project.revision} onRun={onRun} />
+export function ValidationView({ project, t, lang, onRun, onAttest }: { project: ProductProjectV1; t: T; lang: Lang; onRun: () => void; onAttest: () => void }) {
+  const run = latestValidationRun(project)
+  const runState = validationDisplayState(project, run)
+  const review = latestHumanReview(project)
+  const reviewState = humanReviewDisplayState(project, review)
+  return <div className="pd-view">
+    <Section title={t('validation')} action={<button type="button" className="mc-button mc-button--action" onClick={onRun}>{runState === 'stale' ? t('rerunValidation') : t('runValidation')}</button>}>
+      <p className="pd-hint">{t('validationNotPass')}</p>
+      {run ? <div className="pd-stack">
+        <div className="pd-meta-row">
+          <Badge tone={runState === 'stale' ? 'warn' : 'success'}>{runState === 'stale' ? t('validationStale') : t('validationCurrent')}</Badge>
+          <Badge tone={run.status === 'blocked' ? 'danger' : run.status === 'passed' ? 'success' : 'warn'}>{validationStatusLabel(run, t)}</Badge>
+          <span>{t('validationEvaluatedRevision', { revision: run.revision })}</span>
+          <span>{t('validationCurrentRevision', { revision: project.revision })}</span>
+        </div>
+        <small>{t('validationRunDate', { date: formatDate(run.createdAt, lang) })} · {run.engineVersion}</small>
+        {runState === 'stale' && <p className="pd-validation-warning">{t('validationStaleHint', { evaluated: run.revision, current: project.revision })}</p>}
+        <div className="pd-check-list">{run.checks.map((check) => <div key={check.id} className={`pd-check-row is-${check.status}`}><Badge tone={check.status === 'pass' ? 'success' : check.status === 'fail' ? 'danger' : check.status === 'warning' ? 'warn' : 'neutral'}>{check.status}</Badge><div><strong>{check.label}</strong><p>{check.message}</p><small>{check.ruleId} · {check.category}</small></div></div>)}</div>
+      </div> : <Empty>{t('noValidation')}</Empty>}
+    </Section>
+    <Section title={t('validationHistory')}>
+      {project.validationRuns.length ? <div className="pd-trace-list">{project.validationRuns.slice().reverse().map((item) => {
+        const state = validationDisplayState(project, item)
+        return <div key={item.id} className="pd-trace-row">
+          <Badge tone={state === 'stale' ? 'warn' : 'success'}>{state === 'stale' ? t('validationStale') : t('validationCurrent')}</Badge>
+          <span>{t('validationRun', { revision: item.revision })}</span>
+          <Badge>{validationStatusLabel(item, t)}</Badge>
+          <small>{t('validationRunDate', { date: formatDate(item.createdAt, lang) })}</small>
+          <small>{item.engineVersion}</small>
+        </div>
+      })}</div> : <Empty>{t('noValidation')}</Empty>}
+    </Section>
+    <Section title={t('humanReview')} action={<button type="button" className="mc-button mc-button--secondary" onClick={onAttest}>{t('humanReviewAttest')}</button>}>
+      <p className="pd-hint">{t('humanReviewHint')}</p>
+      {review ? <div className="pd-stack">
+        <div className="pd-meta-row">
+          <Badge tone={reviewState === 'stale' ? 'warn' : 'success'}>{reviewState === 'stale' ? t('humanReviewStale') : t('humanReviewCurrent')}</Badge>
+          <span>{t('humanReviewRevision', { revision: review.revision })}</span>
+          <span>{t('humanReviewDate', { date: formatDate(review.createdAt, lang) })}</span>
+          {review.reviewer && <span>{t('humanReviewReviewer', { reviewer: review.reviewer })}</span>}
+        </div>
+        {reviewState === 'stale' && <p className="pd-validation-warning">{t('humanReviewStaleHint', { evaluated: review.revision, current: project.revision })}</p>}
+        {review.validationRunId && <small>{t('humanReviewLinkedRun', { id: review.validationRunId })}</small>}
+      </div> : <Empty>{t('humanReviewNone')}</Empty>}
+      {project.humanReviews.length > 0 && <div className="pd-trace-list">{project.humanReviews.slice().reverse().map((item) => {
+        const state = humanReviewDisplayState(project, item)
+        return <div key={item.id} className="pd-trace-row">
+          <Badge tone={state === 'stale' ? 'warn' : 'success'}>{state === 'stale' ? t('humanReviewStale') : t('humanReviewCurrent')}</Badge>
+          <span>{t('humanReviewRevision', { revision: item.revision })}</span>
+          <small>{t('humanReviewDate', { date: formatDate(item.createdAt, lang) })}</small>
+          {item.reviewer && <small>{t('humanReviewReviewer', { reviewer: item.reviewer })}</small>}
+        </div>
+      })}</div>}
+    </Section>
+  </div>
 }
 
 export function HandoffView({ project, t, lang, onGenerate, onExport }: { project: ProductProjectV1; t: T; lang: Lang; onGenerate: () => void; onExport: () => void }) {
   const handoff = project.handoff
-  const validation = summarizeValidation(project)
   return <div className="pd-view">
     <Section title={t('handoff')} action={<div className="pd-meta-row"><button type="button" className="mc-button mc-button--secondary" onClick={onGenerate}>{t('generateHandoff')}</button><button type="button" className="mc-button mc-button--action" onClick={onExport} disabled={!handoff}>{t('exportHandoff')}</button></div>}>
       {handoff ? <div className="pd-stack">
         <p>{handoff.summary}</p>
         <div className="pd-meta-row"><Badge tone="success">{t('handoffReady')}</Badge><span>{t('projectRevision', { revision: handoff.revision })}</span><Provenance value={handoff.provenance} lang={lang} /></div>
-        {validation.current
-          ? <div className="pd-meta-row"><Badge tone={validation.current.status === 'blocked' ? 'danger' : 'neutral'}>{t('handoffValidationCurrent', { revision: validation.current.revision })}</Badge><span>{t(runStatusKey[validation.current.status] ?? validation.current.status)}</span></div>
-          : <div className="pd-meta-row"><Badge tone="warn">{t('handoffValidationMissing')}</Badge>{validation.stale && <span>{t('validationRun', { revision: validation.staleRevision ?? 0 })}</span>}</div>}
         <div className="pd-two-col">
           <div><h3>{t('handoffArtifacts')}</h3><ul>{handoff.artifacts.map((artifact) => <li key={`${artifact.type}:${artifact.id}`}><code>{artifact.type}</code> {artifact.title}</li>)}</ul></div>
           <div><h3>{t('handoffUnverified')}</h3>{handoff.unverified.length ? <ul>{handoff.unverified.map((item) => <li key={item}>{item}</li>)}</ul> : <p>{t('impactNone')}</p>}</div>
         </div>
-        <div><h3>{t('handoffDependencies')}</h3><div className="pd-trace-list">{handoff.dependencies.map((dependency) => <div key={`${dependency.from}-${dependency.to}-${dependency.type}`} className="pd-trace-row"><code>{dependency.from}</code><span>→</span><code>{dependency.to}</code><Badge>{dependency.type}</Badge></div>)}</div></div>
+        <div><h3>{t('handoffDependencies')}</h3><div className="pd-trace-list">{handoff.dependencies.map((dependency, index) => <div key={`${dependency.from}-${dependency.to}-${dependency.type}-${index}`} className="pd-trace-row"><code>{dependency.from}</code><span>→</span><code>{dependency.to}</code><Badge>{dependency.type}</Badge></div>)}</div></div>
       </div> : <Empty>{t('noHandoff')}</Empty>}
     </Section>
   </div>

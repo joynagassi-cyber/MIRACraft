@@ -104,6 +104,7 @@ Les documents 00–57 sont des domaines et approfondissements documentaires. Ils
 - `specs/54-animation-engine-technical-design.md` : motion design, timeline et modèle long format.
 - `specs/55-product-design-engine-technical-design.md` : brief, flows, wireframes, UI et prototype.
 - `specs/56-supabase-backend-integration.md` : Auth, Postgres/RLS, Storage, Realtime, Edge Functions, Queues et workers.
+- [`integration/private-beta/README.md`](../../integration/private-beta/README.md) : audit de préparation à la bêta privée (15 captures, trois piliers, risques résiduels, GO conditionnel).
 
 ## Décisions retenues
 
@@ -114,6 +115,7 @@ Les documents 00–57 sont des domaines et approfondissements documentaires. Ils
 - Les documents structurés, opérations et modèles des studios restent sous contrôle de MIRACraft.
 - Graphic et Brand partagent l'environnement et les composants d'édition ; leurs modèles métier et documentaires restent distincts (`GraphicDocumentV1`, `BrandSystemV1`).
 - Les traitements médias/vidéo/IA lourds s'exécutent hors des Edge Functions.
+- La préparation de la bêta privée est auditée par `npm run smoke:private-beta` ; la recommandation est un GO conditionnel pour une bêta fermée, un NO-GO pour une bêta ouverte, sans validation formelle implicite des ADR-037/038.
 - L'identité visuelle interne de MIRACraft conserve le fond OLED `#000000` et utilise exclusivement les couleurs du papillon fourni ; les boutons utilisent le gradient conique de ce logo et des surfaces dark/light selon le contexte.
 
 ## Décisions techniques encore proposées
