@@ -1,6 +1,7 @@
 {
   "name": "miracraft",
   "private": true,
+  "license": "UNLICENSED",
   "version": "0.2.0",
   "type": "module",
   "engines": {

@@ -51,11 +51,13 @@ drapeau, seule l'action explicite « Marquer comme revu » le fait. La recette c
 [`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md). **PD-COR-01 est accepté dans son
 périmètre depuis le 2026-12-11.**
 
-Prochaine étape ouverte : **ouverture de PD-COR-02** (validation historique périmée), sans rouvrir
-PD-COR-01.
-Aucune nouvelle tranche fonctionnelle ne doit démarrer avant cette décision. La validation
-historique périmée reste une correction distincte `PD-COR-02` (voir
-[`integration/pd-corrections.md`](integration/pd-corrections.md)). Le stockage Supabase n'est
+**PD-COR-02 (validation historique périmée) est implémenté et testé le 2026-12-14**, sans rouvrir
+PD-COR-01 : un run d'une autre révision est présenté comme périmé, le bouton « Lancer la validation »
+est mis en avant, le handoff n'utilise jamais un run périmé. **Il n'est pas encore accepté par le
+porteur** — à recetter. Détail et preuves : [`integration/pd-corrections.md`](integration/pd-corrections.md).
+Dans la même passe, les décisions de programme `RND-PROP-128…143` (socle de mécanismes, licence,
+validation à trois états) ont reçu une première application dans le code : voir
+`docs/research/registers/PROGRESS.md` et les études `RND-PL-01`, `RND-PL-02`, `RND-PL-03`, `RND-PL-06`. Le stockage Supabase n'est
 plus une inconnue : migration appliquée sur `frhwxttcziluwwnnptnr`, 18 contrôles réels verts.
 Détails et rejeu : §6 et [`integration/supabase-projects.md`](integration/supabase-projects.md).
 

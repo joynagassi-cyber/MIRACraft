@@ -210,7 +210,9 @@
     "brandImpactNone": "Aucun token modifié ; l’application reste explicite.",
     "brandPinned": "épinglée",
     "agentProposedCampaign": "Campagne de {count} supports proposée",
-    "campaignCreated": "Campagne créée"
+    "campaignCreated": "Campagne créée",
+    "brandModeNotExecuted": "Mode de liaison Brand différé, non exécuté",
+    "brandModeNotExecutedHint": "Le mode suit la release {release} (traité comme « pinned ») : les modes follow-latest et selective restent spécifiés mais ne sont pas implémentés en V1."
   },
   "en": {
     "skip": "Skip to editor",
@@ -423,6 +425,8 @@
     "brandImpactNone": "No token changed; applying remains explicit.",
     "brandPinned": "pinned",
     "agentProposedCampaign": "Campaign with {count} formats proposed",
-    "campaignCreated": "Campaign created"
+    "campaignCreated": "Campaign created",
+    "brandModeNotExecuted": "Deferred Brand link mode, not executed",
+    "brandModeNotExecutedHint": "The mode follows release {release} (treated as “pinned”): follow-latest and selective modes are specified but not implemented in V1."
   }
 }

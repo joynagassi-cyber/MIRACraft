@@ -16,7 +16,7 @@ tours et les drapeaux `needs_review` sur les dépendants.
 
 ## PD-COR-02 — Validation historique périmée
 
-**Statut :** à faire, correction distincte non incluse dans PD-COR-01
+**Statut :** implémenté et testé le 2026-12-14 (non accepté par le porteur ; à recetter)
 
 Un run de validation est lié à une révision. Aujourd'hui, après une édition, le panneau peut encore
 afficher un run ancien (`Validation r1`) alors que le projet est à une révision ultérieure. Le
@@ -32,6 +32,18 @@ Critères de sortie proposés :
 - tests de révision et de rendu associés.
 
 Cette correction ne doit pas être absorbée dans une tranche de génération ou de refonte.
+
+**Implémentation (2026-12-14).** Le run porte la révision qu'il valide réellement : dans l'UI, la
+révision est incrémentée avant le mutateur (`ProductStudio.tsx`, `mutateProject`) et l'acceptation
+d'une proposition reporte un run calculé pendant la préparation sur la nouvelle révision
+(`acceptProductProposal`). `product-validation-state.ts` expose `validationRunIsStale`,
+`currentValidationRun`, `summarizeValidation` et `validationPanel` ; `ValidationPanelView.ts` rend
+la vue (testable par `renderToStaticMarkup`). Un run dont `run.revision !== project.revision` est
+étiqueté « Périmée », n'affiche pas de compteurs à trois états et met en avant le bouton « Lancer la
+validation » (`data-primary="true"`). `buildHandoffPackage` n'utilise plus qu'un run de la révision
+courante ; à défaut il déclare la validation périmée ou absente dans `unverified`. Aucune règle de
+validation n'est modifiée. Tests : `product-corrections-r2.test.ts` (révision, handoff, panneau,
+rendu).
 
 ## Constats de la recette complémentaire PD-COR-01
 

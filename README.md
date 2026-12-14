@@ -35,6 +35,16 @@ python3 docs/research/tools/verify_research_docs.py
 
 Le vérificateur documentaire contrôle la structure, les métadonnées, les liens et les identifiants de critères. Il ne prouve pas le fonctionnement en production, la qualité créative ou la validité d’un moteur.
 
+## Licence
+
+Le produit MIRACraft est **propriétaire : tous droits réservés** (`RND-PROP-142`, décision n° 3 du
+programme, `RND-Q-127` laissée au propriétaire). Le dépôt est public pour la recherche et la revue ;
+aucune licence libre n'est accordée par défaut. `package.json` porte `"private": true` et
+`"license": "UNLICENSED"` pour le dire explicitement. Les dépendances tierces restent sous leurs
+licences respectives — voir [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) et
+`artifacts/sbom-npm.json` (`npm run sbom`, qui échoue sur toute licence copyleft ou inconnue en
+production).
+
 ## État
 
 MIRACraft est le nom du produit. Les documents v1.7 constituent la base de travail commune. L’UX détaillée des fonctionnalités prioritaires — en particulier les parcours du Brand Studio — reste à concevoir et à tester avant d’être considérée comme spécifiée.

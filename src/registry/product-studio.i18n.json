@@ -166,7 +166,17 @@
     "updated": "Modifié",
     "states": "États",
     "proposalMissing": "Informations manquantes",
-    "proposalClose": "Fermer"
+    "proposalClose": "Fermer",
+    "validationStatusStale": "Périmée",
+    "validationStaleHint": "La validation r{revision} ne porte pas sur la révision courante : relancez-la pour valider cette révision.",
+    "validationStaleOnly": "Le dernier run porte sur une révision antérieure ; ses contrôles ne sont plus présentés comme la validation courante.",
+    "verificationConform": "Conformes",
+    "verificationNonConform": "Non conformes",
+    "verificationUnverified": "Non vérifiés",
+    "handoffValidationCurrent": "Validation r{revision} sur la révision courante",
+    "handoffValidationMissing": "Aucune validation sur la révision courante",
+    "brandModeNotExecuted": "Mode de liaison Brand différé, non exécuté",
+    "brandModeNotExecutedHint": "Le mode suit la release {release} (traité comme « pinned ») : les modes follow-latest et selective restent spécifiés mais ne sont pas implémentés en V1."
   },
   "en": {
     "productStudio": "Product Design",
@@ -335,6 +345,16 @@
     "updated": "Updated",
     "states": "States",
     "proposalMissing": "Missing information",
-    "proposalClose": "Close"
+    "proposalClose": "Close",
+    "validationStatusStale": "Stale",
+    "validationStaleHint": "Validation r{revision} does not apply to the current revision: run it again to validate this revision.",
+    "validationStaleOnly": "The latest run covers an earlier revision; its checks are no longer presented as the current validation.",
+    "verificationConform": "Conform",
+    "verificationNonConform": "Non-conform",
+    "verificationUnverified": "Unverified",
+    "handoffValidationCurrent": "Validation r{revision} on the current revision",
+    "handoffValidationMissing": "No validation on the current revision",
+    "brandModeNotExecuted": "Deferred Brand link mode, not executed",
+    "brandModeNotExecutedHint": "The mode follows release {release} (treated as “pinned”): follow-latest and selective modes are specified but not implemented in V1."
   }
 }

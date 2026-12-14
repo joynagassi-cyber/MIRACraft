@@ -23,6 +23,7 @@ import {
   type Wireframe,
 } from './product-model.ts'
 import { ProductProjectStore, ProductStoreError } from './product-store.ts'
+import { brandLinkWarnings } from '../workspace/brand-link.ts'
 import { ProductFlowEditor } from './ProductFlowEditor.tsx'
 import { BriefView, ComponentsView, HandoffView, IAView, OverviewView, PrototypeView, RequirementsView, ResearchView, ScreensView, ValidationView, WireframesView } from './ProductViews.tsx'
 import '../workspace/studio-workspace.css'
@@ -63,7 +64,7 @@ function updateNode(node: UINode, id: string, changes: { props?: Record<string, 
     ...node,
     props: { ...node.props, ...changes.props },
     style: { ...node.style, ...changes.style },
-    provenance: 'human_decision',
+    provenance: 'human_decision', confidence: 'stated',
   }
   return { ...node, children: node.children.map((child) => updateNode(child, id, changes)) }
 }
@@ -191,9 +192,11 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
   function mutateProject(mutator: (draft: ProductProjectV1) => void, label: string) {
     if (!project) return
     const next = clone(project)
-    mutator(next)
+    // La révision est incrémentée **avant** le mutateur : tout artefact dérivé de la révision
+    // (run de validation PD-COR-02, handoff) porte la révision qu'il valide réellement.
     next.revision = project.revision + 1
     next.updatedAt = new Date().toISOString()
+    mutator(next)
     if (next.handoff) next.handoff = buildHandoffPackage(next, next.updatedAt)
     try {
       const validated = validateProductProject(next)
@@ -208,7 +211,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
   function updateBrief(changes: Partial<NonNullable<ProductProjectV1['brief']>>) {
     mutateProject((draft) => {
       if (!draft.brief) return
-      draft.brief = { ...draft.brief, ...changes, provenance: 'human_decision' }
+      draft.brief = { ...draft.brief, ...changes, provenance: 'human_decision', confidence: 'stated' }
     }, t('saved'))
   }
 
@@ -216,7 +219,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
     mutateProject((draft) => {
       const wireframe = draft.wireframes.find((item) => item.id === wireframeId)
       if (!wireframe) return
-      wireframe.blocks = wireframe.blocks.map((block) => block.id === blockId ? { ...block, ...changes, provenance: 'human_decision' } : block)
+      wireframe.blocks = wireframe.blocks.map((block) => block.id === blockId ? { ...block, ...changes, provenance: 'human_decision', confidence: 'stated' } : block)
     }, t('saved'))
   }
 
@@ -232,7 +235,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
     mutateProject((draft) => {
       const flow = draft.flows[0]
       if (!flow) return
-      flow.nodes = flow.nodes.map((node) => node.id === nodeId ? { ...node, x, y, provenance: 'human_decision' } : node)
+      flow.nodes = flow.nodes.map((node) => node.id === nodeId ? { ...node, x, y, provenance: 'human_decision', confidence: 'stated' } : node)
     }, t('saved'))
   }
 
@@ -393,8 +396,13 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
   const viewTitle = navItems.find((item) => item.view === view)?.label ?? t('overview')
   const proposalStale = proposal?.state === 'awaiting_approval' && proposal.baseRevision !== project.revision
 
+  const productBrandWarnings = brandLinkWarnings([project.brandRef])
   return <section className="studio-workspace product-studio" data-theme={resolvedTheme} data-text={textSize} data-contrast={highContrast ? 'high' : 'normal'} data-motion={reduceMotion ? 'reduce' : 'normal'} data-studio="product" aria-label={`${t('productStudio')} · ${project.title}`}>
     <a className="mc-skip" href="#pd-workspace">{t('productStudio')}</a>
+    {productBrandWarnings.length > 0 && <div className="pd-brand-link-warning" role="status" data-warning="BRAND_MODE_NOT_EXECUTED">
+      <strong>{t('brandModeNotExecuted')}</strong>
+      <span>{t('brandModeNotExecutedHint', { release: project.brandRef.brandReleaseId })}</span>
+    </div>}
     <header className="mc-editor-header pd-header">
       <button type="button" className="mc-icon-button" aria-label={t('backProjects')} title={t('backProjects')} onClick={onBack}><Icon name="x-back" /></button>
       <div className="mc-project-title-wrap"><label className="mc-sr-only" htmlFor="pd-project-title">{t('projectName')}</label><input id="pd-project-title" className="mc-project-title" defaultValue={project.title} key={project.title} onBlur={(event) => setProjectTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { setProjectTitle(event.currentTarget.value); event.currentTarget.blur() } }} /><span className="mc-demo-badge">{t('demoProject')}</span></div>

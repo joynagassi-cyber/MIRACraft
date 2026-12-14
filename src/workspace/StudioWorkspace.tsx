@@ -5,6 +5,8 @@ import messages from '../registry/studio-workspace.i18n.json'
 import { clone, convertDimension, createAgentPatch, displayDimensionInPx, formatPresets, makeId } from './model'
 import type { AgentEvent, AgentProposal, ArtboardPage, CanvasObject, GraphicDocument, HistoryEntry, ProposalPatch, StudioMode, ToolId, Unit } from './model'
 import { duplicateWorkspaceDocument, getWorkspaceDocument, saveWorkspaceDocument } from './repository'
+import { graphicDocumentBrandLinkWarnings } from './brand-link.ts'
+import { buildGraphicExportReport } from '../studio/graphic-export-report.ts'
 import { FigcraftWasmClient, createFigcraftWorker } from '../engines/wasm/client'
 import { ImportRegistry, localStorageStore } from '../engines/import/import-registry'
 import { runGraphicImport } from '../engines/import/import-service'
@@ -1042,7 +1044,9 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
         if (url) assets[sha256] = url
       }
     }
-    const blob = new Blob([JSON.stringify({ ...documentRef.current, assets }, null, 2)], { type: 'application/json' })
+    // Le rapport d'export à trois états accompagne toujours le fichier (RND-PL-06 §6.3).
+    const report = buildGraphicExportReport(documentRef.current, 'json', new Date().toISOString())
+    const blob = new Blob([JSON.stringify({ ...documentRef.current, assets, exportReport: report }, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const anchor = window.document.createElement('a')
     anchor.href = url
@@ -1118,10 +1122,15 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const agentPositionNames: Position[] = ['left', 'center', 'right']
   const selectedDimension = activePage ? t('formatDimensions', { width: activePage.width, height: activePage.height, unit: activePage.unit }) : ''
   const visibleActivity = events.slice(-3)
+  const brandLinkWarnings = graphicDocumentBrandLinkWarnings({ pages: document.pages })
 
   const resolvedTheme = themeChoice === 'system' ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : themeChoice
   return <section className="studio-workspace" data-theme={resolvedTheme} data-text={textSize} data-contrast={highContrast ? 'high' : 'normal'} data-motion={reduceMotion ? 'reduce' : 'normal'} data-agent-state={runState} data-agent-position={currentPosition} data-agent-choice={agentPosition} data-studio={studio} aria-label={`${t(studio)} · ${t('canvas')}`}>
     <a className="mc-skip" href="#mc-canvas">{t('skip')}</a>
+    {brandLinkWarnings.length > 0 && <div className="mc-brand-link-warning" role="status" data-warning="BRAND_MODE_NOT_EXECUTED">
+      <strong>{t('brandModeNotExecuted')}</strong>
+      <ul>{brandLinkWarnings.map((warning) => <li key={`${warning.brandReleaseId}:${warning.mode}`}><code>{warning.mode}</code> — {t('brandModeNotExecutedHint', { release: warning.brandReleaseId })}</li>)}</ul>
+    </div>}
     <header className="mc-editor-header">
       <button type="button" className="mc-icon-button" aria-label={t('backProjects')} title={t('backProjects')} onClick={onBack}><Icon name="x-back" /></button>
       <div className="mc-project-title-wrap">

@@ -1,6 +1,5 @@
 import { z } from 'zod';
-import { sha256Hex } from '../engines/container.ts';
-import { canonicalJson } from '../workspace/revision-store.ts';
+import { canonicalJson, hashDocument } from '../socle/canonical.ts';
 import type { BrandDocument, GraphicDocument } from '../workspace/model.ts';
 import type { KeyValueStorage } from '../workspace/asset-store.ts';
 
@@ -112,7 +111,7 @@ export function releaseManifest(release: ReleaseManifest): string {
 }
 
 export function releaseHash(release: ReleaseManifest): string {
-  return sha256Hex(new TextEncoder().encode(releaseManifest(release)));
+  return hashDocument(release);
 }
 
 export function verifyBrandRelease(release: BrandRelease): boolean {
@@ -130,7 +129,7 @@ function slug(value: string): string {
 }
 
 function resourceHash(value: unknown): string {
-  return sha256Hex(new TextEncoder().encode(canonicalJson(value)));
+  return hashDocument(value);
 }
 
 function nextVersion(previous: string | undefined): string {
