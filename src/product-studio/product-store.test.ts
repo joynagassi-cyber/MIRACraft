@@ -35,7 +35,6 @@ test('le store vérifie l’empreinte du projet stocké', async () => {
   await assert.rejects(() => store.load('tamper'), (error) => error instanceof ProductStoreError && error.code === 'CORRUPT_STORAGE')
 })
 
-
 test('le store accepte un enregistrement antérieur avant les champs de validation versionnée', async () => {
   const storage = memoryAssetStorage()
   const store = new ProductProjectStore(storage)
