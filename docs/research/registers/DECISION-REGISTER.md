@@ -118,7 +118,7 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-073 | Tout export produit un **rapport versionné joint au document**, rejouable et daté | `RND-GB-13` | Volume de rapports | Avant la première livraison externe |
 | RND-PROP-074 | Toute brique technique adoptée a sa **licence vérifiée dans le fichier LICENSE**, pas dans les métadonnées du registre de paquets | `RND-GB-14` | Effort de vérification (Q-095) | Avant la première dépendance |
 | RND-PROP-075 | L'impossibilité de produire un **PDF/X certifié** avec les briques actuelles est documentée et assumée, pas contournée par une affirmation | `RND-GB-14` | Attente utilisateur | Avant l'annonce d'une fonctionnalité d'export print |
-| RND-PROP-076 | L'Animation Studio est structuré par **type de production** (habillage, logo, publicité, série, film), pas par technique | `RND-AN-01` | Poreosité des frontières | Avant la spécification Animation |
+| RND-PROP-076 | L'Animation Studio est structuré par **type de production** (habillage, logo, publicité, série, film), pas par technique | `RND-AN-01` | Porosité des frontières | Avant la spécification Animation |
 | RND-PROP-077 | L'impact d'un changement est estimé en **effort** (secondes de plan × stade atteint), pas en nombre d'artefacts | `RND-AN-01` | Calibrage de l'unité (Q-097) | Avant `RND-AN-11` |
 | RND-PROP-078 | La **continuité** (personnage, décor, état) est modélisée comme donnée et vérifiée sur les attributs déclarés | `RND-AN-01` | Qualité des déclarations | Avant `RND-AN-10` |
 | RND-PROP-079 | Une animation de marque déclare obligatoirement une **stratégie de réduction de mouvement** et une **origine liée au signe** | `RND-AN-02` | Expressivité limitée | Avant la première animation de marque |
@@ -170,6 +170,12 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-125 | Le **modèle temporel et le modèle d'animation sont propres à MIRACraft** ; les briques externes sont des exécuteurs et des projecteurs | `RND-AN-14` | Effort de développement | Avant la première ligne de code |
 | RND-PROP-126 | Aucun outil **GPL** n'est intégré comme bibliothèque ; il est orchestré en processus externe | `RND-AN-14` | Contraintes d'exploitation | Avant toute intégration |
 | RND-PROP-127 | Les quatre incompatibilités de l'inventaire (licence/capacité, temps réel/production, GPL/distribution, édition/lecture) sont des **contraintes de décision** documentées | `RND-AN-14` | Évolution du marché | Avant le choix de technologies |
+| RND-PROP-128 | Le **schéma déclare ce que le code exécute** : aucun mode de liaison, statut ou règle n'est accepté sans chemin d'exécution — sinon il est retiré du schéma | `RND-PL-01` | Perte d'expressivité du contrat | Avant la prochaine tranche de spécification |
+| RND-PROP-129 | La **confiance** (`stated` / `inferred` / `unknown`) est une dimension distincte de la provenance, portée par les artefacts qui portent déjà la provenance | `RND-PL-01`, `RND-PD-01` | Migration, ergonomie de saisie | Avant la stabilisation du contrat produit |
+| RND-PROP-130 | La **provenance couvre aussi la conception visuelle** (tokens, règles, objets de canevas) ou son absence est déclarée par écrit | `RND-PL-01` | Volume de données, ergonomie | Avant la première release Brand externe |
+| RND-PROP-131 | Les identifiants suivent **une règle écrite** : lisible pour les racines, UUID pour l'interne — ou un format unique ; jamais deux sans règle | `RND-PL-01`, `RND-PROP-004` | Migration des identifiants existants | Avant l'import/export produit |
+| RND-PROP-132 | Une règle de marque à sévérité est **évaluée par un validateur**, sinon elle est renommée en consigne non contraignante | `RND-PL-01`, `RND-PROP-042` | Coût de l'évaluateur | Avant la première vérification de marque |
+| RND-PROP-133 | La confrontation recherche ↔ code est **rejouée à chaque fusion produit** et son inventaire mis à jour | `RND-PL-01` | Effort de revue | Dès la prochaine fusion de code |
 
 ## 4. Décisions de conduite de recherche prises par l'agent
 
@@ -223,3 +229,4 @@ porteur et sont réversibles.
 | 2026-12-12 | 0.31 | Ajout de RND-PROP-118 à 121 (`RND-AN-12`). |
 | 2026-12-12 | 0.32 | Ajout de RND-PROP-122 à 124 (`RND-AN-13`). |
 | 2026-12-12 | 0.33 | Ajout de RND-PROP-125 à 127 (`RND-AN-14`). |
+| 2026-12-14 | 0.34 | Ajout de RND-PROP-128 à 133 (`RND-PL-01`) — confrontation recherche ↔ implémentation V1. |

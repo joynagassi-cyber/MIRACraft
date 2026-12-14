@@ -53,7 +53,7 @@ Il documente les pratiques professionnelles, les standards, les benchmarks et le
 et produit des **propositions** distinctes des décisions d'architecture. Point d'entrée de reprise :
 [`../research/registers/PROGRESS.md`](../research/registers/PROGRESS.md).
 
-- Trois domaines couverts, 42 études : Product Design (`RND-PD-01` à `14`), Graphic & Brand
+- Trois domaines couverts, 43 études : Product Design (`RND-PD-01` à `14`), Graphic & Brand
   (`RND-GB-01` à `14`), Animation (`RND-AN-01` à `14`), chacun avec sa synthèse.
 - Point d'entrée : [`../research/PROGRAM-SYNTHESIS-v0.1.md`](../research/PROGRAM-SYNTHESIS-v0.1.md) —
   ce qui est commun aux trois studios, ce qui ne l'est pas, et les décisions à trancher.

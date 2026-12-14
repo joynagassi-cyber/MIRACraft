@@ -149,6 +149,9 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | RND-Q-120 | Faut-il un format propre d'échange MIRACraft (lisible, documenté), ou uniquement des projections vers les formats existants ? | Architecture | Avant la première livraison inter-outils | Ouverte |
 | RND-Q-121 | Faut-il accepter une dépendance commerciale (GSAP) pour gagner du temps sur la timeline, ou écrire un moteur temporel propre — et à quel coût ? | Architecture + produit | Avant la première ligne de code d'animation | Ouverte |
 | RND-Q-122 | Le socle commun aux trois studios doit-il être un **modèle unique** (même schéma) ou une **bibliothèque de mécanismes** avec des schémas distincts par studio ? | Architecture (porteur du projet) | Avant toute spécification | Ouverte |
+| RND-Q-123 | Les identifiants doivent-ils suivre un format unique, ou deux (lisible à la racine, UUIDv7 à l'intérieur) avec une règle écrite ? | Architecture | Avant l'import/export produit | Ouverte |
+| RND-Q-124 | Pour les modes de liaison non exécutés (`follow-latest`, `selective`) et les statuts jamais produits : réduire le schéma à ce que le code exécute, ou implémenter ? | Architecture + produit | Avant la prochaine tranche de spécification | Ouverte |
+| RND-Q-125 | `confidence` et provenance visuelle (tokens, objets de canevas) : les ajouter maintenant avec une valeur neutre par défaut, ou reporter après stabilisation du contrat ? | Architecture | Avant la stabilisation du contrat V1 | Ouverte |
 
 ## 9. Coût, performance et exploitation
 
@@ -196,3 +199,4 @@ Statuts : `Ouverte` · `En investigation` · `Répondue` (avec la décision lié
 | 2026-12-12 | 0.32 | Ajout de RND-Q-120 (`RND-AN-13`). |
 | 2026-12-12 | 0.33 | Ajout de RND-Q-121 (`RND-AN-14`). |
 | 2026-12-12 | 0.34 | Ajout de RND-Q-122 (`RND-PL-SYNTH`) — question d'architecture de programme. |
+| 2026-12-14 | 0.35 | Ajout de RND-Q-123 à 125 (`RND-PL-01`) — conséquences de la confrontation recherche ↔ implémentation. |
