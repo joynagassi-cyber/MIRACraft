@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      wasm:
+        description: "Rejouer le job WASM (suspendu, non bloquant)"
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -104,8 +110,12 @@ jobs:
           CARGO_TARGET_DIR: ${{ github.workspace }}/../engines/figcraft/target
         run: cargo build -j 2 --bin mira-engine-figcraft-stdio
 
+  # Suspendu pour la V1 agent-first (ADR-037, proposé) : FigCraft/WASM n'est plus sur le
+  # chemin critique et ce job coûte ~17 min à chaque PR. Les preuves et les forks sont
+  # conservés ; rejeu à la demande via workflow_dispatch (wasm=true).
   wasm:
     name: WASM, budget et preuves navigateur
+    if: github.event_name == 'workflow_dispatch' && inputs.wasm
     runs-on: ubuntu-latest
     env:
       CARGO_PROFILE_DEV_DEBUG: '0'

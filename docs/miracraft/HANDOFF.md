@@ -57,6 +57,8 @@ d'investir dans FigCraft/WASM.
 - Le Brand System contient tokens, assets, composants, règles et releases. Les documents le
   référencent avec un mode `pinned` / `follow-latest` / `selective` ; aucune mise à jour silencieuse.
 - FigCraft/WASM, PhotoCraft et VectorCraft : **suspendus pour la V1**, forks et preuves conservés.
+  Le job CI `wasm` (~17 min) ne bloque plus les PR : il ne tourne que sur demande
+  (`workflow_dispatch`, entrée `wasm=true`).
 - Aucun code produit n'a encore été modifié pour ce pivot ; la CI et les tests existants restent la
   référence.
 
@@ -115,7 +117,7 @@ de craft-libs, sinon `craft-pdf` échoue.
 | `scripts/verify-supabase.mjs` | Aller-retour réel contre une instance Supabase (18 contrôles) |
 | `scripts/check-render.mjs` | Garde-fou du contrat Render (devDependencies sous `NODE_ENV=production`) |
 | `scripts/sbom.mjs` | SBOM SPDX 2.3 déterministe des dépendances npm |
-| `.github/workflows/ci.yml` | CI : TS, reproduction du build Render, gateway Rust, docs, SBOM |
+| `.github/workflows/ci.yml` | CI : TS, reproduction du build Render, gateway Rust, docs, SBOM. Job `wasm` suspendu (ADR-037) : rejouable à la demande par `workflow_dispatch` avec `wasm=true`, il ne bloque plus les PR |
 | `engines/mira-engine-figcraft/` | Gateway Rust (lib + binaire stdio), versionné ici |
 | `supabase/migrations/` | Schéma des projets sur Supabase (RLS + bucket) |
 | `tools/figcraft-poc/` | Hôte de rejeu du POC headless |
