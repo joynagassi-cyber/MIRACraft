@@ -162,8 +162,10 @@ responsive, clavier, accessibilité, états.
 (continuité de clarification, dépendants `needs_review`) sont implémentés et testés. **PD-COR-01 est
 accepté dans son périmètre le 2026-12-11 ; le Jalon 2 reste non accepté.** PD-COR-02 (validations
 versionnées, historique immuable, `validation_stale`, attestations humaines liées aux révisions) est
-implémenté et testé techniquement, **non accepté**. Operation Bus, agent généralisé, exports V1 et
-e2e Playwright restent ouverts.
+implémenté et testé techniquement, **non accepté**. Les exports Graphic SVG et PNG sont livrés ;
+l'export PDF, les exports Product HTML/PNG/PDF, l'Operation Bus, l'agent généralisé et les e2e
+Playwright restent ouverts. La recette navigateur des trois piliers du 2026-12-11 est consignée dans
+`integration/mvp-pillars-validation-2026-12-11.md`.
 
 ### V11 — Collaboration, publication, échelle (12 semaines)
 

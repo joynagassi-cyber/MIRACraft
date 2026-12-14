@@ -17,7 +17,8 @@ propriétaire est en attente. Réponds en français.
    sans fournisseur LLM imposé ; le choix du fournisseur intervient à M3.
 2. Installe et vérifie AVANT de coder : npm install (pas npm ci, qui échoue sur ce lockfile),
    puis npm test, npm run lint, npm run build, npm run check:registry,
-   npm run smoke:pd-cor-02 et python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py.
+   npm run smoke:pd-cor-02, npm run smoke:mvp-pillars et
+   python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py.
    Si un de ces contrôles échoue, répare-le d'abord et dis-le-moi.
 3. Ne construis pas FigCraft pour la V1 : il est hors chemin critique depuis ADR-037. Si tu
    réactives explicitement l'option historique, clone joynagassi-cyber/miracraft-figcraft au commit
@@ -39,8 +40,11 @@ scriptée. **PD-COR-01** est implémenté pour corriger la fidélité à l'inten
 déterministe, blueprints lecture/rendez-vous/budget, clarification des demandes incomplètes et
 refus transparent hors périmètre. **PD-COR-01 est accepté dans son périmètre depuis le
 2026-12-11** ; le Jalon 2 reste non accepté. La V1 n'est
-pas livrée dans son ensemble : Operation Bus, agent généralisé, exports V1 et e2e Playwright
-restent ouverts ; voir §5,
+pas livrée dans son ensemble : Operation Bus, agent généralisé, export PDF, exports Product
+HTML/PNG/PDF et e2e Playwright restent ouverts ; les exports Graphic SVG et PNG sont livrés, avec une
+recette navigateur des trois piliers consignée dans
+[`integration/mvp-pillars-validation-2026-12-11.md`](integration/mvp-pillars-validation-2026-12-11.md).
+Voir §5,
 [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md) et
 [`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md). La recette
 complémentaire [`integration/pd-cor-01-final-review.md`](integration/pd-cor-01-final-review.md)
@@ -143,6 +147,7 @@ npm install                     # npm ci échoue sur ce lockfile (binaires optio
 npm test                        # doit être entièrement vert
 npm run lint && npm run build
 npm run smoke:pd-cor-02       # recette navigateur Product Design (Chromium local)
+npm run smoke:mvp-pillars     # recette navigateur Brand + Graphic + Product Design
 npm run dev                     # application, vue Projets = #/projects
 ```
 
@@ -252,8 +257,8 @@ de craft-libs, sinon `craft-pdf` échoue.
     par moteur via le gateway et les entrées `commandId` restent à faire.
   - CI : run [48604394015](https://github.com/joynagassi-cyber/MIRACraft/actions/runs/48604394015)
     vert (4/4 jobs, dont WASM et smokes navigateur) sur `308ffb3`.
-  - Reste : GC des assets non référencés, édition pilotée par le gateway, exports PNG/SVG/PDF
-    dans l'interface, e2e Playwright.
+  - Exports Graphic SVG et PNG livrés dans l'interface. Reste : GC des assets non référencés,
+    édition pilotée par le gateway, export PDF, exports Product HTML/PNG/PDF, e2e Playwright.
 
 ## 5. Ce qui n'est PAS prouvé
 
@@ -263,9 +268,12 @@ de craft-libs, sinon `craft-pdf` échoue.
   immuables, l'agent simulé de campagne et l'application explicite d'une release existent et sont
   testés. `ProductProjectV1` et le studio Product Design existent et sont testés : agent
   déterministe, exigences, cas d'usage, parcours React Flow, wireframes, écrans DOM/CSS, composants,
-  prototype déclaratif, validation et handoff. Restent non implémentés : l'Operation Bus, l'agent
-  simulé généralisé hors scénario de démonstration, l'éditeur SVG complet de la V1, les exports V1
-  et les e2e Playwright. **PD-COR-01 est accepté dans son périmètre depuis le 2026-12-11** ;
+  prototype déclaratif, validation et handoff. Les exports Graphic SVG et PNG sont livrés ; la
+  recette navigateur des trois piliers est consignée dans
+  [`integration/mvp-pillars-validation-2026-12-11.md`](integration/mvp-pillars-validation-2026-12-11.md).
+  Restent non implémentés : l'Operation Bus, l'agent simulé généralisé hors scénario de démonstration,
+  l'éditeur SVG complet de la V1, l'export PDF, les exports Product HTML/PNG/PDF et les e2e
+  Playwright. **PD-COR-01 est accepté dans son périmètre depuis le 2026-12-11** ;
   **l'acceptation fonctionnelle du Jalon 2 n'est pas prononcée**. PD-COR-01 couvre trois domaines
   déterministes, pas la compréhension générale du langage ; PD-COR-01-R1 corrige la continuité de
   clarification et le signalement des dépendances, sans élargir ce périmètre. **PD-COR-02** fiabilise
@@ -348,7 +356,8 @@ document d'intégration).
 - Répondre en **français**.
 - Une branche `feat/*` par jalon, merge `--no-ff` sur `main`, push immédiat.
 - Avant chaque merge : `npm test`, `npm run lint`, `npm run build`, `npm run check:registry`,
-  `npm run smoke:pd-cor-02` et `python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py`
+  `npm run smoke:pd-cor-02`, `npm run smoke:mvp-pillars` et
+  `python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py`
   (0 erreur, 0 lien cassé).
 - Le vérificateur docs exige **exactement 58 specs** (00-57) : ne pas en ajouter.
 - Toute affirmation de progrès doit s'appuyer sur une exécution réelle, pas sur une relecture.
@@ -410,7 +419,10 @@ humaines sont désormais liées à une révision exacte. Voir
 [`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md) et
 [`integration/pd-cor-02-validation-versioning.md`](integration/pd-cor-02-validation-versioning.md).
 Les autres travaux M0–M2 restent
-ouverts : Operation Bus, agent simulé généralisé, éditeur SVG complet, exports V1 et e2e Playwright.
+ouverts : Operation Bus, agent simulé généralisé, éditeur SVG complet, export PDF, exports Product
+HTML/PNG/PDF et e2e Playwright. Les exports Graphic SVG et PNG sont livrés et la recette navigateur
+des trois piliers est consignée dans
+[`integration/mvp-pillars-validation-2026-12-11.md`](integration/mvp-pillars-validation-2026-12-11.md).
 Plan d'exécution détaillé :
 [`integration/v1-agent-first-plan.md`](integration/v1-agent-first-plan.md). Le transport WASM
 FigCraft ([`integration/v1-wasm-plan.md`](integration/v1-wasm-plan.md)) est historique et hors

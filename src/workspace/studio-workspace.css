@@ -215,6 +215,12 @@
 .mc-brand-token-list { display:grid; gap:3px; }
 .mc-brand-token-list span { display:flex; min-width:0; justify-content:space-between; gap:8px; color:var(--mc-text-3); font-size:10px; }
 .mc-brand-token-list code { overflow:hidden; color:var(--mc-text-2); font:inherit; text-overflow:ellipsis; white-space:nowrap; }
+.mc-brand-identity { display:grid; gap:6px; }
+.mc-brand-identity textarea { min-height:54px; resize:vertical; }
+.mc-brand-typography { display:grid; gap:4px; padding-top:6px; border-top:1px solid var(--mc-line); }
+.mc-brand-typography h3 { color:var(--mc-text-2); font-size:11px; font-weight:600; }
+.mc-brand-typography>span { display:flex; justify-content:space-between; gap:8px; color:var(--mc-text-3); font-size:10px; }
+.mc-brand-typography code { color:var(--mc-text-2); font:inherit; }
 .mc-brand-draft { color:var(--mc-warn)!important; }
 .mc-brand-publish { display:grid; gap:6px; padding-top:6px; border-top:1px solid var(--mc-line); }
 .mc-brand-publish .mc-button--action { color:var(--mc-action-fg); }

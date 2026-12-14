@@ -38,6 +38,8 @@ const CanvasObjectSchema = z.object({
   asset: AssetRefSchema.optional(),
   fillToken: z.string().max(120).optional(),
   strokeToken: z.string().max(120).optional(),
+  fontToken: z.string().max(120).optional(),
+  fontFamily: z.string().max(200).optional(),
 });
 
 const BrandRefSchema = z.object({

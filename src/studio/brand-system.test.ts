@@ -97,6 +97,38 @@ test('une release publiée ne peut pas être réécrite via le brouillon', async
   });
 });
 
+test('le store accepte l’ajout d’une release sans réécrire les précédentes', async () => {
+  const storage = memoryAssetStorage();
+  const store = new BrandSystemStore(storage);
+  const initial = system();
+  await store.saveDraft(initial);
+  const published = publishBrandRelease(initial, {
+    label: 'Release 1', version: '1.0.0', releaseId: 'brand-release-1', createdAt: '2026-12-11T11:00:00.000Z',
+  });
+  await store.saveDraft(published.system);
+  const reloaded = await store.load('projet-1');
+  assert.equal(reloaded?.releases.length, 2);
+  assert.deepEqual(reloaded?.releases[0], initial.releases[0]);
+});
+
+test('la typographie est résolue à la release épinglée, pas au brouillon', () => {
+  const initial = system();
+  const object = {
+    id: 'text', name: 'Titre', kind: 'text' as const, x: 0, y: 0, width: 100, height: 40,
+    fill: '#000000', stroke: 'none', strokeWidth: 0, text: 'Titre', fontSize: 24,
+    visible: true, locked: false, fontToken: 'font.display',
+  };
+  const next = updateBrandDraft(initial, {
+    tokens: initial.tokens.map((token) => token.id === 'font.display' ? { ...token, value: 'Fraunces' } : token),
+  });
+  const published = publishBrandRelease(next, {
+    label: 'Release typo', version: '1.0.0', releaseId: 'brand-release-typo', createdAt: '2026-12-11T11:00:00.000Z',
+  });
+
+  assert.equal(resolveGraphicObjectForRelease(object, published.system, 'brand-release-draft').fontFamily, 'Inter');
+  assert.equal(resolveGraphicObjectForRelease(object, published.system, 'brand-release-typo').fontFamily, 'Fraunces');
+});
+
 test('un identifiant de release déjà publié est refusé', () => {
   const published = publishBrandRelease(system(), {
     label: 'Release 1', version: '1.0.0', releaseId: 'brand-release-1', createdAt: '2026-12-11T11:00:00.000Z',

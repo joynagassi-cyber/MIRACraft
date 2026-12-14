@@ -38,13 +38,17 @@
   cas d'usage, IA, parcours, wireframes, `UIScreen` DOM/CSS, composants, Design System produit,
   prototype, validations, décisions, handoff), agent déterministe, modification ciblée du parcours
   d'inscription, impact explicite, parcours `@xyflow/react` 13.1.0 (MIT), prototype déclaratif,
-  validation et handoff. Operation Bus, agent généralisé, exports V1 et e2e Playwright restent
-  ouverts.
+  validation et handoff. Les exports Graphic SVG et PNG sont livrés ; l'export PDF, les exports
+  Product HTML/PNG/PDF, l'Operation Bus, l'agent généralisé et les e2e Playwright restent ouverts.
 - Recette d'acceptation Product Design du 2026-12-11 : base technique acceptée comme checkpoint,
   acceptation fonctionnelle non prononcée. La chaîne d'artefacts, l'édition structurée, le prototype
   et la persistance sont démontrés ; une demande naturelle produisait encore le scénario fixe et la
   continuité agentique restait scriptée. La validation reste `inconclusive` par construction
   (`PD-HUMAN-001`). Rapport : `integration/product-design-acceptance.md`.
+- Validation MVP du 2026-12-11 : recette navigateur Brand + Graphic + Product Design
+  (`npm run smoke:mvp-pillars`), corrections d'immuabilité des releases Brand, résolution
+  typographique à la release épinglée, mise en page de l'affiche, override manuel des tokens et
+  exports SVG/PNG. Détail : `integration/mvp-pillars-validation-2026-12-11.md`.
 - PD-COR-01 implémenté : analyse déterministe de l'intention, blueprints contextualisés pour
   lecture, rendez-vous et budget, clarification des demandes incomplètes, refus transparent hors
   périmètre, modification ciblée préservant les éditions humaines. Aucun fournisseur LLM imposé.

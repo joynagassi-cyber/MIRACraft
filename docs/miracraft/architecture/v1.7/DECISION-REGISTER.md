@@ -148,6 +148,10 @@ prototype, mais l'import one-way vers FigCraft n'est plus engagé.
   de la V1. ADR-031 est supersédé et n'est plus la cible long terme.
 - Le modèle à quatre niveaux est : Brand, Brand System, Creative Project, Creative Document.
 - Le plan V1 est aligné : Brand System v1 → document Graphic → écran Product Design.
+- Validation technique MVP du 2026-12-11 : recette navigateur Brand + Graphic + Product Design
+  (`npm run smoke:mvp-pillars`), avec agent simulé, résolution typographique à la release épinglée,
+  édition manuelle/agentique et exports Graphic SVG/PNG. ADR-037 et ADR-038 restent **actifs avec
+  validation formelle en attente** ; le Jalon 2 n'est pas accepté fonctionnellement.
 - Polotno reste une référence fonctionnelle et concurrentielle, pas une dépendance technique
   approuvée ; toute intégration exigerait une autorisation commerciale écrite compatible avec
   MIRACraft.

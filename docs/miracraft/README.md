@@ -46,8 +46,10 @@ explicite le fait. Détail :
 testé techniquement : validations versionnées, historique immuable, état `validation_stale` et
 attestations humaines liées aux révisions ; il reste **non accepté**. Détail :
 [`integration/pd-cor-02-validation-versioning.md`](./integration/pd-cor-02-validation-versioning.md).
-La V1 complète n’est pas livrée : Operation Bus, agent généralisé, exports V1 et e2e Playwright
-restent ouverts.
+La V1 complète n’est pas livrée : Operation Bus, agent généralisé, export PDF, exports Product
+HTML/PNG/PDF et e2e Playwright restent ouverts. Les exports Graphic SVG et PNG sont livrés, et la
+recette navigateur des trois piliers est consignée dans
+[`integration/mvp-pillars-validation-2026-12-11.md`](./integration/mvp-pillars-validation-2026-12-11.md).
 
 ## Recherche et développement (R&D)
 

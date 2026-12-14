@@ -289,10 +289,14 @@ export function resolveGraphicObjectForRelease(
   if (!release) return object;
   const fill = object.fillToken ? release.snapshot.tokens.find((token) => token.id === object.fillToken)?.value : undefined;
   const stroke = object.strokeToken ? release.snapshot.tokens.find((token) => token.id === object.strokeToken)?.value : undefined;
+  const font = object.fontToken
+    ? release.snapshot.tokens.find((token) => token.id === object.fontToken && token.type === 'typography')?.value
+    : undefined;
   return {
     ...object,
     ...(fill ? { fill } : {}),
     ...(stroke ? { stroke } : {}),
+    ...(font ? { fontFamily: font } : {}),
   };
 }
 
@@ -378,8 +382,13 @@ export class BrandSystemStore {
       throw new BrandSystemError('INVALID', 'une release ne vérifie pas son empreinte');
     }
     const existing = await this.loadForProject(system.id);
-    if (existing && releaseFingerprint(existing.releases) !== releaseFingerprint(system.releases)) {
-      throw new BrandSystemError('IMMUTABLE_RELEASE', 'les releases existantes ne peuvent pas être réécrites');
+    if (existing) {
+      const known = new Map(existing.releases.map((release) => [release.id, release.manifestSha256]));
+      const rewritten = system.releases.some((release) => known.has(release.id) && known.get(release.id) !== release.manifestSha256);
+      const removed = existing.releases.some((release) => !system.releases.some((candidate) => candidate.id === release.id));
+      if (rewritten || removed) {
+        throw new BrandSystemError('IMMUTABLE_RELEASE', 'les releases existantes ne peuvent pas être réécrites');
+      }
     }
     await this.write(system);
   }
@@ -419,8 +428,4 @@ export class BrandSystemStore {
 
 function projectIdFromSystemId(systemId: string): string {
   return systemId.startsWith('brand-') ? systemId.slice('brand-'.length) : systemId;
-}
-
-function releaseFingerprint(releases: BrandRelease[]): string {
-  return releases.map((release) => `${release.id}:${release.manifestSha256}`).join('|');
 }

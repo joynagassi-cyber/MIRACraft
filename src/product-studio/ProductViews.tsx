@@ -344,7 +344,7 @@ export function HandoffView({ project, t, lang, onGenerate, onExport }: { projec
           <div><h3>{t('handoffArtifacts')}</h3><ul>{handoff.artifacts.map((artifact) => <li key={`${artifact.type}:${artifact.id}`}><code>{artifact.type}</code> {artifact.title}</li>)}</ul></div>
           <div><h3>{t('handoffUnverified')}</h3>{handoff.unverified.length ? <ul>{handoff.unverified.map((item) => <li key={item}>{item}</li>)}</ul> : <p>{t('impactNone')}</p>}</div>
         </div>
-        <div><h3>{t('handoffDependencies')}</h3><div className="pd-trace-list">{handoff.dependencies.map((dependency) => <div key={`${dependency.from}-${dependency.to}-${dependency.type}`} className="pd-trace-row"><code>{dependency.from}</code><span>→</span><code>{dependency.to}</code><Badge>{dependency.type}</Badge></div>)}</div></div>
+        <div><h3>{t('handoffDependencies')}</h3><div className="pd-trace-list">{handoff.dependencies.map((dependency, index) => <div key={`${dependency.from}-${dependency.to}-${dependency.type}-${index}`} className="pd-trace-row"><code>{dependency.from}</code><span>→</span><code>{dependency.to}</code><Badge>{dependency.type}</Badge></div>)}</div></div>
       </div> : <Empty>{t('noHandoff')}</Empty>}
     </Section>
   </div>
