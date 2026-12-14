@@ -25,9 +25,9 @@ Product Design (DOM), avec un Brand System transversal.
 | [v1-wasm-plan.md](v1-wasm-plan.md) | Plan historique de l'option WASM FigCraft, hors chemin critique |
 | [v1-agent-first-plan.md](v1-agent-first-plan.md) | **Plan V1 actif (ADR-037)** : boucle agentique, documents Graphic SVG et Product Design DOM, opérations ciblées, FigCraft hors chemin critique |
 | [product-design-acceptance.md](product-design-acceptance.md) | **Recette du 2026-12-11** : base technique Product Design acceptée comme checkpoint, acceptation fonctionnelle du Jalon 2 non prononcée |
-| [pd-cor-01-intent-fidelity.md](pd-cor-01-intent-fidelity.md) | **PD-COR-01** : fidélité à l'intention, analyse déterministe et blueprints lecture/rendez-vous/budget ; implémenté, acceptation non prononcée |
+| [pd-cor-01-intent-fidelity.md](pd-cor-01-intent-fidelity.md) | **PD-COR-01** : fidélité à l'intention, analyse déterministe et blueprints lecture/rendez-vous/budget ; implémenté, **accepté le 2026-12-11** |
 | [pd-cor-01-final-review.md](pd-cor-01-final-review.md) | **Recette complémentaire PD-COR-01** : 3 domaines, hors périmètre, reformulation, projet ; 2 écarts relevés puis corrigés par R1 |
-| [pd-cor-01-r1.md](pd-cor-01-r1.md) | **PD-COR-01-R1** : continuité de l'intention entre clarifications, drapeaux `needs_review` sur les dépendants et résolution explicite ; implémenté et recetté, PD-COR-01 non accepté |
+| [pd-cor-01-r1.md](pd-cor-01-r1.md) | **PD-COR-01-R1** : continuité de l'intention entre clarifications, drapeaux `needs_review` sur les dépendants et résolution explicite ; implémenté, recetté, **PD-COR-01 accepté** |
 | [pd-corrections.md](pd-corrections.md) | Suivi des corrections Product Design ; `PD-COR-02` (validation historique périmée) reste distincte |
 | [ADR-038](../architecture/v1.7/adr/ADR-038.md) | **Décision fonctionnelle active** : studio visuel unifié Graphic + Brand, modèles distincts, Brand System transversal, releases immuables |
 
@@ -71,8 +71,9 @@ Détail : [`pd-cor-01-intent-fidelity.md`](pd-cor-01-intent-fidelity.md). La rec
 **PD-COR-01-R1** : la clarification reprend désormais le contexte du tour précédent, et les
 dépendances d'une exigence modifiée sont signalées `needs_review` sans réécriture ; une édition
 humaine ne lève plus le drapeau, seule une résolution explicite le fait. La recette
-ciblée est consignée dans [`pd-cor-01-r1.md`](pd-cor-01-r1.md). **L'acceptation de PD-COR-01 n'est
-pas prononcée.** La validation historique périmée est enregistrée séparément comme `PD-COR-02`
+ciblée est consignée dans [`pd-cor-01-r1.md`](pd-cor-01-r1.md). **PD-COR-01 est accepté dans son
+périmètre depuis le 2026-12-11** ; le Jalon 2 reste non accepté. La validation historique périmée
+est enregistrée séparément comme `PD-COR-02`
 dans [`pd-corrections.md`](pd-corrections.md).
 
 ## Frontière — option historique FigCraft (ADR-031)

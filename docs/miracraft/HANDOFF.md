@@ -37,7 +37,8 @@ du Jalon 2 n'est pas prononcée. La chaîne d'artefacts est complète, mais une 
 produisait encore le scénario fixe « Carnet d'apprentissage » et la continuité agentique restait
 scriptée. **PD-COR-01** est implémenté pour corriger la fidélité à l'intention : analyse
 déterministe, blueprints lecture/rendez-vous/budget, clarification des demandes incomplètes et
-refus transparent hors périmètre. L'acceptation du propriétaire n'est pas prononcée. La V1 n'est
+refus transparent hors périmètre. **PD-COR-01 est accepté dans son périmètre depuis le
+2026-12-11** ; le Jalon 2 reste non accepté. La V1 n'est
 pas livrée dans son ensemble : Operation Bus, agent généralisé, exports V1 et e2e Playwright
 restent ouverts ; voir §5,
 [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md) et
@@ -47,10 +48,11 @@ avait relevé deux écarts : reprise du contexte après clarification et signale
 **PD-COR-01-R1** (`3c51af7`, `e104e25`) les corrige : l'intention en attente est fusionnée avec la réponse et
 les dépendants sont signalés `needs_review` sans réécriture ; une édition humaine ne lève plus le
 drapeau, seule l'action explicite « Marquer comme revu » le fait. La recette ciblée est consignée dans
-[`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md). L'acceptation n'est pas prononcée.
+[`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md). **PD-COR-01 est accepté dans son
+périmètre depuis le 2026-12-11.**
 
-Prochaine étape ouverte : **revue finale du propriétaire sur PD-COR-01** après la recette ciblée R1
-et les vérifications A/B (propagation transitive, cycle de résolution).
+Prochaine étape ouverte : **ouverture de PD-COR-02** (validation historique périmée), sans rouvrir
+PD-COR-01.
 Aucune nouvelle tranche fonctionnelle ne doit démarrer avant cette décision. La validation
 historique périmée reste une correction distincte `PD-COR-02` (voir
 [`integration/pd-corrections.md`](integration/pd-corrections.md)). Le stockage Supabase n'est
@@ -258,10 +260,10 @@ de craft-libs, sinon `craft-pdf` échoue.
   déterministe, exigences, cas d'usage, parcours React Flow, wireframes, écrans DOM/CSS, composants,
   prototype déclaratif, validation et handoff. Restent non implémentés : l'Operation Bus, l'agent
   simulé généralisé hors scénario de démonstration, l'éditeur SVG complet de la V1, les exports V1
-  et les e2e Playwright. **Acceptation fonctionnelle Product Design non prononcée** : PD-COR-01
-  couvre trois domaines déterministes, pas la compréhension générale du langage ; PD-COR-01-R1
-  corrige la continuité de clarification et le signalement des dépendances, sans élargir ce
-  périmètre. Voir [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md),
+  et les e2e Playwright. **PD-COR-01 est accepté dans son périmètre depuis le 2026-12-11** ;
+  **l'acceptation fonctionnelle du Jalon 2 n'est pas prononcée**. PD-COR-01 couvre trois domaines
+  déterministes, pas la compréhension générale du langage ; PD-COR-01-R1 corrige la continuité de
+  clarification et le signalement des dépendances, sans élargir ce périmètre. Voir [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md),
   [`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md) et
   [`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md).
 - **Isolation entre deux comptes authentifiés** : les politiques RLS reposent sur

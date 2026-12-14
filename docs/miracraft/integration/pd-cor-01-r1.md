@@ -2,7 +2,7 @@
 
 **Date :** 2026-12-11
 **Commits :** `3c51af7` (R1), `e104e25` (résolution explicite des revues)
-**Statut :** implémenté et recetté techniquement ; **PD-COR-01 non accepté**
+**Statut :** implémenté et recetté ; **PD-COR-01 accepté dans son périmètre le 2026-12-11**
 **Périmètre :** les deux corrections autorisées par le propriétaire, sans élargissement V1
 
 ## 1. Corrections livrées
@@ -126,6 +126,15 @@ rechargement du studio
   automatiquement les artefacts dépendants.
 - « Marquer comme revu » est une décision humaine explicite : elle atteste la cohérence, elle ne
   la calcule pas et ne réécrit aucun artefact.
-- La validation historique périmée reste `PD-COR-02`, non démarrée.
-- **L'acceptation de PD-COR-01 n'est pas prononcée** : elle appartient au propriétaire du produit
-  après cette recette ciblée.
+- La validation historique périmée reste `PD-COR-02`, distincte et non démarrée ; elle peut être ouverte après cette acceptation.
+- **PD-COR-01 est accepté dans son périmètre actuel** ; l'acceptation du Jalon 2 reste distincte
+  et n'est pas prononcée.
+
+## 5. Décision du propriétaire
+
+**PD-COR-01 est accepté formellement dans son périmètre actuel le 2026-12-11.**
+
+Cette acceptation couvre les trois domaines déterministes, la continuité de clarification, la
+propagation transitive des dépendances, la préservation des éditions humaines et la résolution
+explicite. Elle ne vaut ni acceptation fonctionnelle du Jalon 2, ni validation des ADR-037 et
+ADR-038. **PD-COR-02 peut être ouvert séparément.**

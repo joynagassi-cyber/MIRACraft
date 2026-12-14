@@ -2,7 +2,7 @@
 
 **Date :** 2026-12-11
 **Commit évalué :** `8c3d98e`
-**Statut :** recette exécutée ; **acceptation non prononcée**
+**Statut :** recette exécutée ; **PD-COR-01 accepté le 2026-12-11 après R1**
 **Périmètre :** vérification seule, aucune modification fonctionnelle dans cette passe
 
 ## 1. Objet
@@ -94,9 +94,8 @@ Elle met toutefois en évidence deux écarts qui empêchent de prononcer l'accep
 1. la clarification ne reprend pas le contexte du tour précédent ;
 2. les dépendances d'une exigence modifiée ne sont pas signalées comme à réviser.
 
-**PD-COR-01 reste un candidat sérieux, mais l'acceptation n'est pas prononcée.** Aucune correction
-fonctionnelle n'a été appliquée dans cette passe. Les deux écarts doivent être arbitrés avant la
-décision du propriétaire.
+À la date de cette recette, **l'acceptation n'était pas prononcée**. Les deux écarts ont ensuite
+été corrigés par R1 et **PD-COR-01 a été accepté le 2026-12-11**.
 
 ## 6. Addendum R1 — corrections et recette ciblée
 
@@ -110,5 +109,5 @@ Les deux écarts de cette recette ont été corrigés dans **PD-COR-01-R1** (`3c
   « Marquer comme revu », qui ne retire que le signalement choisi.
 
 La recette ciblée navigateur, la chaîne transitive et les huit tests dédiés sont consignés dans
-[`pd-cor-01-r1.md`](pd-cor-01-r1.md). **PD-COR-01 reste non accepté** : la décision appartient au
-propriétaire du produit.
+[`pd-cor-01-r1.md`](pd-cor-01-r1.md). **PD-COR-01 est accepté dans son périmètre depuis le
+2026-12-11** ; le Jalon 2 reste non accepté.

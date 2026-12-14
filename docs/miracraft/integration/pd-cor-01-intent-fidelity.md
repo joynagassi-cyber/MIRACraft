@@ -1,6 +1,6 @@
 # PD-COR-01 — Fidélité à l'intention utilisateur
 
-**Statut :** implémenté et testé, **acceptation du propriétaire non prononcée**
+**Statut :** implémenté et testé, **PD-COR-01 accepté le 2026-12-11 dans son périmètre**
 **Recette complémentaire :** [`pd-cor-01-final-review.md`](pd-cor-01-final-review.md) — 2 écarts corrigés par [`pd-cor-01-r1.md`](pd-cor-01-r1.md)
 **Date :** 2026-12-11
 **Périmètre :** Product Design uniquement, sans nouveau studio, sans nouvelle architecture d'agents
@@ -106,9 +106,9 @@ src/product-studio/product-intent.test.ts
 src/product-studio/product-correction.test.ts
 ```
 
-## 7. Décision attendue
+## 7. Décision
 
-PD-COR-01 est **implémenté**, pas **accepté**. La recette complémentaire a été exécutée : les trois
+**PD-COR-01 est accepté dans son périmètre actuel le 2026-12-11.** La recette complémentaire a été exécutée : les trois
 domaines, le hors périmètre, la reformulation, la préservation du travail humain et le changement de
 projet passent. Ses deux écarts ont été corrigés par **PD-COR-01-R1** (`3c51af7`, `e104e25`) : la clarification
 reprend le contexte du tour précédent, et les dépendances d'une exigence modifiée sont signalées

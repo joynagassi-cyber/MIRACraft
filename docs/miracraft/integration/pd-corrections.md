@@ -5,7 +5,7 @@
 
 ## PD-COR-01 — Fidélité à l'intention utilisateur
 
-**Statut :** implémenté et testé, acceptation du propriétaire non prononcée
+**Statut :** implémenté et testé, **PD-COR-01 accepté le 2026-12-11 dans son périmètre**
 **Documents :** [`pd-cor-01-intent-fidelity.md`](pd-cor-01-intent-fidelity.md),
 [`pd-cor-01-r1.md`](pd-cor-01-r1.md)
 
@@ -35,8 +35,8 @@ Cette correction ne doit pas être absorbée dans une tranche de génération ou
 
 ## Constats de la recette complémentaire PD-COR-01
 
-**Statut :** écarts corrigés par PD-COR-01-R1 (`3c51af7`, `e104e25`), recette ciblée et vérifications A/B exécutées ; acceptation
-de PD-COR-01 toujours non prononcée.
+**Statut :** écarts corrigés par PD-COR-01-R1 (`3c51af7`, `e104e25`), recette ciblée et
+vérifications A/B exécutées ; **PD-COR-01 accepté le 2026-12-11**.
 
 1. **Contexte de clarification** : corrigé. La réponse est fusionnée avec l'intention en attente ;
    le domaine et les champs déjà fournis ne sont plus redemandés.

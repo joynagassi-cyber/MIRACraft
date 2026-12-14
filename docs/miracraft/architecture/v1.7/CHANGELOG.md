@@ -27,20 +27,22 @@
 - PD-COR-01 implémenté : analyse déterministe de l'intention, blueprints contextualisés pour
   lecture, rendez-vous et budget, clarification des demandes incomplètes, refus transparent hors
   périmètre, modification ciblée préservant les éditions humaines. Aucun fournisseur LLM imposé.
-  Acceptation du propriétaire non prononcée. Rapport : `integration/pd-cor-01-intent-fidelity.md`.
+  Acceptation du propriétaire non prononcée à cette date. Rapport : `integration/pd-cor-01-intent-fidelity.md`.
   La validation historique périmée reste une correction distincte `PD-COR-02`
   (`integration/pd-corrections.md`).
 - Recette complémentaire PD-COR-01 : trois domaines, hors périmètre, reformulation, préservation
   humaine et changement de projet validés. Deux écarts constatés : reprise du contexte après
-  clarification et signalement des dépendances après modification. Acceptation non prononcée.
+  clarification et signalement des dépendances après modification. Acceptation non prononcée à cette date.
   Rapport : `integration/pd-cor-01-final-review.md`.
 - PD-COR-01-R1 (`3c51af7`, `e104e25`) : fusion de la réponse de clarification avec l'intention en attente,
   conservation du domaine et des champs déjà fournis, changement explicite de domaine non fusionné ;
   drapeaux persistants `needs_review` sur les dépendants d'une exigence modifiée, sans réécriture
   ni perte des éditions humaines. Une édition humaine ne lève plus le drapeau : une résolution
   explicite « Marquer comme revu » est requise. 179 tests, recette navigateur ciblée et cycle de
-  résolution vérifié. PD-COR-01 reste non accepté.
+  résolution vérifié. PD-COR-01 était encore non accepté à ce stade.
   Rapport : `integration/pd-cor-01-r1.md`.
+- **PD-COR-01 accepté** dans son périmètre le 2026-12-11, après R1, les vérifications A/B et la
+  revue documentaire finale. Le Jalon 2 reste non accepté ; PD-COR-02 peut être ouvert séparément.
 
 ## v1.5 — Supabase-first backend et architecture moteur
 

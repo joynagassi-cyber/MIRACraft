@@ -137,5 +137,5 @@ propriétaire a autorisé **PD-COR-01-R1**, implémenté aux commits `3c51af7` e
 Les vérifications A (propagation transitive sans faux positif ni doublon) et B (cycle complet de
 résolution avec persistance après rechargement) sont consignées avec la recette ciblée navigateur et
 les huit tests dédiés dans
-[`pd-cor-01-r1.md`](pd-cor-01-r1.md). **Cette correction ne vaut pas acceptation fonctionnelle du
-Jalon 2 ni de PD-COR-01.**
+[`pd-cor-01-r1.md`](pd-cor-01-r1.md). **PD-COR-01 est accepté dans son périmètre depuis le
+2026-12-11. Cette acceptation ne vaut pas acceptation fonctionnelle du Jalon 2.**

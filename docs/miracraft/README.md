@@ -37,8 +37,8 @@ d’acceptation Product Design** est partielle : base technique acceptée comme 
 fonctionnelle non prononcée. Une demande naturelle produisait encore le scénario fixe « Carnet
 d’apprentissage » et la continuité agentique restait scriptée. **PD-COR-01** est implémenté pour
 corriger la fidélité à l’intention sur trois domaines (lecture, rendez-vous, budget), avec
-clarification des demandes incomplètes et refus hors périmètre ; l’acceptation du propriétaire
-n’est pas prononcée. **PD-COR-01-R1** corrige les deux écarts de la recette complémentaire : la
+clarification des demandes incomplètes et refus hors périmètre ; **PD-COR-01 est accepté dans son
+périmètre depuis le 2026-12-11**. **PD-COR-01-R1** corrige les deux écarts de la recette complémentaire : la
 clarification reprend le contexte du tour précédent, et les dépendants sont signalés
 `needs_review` sans réécriture ; une édition humaine ne lève plus le drapeau, seule une résolution
 explicite le fait. Détail :

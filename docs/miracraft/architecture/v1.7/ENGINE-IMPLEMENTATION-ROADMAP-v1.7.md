@@ -159,9 +159,9 @@ Exigences, cas d'usage, hypothèses, flux, diagrammes React Flow (graphes unique
 responsive, clavier, accessibilité, états.
 
 **État au 2026-12-11 :** tranche M0–M2 livrée techniquement. PD-COR-01 et PD-COR-01-R1
-(continuité de clarification, dépendants `needs_review`) sont implémentés et testés ; l'acceptation
-fonctionnelle du propriétaire n'est pas prononcée. Operation Bus, agent généralisé, exports V1 et e2e
-Playwright restent ouverts.
+(continuité de clarification, dépendants `needs_review`) sont implémentés et testés. **PD-COR-01 est
+accepté dans son périmètre le 2026-12-11 ; le Jalon 2 reste non accepté.** Operation Bus, agent
+généralisé, exports V1 et e2e Playwright restent ouverts.
 
 ### V11 — Collaboration, publication, échelle (12 semaines)
 
