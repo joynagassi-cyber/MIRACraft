@@ -1,6 +1,6 @@
 # Domaine R&D — Plateforme transverse (`RND-PL`)
 
-**Version :** 1.1 — **Date :** 2026-12-14 — **Statut :** ouvert par `RND-PL-01`, instruit `RND-Q-122`
+**Version :** 1.2 — **Date :** 2026-12-14 — **Statut :** ouvert par `RND-PL-01`, instruit `RND-Q-122` et `RND-Q-095`
 
 Le domaine transverse porte ce qui ne se décide dans aucun studio isolé : socle de données commun,
 identifiants, provenance, confiance, orchestration d'agents, performance, coût, sécurité — et la
@@ -21,6 +21,7 @@ identifiants, provenance, confiance, orchestration d'agents, performance, coût,
 |---|---|---|---|
 | [`RND-PL-01`](studies/RND-PL-01-research-to-implementation.md) | [Confrontation recherche ↔ implémentation V1](studies/RND-PL-01-research-to-implementation.md) | Ce que la V1 applique, contredit ou ignore du corpus ; 4 tensions | Publiée v0.2 |
 | [`RND-PL-02`](studies/RND-PL-02-common-core-decision.md) | [Socle commun : modèle unique ou bibliothèque de mécanismes](studies/RND-PL-02-common-core-decision.md) | Instruit `RND-Q-122` sur les trois documents réels : bibliothèque de mécanismes + enveloppe minimale | Publiée v0.1 |
+| [`RND-PL-03`](studies/RND-PL-03-license-policy.md) | [Politique de licences](studies/RND-PL-03-license-policy.md) | Instruit `RND-Q-095` sur le lockfile réel : permissif strict, SBOM à corriger, licence du produit à trancher | Publiée v0.1 |
 
 ## 2. Ce que `RND-PL-01` a établi
 
@@ -51,6 +52,8 @@ raison contre le code sans que celui-ci l'ait décidé (`confidence`, provenance
 | `RND-Q-122` | Socle : modèle unique ou bibliothèque de mécanismes ? — **instruite par `RND-PL-02`** (réponse recommandée : bibliothèque + enveloppe minimale) | Architecture de programme |
 | `RND-Q-123` | Un format d'identifiant ou deux, avec règle écrite ? | Identifiants |
 | `RND-Q-126` | `name` (Brand) vs `title` (Graphic, Product) : unifier ou assumer ? | Enveloppe commune |
+| `RND-Q-127` | Licence du produit MIRACraft lui-même (dépôt public sans LICENSE) | Licence |
+| `RND-Q-128` | `khroma` sans licence déclarée : lire ou documenter | Licence |
 | `RND-Q-124` | Modes différés (ADR-038) : déclarer le non-exécuté à la lecture, ou implémenter ? | Contrat |
 | `RND-Q-125` | `confidence` et provenance visuelle : maintenant ou après ? | Contrat |
 
@@ -77,3 +80,20 @@ ce qu'il **fait**. La limite est écrite dans chaque étude (§7 de `RND-PL-01`)
 [PROPOSITION] Ni modèle unique, ni schémas isolés : **bibliothèque de mécanismes partagés**
 (identité, hachage canonique, codes d'erreur) **+ enveloppe d'identité minimale** (`schema`, `id`,
 `title`, `revision`, `updatedAt`). Le schéma métier de chacun reste intact.
+
+## 6. Ce que `RND-PL-03` a établi
+
+[FAIT] Relevé sur le dépôt et le lockfile au 2026-12-14 (SRC-075, SRC-076) :
+
+- le dépôt est **public sans aucun fichier LICENSE** (ni champ `license` dans `package.json`, ni dans
+  les `Cargo.toml`) : par défaut, tous droits réservés ;
+- le lockfile compte **1 408 paquets**, **aucune MPL-2.0 en production** (les 12 sont des dev-deps),
+  et **un paquet de production sans licence déclarée** (`khroma` 2.1.0, transitif de `mermaid`) ;
+- le script SBOM **ne détecte pas MPL** : son expression copyleft ne le couvre pas, il affiche
+  « aucune licence copyleft » alors que son propre rapport en contient 13 ;
+- les textes de GSAP, Remotion et tldraw sont **non libres** (licence « no charge », paliers
+  commerciaux, licence propre).
+
+[PROPOSITION] Recommandation : **politique permissive stricte** (elle formalise l'existant sans rien
+casser), corriger le SBOM, inscrire les 15 dépendances directes dans `THIRD_PARTY_NOTICES.md`.
+La licence du **produit** lui-même (`RND-Q-127`) est une décision séparée.

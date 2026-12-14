@@ -181,7 +181,11 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-136 | Une **enveloppe d'identité minimale** (`schema`, `id`, `title`, `revision`, `updatedAt`) sert de contrat de stockage — lisible par tous, sans contenir aucun contenu métier | `RND-PL-02` | Un titre sous deux noms | Avant l'espace de travail multi-documents |
 | RND-PROP-137 | `brandRef` est la **seule référence de marque** d'un document ; la copie `brand` de Graphic (`brief`, palette, typographie) n'est qu'une compatibilité de lecture, jamais une seconde source | `RND-PL-02` | Migration de lecture des documents existants | Avant le retrait de `brand` |
 | RND-PROP-138 | Les trois documents partagent **un même module de hachage canonique et un même vocabulaire de codes d'erreur** (`INVALID`, `CONFLICT`, `BROKEN_REFERENCE`, `PROVENANCE`) | `RND-PL-02` | Une passe de renommage des codes | Avec le socle |
-
+| RND-PROP-139 | La politique de licences du produit est **permissive stricte** (MIT, ISC, Apache-2.0, BSD, 0BSD, Unlicense) : aucune brique non libre en dépendance distribuée | `RND-PL-03`, `RND-Q-095` | Perte de briques (GSAP, Remotion, tldraw) | Avant toute nouvelle dépendance |
+| RND-PROP-140 | Le contrôle SBOM échoue sur toute licence **MPL** ou **inconnue** ; l'expression copyleft couvre `MPL` | `RND-PL-03`, `RND-PROP-074` | Faux positifs possibles sur des dev-deps | Avant le prochain `npm update` |
+| RND-PROP-141 | Chaque **dépendance directe** figure dans `THIRD_PARTY_NOTICES.md` (nom, version, licence lue, décision) | `RND-PL-03` | Effort de rédaction | Avant la première livraison publique |
+| RND-PROP-142 | Le dépôt déclare une **licence de produit** explicite, ou assume par écrit son statut « tous droits réservés » | `RND-PL-03`, `RND-Q-127` | Décision du propriétaire | Avant toute diffusion du dépôt |
+| RND-PROP-143 | Toute licence inconnue sur un paquet transitif est lue dans son texte, ou documentée comme non distribuée | `RND-PL-03` | Effort ponctuel | Avant la mise en production |
 ## 4. Décisions de conduite de recherche prises par l'agent
 
 Ces décisions portent sur la méthode, pas sur le produit. Elles ne requièrent pas d'arbitrage du
@@ -237,3 +241,4 @@ porteur et sont réversibles.
 | 2026-12-14 | 0.34 | Ajout de RND-PROP-128 à 133 (`RND-PL-01`) — confrontation recherche ↔ implémentation V1. |
 | 2026-12-14 | 0.35 | `RND-PROP-128` reformulée (v0.3 de `RND-PL-01`) : l'architecture garde la cible, le runtime déclare ce qu'il n'exécute pas ; ajout de `RND-PROP-134` (`error` ≠ `fail`). |
 | 2026-12-14 | 0.36 | Ajout de RND-PROP-135 à 138 (`RND-PL-02`) — socle de mécanismes et enveloppe minimale. |
+| 2026-12-14 | 0.37 | Ajout de RND-PROP-139 à 143 (`RND-PL-03`) — politique de licences permissive, contrôle SBOM, notices, licence du produit. |
