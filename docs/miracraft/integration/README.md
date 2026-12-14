@@ -28,7 +28,8 @@ Product Design (DOM), avec un Brand System transversal.
 | [pd-cor-01-intent-fidelity.md](pd-cor-01-intent-fidelity.md) | **PD-COR-01** : fidélité à l'intention, analyse déterministe et blueprints lecture/rendez-vous/budget ; implémenté, **accepté le 2026-12-11** |
 | [pd-cor-01-final-review.md](pd-cor-01-final-review.md) | **Recette complémentaire PD-COR-01** : 3 domaines, hors périmètre, reformulation, projet ; 2 écarts relevés puis corrigés par R1 |
 | [pd-cor-01-r1.md](pd-cor-01-r1.md) | **PD-COR-01-R1** : continuité de l'intention entre clarifications, drapeaux `needs_review` sur les dépendants et résolution explicite ; implémenté, recetté, **PD-COR-01 accepté** |
-| [pd-corrections.md](pd-corrections.md) | Suivi des corrections Product Design ; `PD-COR-02` (validation historique périmée) reste distincte |
+| [pd-corrections.md](pd-corrections.md) | Suivi des corrections Product Design ; `PD-COR-02` implémenté, non accepté |
+| [pd-cor-02-validation-versioning.md](pd-cor-02-validation-versioning.md) | **PD-COR-02** : exécutions versionnées, historique immuable, `validation_stale`, attestations humaines liées aux révisions ; implémenté, **non accepté** |
 | [ADR-038](../architecture/v1.7/adr/ADR-038.md) | **Décision fonctionnelle active** : studio visuel unifié Graphic + Brand, modèles distincts, Brand System transversal, releases immuables |
 
 ## Amendement 2026-12-11 — ADR-037 et ADR-038 actifs
@@ -72,9 +73,12 @@ Détail : [`pd-cor-01-intent-fidelity.md`](pd-cor-01-intent-fidelity.md). La rec
 dépendances d'une exigence modifiée sont signalées `needs_review` sans réécriture ; une édition
 humaine ne lève plus le drapeau, seule une résolution explicite le fait. La recette
 ciblée est consignée dans [`pd-cor-01-r1.md`](pd-cor-01-r1.md). **PD-COR-01 est accepté dans son
-périmètre depuis le 2026-12-11** ; le Jalon 2 reste non accepté. La validation historique périmée
-est enregistrée séparément comme `PD-COR-02`
-dans [`pd-corrections.md`](pd-corrections.md).
+périmètre depuis le 2026-12-11** ; le Jalon 2 reste non accepté.
+
+**PD-COR-02** est implémenté et testé techniquement : chaque validation conserve sa révision
+évaluée, son empreinte et son historique ; un run ou une attestation humaine devient explicitement
+périmé lorsque la révision métier progresse. Détail : [`pd-cor-02-validation-versioning.md`](pd-cor-02-validation-versioning.md).
+PD-COR-02 n'est pas accepté et ne prononce pas l'acceptation du Jalon 2.
 
 ## Frontière — option historique FigCraft (ADR-031)
 

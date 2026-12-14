@@ -84,7 +84,9 @@ Le Product Design Engine peut déclarer des profils pour les aperçus d'écrans,
 
 ### 1.8. Quality Validation Adapter — Product Design
 
-Le Product Design Engine expose les contrôles de traçabilité exigences/parcours/écrans/composants, transitions manquantes, états requis, références de composants et releases, liens interactifs, viewports déclarés, responsive et critères d'accessibilité testables dans le runtime. Les tests automatisés distinguent les critères réellement vérifiés de ceux nécessitant une revue ou des tests utilisateurs. L'absence de test sur un viewport ou un critère produit un état non vérifié, pas une réussite implicite. Voir `25-studio-quality-profiles-conformance.md`.
+Le Product Design Engine expose les contrôles de traçabilité exigences/parcours/écrans/composants, transitions manquantes, états requis, références de composants et releases, liens interactifs, viewports déclarés, responsive et critères d'accessibilité testables dans le runtime. Les tests automatisés distinguent les critères réellement vérifiés de ceux nécessitant une revue ou des tests utilisateurs. L'absence de test sur un viewport ou un critère produit un état non vérifié, pas une réussite implicite.
+
+Chaque exécution de validation conserve la révision exacte évaluée, une empreinte du contenu et la version des règles. Une exécution dont la révision diffère de la révision courante est présentée comme périmée ; elle reste consultable mais ne valide pas la nouvelle révision. Une attestation humaine est distincte du résultat automatique et couvre uniquement la révision examinée. Voir `23-quality-assurance-validation-foundation.md`, `24-validation-engine-runtime-evidence.md` et `25-studio-quality-profiles-conformance.md`.
 
 ## 2. Modèle natif Product Design — proposition détaillée
 

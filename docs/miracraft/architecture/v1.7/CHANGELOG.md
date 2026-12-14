@@ -1,5 +1,26 @@
 # Changelog — MIRACraft Architecture Foundation
 
+## Révision du 2026-12-14 — PD-COR-02, validations versionnées
+
+- PD-COR-02 implémenté et testé techniquement, **non accepté** : chaque `ValidationRun` conserve
+  un identifiant unique, la révision exacte évaluée, une empreinte SHA-256 du contenu métier, la
+  version du moteur (`product-validation/1`), ses contrôles, avertissements et critères non vérifiés.
+- L'historique des validations est immuable. Un run est `stale` lorsque
+  `run.revision !== project.revision` ; une modification pendant une validation conserve la révision
+  capturée au démarrage.
+- Les attestations humaines (`HumanReviewAttestation`) sont rattachées à une révision exacte,
+  conservées dans `ProductProjectV1.humanReviews` et deviennent périmées après toute évolution
+  métier, sans héritage automatique.
+- Politique de révision : `productContentHash` et `nextProductRevision` ignorent les validations,
+  attestations, handoffs, drapeaux `needs_review`, métadonnées et le layout `x`/`y` des flux, ainsi
+  que la provenance de leurs nœuds.
+  Une résolution `needs_review` reste indépendante de `validation_stale`.
+- Interface : badge Courante/Périmée, révision évaluée et courante, historique, action « Relancer
+  la validation », attestation humaine datée. Persistance restaurée par empreinte canonique.
+- Rétrocompatibilité Zod : anciens runs lisibles (`product-validation/legacy`), `humanReviews`
+  initialisé vide, aucune migration Supabase.
+- Rapport : `integration/pd-cor-02-validation-versioning.md`. Le Jalon 2 reste non accepté.
+
 ## Révision du 2026-12-11 — ADR-037/ADR-038 actifs, ADR-031 supersédé
 
 - ADR-037 devient la stratégie active de la V1 : agent-first, documents structurés, Graphic SVG et
@@ -42,7 +63,8 @@
   résolution vérifié. PD-COR-01 était encore non accepté à ce stade.
   Rapport : `integration/pd-cor-01-r1.md`.
 - **PD-COR-01 accepté** dans son périmètre le 2026-12-11, après R1, les vérifications A/B et la
-  revue documentaire finale. Le Jalon 2 reste non accepté ; PD-COR-02 peut être ouvert séparément.
+  revue documentaire finale. Le Jalon 2 reste non accepté ; PD-COR-02 est implémenté séparément et
+  reste non accepté.
 
 ## v1.5 — Supabase-first backend et architecture moteur
 

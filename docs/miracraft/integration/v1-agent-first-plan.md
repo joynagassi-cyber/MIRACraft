@@ -55,6 +55,12 @@ le drapeau, seule une résolution explicite le fait. **PD-COR-01 est accepté da
 depuis le 2026-12-11** ; le Jalon 2 reste non accepté. Détail :
 [`pd-cor-01-r1.md`](pd-cor-01-r1.md).
 
+**PD-COR-02 (2026-12-14) :** implémenté et testé techniquement, non accepté. Les validations sont
+versionnées par exécution, avec révision évaluée, empreinte de contenu, version de moteur et
+historique immuable. `validation_stale` est calculé indépendamment de `needs_review`. Les
+attestations humaines sont rattachées à une révision exacte et deviennent périmées après toute
+évolution métier. Détail : [`pd-cor-02-validation-versioning.md`](pd-cor-02-validation-versioning.md).
+
 
 ## 1. Objectif
 

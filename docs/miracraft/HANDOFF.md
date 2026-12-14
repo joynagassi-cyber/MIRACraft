@@ -16,8 +16,8 @@ propriétaire est en attente. Réponds en français.
    document Product Design DOM. M0–M2 utilisent un agent simulé et des opérations déterministes,
    sans fournisseur LLM imposé ; le choix du fournisseur intervient à M3.
 2. Installe et vérifie AVANT de coder : npm install (pas npm ci, qui échoue sur ce lockfile),
-   puis npm test, npm run lint, npm run build, npm run check:registry, et
-   python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py.
+   puis npm test, npm run lint, npm run build, npm run check:registry,
+   npm run smoke:pd-cor-02 et python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py.
    Si un de ces contrôles échoue, répare-le d'abord et dis-le-moi.
 3. Ne construis pas FigCraft pour la V1 : il est hors chemin critique depuis ADR-037. Si tu
    réactives explicitement l'option historique, clone joynagassi-cyber/miracraft-figcraft au commit
@@ -51,11 +51,11 @@ drapeau, seule l'action explicite « Marquer comme revu » le fait. La recette c
 [`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md). **PD-COR-01 est accepté dans son
 périmètre depuis le 2026-12-11.**
 
-Prochaine étape ouverte : **ouverture de PD-COR-02** (validation historique périmée), sans rouvrir
-PD-COR-01.
-Aucune nouvelle tranche fonctionnelle ne doit démarrer avant cette décision. La validation
-historique périmée reste une correction distincte `PD-COR-02` (voir
-[`integration/pd-corrections.md`](integration/pd-corrections.md)). Le stockage Supabase n'est
+**PD-COR-02** (validation versionnée et résultats périmés) est implémenté et testé techniquement :
+historique immuable, révision évaluée capturée, `validation_stale`, attestations humaines liées aux
+révisions, interface et persistance restaurée. Il est **non accepté** : la décision du propriétaire
+est attendue. Voir [`integration/pd-cor-02-validation-versioning.md`](integration/pd-cor-02-validation-versioning.md)
+et [`integration/pd-corrections.md`](integration/pd-corrections.md). Le stockage Supabase n'est
 plus une inconnue : migration appliquée sur `frhwxttcziluwwnnptnr`, 18 contrôles réels verts.
 Détails et rejeu : §6 et [`integration/supabase-projects.md`](integration/supabase-projects.md).
 
@@ -106,11 +106,14 @@ d'investir dans FigCraft/WASM.
 - **Recette Product Design du 2026-12-11** : base technique acceptée comme checkpoint, acceptation
   fonctionnelle du Jalon 2 non prononcée. **PD-COR-01** corrige la fidélité à l'intention pour trois
   domaines supportés, avec clarification et refus hors périmètre. **PD-COR-01-R1** (`3c51af7`, `e104e25`)
-  conserve l'intention entre les clarifications et signale les dépendants `needs_review` ; il reste
-  à décider de l'acceptation par le propriétaire. Détail :
+  conserve l'intention entre les clarifications et signale les dépendants `needs_review`.
+  **PD-COR-01 est accepté dans son périmètre depuis le 2026-12-11 ; PD-COR-02 est implémenté,
+  non accepté.** Détail :
   [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md),
-  [`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md) et
-  [`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md).
+  [`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md),
+  [`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md) et
+  [`integration/pd-cor-02-validation-versioning.md`](integration/pd-cor-02-validation-versioning.md).
+
 Tant que ADR-037 et ADR-038 ne sont pas formellement validés, ne pas les présenter comme acceptés et
 ne pas présenter la V1 agent-first comme livrée.
 
@@ -139,6 +142,7 @@ git clone https://github.com/joynagassi-cyber/MIRACraft && cd MIRACraft
 npm install                     # npm ci échoue sur ce lockfile (binaires optionnels de plateforme)
 npm test                        # doit être entièrement vert
 npm run lint && npm run build
+npm run smoke:pd-cor-02       # recette navigateur Product Design (Chromium local)
 npm run dev                     # application, vue Projets = #/projects
 ```
 
@@ -264,9 +268,12 @@ de craft-libs, sinon `craft-pdf` échoue.
   et les e2e Playwright. **PD-COR-01 est accepté dans son périmètre depuis le 2026-12-11** ;
   **l'acceptation fonctionnelle du Jalon 2 n'est pas prononcée**. PD-COR-01 couvre trois domaines
   déterministes, pas la compréhension générale du langage ; PD-COR-01-R1 corrige la continuité de
-  clarification et le signalement des dépendances, sans élargir ce périmètre. Voir [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md),
-  [`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md) et
-  [`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md).
+  clarification et le signalement des dépendances, sans élargir ce périmètre. **PD-COR-02** fiabilise
+  la traçabilité des validations et attestations humaines, sans modifier `needs_review`. Voir
+  [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md),
+  [`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md),
+  [`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md) et
+  [`integration/pd-cor-02-validation-versioning.md`](integration/pd-cor-02-validation-versioning.md).
 - **Isolation entre deux comptes authentifiés** : les politiques RLS reposent sur
   `owner = auth.uid()`, mais seul l'écart anonyme / authentifié a été mesuré.
 - **Aucune authentification dans l'application** : `VITE_SUPABASE_*` n'est pas branché, le stockage
@@ -341,7 +348,8 @@ document d'intégration).
 - Répondre en **français**.
 - Une branche `feat/*` par jalon, merge `--no-ff` sur `main`, push immédiat.
 - Avant chaque merge : `npm test`, `npm run lint`, `npm run build`, `npm run check:registry`,
-  et `python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py` (0 erreur, 0 lien cassé).
+  `npm run smoke:pd-cor-02` et `python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py`
+  (0 erreur, 0 lien cassé).
 - Le vérificateur docs exige **exactement 58 specs** (00-57) : ne pas en ajouter.
 - Toute affirmation de progrès doit s'appuyer sur une exécution réelle, pas sur une relecture.
 - Ne jamais écrire dans un projet Supabase qui n'appartient pas à MIRACraft.
@@ -394,13 +402,14 @@ L'API REST classique des Projects est retirée : passer par GraphQL (`createProj
 `addProjectV2DraftIssue`, `updateProjectV2ItemFieldValue`, `updateProjectV2Field`,
 `deleteProjectV2Field`).
 
-Suite immédiate : **revue finale du propriétaire sur PD-COR-01** après la recette ciblée R1 et les
-vérifications A/B. La base
+Suite immédiate : **décision du propriétaire sur PD-COR-02**, sans rouvrir PD-COR-01. PD-COR-01 est
+accepté dans son périmètre ; PD-COR-02 est implémenté et testé techniquement, non accepté. La base
 technique est livrée, la fidélité à l'intention est corrigée pour trois domaines, la clarification
-reprend son contexte et les dépendants sont signalés `needs_review` ; l'acceptation fonctionnelle
-n'est pas prononcée. Voir
-[`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md). La validation historique périmée
-reste `PD-COR-02`, distincte. Les autres travaux M0–M2 restent
+reprend son contexte, les dépendants sont signalés `needs_review`, et les validations/attestations
+humaines sont désormais liées à une révision exacte. Voir
+[`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md) et
+[`integration/pd-cor-02-validation-versioning.md`](integration/pd-cor-02-validation-versioning.md).
+Les autres travaux M0–M2 restent
 ouverts : Operation Bus, agent simulé généralisé, éditeur SVG complet, exports V1 et e2e Playwright.
 Plan d'exécution détaillé :
 [`integration/v1-agent-first-plan.md`](integration/v1-agent-first-plan.md). Le transport WASM

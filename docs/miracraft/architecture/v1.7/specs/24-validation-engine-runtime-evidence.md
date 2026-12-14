@@ -59,12 +59,19 @@ Un validator non approuvé ou incompatible ne peut pas être exécuté par un pr
 - `run_id`, `project_id`, `document_id`, `studio_id` ;
 - `target_scope` ;
 - `source_revision_id` et hash du snapshot d'entrée ;
+- `engine_version`, avertissements et critères non vérifiés ;
 - `quality_profile_id` et `quality_profile_version` ;
 - composition effective des règles ;
 - versions des validators et dépendances ;
 - `trigger_type`, `initiator`, politique, `correlation_id` ;
 - état, progression disponible, timestamps et erreurs ;
-- référence du rapport final.
+- référence du rapport final ;
+- attestation humaine éventuelle, rattachée à `source_revision_id`.
+
+Un Run dont `source_revision_id` diffère de la révision courante du document est signalé comme
+`stale`. Une nouvelle révision exige un nouveau Run ; l'ancien reste consultable et immuable. Une
+attestation humaine ne devient jamais courante par héritage : elle couvre uniquement la révision
+qu'elle a examinée.
 
 ### 4.2. Validation Check Result
 
@@ -277,6 +284,9 @@ Ces indicateurs servent à améliorer les validators. Ils ne doivent pas être u
 | QAV-038 | Les accès aux rapports et preuves respectent les permissions actives. |
 | QAV-039 | Un validator possède des fixtures de tests positives, négatives et non applicables. |
 | QAV-040 | Le tableau de bord n'expose pas de score composite universel présenté comme vérité de qualité. |
+| QAV-061 | Un Validation Run expose la révision évaluée, une empreinte du contenu et la version du moteur, et devient `stale` lorsque la révision courante diffère. |
+| QAV-062 | Une nouvelle validation crée un nouveau Run sans réécrire les Runs historiques. |
+| QAV-063 | Une attestation humaine est rattachée à une révision exacte, reste consultable et devient périmée après toute évolution métier. |
 
 ## 15. Décisions ouvertes
 
