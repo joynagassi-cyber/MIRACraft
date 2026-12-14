@@ -190,6 +190,10 @@ Chaque ligne indique où la proposition est développée et ce qui la ferait bas
 | RND-PROP-145 | Le moteur s'écrit en **trois lots** : arithmétique rationnelle, schéma `TimelineV1`, évaluation pure — cet ordre | `RND-PL-04` | — | Avant l'implémentation |
 | RND-PROP-146 | Aucune brique temporelle externe n'entre dans `package.json` (critère `RND-PL-04-C01`) | `RND-PL-04`, `RND-PL-03` | Réécriture de ce que GSAP aurait donné | Revue de dépendances |
 | RND-PROP-147 | `@theatre/core` reste une **référence à lire**, jamais une dépendance : gelée depuis mai 2024, éditeur AGPL | `RND-PL-04` | — | Revue de dépendances |
+| RND-PROP-148 | Écrire un **moteur de flux de texte propre** (shaping → coupure → chaînage multipage) plutôt qu'adopter `pagedjs`, `typst`, `@react-pdf/renderer`, `weasyprint` ou `@vivliostyle/core` | `RND-PL-05`, `RND-Q-078` | ~600–900 lignes, 2 dépendances | Avant `RND-GB-08` (moteur de composition) |
+| RND-PROP-149 | Le **shaping (S1)** est isolé derrière une interface unique, implémentable d'abord par `harfbuzzjs` (MIT) | `RND-PL-05` | Poids WASM à mesurer | Avant le lot C1 |
+| RND-PROP-150 | La **coupure de lignes (S2)** s'appuie sur `linebreak` + `hypher` (MIT / BSD-3) ; la césure suit `RND-GB-04` | `RND-PL-05`, `RND-GB-04` | — | Avant le lot C2 |
+| RND-PROP-151 | La **pagination (S3)** suit le modèle `RND-GB-03` (text chains) ; l'écrivain PDF (S4) reste hors de ce moteur (`RND-Q-086`) | `RND-PL-05`, `RND-GB-03` | — | Avant le lot C3 |
 ## 4. Décisions de conduite de recherche prises par l'agent
 
 Ces décisions portent sur la méthode, pas sur le produit. Elles ne requièrent pas d'arbitrage du
@@ -247,3 +251,4 @@ porteur et sont réversibles.
 | 2026-12-14 | 0.36 | Ajout de RND-PROP-135 à 138 (`RND-PL-02`) — socle de mécanismes et enveloppe minimale. |
 | 2026-12-14 | 0.37 | Ajout de RND-PROP-139 à 143 (`RND-PL-03`) — politique de licences permissive, contrôle SBOM, notices, licence du produit. |
 | 2026-12-14 | 0.38 | Ajout de RND-PROP-144 à 147 (`RND-PL-04`) — moteur temporel propre, trois lots, aucune brique externe. |
+| 2026-12-14 | 0.39 | Ajout de RND-PROP-148 à 151 (`RND-PL-05`) — moteur de flux propre, shaping isolé, pagination selon `RND-GB-03`. |
