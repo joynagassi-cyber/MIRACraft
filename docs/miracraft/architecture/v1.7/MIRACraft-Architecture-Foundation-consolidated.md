@@ -2,6 +2,10 @@
 
 Document consolidé généré à partir des sources modulaires. Les fichiers séparés restent les sources canoniques à modifier.
 
+> **Instantané antérieur au 2026-12-11.** Ce consolidé n'a pas été régénéré après ADR-037 et
+> ADR-038. En cas de divergence, les sources canoniques — ADR, `DECISION-REGISTER.md`,
+> `ARCHITECTURE-STATUS.md` et specs — font foi.
+
 
 # Index et gouvernance
 

@@ -1,13 +1,15 @@
 # MIRACraft — Revue technique et décision Supabase v1.7
 
-**Date :** 3 décembre 2026  
-**Statut :** recommandation technique documentaire ; POC non exécutés dans un dépôt MIRACraft.
+**Date :** 3 décembre 2026 ; révision du 11 décembre 2026  
+**Statut :** recommandation technique documentaire ; stratégie active V1 = ADR-037/ADR-038 (validation formelle en attente) ; POC non exécutés dans un dépôt MIRACraft.
 
 ## Décisions retenues par le propriétaire
 
 - Supabase pour Auth, PostgreSQL, Edge Functions, Realtime et les services backend adaptés à leurs limites.
 - Web en premier ; Capacitor uniquement iOS/Android ensuite ; Electron desktop après.
-- Quatre moteurs initiaux : Graphic, Brand, Animation, Product Design.
+- ADR-037 est la stratégie active de la V1 : agent-first, documents structurés, Graphic SVG et Product Design DOM ; FigCraft, PhotoCraft et VectorCraft sont hors chemin critique.
+- ADR-038 est la décision fonctionnelle du studio visuel unifié Graphic + Brand : deux portes d'entrée, un même environnement, des modèles de document distincts.
+- Studios V1 : Graphic, Brand et Product Design. Animation reste un studio futur, hors V1.
 
 ## Architecture recommandée
 
@@ -26,7 +28,7 @@
 - Signed URLs : jetons bearer, non révocables individuellement ; expiration du token et cache CDN indépendants.
 - Broadcast recommandé par Supabase pour la plupart des usages Realtime ; les messages ne remplacent pas la persistance.
 - PGMQ : délai de visibilité et redelivery ; workers idempotents.
-- CanvasKit : renderer de dessin, pas éditeur complet ; surface WebGL documentée, WebGPU non retenu comme prérequis.
+- CanvasKit : renderer de dessin, pas éditeur complet ; surface WebGL documentée, WebGPU non retenu comme prérequis. Pour Graphic, ADR-037 retient un document SVG (Fabric.js en première intention) et place CanvasKit hors des candidats.
 - PathOps Skia C++ : ne pas supposer son exposition dans CanvasKit JS ; vérifier le binding ciblé.
 - PixiJS v8 : WebGL/WebGL2 pour le chemin production documenté ; WebGPU expérimental.
 - WebCodecs : encodage/décodage, pas muxing MP4/WebM. Mediabunny : MPL-2.0.

@@ -198,10 +198,10 @@ Flyer, affiche, carte, CV, publication sociale, carrousel, brochure et document 
 **Limite :** CanvasKit est le candidat principal du POC, pas un renderer de production déjà choisi. Aucun chiffre de 60 FPS, de taille mémoire ou de parité avec Photoshop/Illustrator n'est affirmé sans benchmark MIRACraft.
 
 
-## Amendement du 2026-12-05 — conception renderer remplacée pour Graphic
+## Amendement du 2026-12-05 — conception renderer remplacée pour Graphic (historique)
 
-Ce document de conception technique est **remplacé pour Graphic** par ADR-031 : il n'y a plus de
-sélection de renderer à instruire.
+Ce document de conception technique était **remplacé pour Graphic** par ADR-031 ; ADR-037 le
+supersède et retient un document SVG. Il n'y a plus de sélection de renderer à instruire.
 
 - Le document natif de composition est celui de FigCraft ; son renderer CPU sert canvas, aperçus et
   exports. CanvasKit/Skia, Paper.js, Fabric.js et PixiJS ne sont plus candidats pour Graphic.
@@ -214,3 +214,10 @@ sélection de renderer à instruire.
   snapping — s'appliquent à la surface MIRACraft qui pilote le gateway, pas à un renderer propre.
 - Les éléments spécifiques au raster et au vecteur relèvent de PhotoCraft et VectorCraft, dont les
   bindings headless ne sont pas prouvés (portes G2 et G3).
+
+## Amendement du 2026-12-11 — ADR-037 : Graphic SVG
+
+ADR-037 supersède ADR-031 pour Graphic. Le document V1 est `GraphicDocumentV1` édité en SVG
+(Fabric.js en première intention, SVG natif/SVG.js en repli). Le transport WASM FigCraft et le
+renderer FigCraft sont historiques, hors chemin critique. Les éléments d'interaction, sélection,
+hit testing, outils et snapping restent utiles à l'éditeur SVG.

@@ -1,6 +1,6 @@
 # D-PATER — moteur déterministe de composition d'affiches
 
-**Statut :** Retenu par ADR-031 ; implémentation non commencée
+**Statut :** Principe historique de l'option FigCraft (ADR-031, supersédé par ADR-037) ; hors chemin critique V1 ; implémentation non commencée
 **Propriétaire :** MIRACraft
 **Portée :** transformer un brief structuré en compositions éditables, les évaluer et les corriger. D-PATER ne génère ni images, ni texte libre, ni document aplati.
 

@@ -96,10 +96,11 @@ Technologie transactionnelle, stockage objet, stratégie multi-région, chiffrem
 - Le journal d'opérations n'implique pas d'adopter Event Sourcing pour l'ensemble de la plateforme.
 
 
-## Amendement du 2026-12-05 — le projet `.miracraft` comme source de vérité persistée
+## Amendement du 2026-12-05 — le projet `.miracraft` comme source de vérité persistée (historique)
 
-La section 3 (« source de vérité et duplication ») est précisée par ADR-031 et par le schéma
-réellement appliqué sur Supabase.
+La section 3 (« source de vérité et duplication ») était précisée par ADR-031 et par le schéma
+réellement appliqué sur Supabase. ADR-037 supersède ADR-031 ; la persistance V1 est local-first, et
+ce conteneur reste une preuve historique.
 
 - **Unité de persistance** : le conteneur `.miracraft` — manifeste versionné, documents natifs par
   moteur, liens, aperçus. La géométrie vit dans le document natif du nœud ; le manifeste ne la
@@ -114,3 +115,10 @@ réellement appliqué sur Supabase.
   ([ADR-033](../adr/ADR-033.md)), distinct des révisions persistées.
 - **Ce qui n'est pas décidé ici** : partitionnement, archivage à grande échelle, index de recherche.
   Les domaines de données de la section 2 restent la cible, non un état livré.
+
+## Amendement du 2026-12-11 — ADR-037 : persistance V1
+
+La persistance de la V1 agent-first est local-first (documents structurés et assets adressés par
+contenu). Le conteneur `.miracraft` et le schéma Supabase restent des artefacts historiques et des
+preuves ; ils ne sont plus le chemin critique. ADR-034 (assets adressés par contenu) reste
+applicable.

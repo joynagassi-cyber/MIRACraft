@@ -1,5 +1,49 @@
 # Changelog — MIRACraft Architecture Foundation
 
+## Révision du 2026-12-11 — ADR-037/ADR-038 actifs, ADR-031 supersédé
+
+- ADR-037 devient la stratégie active de la V1 : agent-first, documents structurés, Graphic SVG et
+  Product Design DOM ; FigCraft/WASM, PhotoCraft et VectorCraft sont hors chemin critique.
+- ADR-038 devient la décision fonctionnelle du studio visuel unifié Graphic + Brand : deux portes
+  d'entrée dans le Hub, un environnement partagé, des modèles de document distincts
+  (`BrandSystemV1`, `GraphicDocumentV1`), un Brand System transversal et des releases immuables.
+- ADR-031 est supersédé comme stratégie technique active ; forks, documents historiques et preuves
+  POC sont conservés sans engagement de réintégration.
+- Périmètre V1 confirmé : Brand, Graphic et Product Design ; Animation reste un studio futur.
+- Alignement des registres, index, statuts, specs 02/06/12/30/52/53/57, HANDOFF et feuille de route.
+- Implémentation initiale du même jalon : `BrandSystemV1`, `GraphicDocumentV1`, releases immuables,
+  agent simulé de campagne et application explicite d'une release.
+- Jalon 2 Product Design : `ProductProjectV1` (brief, problème, recherche, exigences, critères,
+  cas d'usage, IA, parcours, wireframes, `UIScreen` DOM/CSS, composants, Design System produit,
+  prototype, validations, décisions, handoff), agent déterministe, modification ciblée du parcours
+  d'inscription, impact explicite, parcours `@xyflow/react` 13.1.0 (MIT), prototype déclaratif,
+  validation et handoff. Operation Bus, agent généralisé, exports V1 et e2e Playwright restent
+  ouverts.
+- Recette d'acceptation Product Design du 2026-12-11 : base technique acceptée comme checkpoint,
+  acceptation fonctionnelle non prononcée. La chaîne d'artefacts, l'édition structurée, le prototype
+  et la persistance sont démontrés ; une demande naturelle produisait encore le scénario fixe et la
+  continuité agentique restait scriptée. La validation reste `inconclusive` par construction
+  (`PD-HUMAN-001`). Rapport : `integration/product-design-acceptance.md`.
+- PD-COR-01 implémenté : analyse déterministe de l'intention, blueprints contextualisés pour
+  lecture, rendez-vous et budget, clarification des demandes incomplètes, refus transparent hors
+  périmètre, modification ciblée préservant les éditions humaines. Aucun fournisseur LLM imposé.
+  Acceptation du propriétaire non prononcée à cette date. Rapport : `integration/pd-cor-01-intent-fidelity.md`.
+  La validation historique périmée reste une correction distincte `PD-COR-02`
+  (`integration/pd-corrections.md`).
+- Recette complémentaire PD-COR-01 : trois domaines, hors périmètre, reformulation, préservation
+  humaine et changement de projet validés. Deux écarts constatés : reprise du contexte après
+  clarification et signalement des dépendances après modification. Acceptation non prononcée à cette date.
+  Rapport : `integration/pd-cor-01-final-review.md`.
+- PD-COR-01-R1 (`3c51af7`, `e104e25`) : fusion de la réponse de clarification avec l'intention en attente,
+  conservation du domaine et des champs déjà fournis, changement explicite de domaine non fusionné ;
+  drapeaux persistants `needs_review` sur les dépendants d'une exigence modifiée, sans réécriture
+  ni perte des éditions humaines. Une édition humaine ne lève plus le drapeau : une résolution
+  explicite « Marquer comme revu » est requise. 179 tests, recette navigateur ciblée et cycle de
+  résolution vérifié. PD-COR-01 était encore non accepté à ce stade.
+  Rapport : `integration/pd-cor-01-r1.md`.
+- **PD-COR-01 accepté** dans son périmètre le 2026-12-11, après R1, les vérifications A/B et la
+  revue documentaire finale. Le Jalon 2 reste non accepté ; PD-COR-02 peut être ouvert séparément.
+
 ## v1.5 — Supabase-first backend et architecture moteur
 
 - Supabase retenu dans le périmètre Auth, PostgreSQL/RLS, Storage, Realtime, Edge Functions et Queues/pgmq (ADR-028).

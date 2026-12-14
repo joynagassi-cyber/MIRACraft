@@ -3,7 +3,7 @@
 **Vague :** V1 — 4 semaines, 2 itérations
 **Porte :** G1 (budgets WASM) — prononcée par le propriétaire produit, pas par l'agent
 **Branche :** `feat/v1-wasm`
-**Décisions :** [ADR-032](../../architecture/v1.7/adr/ADR-032.md) (transport), ADR-031 (socle FigCraft)
+**Décisions :** [ADR-032](../../architecture/v1.7/adr/ADR-032.md) (transport), ADR-031 (socle FigCraft) — **plan historique, hors chemin critique depuis ADR-037**
 **État de départ :** gateway natif prouvé (13 + 12 tests, aller-retour stdio déterministe) ;
 **aucun WASM, aucune édition navigateur.**
 
