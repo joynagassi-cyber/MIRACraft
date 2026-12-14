@@ -46,6 +46,22 @@ explicite le fait. Détail :
 reste `PD-COR-02`. La V1 complète n’est pas livrée : Operation Bus, agent généralisé, exports V1 et
 e2e Playwright restent ouverts.
 
+## Recherche et développement (R&D)
+
+Le programme de recherche qui alimente cette baseline vit dans [`../research/`](../research/README.md).
+Il documente les pratiques professionnelles, les standards, les benchmarks et les analyse techniques,
+et produit des **propositions** distinctes des décisions d'architecture. Point d'entrée de reprise :
+[`../research/registers/PROGRESS.md`](../research/registers/PROGRESS.md).
+
+- Trois domaines couverts, 42 études : Product Design (`RND-PD-01` à `14`), Graphic & Brand
+  (`RND-GB-01` à `14`), Animation (`RND-AN-01` à `14`), chacun avec sa synthèse.
+- Point d'entrée : [`../research/PROGRAM-SYNTHESIS-v0.1.md`](../research/PROGRAM-SYNTHESIS-v0.1.md) —
+  ce qui est commun aux trois studios, ce qui ne l'est pas, et les décisions à trancher.
+- Registres transverses : sources, propositions, hypothèses, questions ouvertes, décisions.
+- Le dossier de recherche d'origine (v0.1, 2026-12-12) est archivé et annoté, non réécrit.
+
+Une proposition de recherche ne devient une règle du produit qu'après un ADR accepté ou une mise à
+jour de spécification approuvée.
 ## UX en cours
 
 La découverte UX et le dossier prioritaire Brand Studio sont dans [`ux/README.md`](./ux/README.md). La spécification exploratoire détaille les capacités, vues et états à tester sans les présenter comme validés.

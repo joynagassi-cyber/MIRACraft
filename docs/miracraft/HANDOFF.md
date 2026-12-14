@@ -94,6 +94,8 @@ d'investir dans FigCraft/WASM.
   fournisseur intervient à M3.
 - FigCraft/WASM, PhotoCraft et VectorCraft : **ni cible long terme ni chemin critique** ; forks et
   preuves conservés sans engagement de réintégration. ADR-031 est supersédé comme stratégie active.
+  Le job CI `wasm` (~17 min) a été retiré du chemin bloquant : il ne tourne que sur demande
+  (`workflow_dispatch`, entrée `wasm=true`). Les preuves WASM restent rejouables sans bloquer une PR.
 - Polotno reste une référence fonctionnelle et concurrentielle, pas une dépendance technique
   approuvée ; toute intégration exigerait une autorisation commerciale écrite compatible avec
   MIRACraft.
@@ -109,7 +111,6 @@ d'investir dans FigCraft/WASM.
   [`integration/product-design-acceptance.md`](integration/product-design-acceptance.md),
   [`integration/pd-cor-01-intent-fidelity.md`](integration/pd-cor-01-intent-fidelity.md) et
   [`integration/pd-cor-01-r1.md`](integration/pd-cor-01-r1.md).
-
 Tant que ADR-037 et ADR-038 ne sont pas formellement validés, ne pas les présenter comme acceptés et
 ne pas présenter la V1 agent-first comme livrée.
 
@@ -178,7 +179,7 @@ de craft-libs, sinon `craft-pdf` échoue.
 | `scripts/verify-supabase.mjs` | Aller-retour réel contre une instance Supabase (18 contrôles) |
 | `scripts/check-render.mjs` | Garde-fou du contrat Render (devDependencies sous `NODE_ENV=production`) |
 | `scripts/sbom.mjs` | SBOM SPDX 2.3 déterministe des dépendances npm |
-| `.github/workflows/ci.yml` | CI : TS, reproduction du build Render, gateway Rust, docs, SBOM |
+| `.github/workflows/ci.yml` | CI : TS, reproduction du build Render, gateway Rust, docs, SBOM. Job `wasm` suspendu (ADR-037) : rejouable à la demande par `workflow_dispatch` avec `wasm=true`, il ne bloque plus les PR |
 | `engines/mira-engine-figcraft/` | Gateway Rust (lib + binaire stdio), versionné ici |
 | `supabase/migrations/` | Schéma des projets sur Supabase (RLS + bucket) |
 | `tools/figcraft-poc/` | Hôte de rejeu du POC headless |
