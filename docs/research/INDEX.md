@@ -96,6 +96,7 @@ le soit déjà là-bas.
 | Socle commun : modèle unique ou bibliothèque de mécanismes | `RND-PL-02` |
 | Politique de licences : ce que le dépôt contient réellement | `RND-PL-03` |
 | Moteur temporel : écrire ou louer | `RND-PL-04` |
+| Moteur de composition : qui coupe la ligne | `RND-PL-05` |
 
 ## 4. Trouver une réponse par registre
 
@@ -138,3 +139,4 @@ raisonnement.
 | 2026-12-14 | 0.3 | Ajout de `RND-PL-02` (socle commun) à la table `RND-PL`. |
 | 2026-12-14 | 0.4 | Ajout de `RND-PL-03` (politique de licences). |
 | 2026-12-14 | 0.5 | Ajout de `RND-PL-04` (moteur temporel). |
+| 2026-12-14 | 0.6 | Ajout de `RND-PL-05` (moteur de composition). |

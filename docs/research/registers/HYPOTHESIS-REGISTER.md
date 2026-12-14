@@ -93,6 +93,8 @@ les besoins de suivi transversal.
 | RND-HYP-067 | Un paquet transitif sans licence déclarée (`khroma`) ne crée pas de risque tant qu'il n'est pas distribué directement dans le code livré | Le paquet se retrouve dans un artefact distribué | Analyse du bundle de production |
 | RND-HYP-068 | Un moteur temporel propre tient en ~550–800 lignes et ~90 tests, de l'ordre d'un seul module V1 (`brand-system.ts` fait 426 lignes) | L'implémentation dépasse 1 500 lignes ou 150 tests | Mesure après les lots T1–T3 |
 | RND-HYP-069 | L'arithmétique rationnelle ne coûte pas cher en performance sur quelques milliers de keyframes | Une évaluation de timeline dépasse le budget d'une image | Banc de mesure sur une timeline réelle |
+| RND-HYP-070 | Le moteur de flux de texte tient en ~600–900 lignes et ~65 tests une fois S1–S3 écrits | L'implémentation dépasse 1 500 lignes ou 120 tests | Mesure après les lots C1–C3 |
+| RND-HYP-071 | `harfbuzzjs` (WASM) reste assez léger pour un usage navigateur et serveur | Le poids ou la latence du shaping dépasse le budget d'un aperçu | Mesure du bundle et de la latence |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -148,3 +150,4 @@ les besoins de suivi transversal.
 | 2026-12-14 | 0.32 | Ajout de RND-HYP-065 (`RND-PL-02`). |
 | 2026-12-14 | 0.33 | Ajout de RND-HYP-066/067 (`RND-PL-03`). |
 | 2026-12-14 | 0.34 | Ajout de RND-HYP-068/069 (`RND-PL-04`). |
+| 2026-12-14 | 0.35 | Ajout de RND-HYP-070/071 (`RND-PL-05`). |

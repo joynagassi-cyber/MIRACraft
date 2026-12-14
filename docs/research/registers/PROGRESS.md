@@ -27,7 +27,7 @@ registre. Un survol de deux pages ne compte pas.
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan initial** |
 | Animation (`RND-AN`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan** |
-| Transverse (`RND-PL`) | 4 (`RND-PL-01` confrontation, `RND-PL-02` socle commun, `RND-PL-03` licences, `RND-PL-04` moteur temporel) | — | Alimenté au fil des études | Socle posé |
+| Transverse (`RND-PL`) | 5 (`RND-PL-01` confrontation, `RND-PL-02` socle commun, `RND-PL-03` licences, `RND-PL-04` moteur temporel, `RND-PL-05` moteur de composition) | — | Alimenté au fil des études | Socle posé |
 
 ## 3. Synthèses transversales
 
@@ -84,6 +84,7 @@ toute spécification.
 | `RND-PL-02` | Socle commun : modèle unique ou bibliothèque de mécanismes | [`platform/studies/RND-PL-02-common-core-decision.md`](../platform/studies/RND-PL-02-common-core-decision.md) | 2026-12-14 | Comparaison des trois racines ; ni modèle unique ni schémas isolés : socle de mécanismes + enveloppe minimale ; `revision` n'a pas le même sens dans les trois |
 | `RND-PL-03` | Politique de licences : ce que le dépôt contient réellement | [`platform/studies/RND-PL-03-license-policy.md`](../platform/studies/RND-PL-03-license-policy.md) | 2026-12-14 | Dépôt public sans licence ; 0 MPL en production ; 1 paquet prod sans licence (khroma) ; le SBOM ne voit pas MPL ; GSAP/Remotion/tldraw non libres ; 3 options |
 | `RND-PL-04` | Moteur temporel : écrire ou louer | [`platform/studies/RND-PL-04-temporal-engine-decision.md`](../platform/studies/RND-PL-04-temporal-engine-decision.md) | 2026-12-14 | Aucun code d'animation ; aucune brique libre ne satisfait le modèle exigé (`@theatre/core` gelée ~31 mois, éditeur AGPL) ; moteur propre en 3 lots, zéro dépendance, ~550–800 lignes |
+| `RND-PL-05` | Moteur de composition : qui coupe la ligne | [`platform/studies/RND-PL-05-composition-engine-decision.md`](../platform/studies/RND-PL-05-composition-engine-decision.md) | 2026-12-14 | Aucun moteur de flux ; modèle en pages fixes ; FigCraft suspendu (ADR-037) ; 4 fonctions S1–S4 ; bibliothèques complètes écartées (licence, couplage, déterminisme) ; moteur propre sur briques MIT étroites, ~600–900 lignes |
 
 ## 4. Études en cours
 
@@ -138,6 +139,18 @@ sérialisable — **gelée depuis mai 2024** (~31 mois) et son éditeur `@theatr
 `motion` et `animejs` (MIT, actifs) n'exposent pas de modèle temporel. Recommandation : **moteur
 propre en trois lots** (arithmétique rationnelle → schéma `TimelineV1` → évaluation pure),
 **zéro dépendance**, ~550–800 lignes et ~90 tests, contre les huit critères `RND-AN-06-C01…C08`.
+
+**`RND-PL-05` — Moteur de composition : qui coupe la ligne** (publiée le 2026-12-14, domaine
+transverse). Instruit `RND-Q-078`, décision n° 4 du programme. Faits : le modèle
+`GraphicDocumentV1` est en **pages fixes** (objets `text` avec `text`/`fontSize`, sans largeur de
+bloc, sans césure ni chaîne — 0 occurrence de `wrap`, `measureText`, `hyphen`, `paginat` dans
+`src/`) ; le gateway FigCraft exporte un PDF par page mais **refuse le multipage** ; **ADR-037 a
+suspendu FigCraft** au profit d'un document structuré en SVG ; une seule police est embarquée
+(DejaVu sous-ensemblée). La question se décompose en **S1 shaping → S2 coupure → S3 pagination →
+S4 PDF**. Les briques « complètes » sont écartées : `pagedjs` (stable 2023, navigateur → pas
+déterministe par moteur), `typst` (langage propre = source de vérité), `weasyprint` (Python),
+`@react-pdf/renderer` (dépend de React), `@vivliostyle/core` (AGPL). Recommandation : **moteur de
+flux propre**, S1 par `harfbuzzjs` (MIT), S2 `linebreak`+`hypher`, S3 selon `RND-GB-03`.
 
 ## 5. Plan de recherche restant — Product Design
 
@@ -299,3 +312,4 @@ portes de contrôle. Le plan est donc le plan exécuté, avec les sujets réordo
 | 2026-12-14 | 0.40 | Publication de `RND-PL-02` : `RND-Q-122` instruite (bibliothèque de mécanismes + enveloppe minimale). |
 | 2026-12-14 | 0.41 | Publication de `RND-PL-03` : `RND-Q-095` instruite (permissif strict), SBOM à corriger, licence du produit à trancher (`RND-Q-127`). |
 | 2026-12-14 | 0.42 | Publication de `RND-PL-04` : `RND-Q-121` instruite (moteur temporel propre, 3 lots, zéro dépendance), `RND-Q-129` ajoutée. |
+| 2026-12-14 | 0.43 | Publication de `RND-PL-05` : `RND-Q-078` instruite (moteur de flux propre, S1–S4), `RND-Q-130` ajoutée. |

@@ -1,6 +1,6 @@
 # Domaine R&D — Plateforme transverse (`RND-PL`)
 
-**Version :** 1.3 — **Date :** 2026-12-14 — **Statut :** ouvert par `RND-PL-01`, instruit `RND-Q-122`, `RND-Q-095` et `RND-Q-121`
+**Version :** 1.4 — **Date :** 2026-12-14 — **Statut :** ouvert par `RND-PL-01`, instruit `RND-Q-122`, `RND-Q-095`, `RND-Q-121` et `RND-Q-078`
 
 Le domaine transverse porte ce qui ne se décide dans aucun studio isolé : socle de données commun,
 identifiants, provenance, confiance, orchestration d'agents, performance, coût, sécurité — et la
@@ -23,6 +23,7 @@ identifiants, provenance, confiance, orchestration d'agents, performance, coût,
 | [`RND-PL-02`](studies/RND-PL-02-common-core-decision.md) | [Socle commun : modèle unique ou bibliothèque de mécanismes](studies/RND-PL-02-common-core-decision.md) | Instruit `RND-Q-122` sur les trois documents réels : bibliothèque de mécanismes + enveloppe minimale | Publiée v0.1 |
 | [`RND-PL-03`](studies/RND-PL-03-license-policy.md) | [Politique de licences](studies/RND-PL-03-license-policy.md) | Instruit `RND-Q-095` sur le lockfile réel : permissif strict, SBOM à corriger, licence du produit à trancher | Publiée v0.1 |
 | [`RND-PL-04`](studies/RND-PL-04-temporal-engine-decision.md) | [Moteur temporel : écrire ou louer](studies/RND-PL-04-temporal-engine-decision.md) | Instruit `RND-Q-121` : aucune brique libre ne satisfait le modèle exigé ; moteur propre en 3 lots, zéro dépendance | Publiée v0.1 |
+| [`RND-PL-05`](studies/RND-PL-05-composition-engine-decision.md) | [Moteur de composition : qui coupe la ligne](studies/RND-PL-05-composition-engine-decision.md) | Instruit `RND-Q-078` : S1–S4, briques complètes écartées, moteur de flux propre sur briques MIT étroites | Publiée v0.1 |
 
 ## 2. Ce que `RND-PL-01` a établi
 
@@ -56,6 +57,7 @@ raison contre le code sans que celui-ci l'ait décidé (`confidence`, provenance
 | `RND-Q-127` | Licence du produit MIRACraft lui-même (dépôt public sans LICENSE) | Licence |
 | `RND-Q-128` | `khroma` sans licence déclarée : lire ou documenter | Licence |
 | `RND-Q-129` | Le lot T1 (arithmétique rationnelle) est-il partagé par les trois studios ou privé à l'Animation ? | Moteur temporel |
+| `RND-Q-130` | `harfbuzzjs` : quelles polices embarquer pour le shaping, et à quel poids ? | Composition |
 | `RND-Q-124` | Modes différés (ADR-038) : déclarer le non-exécuté à la lecture, ou implémenter ? | Contrat |
 | `RND-Q-125` | `confidence` et provenance visuelle : maintenant ou après ? | Contrat |
 
@@ -112,3 +114,16 @@ de modèle temporel.
 `TimelineV1`, évaluation pure — **sans aucune dépendance nouvelle** : ~550–800 lignes et ~90 tests
 pour satisfaire les critères `RND-AN-06-C01…C08`. GSAP est exclu par `RND-PL-03` ; il n'apporterait
 de toute façon ni temps rationnel ni les quatre temps.
+
+## 8. Ce que `RND-PL-05` a établi
+
+[FAIT] Le modèle `GraphicDocumentV1` est en **pages fixes** (objet `text` : `text`, `fontSize`,
+rien sur la largeur de bloc, la césure ou les chaînes) ; le gateway FigCraft **refuse l'export
+multipage** (une page à la fois) ; **ADR-037 a suspendu FigCraft** ; une seule police est embarquée
+(DejaVu sous-ensemblée, 34 780 octets).
+
+[PROPOSITION] La question se décompose en S1 shaping, S2 coupure, S3 pagination, S4 PDF. Les
+briques « complètes » sont écartées (`pagedjs` stable 2023 et navigateur, `typst` langage propre,
+`weasyprint` Python, `@react-pdf/renderer` React, `@vivliostyle/core` AGPL). Recommandation :
+**moteur de flux propre** — S1 `harfbuzzjs` (MIT), S2 `linebreak`+`hypher`, S3 selon `RND-GB-03` ;
+S4 hors de ce moteur (`RND-Q-086`).
