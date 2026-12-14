@@ -1,7 +1,7 @@
 # Synthèse de programme — v0.1
 
 **Document :** `RND-PL-SYNTH`  
-**Version :** 0.1  
+**Version :** 0.4  
 **Statut :** Synthèse de programme — ne décide rien, expose et hiérarchise  
 **Date :** 2026-12-12  
 **Type :** Synthèse transversale  
@@ -27,14 +27,14 @@ les décisions doivent être prises.
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | `SYNTHESIS-v0.1` | Couvert au tronc principal ; 7 sujets restants identifiés |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 | `SYNTHESIS-v0.1` | Couvert |
 | Animation (`RND-AN`) | 14 sur 14 | `SYNTHESIS-v0.1` | Couvert |
-| Transverse (`RND-PL`) | 2 (`RND-PL-01`, `RND-PL-02`) + 4 registres, glossaire, vérificateur | ce document | Socle posé ; `RND-Q-122` instruite |
+| Transverse (`RND-PL`) | 6 (`RND-PL-01` à `RND-PL-06`) + 4 registres, glossaire, vérificateur | ce document | **Les cinq décisions du programme sont instruites** (§5.1) |
 
 | Registre | Volume |
 |---|---|
-| Sources | 62 entrées (SRC-001 à 074, numérotation avec trous sans référence) |
-| Propositions | 133 (RND-PROP-001 à 133) |
-| Hypothèses | 63 (RND-HYP-001 à 064) |
-| Questions ouvertes | 107 (RND-Q-001 à 125) |
+| Sources | 67 entrées (SRC-001 à 079, numérotation avec trous sans référence) |
+| Propositions | 155 (RND-PROP-001 à 155) |
+| Hypothèses | 72 (RND-HYP-001 à 073, trous volontaires conservés) |
+| Questions ouvertes | 113 (RND-Q-001 à 131) |
 | Décisions validées par le porteur | 10 (RND-DEC-001 à 010) |
 | Décisions de conduite de recherche | 5 (RND-DEC-100 à 104) |
 
@@ -162,13 +162,17 @@ C'est une observation qui simplifie beaucoup : le socle de données n'a pas beso
 [PROPOSITION] Cinq décisions conditionnent tout le reste. Elles sont ordonnées : chacune peut rendre les
 suivantes triviales ou impossibles.
 
-| Ordre | Décision | Question | Pourquoi en premier |
-|---|---|---|---|
-| **1** | Politique de licences | Q-095 | Détermine quelles briques existent ; certaines propositions deviennent inapplicables sinon |
-| **2** | Socle : modèle unique ou bibliothèque | Q-122 | Détermine l'architecture de tout le produit |
-| **3** | Moteur temporel propre ou dépendance commerciale | Q-121 | Détermine la faisabilité de l'Animation |
-| **4** | Moteur de composition / flux de texte | Q-078 | Détermine la faisabilité du Graphic multipage |
-| **5** | Politique de vérification (trois états) | Q-094 | Détermine la promesse faite à l'utilisateur |
+| Ordre | Décision | Question | Pourquoi en premier | Instruite par |
+|---|---|---|---|---|
+| **1** | Politique de licences | Q-095 | Détermine quelles briques existent ; certaines propositions deviennent inapplicables sinon | `RND-PL-03` — permissif strict |
+| **2** | Socle : modèle unique ou bibliothèque | Q-122 | Détermine l'architecture de tout le produit | `RND-PL-02` — bibliothèque + enveloppe |
+| **3** | Moteur temporel propre ou dépendance commerciale | Q-121 | Détermine la faisabilité de l'Animation | `RND-PL-04` — moteur propre, 0 dépendance |
+| **4** | Moteur de composition / flux de texte | Q-078 | Détermine la faisabilité du Graphic multipage | `RND-PL-05` — moteur propre, S1 `harfbuzzjs` |
+| **5** | Politique de vérification (trois états) | Q-094 | Détermine la promesse faite à l'utilisateur | `RND-PL-06` — trois états + preuve tierce |
+
+[FAIT] Au 2026-12-14, **les cinq décisions sont instruites** (recommandation argumentée, question
+mise à jour) mais **aucune n'est tranchée par le porteur** : `RND-Q-095`, `RND-Q-122`,
+`RND-Q-121`, `RND-Q-078`, `RND-Q-094` restent au statut « Ouverte » dans le registre.
 
 ### 5.2 Décisions qui peuvent attendre
 
@@ -187,7 +191,6 @@ suivantes triviales ou impossibles.
 | Q-111 orchestrer Blender | Avis juridique sur la GPL + test d'infrastructure |
 | Q-112 qualité d'aperçu | Prototype de rendu |
 | Q-116 seuil de boucle agentique | Données d'usage réelles |
-| Q-121 GSAP ou moteur propre | La politique de licences (décision 1) |
 
 ## 6. La dette de recherche du programme
 
@@ -255,3 +258,4 @@ prototypes.
 | 2026-12-12 | 0.1 | Création. Comparaison des trois domaines, sept invariants, socle commun, cinq décisions ordonnées, dette de recherche nommée. |
 | 2026-12-14 | 0.2 | Après la fusion de la V1 (PR #8) : renvoi vers `RND-PL-01` (confrontation recherche ↔ implémentation), compteurs de registres remis à jour. |
 | 2026-12-14 | 0.3 | `RND-PL-02` instruit `RND-Q-122` : recommandation « bibliothèque de mécanismes + enveloppe minimale ». |
+| 2026-12-14 | 0.4 | Les cinq décisions du programme sont instruites (`RND-PL-02` à `RND-PL-06`) ; compteurs de registres mis à jour (SRC 65, PROP 155, HYP 65, Q 113). |

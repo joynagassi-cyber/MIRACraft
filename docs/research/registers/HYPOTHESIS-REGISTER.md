@@ -95,6 +95,8 @@ les besoins de suivi transversal.
 | RND-HYP-069 | L'arithmétique rationnelle ne coûte pas cher en performance sur quelques milliers de keyframes | Une évaluation de timeline dépasse le budget d'une image | Banc de mesure sur une timeline réelle |
 | RND-HYP-070 | Le moteur de flux de texte tient en ~600–900 lignes et ~65 tests une fois S1–S3 écrits | L'implémentation dépasse 1 500 lignes ou 120 tests | Mesure après les lots C1–C3 |
 | RND-HYP-071 | `harfbuzzjs` (WASM) reste assez léger pour un usage navigateur et serveur | Le poids ou la latence du shaping dépasse le budget d'un aperçu | Mesure du bundle et de la latence |
+| RND-HYP-072 | Une preuve tierce (`verifiedWith`) suffit à un imprimeur ou à un utilisateur pour accepter le troisième état sans validateur intégré | Un utilisateur exige une certification automatique dans l'outil | Entretien utilisateur ou demande d'imprimeur |
+| RND-HYP-073 | Le besoin réel de validation PDF/X reste marginal à court terme (petits utilisateurs, pas d'imprimeur exigeant) | Un cas client exige PDF/X dès la première livraison | Retours d'usage |
 
 ## 4. Hypothèses transverses à instruire plus tard
 
@@ -151,3 +153,4 @@ les besoins de suivi transversal.
 | 2026-12-14 | 0.33 | Ajout de RND-HYP-066/067 (`RND-PL-03`). |
 | 2026-12-14 | 0.34 | Ajout de RND-HYP-068/069 (`RND-PL-04`). |
 | 2026-12-14 | 0.35 | Ajout de RND-HYP-070/071 (`RND-PL-05`). |
+| 2026-12-14 | 0.36 | Ajout de RND-HYP-072/073 (`RND-PL-06`). |

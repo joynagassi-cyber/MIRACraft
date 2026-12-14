@@ -27,7 +27,7 @@ registre. Un survol de deux pages ne compte pas.
 | Product Design (`RND-PD`) | 14 sur 21 planifiées | RND-PD-15 | 7 + domaines découverts | ~67 % |
 | Graphic & Brand (`RND-GB`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan initial** |
 | Animation (`RND-AN`) | 14 sur 14 planifiées | Synthèse du domaine | — | **100 % du plan** |
-| Transverse (`RND-PL`) | 5 (`RND-PL-01` confrontation, `RND-PL-02` socle commun, `RND-PL-03` licences, `RND-PL-04` moteur temporel, `RND-PL-05` moteur de composition) | — | Alimenté au fil des études | Socle posé |
+| Transverse (`RND-PL`) | 6 (`RND-PL-01` confrontation, `RND-PL-02` socle commun, `RND-PL-03` licences, `RND-PL-04` moteur temporel, `RND-PL-05` moteur de composition, `RND-PL-06` vérification) | — | Alimenté au fil des études | Socle posé |
 
 ## 3. Synthèses transversales
 
@@ -85,6 +85,7 @@ toute spécification.
 | `RND-PL-03` | Politique de licences : ce que le dépôt contient réellement | [`platform/studies/RND-PL-03-license-policy.md`](../platform/studies/RND-PL-03-license-policy.md) | 2026-12-14 | Dépôt public sans licence ; 0 MPL en production ; 1 paquet prod sans licence (khroma) ; le SBOM ne voit pas MPL ; GSAP/Remotion/tldraw non libres ; 3 options |
 | `RND-PL-04` | Moteur temporel : écrire ou louer | [`platform/studies/RND-PL-04-temporal-engine-decision.md`](../platform/studies/RND-PL-04-temporal-engine-decision.md) | 2026-12-14 | Aucun code d'animation ; aucune brique libre ne satisfait le modèle exigé (`@theatre/core` gelée ~31 mois, éditeur AGPL) ; moteur propre en 3 lots, zéro dépendance, ~550–800 lignes |
 | `RND-PL-05` | Moteur de composition : qui coupe la ligne | [`platform/studies/RND-PL-05-composition-engine-decision.md`](../platform/studies/RND-PL-05-composition-engine-decision.md) | 2026-12-14 | Aucun moteur de flux ; modèle en pages fixes ; FigCraft suspendu (ADR-037) ; 4 fonctions S1–S4 ; bibliothèques complètes écartées (licence, couplage, déterminisme) ; moteur propre sur briques MIT étroites, ~600–900 lignes |
+| `RND-PL-06` | Politique de vérification : trois états, et ce qu'on achète | [`platform/studies/RND-PL-06-verification-policy-decision.md`](../platform/studies/RND-PL-06-verification-policy-decision.md) | 2026-12-14 | 7 statuts déclarés, 4 émis ; verdict de handoff seulement ; aucun validateur PDF/X libre (veraPDF = PDF/A, PDF/UA, WTPDF, GPLv3+/MPLv2+) ; trois états + preuve tierce, rien à acheter |
 
 ## 4. Études en cours
 
@@ -151,6 +152,16 @@ S4 PDF**. Les briques « complètes » sont écartées : `pagedjs` (stable 2023,
 déterministe par moteur), `typst` (langage propre = source de vérité), `weasyprint` (Python),
 `@react-pdf/renderer` (dépend de React), `@vivliostyle/core` (AGPL). Recommandation : **moteur de
 flux propre**, S1 par `harfbuzzjs` (MIT), S2 `linebreak`+`hypher`, S3 selon `RND-GB-03`.
+
+**`RND-PL-06` — Politique de vérification : trois états, et ce qu'on achète** (publiée le
+2026-12-14, domaine transverse). Instruit `RND-Q-094`, décision n° 5 du programme. Faits : le
+schéma accepte **sept** statuts de contrôle mais `runProductValidation` n'en émet que **quatre**
+(`pass`, `fail`, `warning`, `inconclusive`) ; `skipped`, `error`, `not_applicable` jamais produits,
+`partial` jamais produit ; le troisième état n'existe qu'au niveau du **handoff** ; Brand et
+Graphic n'ont aucun rapport de contrôle ; `src/` ne contient aucune occurrence de PDF/X. Et côté
+outils : **`veraPDF` ne valide pas PDF/X** (PDF/A, PDF/UA, WTPDF ; GPLv3+/MPLv2+) ; les validateurs
+PDF/X sont commerciaux. Recommandation : **trois états purs + preuve tierce** (`verifiedWith`),
+**aucun validateur PDF/X intégré**.
 
 ## 5. Plan de recherche restant — Product Design
 
@@ -313,3 +324,4 @@ portes de contrôle. Le plan est donc le plan exécuté, avec les sujets réordo
 | 2026-12-14 | 0.41 | Publication de `RND-PL-03` : `RND-Q-095` instruite (permissif strict), SBOM à corriger, licence du produit à trancher (`RND-Q-127`). |
 | 2026-12-14 | 0.42 | Publication de `RND-PL-04` : `RND-Q-121` instruite (moteur temporel propre, 3 lots, zéro dépendance), `RND-Q-129` ajoutée. |
 | 2026-12-14 | 0.43 | Publication de `RND-PL-05` : `RND-Q-078` instruite (moteur de flux propre, S1–S4), `RND-Q-130` ajoutée. |
+| 2026-12-14 | 0.44 | Publication de `RND-PL-06` : `RND-Q-094` instruite (trois états, aucun validateur PDF/X libre, preuve tierce), `RND-Q-131` ajoutée. |
