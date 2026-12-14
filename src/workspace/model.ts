@@ -1,4 +1,5 @@
 import type { BrandSystemV1 } from '../studio/brand-system.ts'
+import { newId } from '../socle/identity.ts'
 
 export type Unit = 'px' | 'mm' | 'cm' | 'in' | 'pt'
 export type StudioMode = 'brand' | 'graphic'
@@ -108,7 +109,7 @@ export type HistoryEntry = {
 const butterflyStops = ['#46CEFA', '#2D86F9', '#415AF8', '#8445FA', '#E061FA', '#FE78C7', '#FE8280', '#FEB055', '#FED268']
 
 export function makeId(prefix = 'id') {
-  return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`}`
+  return newId(prefix)
 }
 
 export function clone<T>(value: T): T {

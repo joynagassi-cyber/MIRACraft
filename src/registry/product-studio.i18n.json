@@ -187,7 +187,9 @@
     "humanReviewDate": "Attestée le {date}",
     "humanReviewReviewer": "Réviseur : {reviewer}",
     "humanReviewLinkedRun": "Validation associée : {id}",
-    "proposalClose": "Fermer"
+    "proposalClose": "Fermer",
+    "brandModeNotExecuted": "Mode de liaison Brand différé, non exécuté",
+    "brandModeNotExecutedHint": "Le mode suit la release {release} (traité comme « pinned ») : les modes follow-latest et selective restent spécifiés mais ne sont pas implémentés en V1."
   },
   "en": {
     "productStudio": "Product Design",
@@ -377,6 +379,8 @@
     "humanReviewDate": "Attested on {date}",
     "humanReviewReviewer": "Reviewer: {reviewer}",
     "humanReviewLinkedRun": "Linked validation: {id}",
-    "proposalClose": "Close"
+    "proposalClose": "Close",
+    "brandModeNotExecuted": "Deferred Brand link mode, not executed",
+    "brandModeNotExecutedHint": "The mode follows release {release} (treated as “pinned”): follow-latest and selective modes are specified but not implemented in V1."
   }
 }

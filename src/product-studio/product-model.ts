@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { sha256Hex } from '../engines/container.ts'
+import { hashDocument } from '../socle/canonical.ts'
 import type { BrandRef } from '../workspace/model.ts'
-import { canonicalJson } from '../workspace/revision-store.ts'
+import { canonicalJson } from '../socle/canonical.ts'
 
 const id = z.string().min(1).max(160)
 const text = z.string().max(8000)
@@ -18,6 +18,19 @@ const provenance = z.enum([
 export const ProvenanceSchema = provenance
 export type Provenance = z.infer<typeof ProvenanceSchema>
 
+/**
+ * Confiance déclarée (RND-PROP-129) : dimension distincte de la provenance.
+ * `stated` = affirmé par une personne, `inferred` = déduit par l'agent, `unknown` = par défaut.
+ * Ce n'est jamais un score chiffré inventé. Le champ est optionnel dans le schéma pour ne
+ * pas migrer les documents existants : absent, il vaut `unknown` (voir `confidenceOf`).
+ */
+export const ConfidenceSchema = z.enum(['stated', 'inferred', 'unknown'])
+export type Confidence = z.infer<typeof ConfidenceSchema>
+
+export function confidenceOf(artifact: { confidence?: Confidence }): Confidence {
+  return artifact.confidence ?? 'unknown'
+}
+
 export const ProductBriefSchema = z.object({
   id,
   title: z.string().min(1).max(200),
@@ -28,6 +41,7 @@ export const ProductBriefSchema = z.object({
   constraints: z.array(z.string().max(400)),
   successMetrics: z.array(z.string().max(400)),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type ProductBrief = z.infer<typeof ProductBriefSchema>
 
@@ -35,6 +49,7 @@ export const ProblemStatementSchema = z.object({
   id,
   statement: text,
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type ProblemStatement = z.infer<typeof ProblemStatementSchema>
 
@@ -45,6 +60,7 @@ export const ResearchSourceSchema = z.object({
   url: z.string().max(800).optional(),
   notes: text,
   provenance: z.enum(['user_provided', 'imported_source', 'observed']),
+  confidence: ConfidenceSchema.optional(),
 })
 export type ResearchSource = z.infer<typeof ResearchSourceSchema>
 
@@ -53,6 +69,7 @@ export const ResearchObservationSchema = z.object({
   sourceId: id,
   statement: text,
   provenance: z.enum(['user_provided', 'imported_source', 'observed']),
+  confidence: ConfidenceSchema.optional(),
 })
 export type ResearchObservation = z.infer<typeof ResearchObservationSchema>
 
@@ -61,6 +78,7 @@ export const HypothesisSchema = z.object({
   statement: text,
   status: z.enum(['open', 'supported', 'rejected']),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type Hypothesis = z.infer<typeof HypothesisSchema>
 
@@ -74,6 +92,7 @@ export const RequirementSchema = z.object({
   acceptanceCriterionIds: z.array(id),
   useCaseIds: z.array(id),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type Requirement = z.infer<typeof RequirementSchema>
 
@@ -84,6 +103,7 @@ export const AcceptanceCriterionSchema = z.object({
   status: z.enum(['unverified', 'verified', 'failed', 'inconclusive']),
   evidence: z.string().max(1200).optional(),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type AcceptanceCriterion = z.infer<typeof AcceptanceCriterionSchema>
 
@@ -97,6 +117,7 @@ export const UseCaseSchema = z.object({
   screenIds: z.array(id),
   flowId: id.optional(),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type UseCase = z.infer<typeof UseCaseSchema>
 
@@ -108,6 +129,7 @@ export const IAItemSchema: z.ZodType<IAItem> = z.lazy(() => z.object({
   screenId: id.optional(),
   children: z.array(IAItemSchema),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 }))
 export type IAItem = {
   id: string
@@ -117,6 +139,7 @@ export type IAItem = {
   screenId?: string
   children: IAItem[]
   provenance: Provenance
+  confidence?: Confidence
 }
 
 export const InformationArchitectureSchema = z.object({
@@ -124,6 +147,7 @@ export const InformationArchitectureSchema = z.object({
   name: z.string().min(1).max(200),
   items: z.array(IAItemSchema).min(1),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type InformationArchitecture = z.infer<typeof InformationArchitectureSchema>
 
@@ -135,6 +159,7 @@ export const FlowNodeSchema = z.object({
   y: z.number().finite(),
   screenId: id.optional(),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type FlowNode = z.infer<typeof FlowNodeSchema>
 
@@ -144,6 +169,7 @@ export const FlowEdgeSchema = z.object({
   to: id,
   label: z.string().max(200).optional(),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type FlowEdge = z.infer<typeof FlowEdgeSchema>
 
@@ -153,6 +179,7 @@ export const UserFlowSchema = z.object({
   nodes: z.array(FlowNodeSchema).min(1),
   edges: z.array(FlowEdgeSchema),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type UserFlow = z.infer<typeof UserFlowSchema>
 
@@ -162,6 +189,7 @@ export const DiagramSchema = z.object({
   nodes: z.array(FlowNodeSchema).min(1),
   edges: z.array(FlowEdgeSchema),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type Diagram = z.infer<typeof DiagramSchema>
 
@@ -174,6 +202,7 @@ export const WireframeBlockSchema = z.object({
   height: z.number().finite().positive(),
   label: z.string().max(300),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type WireframeBlock = z.infer<typeof WireframeBlockSchema>
 
@@ -185,6 +214,7 @@ export const WireframeSchema = z.object({
   height: z.number().finite().positive(),
   blocks: z.array(WireframeBlockSchema),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type Wireframe = z.infer<typeof WireframeSchema>
 
@@ -199,6 +229,7 @@ export type UINode = {
   componentRef?: { componentId: string; variantId?: string }
   children: UINode[]
   provenance: Provenance
+  confidence?: Confidence
 }
 
 export const UINodeSchema: z.ZodType<UINode> = z.lazy(() => z.object({
@@ -210,6 +241,7 @@ export const UINodeSchema: z.ZodType<UINode> = z.lazy(() => z.object({
   componentRef: z.object({ componentId: id, variantId: id.optional() }).optional(),
   children: z.array(UINodeSchema),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 }))
 
 export const BreakpointSchema = z.object({
@@ -228,6 +260,7 @@ export const UIScreenSchema = z.object({
   root: UINodeSchema,
   breakpoints: z.array(BreakpointSchema).min(1),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type UIScreen = z.infer<typeof UIScreenSchema>
 
@@ -245,6 +278,7 @@ export const DesignTokenSchema = z.object({
   value: z.string().min(1).max(300),
   brandTokenId: id.optional(),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type DesignToken = z.infer<typeof DesignTokenSchema>
 
@@ -256,6 +290,7 @@ export const DesignSystemReferenceSchema = z.object({
   tokens: z.array(DesignTokenSchema).min(1),
   tokenBindings: z.array(TokenBindingSchema).min(1),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type DesignSystemReference = z.infer<typeof DesignSystemReferenceSchema>
 
@@ -283,6 +318,7 @@ export const UIComponentDefinitionSchema = z.object({
   states: z.array(z.string().min(1).max(80)),
   tokenBindings: z.array(TokenBindingSchema),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type UIComponentDefinition = z.infer<typeof UIComponentDefinitionSchema>
 
@@ -298,6 +334,7 @@ export const PrototypeInteractionSchema = z.object({
     stateValue: z.union([z.string(), z.boolean()]).optional(),
   }),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type PrototypeInteraction = z.infer<typeof PrototypeInteractionSchema>
 
@@ -308,6 +345,7 @@ export const PrototypeSchema = z.object({
   interactions: z.array(PrototypeInteractionSchema),
   states: z.record(z.string(), z.union([z.string(), z.boolean()])),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type Prototype = z.infer<typeof PrototypeSchema>
 
@@ -320,6 +358,7 @@ export const ValidationCheckSchema = z.object({
   message: z.string().max(1200),
   evidence: z.string().max(1200).optional(),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type ValidationCheck = z.infer<typeof ValidationCheckSchema>
 
@@ -334,6 +373,7 @@ export const ValidationRunSchema = z.object({
   warnings: z.array(z.string().max(1200)).default([]),
   unverifiedCriteria: z.array(z.string().max(200)).default([]),
   provenance: z.literal('validated_result'),
+  confidence: ConfidenceSchema.optional(),
 })
 export type ValidationRun = z.infer<typeof ValidationRunSchema>
 
@@ -357,6 +397,7 @@ export const DecisionRecordSchema = z.object({
   status: z.enum(['proposed', 'accepted', 'superseded']),
   createdAt: z.string().datetime(),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type DecisionRecord = z.infer<typeof DecisionRecordSchema>
 
@@ -381,6 +422,7 @@ export const HandoffPackageSchema = z.object({
   unverified: z.array(z.string().max(800)),
   dependencies: z.array(HandoffDependencySchema),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type HandoffPackage = z.infer<typeof HandoffPackageSchema>
 
@@ -392,6 +434,7 @@ export const TraceLinkSchema = z.object({
   toId: id,
   relation: z.string().min(1).max(80),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type TraceLink = z.infer<typeof TraceLinkSchema>
 
@@ -406,6 +449,7 @@ export const ProductReviewFlagSchema = z.object({
   causedById: id,
   sourceRevision: z.number().int().positive(),
   provenance,
+  confidence: ConfidenceSchema.optional(),
 })
 export type ProductReviewFlag = z.infer<typeof ProductReviewFlagSchema>
 
@@ -491,7 +535,7 @@ function productContentSnapshot(project: ProductProjectV1): Record<string, unkno
 }
 
 export function productContentHash(project: ProductProjectV1): string {
-  return sha256Hex(new TextEncoder().encode(canonicalJson(productContentSnapshot(project))))
+  return hashDocument(productContentSnapshot(project))
 }
 
 export function nextProductRevision(before: ProductProjectV1, after: ProductProjectV1): number {

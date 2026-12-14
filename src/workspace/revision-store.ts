@@ -13,7 +13,7 @@
  * coopérative (relire puis comparer juste avant l'écriture). Le backend
  * Supabase, lui, porte un CAS réel ; ce module couvre le mode local.
  */
-import { sha256Hex } from '../engines/container.ts';
+import { canonicalJson, hashDocument } from '../socle/canonical.ts';
 import type { KeyValueStorage } from './asset-store';
 import type { GraphicDocument } from './model';
 
@@ -68,19 +68,10 @@ const INDEX_PREFIX = 'project/';
 const MAX_ENTRIES = 80;
 const KEEP_ENTRIES = 50;
 
-/** JSON canonique : clés triées, `undefined` omis des objets. */
-export function canonicalJson(value: unknown): string {
-  if (value === null) return 'null';
-  if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'string') return JSON.stringify(value);
-  if (typeof value === 'undefined') return 'null';
-  if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item)).join(',')}]`;
-  const record = value as Record<string, unknown>;
-  const keys = Object.keys(record).filter((key) => record[key] !== undefined).sort();
-  return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`).join(',')}}`;
-}
+export { canonicalJson };
 
 export function documentHash(document: GraphicDocument): string {
-  return sha256Hex(new TextEncoder().encode(canonicalJson(document)));
+  return hashDocument(document);
 }
 
 function indexKey(projectId: string): string {

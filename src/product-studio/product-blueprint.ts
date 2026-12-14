@@ -84,7 +84,7 @@ function node(input: {
     style: input.style ?? {},
     ...(input.componentRef ? { componentRef: input.componentRef } : {}),
     children: input.children ?? [],
-    provenance: 'ai_suggestion',
+    provenance: 'ai_suggestion', confidence: 'inferred',
   }
 }
 
@@ -99,12 +99,12 @@ function designSystem(system: BrandSystemV1, releaseId: string, name: string, ke
   const text = brandToken(system, releaseId, 'color.text', '#17181C')
   const fontDisplay = brandToken(system, releaseId, 'font.display', 'Inter, system-ui, sans-serif')
   const tokens: DesignSystemReference['tokens'] = [
-    { id: 'pd.color.primary', name: 'Couleur principale', type: 'color', value: primary, brandTokenId: 'color.primary', provenance: 'ai_suggestion' },
-    { id: 'pd.color.surface', name: 'Surface', type: 'color', value: surface, brandTokenId: 'color.surface', provenance: 'ai_suggestion' },
-    { id: 'pd.color.text', name: 'Texte', type: 'color', value: text, brandTokenId: 'color.text', provenance: 'ai_suggestion' },
-    { id: 'pd.font.display', name: 'Typographie de titre', type: 'fontFamily', value: fontDisplay, brandTokenId: 'font.display', provenance: 'ai_suggestion' },
-    { id: 'pd.space.md', name: 'Espacement médian', type: 'spacing', value: '16px', provenance: 'ai_suggestion' },
-    { id: 'pd.radius.md', name: 'Rayon médian', type: 'radius', value: '12px', provenance: 'ai_suggestion' },
+    { id: 'pd.color.primary', name: 'Couleur principale', type: 'color', value: primary, brandTokenId: 'color.primary', provenance: 'ai_suggestion', confidence: 'inferred' },
+    { id: 'pd.color.surface', name: 'Surface', type: 'color', value: surface, brandTokenId: 'color.surface', provenance: 'ai_suggestion', confidence: 'inferred' },
+    { id: 'pd.color.text', name: 'Texte', type: 'color', value: text, brandTokenId: 'color.text', provenance: 'ai_suggestion', confidence: 'inferred' },
+    { id: 'pd.font.display', name: 'Typographie de titre', type: 'fontFamily', value: fontDisplay, brandTokenId: 'font.display', provenance: 'ai_suggestion', confidence: 'inferred' },
+    { id: 'pd.space.md', name: 'Espacement médian', type: 'spacing', value: '16px', provenance: 'ai_suggestion', confidence: 'inferred' },
+    { id: 'pd.radius.md', name: 'Rayon médian', type: 'radius', value: '12px', provenance: 'ai_suggestion', confidence: 'inferred' },
   ]
   return {
     id: `design-system-${key}`,
@@ -121,7 +121,7 @@ function designSystem(system: BrandSystemV1, releaseId: string, name: string, ke
       { cssVariable: '--pd-space-md', brandTokenId: 'pd.space.md', fallback: '16px' },
       { cssVariable: '--pd-radius-md', brandTokenId: 'pd.radius.md', fallback: '12px' },
     ],
-    provenance: 'ai_suggestion',
+    provenance: 'ai_suggestion', confidence: 'inferred',
   }
 }
 
@@ -142,7 +142,7 @@ function components(): UIComponentDefinition[] {
         { id: 'variant-primary', name: 'Primary', props: { variant: 'primary' } },
         { id: 'variant-secondary', name: 'Secondary', props: { variant: 'secondary' } },
       ],
-      states: ['default', 'hover', 'focus', 'disabled'], tokenBindings: bindings, provenance: 'ai_suggestion',
+      states: ['default', 'hover', 'focus', 'disabled'], tokenBindings: bindings, provenance: 'ai_suggestion', confidence: 'inferred',
     },
     {
       id: 'cmp-input', name: 'Champ', description: 'Champ de formulaire avec libellé et état.',
@@ -152,7 +152,7 @@ function components(): UIComponentDefinition[] {
         { name: 'type', type: 'enum', defaultValue: 'text', options: ['text', 'email', 'password'] },
       ],
       variants: [{ id: 'variant-default', name: 'Default', props: { type: 'text' } }],
-      states: ['default', 'focus', 'error', 'disabled'], tokenBindings: bindings, provenance: 'ai_suggestion',
+      states: ['default', 'focus', 'error', 'disabled'], tokenBindings: bindings, provenance: 'ai_suggestion', confidence: 'inferred',
     },
     {
       id: 'cmp-card', name: 'Carte', description: 'Carte de contenu ou de parcours.',
@@ -161,19 +161,19 @@ function components(): UIComponentDefinition[] {
         { name: 'body', type: 'string', defaultValue: 'Description' },
       ],
       variants: [{ id: 'variant-default', name: 'Default', props: {} }],
-      states: ['default', 'hover', 'selected'], tokenBindings: bindings, provenance: 'ai_suggestion',
+      states: ['default', 'hover', 'selected'], tokenBindings: bindings, provenance: 'ai_suggestion', confidence: 'inferred',
     },
     {
       id: 'cmp-nav', name: 'Navigation', description: 'Barre de navigation courte.',
       properties: [{ name: 'label', type: 'string', defaultValue: 'Accueil' }],
       variants: [{ id: 'variant-default', name: 'Default', props: {} }],
-      states: ['default'], tokenBindings: bindings, provenance: 'ai_suggestion',
+      states: ['default'], tokenBindings: bindings, provenance: 'ai_suggestion', confidence: 'inferred',
     },
     {
       id: 'cmp-list', name: 'Liste', description: 'Liste de contenus ou de ressources.',
       properties: [{ name: 'label', type: 'string', defaultValue: 'Éléments' }],
       variants: [{ id: 'variant-default', name: 'Default', props: {} }],
-      states: ['default'], tokenBindings: bindings, provenance: 'ai_suggestion',
+      states: ['default'], tokenBindings: bindings, provenance: 'ai_suggestion', confidence: 'inferred',
     },
   ]
 }
@@ -209,7 +209,7 @@ function screens(specs: BlueprintScreen[]): UIScreen[] {
       })),
     }) : null
     return {
-      id: spec.id, name: spec.name, width: 390, height: 844, breakpoints, provenance: 'ai_suggestion',
+      id: spec.id, name: spec.name, width: 390, height: 844, breakpoints, provenance: 'ai_suggestion', confidence: 'inferred',
       root: frame(`${spec.id}-root`, [
         node({ id: `${spec.id}-nav`, type: 'nav', name: 'Navigation', componentRef: { componentId: 'cmp-nav' }, props: { label: spec.nav, ariaLabel: spec.nav }, style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px solid rgba(0,0,0,.08)', fontWeight: '600' } }),
         text(`${spec.id}-title`, 'Titre', spec.title, { fontSize: '32px', fontWeight: '700', lineHeight: '1.1', marginTop: '24px' }),
@@ -224,7 +224,7 @@ function screens(specs: BlueprintScreen[]): UIScreen[] {
 }
 
 function wireframes(specs: BlueprintScreen[]): Wireframe[] {
-  const block = (id: string, type: Wireframe['blocks'][number]['type'], x: number, y: number, width: number, height: number, label: string) => ({ id, type, x, y, width, height, label, provenance: 'ai_suggestion' as const })
+  const block = (id: string, type: Wireframe['blocks'][number]['type'], x: number, y: number, width: number, height: number, label: string): Wireframe['blocks'][number] => ({ id, type, x, y, width, height, label, provenance: 'ai_suggestion', confidence: 'inferred' })
   return specs.map((spec) => {
     const blocks = [
       block(`wf-${spec.id}-nav`, 'nav', 20, 20, 350, 44, spec.nav),
@@ -235,20 +235,20 @@ function wireframes(specs: BlueprintScreen[]): Wireframe[] {
     for (const field of spec.fields ?? []) blocks.push(block(`wf-${field.id}`, 'input', 20, blocks.length > 4 ? 320 : 280, 350, 64, field.label))
     blocks.push(block(`wf-${spec.primary.id}`, 'button', 20, 700, 350, 52, spec.primary.label))
     if (spec.secondary) blocks.push(block(`wf-${spec.secondary.id}`, 'button', 20, 764, 350, 52, spec.secondary.label))
-    return { id: `wf-${spec.id}`, name: spec.name, screenId: spec.id, width: 390, height: 844, provenance: 'ai_suggestion', blocks }
+    return { id: `wf-${spec.id}`, name: spec.name, screenId: spec.id, width: 390, height: 844, provenance: 'ai_suggestion', confidence: 'inferred', blocks }
   })
 }
 
 function genericFlow(blueprint: ProductBlueprint): ProductProjectV1['flows'][number] {
-  const nodes: FlowNode[] = [{ id: `${blueprint.flowId}-start`, label: 'Arrivée', kind: 'start', x: 40, y: 90, provenance: 'ai_suggestion' }]
+  const nodes: FlowNode[] = [{ id: `${blueprint.flowId}-start`, label: 'Arrivée', kind: 'start', x: 40, y: 90, provenance: 'ai_suggestion', confidence: 'inferred' }]
   const edges: FlowEdge[] = []
   blueprint.screens.forEach((screen, index) => {
-    nodes.push({ id: `${blueprint.flowId}-${screen.id}`, label: screen.name, kind: 'screen', x: 200 + index * 220, y: 90, screenId: screen.id, provenance: 'ai_suggestion' })
-    edges.push({ id: `${blueprint.flowId}-edge-${index}`, from: index === 0 ? `${blueprint.flowId}-start` : `${blueprint.flowId}-${blueprint.screens[index - 1].id}`, to: `${blueprint.flowId}-${screen.id}`, ...(index === 0 ? {} : { label: 'Continuer' }), provenance: 'ai_suggestion' })
+    nodes.push({ id: `${blueprint.flowId}-${screen.id}`, label: screen.name, kind: 'screen', x: 200 + index * 220, y: 90, screenId: screen.id, provenance: 'ai_suggestion', confidence: 'inferred' })
+    edges.push({ id: `${blueprint.flowId}-edge-${index}`, from: index === 0 ? `${blueprint.flowId}-start` : `${blueprint.flowId}-${blueprint.screens[index - 1].id}`, to: `${blueprint.flowId}-${screen.id}`, ...(index === 0 ? {} : { label: 'Continuer' }), provenance: 'ai_suggestion', confidence: 'inferred' })
   })
-  nodes.push({ id: `${blueprint.flowId}-end`, label: 'Objectif atteint', kind: 'end', x: 200 + blueprint.screens.length * 220, y: 90, provenance: 'ai_suggestion' })
-  edges.push({ id: `${blueprint.flowId}-edge-end`, from: `${blueprint.flowId}-${blueprint.screens.at(-1)!.id}`, to: `${blueprint.flowId}-end`, label: 'Terminer', provenance: 'ai_suggestion' })
-  return { id: blueprint.flowId, name: blueprint.flowName, nodes, edges, provenance: 'ai_suggestion' }
+  nodes.push({ id: `${blueprint.flowId}-end`, label: 'Objectif atteint', kind: 'end', x: 200 + blueprint.screens.length * 220, y: 90, provenance: 'ai_suggestion', confidence: 'inferred' })
+  edges.push({ id: `${blueprint.flowId}-edge-end`, from: `${blueprint.flowId}-${blueprint.screens.at(-1)!.id}`, to: `${blueprint.flowId}-end`, label: 'Terminer', provenance: 'ai_suggestion', confidence: 'inferred' })
+  return { id: blueprint.flowId, name: blueprint.flowName, nodes, edges, provenance: 'ai_suggestion', confidence: 'inferred' }
 }
 
 function prototype(blueprint: ProductBlueprint): ProductProjectV1['prototype'] {
@@ -257,40 +257,40 @@ function prototype(blueprint: ProductBlueprint): ProductProjectV1['prototype'] {
     interactions.push({
       id: `int-${screen.primary.id}`, screenId: screen.id, nodeId: screen.primary.id,
       trigger: screen.fields?.length ? 'submit' : 'tap',
-      action: { type: 'navigate', targetScreenId: screen.primary.target }, provenance: 'ai_suggestion',
+      action: { type: 'navigate', targetScreenId: screen.primary.target }, provenance: 'ai_suggestion', confidence: 'inferred',
     })
     if (screen.secondary) {
       interactions.push({
         id: `int-${screen.secondary.id}`, screenId: screen.id, nodeId: screen.secondary.id,
-        trigger: 'tap', action: { type: 'navigate', targetScreenId: screen.secondary.target }, provenance: 'ai_suggestion',
+        trigger: 'tap', action: { type: 'navigate', targetScreenId: screen.secondary.target }, provenance: 'ai_suggestion', confidence: 'inferred',
       })
     }
   }
   return {
     id: blueprint.prototypeId, name: blueprint.prototypeName, startScreenId: blueprint.screens[0].id,
-    states: { started: false }, interactions, provenance: 'ai_suggestion',
+    states: { started: false }, interactions, provenance: 'ai_suggestion', confidence: 'inferred',
   }
 }
 
 function informationArchitecture(blueprint: ProductBlueprint): ProductProjectV1['informationArchitecture'] {
   const sections = [blueprint.screens.slice(0, 2), blueprint.screens.slice(2)]
   return {
-    id: `ia-${blueprint.key}`, name: `Architecture de l’information · ${blueprint.title}`, provenance: 'ai_suggestion',
+    id: `ia-${blueprint.key}`, name: `Architecture de l’information · ${blueprint.title}`, provenance: 'ai_suggestion', confidence: 'inferred',
     items: [{
-      id: `ia-${blueprint.key}-root`, label: blueprint.title, kind: 'section', parentId: null, provenance: 'ai_suggestion',
+      id: `ia-${blueprint.key}-root`, label: blueprint.title, kind: 'section', parentId: null, provenance: 'ai_suggestion', confidence: 'inferred',
       children: sections.map((section, sectionIndex) => ({
         id: `ia-${blueprint.key}-section-${sectionIndex + 1}`,
         label: sectionIndex === 0 ? 'Découverte' : 'Parcours',
         kind: 'section' as const,
         parentId: `ia-${blueprint.key}-root`,
-        provenance: 'ai_suggestion' as const,
+        provenance: 'ai_suggestion', confidence: 'inferred' as const,
         children: section.map((screen) => ({
           id: `ia-${blueprint.key}-${screen.id}`,
           label: screen.name,
           kind: 'screen' as const,
           parentId: `ia-${blueprint.key}-section-${sectionIndex + 1}`,
           screenId: screen.id,
-          provenance: 'ai_suggestion' as const,
+          provenance: 'ai_suggestion', confidence: 'inferred' as const,
           children: [],
         })),
       })),
@@ -303,19 +303,19 @@ function requirements(blueprint: ProductBlueprint): {
   acceptanceCriteria: AcceptanceCriterion[]
   useCases: UseCase[]
 } {
-  const acceptanceCriteria = blueprint.requirements.flatMap((requirement) => requirement.acceptance.map((criterion) => ({
-    id: criterion.id, requirementId: requirement.id, statement: criterion.statement, status: 'unverified' as const, provenance: 'ai_suggestion' as const,
+  const acceptanceCriteria: AcceptanceCriterion[] = blueprint.requirements.flatMap((requirement) => requirement.acceptance.map((criterion) => ({
+    id: criterion.id, requirementId: requirement.id, statement: criterion.statement, status: 'unverified' as const, provenance: 'ai_suggestion', confidence: 'inferred' as const,
   })))
-  const useCases = blueprint.requirements.flatMap((requirement) => requirement.useCases.map((useCase) => ({
+  const useCases: UseCase[] = blueprint.requirements.flatMap((requirement) => requirement.useCases.map((useCase) => ({
     id: useCase.id, title: useCase.title, actor: useCase.actor, goal: useCase.goal, steps: useCase.steps,
-    requirementIds: [requirement.id], screenIds: useCase.screenIds, flowId: blueprint.flowId, provenance: 'ai_suggestion' as const,
+    requirementIds: [requirement.id], screenIds: useCase.screenIds, flowId: blueprint.flowId, provenance: 'ai_suggestion', confidence: 'inferred' as const,
   })))
-  const projectRequirements = blueprint.requirements.map((requirement) => ({
+  const projectRequirements: Requirement[] = blueprint.requirements.map((requirement) => ({
     id: requirement.id, title: requirement.title, description: requirement.description,
     type: requirement.type, priority: requirement.priority, status: 'accepted' as const,
     acceptanceCriterionIds: requirement.acceptance.map((criterion) => criterion.id),
     useCaseIds: requirement.useCases.map((useCase) => useCase.id),
-    provenance: 'ai_suggestion' as const,
+    provenance: 'ai_suggestion', confidence: 'inferred' as const,
   }))
   return { requirements: projectRequirements, acceptanceCriteria, useCases }
 }
@@ -415,19 +415,19 @@ function readingBlueprint(intent: ProductIntent): ProductBlueprint {
     flowId: 'flow-onboarding',
     flowName: 'Parcours d’entrée',
     flowNodes: [
-      { id: 'flow-start', label: 'Arrivée', kind: 'start', x: 40, y: 90, provenance: 'ai_suggestion' },
-      { id: 'flow-welcome', label: 'Accueil', kind: 'screen', x: 200, y: 90, screenId: 'screen-welcome', provenance: 'ai_suggestion' },
-      { id: 'flow-signup', label: 'Créer un compte', kind: 'screen', x: 400, y: 90, screenId: 'screen-signup', provenance: 'ai_suggestion' },
-      { id: 'flow-discover', label: 'Bibliothèque', kind: 'screen', x: 600, y: 90, screenId: 'screen-discover', provenance: 'ai_suggestion' },
-      { id: 'flow-journal', label: 'Journal de progression', kind: 'screen', x: 800, y: 90, screenId: 'screen-journal', provenance: 'ai_suggestion' },
-      { id: 'flow-end', label: 'Objectif suivi', kind: 'end', x: 1000, y: 90, provenance: 'ai_suggestion' },
+      { id: 'flow-start', label: 'Arrivée', kind: 'start', x: 40, y: 90, provenance: 'ai_suggestion', confidence: 'inferred' },
+      { id: 'flow-welcome', label: 'Accueil', kind: 'screen', x: 200, y: 90, screenId: 'screen-welcome', provenance: 'ai_suggestion', confidence: 'inferred' },
+      { id: 'flow-signup', label: 'Créer un compte', kind: 'screen', x: 400, y: 90, screenId: 'screen-signup', provenance: 'ai_suggestion', confidence: 'inferred' },
+      { id: 'flow-discover', label: 'Bibliothèque', kind: 'screen', x: 600, y: 90, screenId: 'screen-discover', provenance: 'ai_suggestion', confidence: 'inferred' },
+      { id: 'flow-journal', label: 'Journal de progression', kind: 'screen', x: 800, y: 90, screenId: 'screen-journal', provenance: 'ai_suggestion', confidence: 'inferred' },
+      { id: 'flow-end', label: 'Objectif suivi', kind: 'end', x: 1000, y: 90, provenance: 'ai_suggestion', confidence: 'inferred' },
     ],
     flowEdges: [
-      { id: 'edge-start-welcome', from: 'flow-start', to: 'flow-welcome', provenance: 'ai_suggestion' },
-      { id: 'edge-welcome-signup', from: 'flow-welcome', to: 'flow-signup', label: 'Créer un compte', provenance: 'ai_suggestion' },
-      { id: 'edge-signup-discover', from: 'flow-signup', to: 'flow-discover', label: 'Compte créé', provenance: 'ai_suggestion' },
-      { id: 'edge-discover-journal', from: 'flow-discover', to: 'flow-journal', label: 'Lecture choisie', provenance: 'ai_suggestion' },
-      { id: 'edge-journal-end', from: 'flow-journal', to: 'flow-end', label: 'Objectif suivi', provenance: 'ai_suggestion' },
+      { id: 'edge-start-welcome', from: 'flow-start', to: 'flow-welcome', provenance: 'ai_suggestion', confidence: 'inferred' },
+      { id: 'edge-welcome-signup', from: 'flow-welcome', to: 'flow-signup', label: 'Créer un compte', provenance: 'ai_suggestion', confidence: 'inferred' },
+      { id: 'edge-signup-discover', from: 'flow-signup', to: 'flow-discover', label: 'Compte créé', provenance: 'ai_suggestion', confidence: 'inferred' },
+      { id: 'edge-discover-journal', from: 'flow-discover', to: 'flow-journal', label: 'Lecture choisie', provenance: 'ai_suggestion', confidence: 'inferred' },
+      { id: 'edge-journal-end', from: 'flow-journal', to: 'flow-end', label: 'Objectif suivi', provenance: 'ai_suggestion', confidence: 'inferred' },
     ],
     prototypeId: 'proto-reading', prototypeName: 'Prototype · lecture et progression',
     designSystemName: `Design System · ${intent.title}`,
@@ -606,7 +606,7 @@ export function createProductProjectFromIntent(
   const builtScreens = screens(blueprint.screens)
   const builtWireframes = wireframes(blueprint.screens)
   const builtFlow: ProductProjectV1['flows'][number] = blueprint.flowNodes && blueprint.flowEdges
-    ? { id: blueprint.flowId, name: blueprint.flowName, nodes: blueprint.flowNodes, edges: blueprint.flowEdges, provenance: 'ai_suggestion' }
+    ? { id: blueprint.flowId, name: blueprint.flowName, nodes: blueprint.flowNodes, edges: blueprint.flowEdges, provenance: 'ai_suggestion', confidence: 'inferred' }
     : genericFlow(blueprint)
   const builtPrototype = prototype(blueprint)
   const constraints = [...new Set([...intent.constraints, ...blueprint.constraints, 'Prototype déclaratif uniquement', 'Aucune donnée réelle collectée'])]
@@ -616,13 +616,13 @@ export function createProductProjectFromIntent(
   for (const requirement of builtRequirements.requirements) {
     for (const useCaseId of requirement.useCaseIds) links.push({
       id: `link-${requirement.id}-${useCaseId}`, fromType: 'requirement', fromId: requirement.id,
-      toType: 'useCase', toId: useCaseId, relation: 'covers', provenance: 'ai_suggestion',
+      toType: 'useCase', toId: useCaseId, relation: 'covers', provenance: 'ai_suggestion', confidence: 'inferred',
     })
   }
   for (const useCase of builtRequirements.useCases) {
     for (const screenId of useCase.screenIds) links.push({
       id: `link-${useCase.id}-${screenId}`, fromType: 'useCase', fromId: useCase.id,
-      toType: 'screen', toId: screenId, relation: 'uses', provenance: 'ai_suggestion',
+      toType: 'screen', toId: screenId, relation: 'uses', provenance: 'ai_suggestion', confidence: 'inferred',
     })
   }
   const project: ProductProjectV1 = {
@@ -633,9 +633,9 @@ export function createProductProjectFromIntent(
       id: `brief-${blueprint.key}`, title: blueprint.title, problem: blueprint.problem,
       objectives, audience: blueprint.audience,
       context: `Produit fictif généré à partir de l’intention : « ${intent.rawRequest} ». Aucun scénario de démonstration n’est substitué à cette demande.`,
-      constraints, successMetrics: blueprint.successMetrics, provenance: 'ai_suggestion',
+      constraints, successMetrics: blueprint.successMetrics, provenance: 'ai_suggestion', confidence: 'inferred',
     },
-    problem: { id: `problem-${blueprint.key}`, statement: blueprint.problem, provenance: 'ai_suggestion' },
+    problem: { id: `problem-${blueprint.key}`, statement: blueprint.problem, provenance: 'ai_suggestion', confidence: 'inferred' },
     sources: [{ id: sourceId, title: 'Intention utilisateur', kind: 'document', notes: `Demande initiale : ${intent.rawRequest}`, provenance: 'user_provided' }],
     observations: [
       { id: `obs-${blueprint.key}-1`, sourceId, statement: `Le produit doit ${objectives[0].toLowerCase()}.`, provenance: 'imported_source' },
@@ -661,11 +661,11 @@ export function createProductProjectFromIntent(
     decisions: [
       {
         id: `dec-${blueprint.key}-intent`, title: 'Intention initiale', decision: `Domaine : ${intent.domainLabel}. Utilisateurs : ${blueprint.audience}. Fonctionnalités : ${intent.features.join(', ')}.`,
-        rationale: 'Représentation structurée extraite de la demande ; aucune substitution silencieuse par un scénario de démonstration.', status: 'proposed', createdAt: now, provenance: 'ai_suggestion',
+        rationale: 'Représentation structurée extraite de la demande ; aucune substitution silencieuse par un scénario de démonstration.', status: 'proposed', createdAt: now, provenance: 'ai_suggestion', confidence: 'inferred',
       },
       {
         id: `dec-${blueprint.key}-scope`, title: 'Périmètre du premier prototype', decision: `${builtScreens.length} écrans et ${builtRequirements.useCases.length} cas d’usage couvrent le parcours principal.`,
-        rationale: 'Le périmètre reste lisible et testable de bout en bout.', status: 'proposed', createdAt: now, provenance: 'ai_suggestion',
+        rationale: 'Le périmètre reste lisible et testable de bout en bout.', status: 'proposed', createdAt: now, provenance: 'ai_suggestion', confidence: 'inferred',
       },
     ],
     handoff: null,

@@ -26,6 +26,7 @@ import {
   type Wireframe,
 } from './product-model.ts'
 import { ProductProjectStore, ProductStoreError } from './product-store.ts'
+import { brandLinkWarnings } from '../workspace/brand-link.ts'
 import { ProductFlowEditor } from './ProductFlowEditor.tsx'
 import { BriefView, ComponentsView, HandoffView, IAView, OverviewView, PrototypeView, RequirementsView, ResearchView, ScreensView, ValidationView, WireframesView } from './ProductViews.tsx'
 import '../workspace/studio-workspace.css'
@@ -412,6 +413,10 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
 
   return <section className="studio-workspace product-studio" data-theme={resolvedTheme} data-text={textSize} data-contrast={highContrast ? 'high' : 'normal'} data-motion={reduceMotion ? 'reduce' : 'normal'} data-studio="product" aria-label={`${t('productStudio')} · ${project.title}`}>
     <a className="mc-skip" href="#pd-workspace">{t('productStudio')}</a>
+    {brandLinkWarnings([project.brandRef]).length > 0 && <div className="pd-brand-link-warning" role="status" data-warning="BRAND_MODE_NOT_EXECUTED">
+      <strong>{t('brandModeNotExecuted')}</strong>
+      <span>{t('brandModeNotExecutedHint', { release: project.brandRef.brandReleaseId })}</span>
+    </div>}
     <header className="mc-editor-header pd-header">
       <button type="button" className="mc-icon-button" aria-label={t('backProjects')} title={t('backProjects')} onClick={onBack}><Icon name="x-back" /></button>
       <div className="mc-project-title-wrap"><label className="mc-sr-only" htmlFor="pd-project-title">{t('projectName')}</label><input id="pd-project-title" className="mc-project-title" defaultValue={project.title} key={project.title} onBlur={(event) => setProjectTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { setProjectTitle(event.currentTarget.value); event.currentTarget.blur() } }} /><span className="mc-demo-badge">{t('demoProject')}</span></div>
