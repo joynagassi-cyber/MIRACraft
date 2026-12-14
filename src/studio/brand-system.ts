@@ -64,6 +64,10 @@ export const BrandReleaseSchema = z.object({
   snapshot: releaseSnapshotSchema,
 });
 
+function uniqueIds(values: string[]): boolean {
+  return new Set(values).size === values.length;
+}
+
 export const BrandSystemV1Schema = z.object({
   schema: z.literal('miracraft.brand/1'),
   id,
@@ -78,6 +82,31 @@ export const BrandSystemV1Schema = z.object({
   rules: z.array(BrandRuleSchema),
   guidelines: z.array(BrandGuidelineSchema),
   releases: z.array(BrandReleaseSchema).min(1),
+}).superRefine((value, context) => {
+  const issue = (message: string, path: (string | number)[] = []) => context.addIssue({ code: z.ZodIssueCode.custom, message, path });
+  if (!value.releases.some((release) => release.id === value.currentReleaseId)) {
+    issue(`release courante inconnue : ${value.currentReleaseId}`, ['currentReleaseId']);
+  }
+  if (!uniqueIds(value.releases.map((release) => release.id))) issue('identifiants de release dupliqués', ['releases']);
+  if (!uniqueIds(value.tokens.map((token) => token.id))) issue('identifiants de token dupliqués', ['tokens']);
+  if (!uniqueIds(value.assets.map((asset) => asset.id))) issue('identifiants d’asset dupliqués', ['assets']);
+  if (!uniqueIds(value.rules.map((rule) => rule.id))) issue('identifiants de règle dupliqués', ['rules']);
+  for (const [index, release] of value.releases.entries()) {
+    const path = ['releases', index];
+    if (!uniqueIds(release.snapshot.tokens.map((token) => token.id))) issue('snapshot de tokens dupliqué', [...path, 'snapshot', 'tokens']);
+    if (!uniqueIds(release.snapshot.assets.map((asset) => asset.id))) issue('snapshot d’assets dupliqué', [...path, 'snapshot', 'assets']);
+    if (!uniqueIds(release.snapshot.rules.map((rule) => rule.id))) issue('snapshot de règles dupliqué', [...path, 'snapshot', 'rules']);
+    const tokenIds = new Set(release.snapshot.tokens.map((token) => token.id));
+    const assetIds = new Set(release.snapshot.assets.map((asset) => asset.id));
+    const ruleIds = new Set(release.snapshot.rules.map((rule) => rule.id));
+    if (!release.tokenIds.every((id) => tokenIds.has(id)) || release.tokenIds.length !== tokenIds.size) issue('tokenIds ne correspond pas au snapshot', [...path, 'tokenIds']);
+    if (!release.assetIds.every((id) => assetIds.has(id)) || release.assetIds.length !== assetIds.size) issue('assetIds ne correspond pas au snapshot', [...path, 'assetIds']);
+    if (!release.ruleIds.every((id) => ruleIds.has(id)) || release.ruleIds.length !== ruleIds.size) issue('ruleIds ne correspond pas au snapshot', [...path, 'ruleIds']);
+    const versioned = new Set(release.resourceVersions.map((resource) => resource.resourceId));
+    for (const resourceId of [...release.tokenIds, ...release.assetIds, ...release.ruleIds]) {
+      if (!versioned.has(resourceId)) issue(`ressource non versionnée dans la release : ${resourceId}`, [...path, 'resourceVersions']);
+    }
+  }
 });
 
 export type BrandToken = z.infer<typeof BrandTokenSchema>;
@@ -285,14 +314,20 @@ export function resolveGraphicObjectForRelease(
   releaseId: string | undefined,
 ) {
   if (!system) return object;
-  const release = system.releases.find((item) => item.id === (releaseId ?? system.currentReleaseId)) ?? system.releases.at(-1);
+  const release = system.releases.find((item) => item.id === (releaseId ?? system.currentReleaseId));
+  // Une release inconnue ne doit jamais retomber silencieusement sur la plus
+  // récente : cela romprait l'épinglage et modifierait un document ancien.
   if (!release) return object;
   const fill = object.fillToken ? release.snapshot.tokens.find((token) => token.id === object.fillToken)?.value : undefined;
   const stroke = object.strokeToken ? release.snapshot.tokens.find((token) => token.id === object.strokeToken)?.value : undefined;
+  const font = object.fontToken
+    ? release.snapshot.tokens.find((token) => token.id === object.fontToken && token.type === 'typography')?.value
+    : undefined;
   return {
     ...object,
     ...(fill ? { fill } : {}),
     ...(stroke ? { stroke } : {}),
+    ...(font ? { fontFamily: font } : {}),
   };
 }
 
@@ -377,9 +412,17 @@ export class BrandSystemStore {
     if (!system.releases.every(verifyBrandRelease)) {
       throw new BrandSystemError('INVALID', 'une release ne vérifie pas son empreinte');
     }
-    const existing = await this.loadForProject(system.id);
-    if (existing && releaseFingerprint(existing.releases) !== releaseFingerprint(system.releases)) {
-      throw new BrandSystemError('IMMUTABLE_RELEASE', 'les releases existantes ne peuvent pas être réécrites');
+    // `load` propage CORRUPT_STORAGE : un enregistrement illisible ne doit
+    // jamais être remplacé silencieusement par un brouillon neuf.
+    const direct = await this.load(projectIdFromSystemId(system.id));
+    const existing = direct ?? await this.loadForProject(system.id);
+    if (existing) {
+      const known = new Map(existing.releases.map((release) => [release.id, release.manifestSha256]));
+      const rewritten = system.releases.some((release) => known.has(release.id) && known.get(release.id) !== release.manifestSha256);
+      const removed = existing.releases.some((release) => !system.releases.some((candidate) => candidate.id === release.id));
+      if (rewritten || removed) {
+        throw new BrandSystemError('IMMUTABLE_RELEASE', 'les releases existantes ne peuvent pas être réécrites');
+      }
     }
     await this.write(system);
   }
@@ -412,15 +455,12 @@ export class BrandSystemStore {
   }
 
   private async write(system: BrandSystemV1): Promise<void> {
-    const parsed = BrandSystemV1Schema.parse(system);
-    await this.storage.set(this.key(projectIdFromSystemId(parsed.id)), JSON.stringify(parsed));
+    const parsed = BrandSystemV1Schema.safeParse(system);
+    if (!parsed.success) throw new BrandSystemError('INVALID', parsed.error.issues.map((issue) => issue.message).join(' ; '));
+    await this.storage.set(this.key(projectIdFromSystemId(parsed.data.id)), JSON.stringify(parsed.data));
   }
 }
 
 function projectIdFromSystemId(systemId: string): string {
   return systemId.startsWith('brand-') ? systemId.slice('brand-'.length) : systemId;
-}
-
-function releaseFingerprint(releases: BrandRelease[]): string {
-  return releases.map((release) => `${release.id}:${release.manifestSha256}`).join('|');
 }

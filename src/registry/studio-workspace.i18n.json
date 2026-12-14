@@ -210,7 +210,19 @@
     "brandImpactNone": "Aucun token modifié ; l’application reste explicite.",
     "brandPinned": "épinglée",
     "agentProposedCampaign": "Campagne de {count} supports proposée",
-    "campaignCreated": "Campagne créée"
+    "campaignCreated": "Campagne créée",
+    "brandName": "Nom de la marque",
+    "agentProposedBrand": "Identité « {name} » proposée",
+    "agentProposedGraphic": "Visuel « {title} » proposé",
+    "brandIntentApplied": "Identité de marque appliquée.",
+    "exportSvgTitle": "SVG éditable",
+    "exportSvgAction": "Télécharger le SVG",
+    "exportPngTitle": "Image PNG",
+    "exportPngAction": "Télécharger le PNG",
+    "exportVisualHint": "Export de la page active avec les tokens de la release épinglée.",
+    "exportVisualReady": "Page active exportée.",
+    "exportVisualError": "L’export visuel a échoué.",
+    "exportRunning": "Génération…"
   },
   "en": {
     "skip": "Skip to editor",
@@ -423,6 +435,18 @@
     "brandImpactNone": "No token changed; applying remains explicit.",
     "brandPinned": "pinned",
     "agentProposedCampaign": "Campaign with {count} formats proposed",
-    "campaignCreated": "Campaign created"
+    "campaignCreated": "Campaign created",
+    "brandName": "Brand name",
+    "agentProposedBrand": "Brand identity “{name}” proposed",
+    "agentProposedGraphic": "Visual “{title}” proposed",
+    "brandIntentApplied": "Brand identity applied.",
+    "exportSvgTitle": "Editable SVG",
+    "exportSvgAction": "Download SVG",
+    "exportPngTitle": "PNG image",
+    "exportPngAction": "Download PNG",
+    "exportVisualHint": "Exports the active page with the pinned release tokens.",
+    "exportVisualReady": "Active page exported.",
+    "exportVisualError": "Visual export failed.",
+    "exportRunning": "Generating…"
   }
 }

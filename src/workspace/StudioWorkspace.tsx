@@ -4,7 +4,7 @@ import { Icon } from '../miracraft-icons'
 import messages from '../registry/studio-workspace.i18n.json'
 import { clone, convertDimension, createAgentPatch, displayDimensionInPx, formatPresets, makeId } from './model'
 import type { AgentEvent, AgentProposal, ArtboardPage, CanvasObject, GraphicDocument, HistoryEntry, ProposalPatch, StudioMode, ToolId, Unit } from './model'
-import { duplicateWorkspaceDocument, getWorkspaceDocument, saveWorkspaceDocument } from './repository'
+import { duplicateWorkspaceDocument, ensureWorkspaceDocument, findWorkspaceDocument, saveWorkspaceDocument } from './repository'
 import { FigcraftWasmClient, createFigcraftWorker } from '../engines/wasm/client'
 import { ImportRegistry, localStorageStore } from '../engines/import/import-registry'
 import { runGraphicImport } from '../engines/import/import-service'
@@ -21,6 +21,8 @@ import {
   type BrandSystemV1,
 } from '../studio/brand-system.ts'
 import { createCampaignPages, isCampaignRequest } from '../studio/agent-operations.ts'
+import { applyBrandIntent } from '../studio/brand-agent.ts'
+import { analyzeGraphicIntent, createGraphicPagesFromIntent, isGraphicCreationRequest } from '../studio/graphic-agent.ts'
 import './studio-workspace.css'
 
 type Lang = 'fr' | 'en'
@@ -80,7 +82,7 @@ function readPosition(): Position {
   } catch { return 'center' }
 }
 function readDocument(projectId: string) {
-  return clone(getWorkspaceDocument(projectId))
+  return clone(ensureWorkspaceDocument(projectId))
 }
 function applyTemplate(template: string, values: Record<string, string | number>) {
   return Object.entries(values).reduce((result, [key, value]) => result.replace(new RegExp(`\\{${key}\\}`, 'g'), String(value)), template)
@@ -109,7 +111,7 @@ function resizedContent(page: ArtboardPage, width: number, height: number, unit:
 }
 function patchedObjects(page: ArtboardPage, proposal?: AgentProposal | null): CanvasObject[] {
   if (!proposal || proposal.pageId !== page.id) return page.objects
-  if (proposal.patch.kind === 'variant' || proposal.patch.kind === 'pages') return page.objects
+  if (proposal.patch.kind === 'variant' || proposal.patch.kind === 'pages' || proposal.patch.kind === 'brand') return page.objects
   if (proposal.patch.kind === 'add') return [...page.objects, proposal.patch.object]
   const patch = proposal.patch
   return page.objects.map((object) => object.id === patch.objectId && !object.locked ? { ...object, ...patch.changes } : object)
@@ -157,7 +159,7 @@ function CanvasObjectView({ object, selected, ghost = false, dimmed = false, res
     {!object.visible && !ghost ? null : object.kind === 'ellipse'
       ? <ellipse cx={object.x + object.width / 2} cy={object.y + object.height / 2} rx={object.width / 2} ry={object.height / 2} fill={object.fill} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.strokeWidth} />
       : object.kind === 'text'
-        ? <text x={object.x} y={object.y + (object.fontSize ?? 28)} fill={object.fill} fontSize={object.fontSize ?? 28} fontFamily="var(--mc-font)" fontWeight="500">{textLines.map((line, index) => <tspan key={`${index}-${line}`} x={object.x} dy={index === 0 ? 0 : (object.fontSize ?? 28) * 1.15}>{line}</tspan>)}</text>
+        ? <text x={object.x} y={object.y + (object.fontSize ?? 28)} fill={object.fill} fontSize={object.fontSize ?? 28} fontFamily={object.fontFamily ?? "var(--mc-font)"} fontWeight="500">{textLines.map((line, index) => <tspan key={`${index}-${line}`} x={object.x} dy={index === 0 ? 0 : (object.fontSize ?? 28) * 1.15}>{line}</tspan>)}</text>
         : object.kind === 'path'
           ? <path d={`M ${object.x} ${object.y + object.height} L ${object.x + object.width / 2} ${object.y} L ${object.x + object.width} ${object.y + object.height}`} fill="none" stroke={object.stroke === 'none' ? object.fill : object.stroke} strokeWidth={Math.max(object.strokeWidth, 2)} />
           : object.kind === 'image' && imageHref
@@ -192,12 +194,15 @@ function ProposalCard({ proposal, status, stale, onAccept, onAdjust, onReject, t
   </section>
 }
 
-function BrandKitPanel({ system, readOnly, releaseLabel, onReleaseLabel, onTokenChange, onPublish, onApply, impact, pagesOnOlder, busy, error, t }: {
+function BrandKitPanel({ system, readOnly, releaseLabel, onReleaseLabel, onNameChange, onBriefChange, onTokenChange, onTypographyChange, onPublish, onApply, impact, pagesOnOlder, busy, error, t }: {
   system: BrandSystemV1
   readOnly: boolean
   releaseLabel: string
   onReleaseLabel: (value: string) => void
+  onNameChange: (value: string) => void
+  onBriefChange: (value: string) => void
   onTokenChange: (tokenId: string, value: string) => void
+  onTypographyChange: (tokenId: string, value: string) => void
   onPublish: () => void
   onApply: () => void
   impact: BrandImpact | null
@@ -208,10 +213,15 @@ function BrandKitPanel({ system, readOnly, releaseLabel, onReleaseLabel, onToken
 }) {
   const current = system.releases.find((release) => release.id === system.currentReleaseId) ?? system.releases.at(-1)
   const colors = system.tokens.filter((token) => token.type === 'color')
+  const typography = system.tokens.filter((token) => token.type === 'typography')
   const draftDirty = current ? JSON.stringify(system.tokens) !== JSON.stringify(current.snapshot.tokens) : false
   return <section className="mc-brand-kit" aria-label={t('brandKit')}>
     <div className="mc-brand-kit-heading"><h2>{t('brandKit')}</h2><span>{current ? `v${current.version}` : t('brandNoRelease')}</span></div>
     {current && <p>{t('brandReleaseCurrent', { label: current.label, version: current.version })}</p>}
+    {!readOnly && <div className="mc-brand-identity">
+      <label className="mc-field"><span>{t('brandName')}</span><input key={`name-${system.id}-${system.name}`} defaultValue={system.name} maxLength={160} onBlur={(event) => onNameChange(event.currentTarget.value)} /></label>
+      <label className="mc-field"><span>{t('brandBrief')}</span><textarea key={`brief-${system.id}-${system.brief}`} defaultValue={system.brief} rows={3} maxLength={4000} onBlur={(event) => onBriefChange(event.currentTarget.value)} /></label>
+    </div>}
     <div className="mc-brand-palette" aria-label={t('brandPalette')}>
       {colors.slice(0, 9).map((token) => readOnly
         ? <span key={token.id} title={`${token.name}: ${token.value}`} style={{ backgroundColor: token.value }} />
@@ -223,6 +233,12 @@ function BrandKitPanel({ system, readOnly, releaseLabel, onReleaseLabel, onToken
     <div className="mc-brand-token-list">
       {system.tokens.slice(0, 8).map((token) => <span key={token.id}><code>{token.id}</code>{token.value}</span>)}
     </div>
+    {typography.length > 0 && <div className="mc-brand-typography">
+      <h3>{t('brandTypography')}</h3>
+      {typography.map((token) => readOnly
+        ? <span key={token.id}><code>{token.id}</code>{token.value}</span>
+        : <label key={token.id} className="mc-field"><span>{token.role ?? token.id}</span><input key={`type-${token.id}-${token.value}`} defaultValue={token.value} maxLength={120} onBlur={(event) => onTypographyChange(token.id, event.currentTarget.value)} /></label>)}
+    </div>}
     {draftDirty && <p className="mc-brand-draft" role="status">{t('brandDraftDirty')}</p>}
     {!readOnly && <div className="mc-brand-publish">
       <label className="mc-field"><span>{t('brandReleaseLabel')}</span><input value={releaseLabel} maxLength={120} onChange={(event) => onReleaseLabel(event.target.value)} /></label>
@@ -279,6 +295,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const [shareOpen, setShareOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [miracraftExport, setMiracraftExport] = useState<MiracraftExportState>({ status: 'idle' })
+  const [visualExportBusy, setVisualExportBusy] = useState(false)
   const [propertiesOpen, setPropertiesOpen] = useState(false)
   const [draggedPage, setDraggedPage] = useState<string | null>(null)
   const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null)
@@ -411,6 +428,11 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   }, [])
 
   useEffect(() => {
+    if (findWorkspaceDocument(projectId)) return
+    saveWorkspaceDocument(ensureWorkspaceDocument(projectId))
+  }, [projectId])
+
+  useEffect(() => {
     const session = sessionRef.current + 1
     sessionRef.current = session
     const next = readDocument(projectId)
@@ -469,6 +491,17 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     void load()
     return () => { cancelled = true }
   }, [projectId])
+
+  useEffect(() => {
+    const flush = () => { void persistDocument(documentRef.current, lastLabelRef.current || t('autosave')) }
+    const onVisibility = () => { if (window.document.visibilityState === 'hidden') flush() }
+    window.addEventListener('pagehide', flush)
+    window.document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      window.document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [persistDocument, t])
 
   useEffect(() => {
     const updateWidth = () => setViewportWidth(window.innerWidth)
@@ -616,10 +649,36 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     window.location.hash = `#/studio/${studio}?project=${encodeURIComponent(fork.id)}`
   }
 
+  function flushDocument() {
+    void persistDocument(documentRef.current, lastLabelRef.current || t('autosave'))
+  }
+  function switchStudio(next: StudioMode) {
+    flushDocument()
+    onSwitchStudio(next)
+  }
+  function backToProjects() {
+    flushDocument()
+    onBack()
+  }
   function editDocument(mutator: (draft: GraphicDocument) => void, label: string) {
     const next = clone(documentRef.current)
     mutator(next)
     commitDocument(next, label)
+  }
+  function syncBrandPage(system: BrandSystemV1) {
+    const primary = system.tokens.find((token) => token.id === 'color.primary')?.value
+    editDocument((draft) => {
+      for (const page of draft.pages.filter((item) => item.mode === 'brand')) {
+        page.releaseId = system.currentReleaseId
+        page.brandRef = { brandSystemId: system.id, brandReleaseId: system.currentReleaseId, mode: 'pinned' }
+        page.objects = page.objects.map((object) => {
+          if (object.name === 'Nom provisoire') return { ...object, text: system.name }
+          if (object.name === 'Marque temporaire' && primary) return { ...object, fill: primary, fillToken: 'color.primary' }
+          if (object.name === 'Mention de démonstration') return { ...object, text: `Identité de marque · ${system.releases.find((release) => release.id === system.currentReleaseId)?.version ?? 'brouillon'}` }
+          return object
+        })
+      }
+    }, t('brandIntentApplied'))
   }
   function updatePage(mutator: (page: ArtboardPage) => void, label: string) {
     if (!activePage) return
@@ -835,19 +894,33 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     }, 420)
     const resultTimer = window.setTimeout(() => {
       try {
-        const campaign = brandSystem && isCampaignRequest(request)
+        const brandApplication = studio === 'brand'
+          ? applyBrandIntent(brandSystem, projectId, request)
+          : null
+        const campaign = !brandApplication && brandSystem && isCampaignRequest(request)
           ? createCampaignPages({ brandSystem, releaseId: brandSystem.currentReleaseId, request })
           : null
-        const patch: ProposalPatch = campaign
-          ? { kind: 'pages', pages: campaign }
-          : createAgentPatch(request, pageForRequest, objectForRequest)
-        const summary = patch.kind === 'pages'
-          ? t('agentProposedCampaign', { count: patch.pages.length })
-          : patch.kind === 'variant'
-            ? t('pageVariant')
-            : patch.kind === 'add'
-              ? (patch.object.kind === 'text' ? t('agentProposedText') : t('agentProposedShape'))
-              : patch.changes.x !== undefined || patch.changes.y !== undefined ? t('agentProposedMove') : t('agentProposedUpdate')
+        const graphicPages = !brandApplication && !campaign && studio === 'graphic' && isGraphicCreationRequest(request)
+          ? createGraphicPagesFromIntent({ brandSystem, releaseId: brandSystem?.currentReleaseId, request })
+          : null
+        const patch: ProposalPatch = brandApplication
+          ? { kind: 'brand', system: brandApplication.system }
+          : campaign
+            ? { kind: 'pages', pages: campaign }
+            : graphicPages
+              ? { kind: 'pages', pages: graphicPages }
+              : createAgentPatch(request, pageForRequest, objectForRequest)
+        const summary = patch.kind === 'brand'
+          ? t('agentProposedBrand', { name: patch.system.name })
+          : patch.kind === 'pages'
+            ? campaign
+              ? t('agentProposedCampaign', { count: patch.pages.length })
+              : t('agentProposedGraphic', { title: analyzeGraphicIntent(request).title })
+            : patch.kind === 'variant'
+              ? t('pageVariant')
+              : patch.kind === 'add'
+                ? (patch.object.kind === 'text' ? t('agentProposedText') : t('agentProposedShape'))
+                : patch.changes.x !== undefined || patch.changes.y !== undefined ? t('agentProposedMove') : t('agentProposedUpdate')
         const created: AgentProposal = { id: makeId('proposal'), request, summary, baseRevision, pageId: pageForRequest.id, patch, state: documentRef.current.revision === baseRevision ? 'awaiting_approval' : 'stale' }
         setProposal(created)
         setRunState('ready')
@@ -868,7 +941,14 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
       return
     }
     const patch = proposal.patch
-    if (patch.kind === 'pages') {
+    if (patch.kind === 'brand') {
+      setBrandSystem(patch.system)
+      syncBrandPage(patch.system)
+      setBrandReleaseLabel(`Release ${patch.system.releases.length}`)
+      setBrandError('')
+      void brandSystems.saveDraft(patch.system).catch((error) => setBrandError(error instanceof Error ? error.message : String(error)))
+      notify(t('brandIntentApplied'))
+    } else if (patch.kind === 'pages') {
       editDocument((draft) => { draft.pages.push(...clone(patch.pages)) }, t('campaignCreated'))
       setActivePageId(patch.pages[0]?.id ?? activePageId)
       setSelectedObjectId(undefined)
@@ -903,18 +983,33 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     setRunState('idle')
     window.document.getElementById('mc-agent-input')?.focus()
   }
+  function saveBrandDraft(next: BrandSystemV1) {
+    setBrandSystem(next)
+    setBrandError('')
+    void brandSystems.saveDraft(next).catch((error) => setBrandError(error instanceof Error ? error.message : String(error)))
+  }
+  function changeBrandName(value: string) {
+    if (!brandSystem || !value.trim() || value.trim() === brandSystem.name) return
+    try {
+      const next = updateBrandDraft(brandSystem, { name: value.trim() })
+      saveBrandDraft(next)
+      syncBrandPage(next)
+    } catch (error) { setBrandError(error instanceof Error ? error.message : String(error)) }
+  }
+  function changeBrandBrief(value: string) {
+    if (!brandSystem || value.trim() === brandSystem.brief) return
+    try { saveBrandDraft(updateBrandDraft(brandSystem, { brief: value.trim() })) }
+    catch (error) { setBrandError(error instanceof Error ? error.message : String(error)) }
+  }
   function changeBrandToken(tokenId: string, value: string) {
     if (!brandSystem) return
-    try {
-      const next = updateBrandDraft(brandSystem, {
-        tokens: brandSystem.tokens.map((token) => token.id === tokenId ? { ...token, value } : token),
-      })
-      setBrandSystem(next)
-      setBrandError('')
-      void brandSystems.saveDraft(next).catch((error) => setBrandError(error instanceof Error ? error.message : String(error)))
-    } catch (error) {
-      setBrandError(error instanceof Error ? error.message : String(error))
-    }
+    try { saveBrandDraft(updateBrandDraft(brandSystem, { tokens: brandSystem.tokens.map((token) => token.id === tokenId ? { ...token, value } : token) })) }
+    catch (error) { setBrandError(error instanceof Error ? error.message : String(error)) }
+  }
+  function changeBrandTypography(tokenId: string, value: string) {
+    if (!brandSystem || !value.trim()) return
+    try { saveBrandDraft(updateBrandDraft(brandSystem, { tokens: brandSystem.tokens.map((token) => token.id === tokenId ? { ...token, value: value.trim() } : token) })) }
+    catch (error) { setBrandError(error instanceof Error ? error.message : String(error)) }
   }
   async function publishBrand() {
     if (!brandSystem || brandBusy) return
@@ -926,6 +1021,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
         label: brandReleaseLabel.trim() || `Release ${brandSystem.releases.length}`,
       })
       setBrandSystem(system)
+      syncBrandPage(system)
       setBrandReleaseLabel(`Release ${system.releases.length}`)
       notify(t('brandReleasePublished', { version: release.version }))
     } catch (error) {
@@ -943,7 +1039,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     notify(t('brandReleaseApplied'))
   }
   function proposedPage() {
-    if (!activePage || !proposal || proposal.state === 'rejected' || proposal.state === 'accepted' || proposal.state === 'stale' || proposal.patch.kind === 'variant' || proposal.patch.kind === 'pages') return null
+    if (!activePage || !proposal || proposal.state === 'rejected' || proposal.state === 'accepted' || proposal.state === 'stale' || proposal.patch.kind === 'variant' || proposal.patch.kind === 'pages' || proposal.patch.kind === 'brand') return null
     const items = patchedObjects(activePage, proposal)
     if (proposal.patch.kind === 'add') return { objects: items, addedId: proposal.patch.object.id, changedId: undefined as string | undefined }
     return { objects: items, addedId: undefined as string | undefined, changedId: proposal.patch.objectId }
@@ -1027,6 +1123,92 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     const fork = duplicateWorkspaceDocument(documentRef.current)
     notify(t('saveConflictForked'))
     window.location.hash = `#/studio/${studio}?project=${encodeURIComponent(fork.id)}`
+  }
+
+  function safeExportName(extension: string): string {
+    const base = documentRef.current.title.trim().replace(/[^\p{L}\p{N}-]+/gu, '-').toLowerCase() || 'miracraft-page'
+    return `${base}-${activePage?.name.replace(/[^\p{L}\p{N}-]+/gu, '-').toLowerCase() || 'page'}.${extension}`
+  }
+
+  function downloadBlob(blob: Blob, fileName: string) {
+    const url = URL.createObjectURL(blob)
+    const anchor = window.document.createElement('a')
+    anchor.href = url
+    anchor.download = fileName
+    anchor.click()
+    URL.revokeObjectURL(url)
+  }
+
+  function buildExportSvg(): string | null {
+    const source = svgRef.current
+    if (!source || !activePage) return null
+    const clone = source.cloneNode(true) as SVGSVGElement
+    clone.querySelectorAll('.mc-selection-outline, .is-ghost').forEach((element) => element.remove())
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    clone.setAttribute('width', String(activePage.width))
+    clone.setAttribute('height', String(activePage.height))
+    clone.setAttribute('viewBox', `0 0 ${activePage.width} ${activePage.height}`)
+    const replacements: Record<string, string> = {
+      'var(--mc-font)': 'Inter, system-ui, sans-serif',
+      'var(--mc-s1)': '#f9fafb',
+      'var(--mc-s2)': '#f3f4f6',
+      'var(--mc-s3)': '#e5e7eb',
+    }
+    clone.querySelectorAll('*').forEach((element) => {
+      for (const attribute of ['fill', 'stroke', 'font-family', 'stop-color']) {
+        const value = element.getAttribute(attribute)
+        if (!value) continue
+        let next = value
+        for (const [token, replacement] of Object.entries(replacements)) next = next.split(token).join(replacement)
+        if (next !== value) element.setAttribute(attribute, next)
+      }
+    })
+    return new XMLSerializer().serializeToString(clone)
+  }
+
+  async function exportSvg() {
+    const markup = buildExportSvg()
+    if (!markup) return
+    downloadBlob(new Blob([markup], { type: 'image/svg+xml' }), safeExportName('svg'))
+    setExportOpen(false)
+    notify(t('exportVisualReady'))
+  }
+
+  async function exportPng() {
+    const markup = buildExportSvg()
+    if (!markup || !activePage || visualExportBusy) return
+    setVisualExportBusy(true)
+    try {
+      const scale = Math.min(1, 4096 / Math.max(activePage.width, activePage.height))
+      const width = Math.max(1, Math.round(activePage.width * scale))
+      const height = Math.max(1, Math.round(activePage.height * scale))
+      const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }))
+      try {
+        const image = new Image()
+        await new Promise<void>((resolve, reject) => {
+          image.onload = () => resolve()
+          image.onerror = () => reject(new Error('SVG non chargé'))
+          image.src = url
+        })
+        const canvas = window.document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        const context = canvas.getContext('2d')
+        if (!context) throw new Error('Canvas 2D indisponible')
+        context.drawImage(image, 0, 0, width, height)
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+        if (!blob) throw new Error('PNG non généré')
+        downloadBlob(blob, safeExportName('png'))
+        setExportOpen(false)
+        notify(t('exportVisualReady'))
+      } finally {
+        URL.revokeObjectURL(url)
+      }
+    } catch {
+      notify(t('exportVisualError'))
+    } finally {
+      setVisualExportBusy(false)
+    }
   }
 
   async function exportDocument() {
@@ -1123,14 +1305,14 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   return <section className="studio-workspace" data-theme={resolvedTheme} data-text={textSize} data-contrast={highContrast ? 'high' : 'normal'} data-motion={reduceMotion ? 'reduce' : 'normal'} data-agent-state={runState} data-agent-position={currentPosition} data-agent-choice={agentPosition} data-studio={studio} aria-label={`${t(studio)} · ${t('canvas')}`}>
     <a className="mc-skip" href="#mc-canvas">{t('skip')}</a>
     <header className="mc-editor-header">
-      <button type="button" className="mc-icon-button" aria-label={t('backProjects')} title={t('backProjects')} onClick={onBack}><Icon name="x-back" /></button>
+      <button type="button" className="mc-icon-button" aria-label={t('backProjects')} title={t('backProjects')} onClick={backToProjects}><Icon name="x-back" /></button>
       <div className="mc-project-title-wrap">
         <label className="mc-sr-only" htmlFor="mc-project-title">{t('projectName')}</label>
         <input ref={titleInputRef} id="mc-project-title" className="mc-project-title" value={currentProjectTitle} onChange={(event) => setCurrentProjectTitle(event.target.value)} onBlur={renameProject} onKeyDown={(event) => { if (event.key === 'Enter') { renameProject(); event.currentTarget.blur() } }} />
         <span className="mc-demo-badge">{t('demoProject')}</span>
       </div>
       <div className="mc-studio-switch" role="group" aria-label={t('switchStudio')}>
-        {(['brand', 'graphic'] as const).map((id) => <button key={id} type="button" aria-pressed={studio === id} onClick={() => onSwitchStudio(id)}>{t(id)}</button>)}
+        {(['brand', 'graphic'] as const).map((id) => <button key={id} type="button" aria-pressed={studio === id} onClick={() => switchStudio(id)}>{t(id)}</button>)}
       </div>
       <button type="button" className="mc-dimensions-pill" aria-label={t('pageFormat')} title={t('pageFormat')} aria-expanded={dimensionOpen} onClick={() => dimensionOpen ? setDimensionOpen(false) : openDimensionEditor()}><Icon name="x-shp" /><span>{selectedDimension}</span><Icon name="chev" /></button>
       <button type="button" className="mc-icon-button mc-mobile-pages-toggle" aria-label={t('pages')} title={t('pages')} aria-expanded={mobilePagesOpen} onClick={() => setMobilePagesOpen((open) => !open)}><Icon name="layers" /></button>
@@ -1244,7 +1426,10 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
             readOnly={studio !== 'brand'}
             releaseLabel={brandReleaseLabel}
             onReleaseLabel={setBrandReleaseLabel}
+            onNameChange={changeBrandName}
+            onBriefChange={changeBrandBrief}
             onTokenChange={changeBrandToken}
+            onTypographyChange={changeBrandTypography}
             onPublish={() => { void publishBrand() }}
             onApply={applyBrandRelease}
             impact={brandImpact}
@@ -1258,7 +1443,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
             <div className="mc-selected-heading"><span>{t('selectedObject')}</span><input aria-label={t('renameObject')} value={selectedObject.name} onChange={(event) => updateSelected({ name: event.target.value }, t('renameObject'))} /></div>
             <section className="mc-property-section"><h3>{t('position')}</h3><div className="mc-property-grid"><NumberControl label={t('x')} value={Math.round(selectedObject.x)} unit={activePage?.unit} onCommit={(value) => updateSelected({ x: value }, t('position'))} /><NumberControl label={t('y')} value={Math.round(selectedObject.y)} unit={activePage?.unit} onCommit={(value) => updateSelected({ y: value }, t('position'))} /></div></section>
             <section className="mc-property-section"><h3>{t('size')}</h3><div className="mc-property-grid"><NumberControl label={t('width')} value={Math.round(selectedObject.width)} unit={activePage?.unit} min={1} onCommit={(value) => updateSelected({ width: value }, t('size'))} /><NumberControl label={t('height')} value={Math.round(selectedObject.height)} unit={activePage?.unit} min={1} onCommit={(value) => updateSelected({ height: value }, t('size'))} /></div></section>
-            <section className="mc-property-section"><h3>{t('appearance')}</h3><label className="mc-field mc-color-field"><span>{t('fill')}</span><input type="color" value={/^#[0-9A-Fa-f]{6}$/.test(selectedObject.fill) ? selectedObject.fill : '#000000'} onChange={(event) => updateSelected({ fill: event.target.value }, t('fill'))} /></label><label className="mc-field mc-color-field"><span>{t('stroke')}</span><input type="color" value={/^#[0-9A-Fa-f]{6}$/.test(selectedObject.stroke) ? selectedObject.stroke : '#000000'} onChange={(event) => updateSelected({ stroke: event.target.value }, t('stroke'))} /></label></section>
+            <section className="mc-property-section"><h3>{t('appearance')}</h3><label className="mc-field mc-color-field"><span>{t('fill')}</span><input type="color" value={/^#[0-9A-Fa-f]{6}$/.test(selectedObject.fill) ? selectedObject.fill : '#000000'} onChange={(event) => updateSelected({ fill: event.target.value, fillToken: undefined }, t('fill'))} /></label><label className="mc-field mc-color-field"><span>{t('stroke')}</span><input type="color" value={/^#[0-9A-Fa-f]{6}$/.test(selectedObject.stroke) ? selectedObject.stroke : '#000000'} onChange={(event) => updateSelected({ stroke: event.target.value, strokeToken: undefined }, t('stroke'))} /></label></section>
             {selectedObject.kind === 'text' && <section className="mc-property-section"><h3>{t('textProperties')}</h3><label className="mc-field"><span>{t('textProperties')}</span><textarea value={selectedObject.text ?? ''} rows={3} onChange={(event) => updateSelected({ text: event.target.value }, t('textProperties'))} /></label><NumberControl label={t('fontSize')} value={selectedObject.fontSize ?? 28} unit={activePage?.unit} min={1} onCommit={(value) => updateSelected({ fontSize: value }, t('fontSize'))} /></section>}
             <section className="mc-comments-placeholder"><span>{t('commentsDemo')}</span></section>
           </> : <div className="mc-no-selection"><h2>{t('properties')}</h2><p>{t('emptyPageAction')}</p></div>}
@@ -1289,6 +1474,16 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
           <h3>{t('exportJsonTitle')}</h3>
           <p>{t('mockNotice')}</p>
           <button type="button" className="mc-button mc-button--secondary" onClick={exportDocument}>{t('exportJsonAction')}</button>
+        </div>
+        <div className="mc-export-option">
+          <h3>{t('exportSvgTitle')}</h3>
+          <p>{t('exportVisualHint')}</p>
+          <button type="button" className="mc-button mc-button--secondary" onClick={() => { void exportSvg() }}>{t('exportSvgAction')}</button>
+        </div>
+        <div className="mc-export-option">
+          <h3>{t('exportPngTitle')}</h3>
+          <p>{t('exportVisualHint')}</p>
+          <button type="button" className="mc-button mc-button--secondary" onClick={() => { void exportPng() }} disabled={visualExportBusy}>{visualExportBusy ? t('exportRunning') : t('exportPngAction')}</button>
         </div>
         <div className="mc-export-option">
           <h3>{t('exportMiracraftTitle')}</h3>

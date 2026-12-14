@@ -66,7 +66,6 @@ Voir `13-collaboration-platform.md` pour la spécification fonctionnelle et les 
 - Les mécanismes de synchronisation, d'ordonnancement et de résolution des conflits.
 - Les limites de présence, de collaboration simultanée, les règles de rétention et les objectifs de performance.
 
-
 ### Asset & Resource Management — proposition détaillée à valider
 
 Le besoin d'un système partagé de ressources est déjà présent dans la Platform Foundation. La spécification `14-asset-resource-management.md` approfondit ce domaine : identité stable, versions immuables, représentations, ingestion, bibliothèques, provenance, droits déclarés, dépendances, compatibilité et adapters moteurs.
@@ -92,7 +91,6 @@ Les catégories initiales, le modèle logique, le versioning épinglé par défa
 - Quels fournisseurs, moteurs open source ou bibliothèques sont admissibles selon les licences ?
 - Quelles exigences de déploiement, résidence des données et conformité ?
 
-
 ## 2. Ordre de travail recommandé
 
 Les spécifications détaillées ne doivent pas être écrites toutes en parallèle sans contrats communs.
@@ -117,8 +115,6 @@ Les spécifications détaillées ne doivent pas être écrites toutes en parall�
 
 ---
 
-
-
 ## 3. Design System & Component Management
 
 Le besoin de distinguer trois domaines est établi :
@@ -128,7 +124,6 @@ Le besoin de distinguer trois domaines est établi :
 3. Brand Identity Systems : identités de marque gérées par Brand Studio.
 
 La spécification `15-design-system-component-management.md` propose les modèles, contrats, versions, dépendances, publication et critères d'acceptation. Cette architecture reste à valider.
-
 
 ### Design System & Component Management — approfondissement v0.6
 
@@ -200,7 +195,6 @@ Voir `16-miracraft-visual-foundation.md` pour les échantillons et les critères
 | Agent | Composant intelligent qui comprend et prépare des tâches dans un cadre contrôlé |
 | Manifest | Déclaration versionnée de l'identité, des capacités et des dépendances d'un studio ou moteur |
 
-
 ## Annexe B — Règles de rédaction des spécifications futures
 
 Chaque module ou moteur devra documenter au minimum :
@@ -260,7 +254,6 @@ Cette orientation ne signifie pas que toutes les propositions techniques du doss
 - `18-creative-workflow-runtime-governance.md` — exécution, Human Tasks, sécurité, erreurs, observabilité et critères WF-001 à WF-032.
 - `19-creative-workflow-studio-integration.md` — intégration des quatre moteurs et scénarios de validation.
 
-
 ## 6. Publishing & Delivery System
 
 **Orientation de conception :** un domaine transversal doit distinguer Export, Publication et Delivery. Il préserve les documents natifs, produit des artifacts immuables à partir de révisions et dépendances épinglées, puis distribue les résultats via des destinations gouvernées.
@@ -303,7 +296,6 @@ Cette orientation ne signifie pas que toutes les propositions techniques du doss
 - `20-publishing-delivery-foundation.md` — modèles, distinctions et architecture du domaine.
 - `21-export-profiles-artifact-build.md` — profils, preflight, builds, artifacts et packages.
 - `22-publishing-destinations-delivery-governance.md` — destinations, publications, remises et gouvernance.
-
 
 ## 7. Quality Assurance & Validation System
 
@@ -398,3 +390,5 @@ visuel unifié Graphic + Brand) sont actifs. Studios V1 : Brand, Graphic, Produc
 Animation futur. FigCraft, PhotoCraft et VectorCraft hors chemin critique ; ADR-031 supersédé.
 Modes `pinned`/`follow-latest`/`selective` conçus ; implémentation initiale `pinned` + application
 explicite d'une nouvelle release.
+
+La recette du 2026-12-11 valide Brand, Graphic et Product Design (agent simulé, exports SVG/PNG) ; détail : `integration/mvp-pillars-validation-2026-12-11.md`.

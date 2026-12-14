@@ -139,3 +139,20 @@ résolution avec persistance après rechargement) sont consignées avec la recet
 les huit tests dédiés dans
 [`pd-cor-01-r1.md`](pd-cor-01-r1.md). **PD-COR-01 est accepté dans son périmètre depuis le
 2026-12-11. Cette acceptation ne vaut pas acceptation fonctionnelle du Jalon 2.**
+
+## 10. Addendum 2026-12-14 — PD-COR-02
+
+**PD-COR-02** est implémenté et testé techniquement, mais **non accepté**. Il traite le défaut de
+validation historique périmée enregistré après la recette PD-COR-01 :
+
+- chaque exécution conserve sa révision évaluée, une empreinte du contenu et la version du moteur ;
+- l'historique des runs reste immuable ;
+- `validation_stale` est calculé indépendamment de `needs_review` ;
+- les attestations humaines sont rattachées à une révision exacte et deviennent périmées après
+  toute évolution métier ;
+- l'interface affiche la révision évaluée, la révision courante, l'état courant/périmé, l'historique
+  et l'action « Relancer la validation » ;
+- la persistance restaure l'historique et les attestations.
+
+Détail, tests A à K et recette : [`pd-cor-02-validation-versioning.md`](pd-cor-02-validation-versioning.md).
+Cette tranche ne prononce pas l'acceptation du Jalon 2.

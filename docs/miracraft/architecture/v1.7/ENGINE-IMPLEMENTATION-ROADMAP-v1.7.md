@@ -14,6 +14,12 @@ Plateformes : ADR-030.
 > transversal, document Graphic SVG, document Product Design DOM) est dans
 > [v1-agent-first-plan.md](../../integration/v1-agent-first-plan.md).
 
+> **Audit bêta privée (2026-12-11).** La recette `npm run smoke:private-beta` couvre Brand, Graphic
+> et Product Design avec 15 captures et recommande un **GO conditionnel** pour une bêta fermée, un
+> **NO-GO** pour une bêta ouverte. Rapport :
+> [private-beta/README.md](../../integration/private-beta/README.md). Cet audit ne réactive pas la
+> séquence V0–V12 et ne prononce pas l'acceptation des ADR-037/038.
+
 ## Pourquoi cette réécriture
 
 L'ancienne feuille de route construisait un `GraphicDocument` MIRACraft puis choisissait un
@@ -158,10 +164,14 @@ Exigences, cas d'usage, hypothèses, flux, diagrammes React Flow (graphes unique
 écrans, composants, variantes, prototype DOM/CSS natif ; Penpot seulement après POC et ADR-026 ;
 responsive, clavier, accessibilité, états.
 
-**État au 2026-12-11 :** tranche M0–M2 livrée techniquement. PD-COR-01 et PD-COR-01-R1
+**État au 2026-12-14 :** tranche M0–M2 livrée techniquement. PD-COR-01 et PD-COR-01-R1
 (continuité de clarification, dépendants `needs_review`) sont implémentés et testés. **PD-COR-01 est
-accepté dans son périmètre le 2026-12-11 ; le Jalon 2 reste non accepté.** Operation Bus, agent
-généralisé, exports V1 et e2e Playwright restent ouverts.
+accepté dans son périmètre le 2026-12-11 ; le Jalon 2 reste non accepté.** PD-COR-02 (validations
+versionnées, historique immuable, `validation_stale`, attestations humaines liées aux révisions) est
+implémenté et testé techniquement, **non accepté**. Les exports Graphic SVG et PNG sont livrés ;
+l'export PDF, les exports Product HTML/PNG/PDF, l'Operation Bus, l'agent généralisé et les e2e
+Playwright restent ouverts. La recette navigateur des trois piliers du 2026-12-11 est consignée dans
+`integration/mvp-pillars-validation-2026-12-11.md`.
 
 ### V11 — Collaboration, publication, échelle (12 semaines)
 

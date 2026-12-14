@@ -22,7 +22,10 @@
     "smoke:worker": "node scripts/smoke/worker-browser-smoke.mjs",
     "smoke:lab": "node scripts/smoke/engine-lab-smoke.mjs",
     "smoke:import": "node scripts/smoke/import-browser-smoke.mjs",
-    "check:wasm": "node scripts/check-wasm.mjs"
+    "check:wasm": "node scripts/check-wasm.mjs",
+    "smoke:pd-cor-02": "node scripts/smoke/pd-cor-02-browser-smoke.mjs",
+    "smoke:mvp-pillars": "node scripts/smoke/mvp-pillars-browser-smoke.mjs",
+    "smoke:private-beta": "node scripts/smoke/private-beta-audit.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "3.0.145",

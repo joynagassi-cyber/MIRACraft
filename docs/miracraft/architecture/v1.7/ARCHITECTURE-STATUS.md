@@ -77,7 +77,7 @@ Preuve disponible : POC headless FigCraft — `figcraft-engine` compile sans egu
 
 ## Ordre de preuve
 
-1. M0–M2 du plan V1 agent-first : les tranches Brand/Graphic et Product Design sont livrées techniquement (schémas `BrandSystemV1`, `GraphicDocumentV1` et `ProductProjectV1`, releases immuables, agent simulé de campagne, application explicite d'une release, agent Product Design déterministe, parcours React Flow, wireframes, écrans DOM/CSS, prototype, validation et handoff). La recette d'acceptation Product Design du 2026-12-11 est **partielle** : la demande naturelle ne pilotait pas le scénario. **PD-COR-01** corrige cette fidélité pour trois domaines déterministes (lecture, rendez-vous, budget), avec clarification et refus hors périmètre. **PD-COR-01-R1** (`3c51af7`, `e104e25`) corrige les deux écarts de la recette complémentaire : la clarification reprend le contexte du tour précédent et les dépendants sont signalés `needs_review` sans réécriture ; une édition humaine ne lève plus le drapeau, seule une résolution explicite le fait. **PD-COR-01 est accepté dans son périmètre le 2026-12-11 ; l'acceptation fonctionnelle du Jalon 2 n'est pas prononcée.** Restent à prouver : compréhension générale par un modèle réel à M3, Operation Bus, agent simulé généralisé, exports V1 et e2e Playwright.
+1. M0–M2 du plan V1 agent-first : les tranches Brand/Graphic et Product Design sont livrées techniquement (schémas `BrandSystemV1`, `GraphicDocumentV1` et `ProductProjectV1`, releases immuables, agent simulé de campagne, application explicite d'une release, agent Product Design déterministe, parcours React Flow, wireframes, écrans DOM/CSS, prototype, validation et handoff). La recette d'acceptation Product Design du 2026-12-11 est **partielle** : la demande naturelle ne pilotait pas le scénario. **PD-COR-01** corrige cette fidélité pour trois domaines déterministes (lecture, rendez-vous, budget), avec clarification et refus hors périmètre. **PD-COR-01-R1** (`3c51af7`, `e104e25`) corrige les deux écarts de la recette complémentaire : la clarification reprend le contexte du tour précédent et les dépendants sont signalés `needs_review` sans réécriture ; une édition humaine ne lève plus le drapeau, seule une résolution explicite le fait. **PD-COR-01 est accepté dans son périmètre le 2026-12-11 ; l'acceptation fonctionnelle du Jalon 2 n'est pas prononcée.** **PD-COR-02** fiabilise les validations et attestations humaines : exécutions versionnées, historique immuable, `validation_stale`, révision évaluée capturée et persistance restaurée ; il est **implémenté et testé techniquement, non accepté**. Restent à prouver : compréhension générale par un modèle réel à M3, Operation Bus, agent simulé généralisé, export PDF, exports Product HTML/PNG/PDF et e2e Playwright. Les exports Graphic SVG et PNG sont livrés ; la recette navigateur Brand + Graphic + Product Design du 2026-12-11 est consignée dans [`integration/mvp-pillars-validation-2026-12-11.md`](../../integration/mvp-pillars-validation-2026-12-11.md).
 2. POC-01 Supabase backend vertical slice et tests RLS/Storage/Queues.
 3. POC-02 (historique) — gateway FigCraft natif prouvé ; transport WASM hors chemin critique depuis ADR-037.
 4. POC-03 photo pipeline avec détourage corrigible (futur, hors V1).
@@ -115,9 +115,11 @@ réintégration.
 M0–M2 n'imposent **aucun fournisseur LLM** : l'agent est simulé et les opérations déterministes. Le
 fournisseur et la clé serveur sont choisis à M3.
 
-Le statut est **Actif pour la V1**, avec validation formelle du propriétaire en attente : aucune
-capacité V1 n'est déclarée livrée. Le plan d'exécution et les critères de preuve sont dans [le plan
-V1 agent-first](../../integration/v1-agent-first-plan.md). L'ADR est dans
+Le statut est **Actif pour la V1**, avec validation formelle du propriétaire en attente. Les
+tranches Brand, Graphic et Product Design sont livrées **techniquement** et validées par recette,
+mais aucune capacité n'est déclarée **acceptée** et la V1 complète n'est pas livrée. Le plan
+d'exécution et les critères de preuve sont dans [le plan V1
+agent-first](../../integration/v1-agent-first-plan.md). L'ADR est dans
 [ADR-037](adr/ADR-037.md).
 
 ## Amendement du 2026-12-10 — ADR-038 (actif le 2026-12-11)
@@ -138,6 +140,13 @@ explicite d'une nouvelle release ; `follow-latest` et `selective` sont différé
 ADR-038 est la décision fonctionnelle du studio visuel unifié ; ADR-037 reste la stratégie active
 de la V1 et ADR-031 est supersédé. Détails : [ADR-038](adr/ADR-038.md) et
 [plan V1](../../integration/v1-agent-first-plan.md).
+
+**Preuve de préparation bêta privée (2026-12-11).** L'audit navigateur
+[`integration/private-beta/README.md`](../../integration/private-beta/README.md) couvre Brand,
+Graphic et Product Design avec 15 captures et recommande un **GO conditionnel** pour une bêta
+fermée, un **NO-GO** pour une bêta ouverte. Les releases Brand y sont vérifiées comme immuables
+(snapshot, `manifestSha256`, empreintes de ressources, refus de réécriture). ADR-037 et ADR-038
+restent actifs avec validation formelle en attente.
 
 ## Amendement du 2026-12-05 — V0, ADR-032 à ADR-036
 

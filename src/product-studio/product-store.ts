@@ -1,6 +1,7 @@
 import { sha256Hex } from '../engines/container.ts'
 import type { BrandRef } from '../workspace/model.ts'
 import type { KeyValueStorage } from '../workspace/asset-store.ts'
+import { canonicalJson } from '../workspace/revision-store.ts'
 import {
   ProductModelError,
   canonicalProductJson,
@@ -55,8 +56,12 @@ export class ProductProjectStore {
       throw new ProductStoreError('CORRUPT_STORAGE', error instanceof Error ? error.message : String(error))
     }
     const expected = record.sha256
-    if (expected && expected !== sha256Hex(new TextEncoder().encode(canonicalProductJson(project)))) {
-      throw new ProductStoreError('CORRUPT_STORAGE', `empreinte produit invalide pour ${projectId}`)
+    if (expected) {
+      const rawHash = sha256Hex(new TextEncoder().encode(canonicalJson(projectValue)))
+      const parsedHash = sha256Hex(new TextEncoder().encode(canonicalProductJson(project)))
+      if (expected !== rawHash && expected !== parsedHash) {
+        throw new ProductStoreError('CORRUPT_STORAGE', `empreinte produit invalide pour ${projectId}`)
+      }
     }
     return project
   }
@@ -107,5 +112,42 @@ export function countLocalProductProjects(prefix = 'miracraft.product.v1.'): num
     return Object.keys(storage).filter((key) => key.startsWith(`${prefix}product/`)).length
   } catch {
     return 0
+  }
+}
+
+export type LocalProductSummary = {
+  projectId: string
+  title: string
+  revision: number
+  updatedAt: string
+}
+
+/** Liste les projets Product Design réellement présents dans le stockage local. */
+export function listLocalProductProjects(prefix = 'miracraft.product.v1.'): LocalProductSummary[] {
+  try {
+    const storage = globalThis.localStorage
+    if (!storage) return []
+    const projects: LocalProductSummary[] = []
+    for (let index = 0; index < storage.length; index += 1) {
+      const key = storage.key(index)
+      if (!key?.startsWith(`${prefix}product/`)) continue
+      const raw = storage.getItem(key)
+      if (!raw) continue
+      try {
+        const value = JSON.parse(raw) as Partial<StoredProduct>
+        const project = parseProductProject(value.project ?? value)
+        projects.push({
+          projectId: projectIdFromProductId(project.id),
+          title: project.title,
+          revision: project.revision,
+          updatedAt: project.updatedAt,
+        })
+      } catch {
+        // Un projet illisible reste dans le stockage ; il n'est pas proposé à l'ouverture.
+      }
+    }
+    return projects.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  } catch {
+    return []
   }
 }
