@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Icon, MiracraftSprite } from './miracraft-icons'
 import { StudioWorkspace } from './workspace/StudioWorkspace'
 import { ProductStudio } from './product-studio/ProductStudio'
-import { countLocalProductProjects } from './product-studio/product-store'
+import { countLocalProductProjects, listLocalProductProjects } from './product-studio/product-store'
 import { ProjectContainerPanel } from './components/ui/ProjectContainerPanel'
 import { EngineLab } from './pages/EngineLab'
-import { createWorkspaceDocument, getWorkspaceDocuments, subscribeWorkspaceDocuments } from './workspace/repository'
+import { createWorkspaceDocument, getWorkspaceDocuments, getWorkspaceLoadIssue, subscribeWorkspaceDocuments } from './workspace/repository'
+import { makeId } from './workspace/model'
 import './miracraft.css'
 
 type StudioId = 'graphic' | 'brand' | 'animation' | 'music' | '3d' | 'product' | 'code'
@@ -74,15 +75,19 @@ export function App() {
   const navigableStudios = studios.filter((item) => item.status !== 'planned')
   const workspaceProjects = useSyncExternalStore(subscribeWorkspaceDocuments, getWorkspaceDocuments, getWorkspaceDocuments)
   const studioId = route.match(/^#\/studio\/([\w-]+)/)?.[1] ?? ''
-  const projectId = new URLSearchParams(route.split('?')[1] ?? '').get('project') ?? 'miracraft-demo-project'
+  const projectParam = new URLSearchParams(route.split('?')[1] ?? '').get('project')
+  const projectId = projectParam ?? 'miracraft-demo-project'
   const activeStudio = studios.find((item) => item.id === studioId)
   const studioConfig = activeStudio ? studioTools[activeStudio.id] : undefined
+  const projectScopedStudio = activeStudio?.id === 'brand' || activeStudio?.id === 'graphic' || activeStudio?.id === 'product'
   const currentView = studioId && activeStudio && studioConfig ? 'studio' : route === '#/projects' ? 'projects' : route === '#/engine' ? 'engine' : route.startsWith('#/studios') ? 'studios' : 'home'
   const recentByStudio = useMemo(() => workspaceProjects.reduce<Record<string, number>>((acc, item) => {
     for (const mode of new Set(item.pages.map((page) => page.mode))) acc[mode] = (acc[mode] ?? 0) + 1
     return acc
   }, {}), [workspaceProjects])
   const productProjectCount = countLocalProductProjects()
+  const productProjects = listLocalProductProjects()
+  const workspaceLoadIssue = getWorkspaceLoadIssue()
 
   const notify = useCallback((message: string) => { setToast(message); setToastVersion((v) => v + 1) }, [])
   useEffect(() => {
@@ -90,6 +95,11 @@ export function App() {
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])
+  useEffect(() => {
+    if (studioId && projectScopedStudio && !projectParam) {
+      window.location.hash = `#/studio/${studioId}?project=${encodeURIComponent(makeId('project'))}`
+    }
+  }, [studioId, projectScopedStudio, projectParam])
   useEffect(() => {
     const root = document.documentElement
     const systemLight = window.matchMedia('(prefers-color-scheme: light)')
@@ -139,6 +149,7 @@ export function App() {
   const setPref = (key: keyof Prefs, value: string) => setPrefs((old) => ({ ...old, [key]: value } as Prefs))
   const openStudio = (id: string) => { window.location.hash = `#/studio/${id}`; setOpenMenu(null) }
   const createLocalProject = () => { const project = createWorkspaceDocument('Nouveau projet'); window.location.hash = `#/studio/brand?project=${encodeURIComponent(project.id)}` }
+  const createProductProject = () => { window.location.hash = `#/studio/product?project=${encodeURIComponent(makeId('project'))}` }
   const chooseStudio = (id: string) => { setSelectedStudio(id); setOpenMenu(null); if (route !== '#/' && route !== '') window.location.hash = '#/'; window.setTimeout(() => promptRef.current?.focus(), 0) }
   const acceptHomeProposal = () => { setProposal(false); setPrompt(''); openStudio(selectedStudio === 'auto' ? 'graphic' : selectedStudio) }
   const submitHome = (event: React.FormEvent<HTMLFormElement>) => { event.preventDefault(); if (prompt.trim()) setProposal(true) }
@@ -226,16 +237,22 @@ export function App() {
           {currentView === 'engine' && <EngineLab />}
           {currentView === 'projects' && <div data-view="projects">
             <div className="page-head"><h1 id="h-projects" tabIndex={-1} ref={titleRef}>Projets</h1><p>Vos créations Brand et Graphic restent réunies dans un même projet.</p><button type="button" className="btn primary" onClick={createLocalProject}><Icon name="plus" />Créer un projet</button></div>
+            {workspaceLoadIssue && <p className="page-head" role="alert">{workspaceLoadIssue}</p>}
             <div className="grid">{workspaceProjects.map((project) => <a key={project.id} className="card" href={`#/studio/brand?project=${encodeURIComponent(project.id)}`}><div className="thumb"><span className="badge">Démonstration locale</span><Icon name="brand" /></div><div className="card-body"><div className="card-title">{project.title}</div><div className="card-meta">Enregistré sur cet appareil · {project.pages.length} pages</div></div></a>)}</div>
+            <section className="section" aria-labelledby="h-product-projects">
+              <div className="page-head"><h2 id="h-product-projects">Product Design</h2><p>Les projets produit ont leurs propres artefacts, validations et handoff.</p><button type="button" className="btn primary" onClick={createProductProject}><Icon name="plus" />Nouveau projet Product Design</button></div>
+              {productProjects.length ? <div className="grid">{productProjects.map((project) => <a key={project.projectId} className="card" href={`#/studio/product?project=${encodeURIComponent(project.projectId)}`}><div className="thumb"><span className="badge">Product Design</span><Icon name="product" /></div><div className="card-body"><div className="card-title">{project.title}</div><div className="card-meta">Révision {project.revision} · enregistré sur cet appareil</div></div></a>)}</div> : <p>Aucun projet Product Design pour l’instant.</p>}
+            </section>
             <ProjectContainerPanel />
           </div>}
           {currentView === 'studios' && <div data-view="studios"><div className="page-head"><h1 id="h-studios" tabIndex={-1} ref={titleRef}>Studios</h1><p>Chaque studio a ses propres outils. Brand et Graphic partagent le même espace d’édition.</p><a className="btn" href="#/engine">Banc moteur</a></div>
-            <div className="studio-grid" id="studioGrid">{studios.map((item) => { const count = item.id === 'product' ? productProjectCount : recentByStudio[item.id] ?? 0; return <a key={item.id} className="studio" href={item.status !== 'planned' ? `#/studio/${item.id}` : '#'} data-c="StudioCard" data-status={item.status} onClick={(event) => { if (item.status === 'planned') { event.preventDefault(); notify(`Espace de création ${item.label} — écran non prototypé`) } }}>
+            <div className="studio-grid" id="studioGrid">{studios.map((item) => { const count = item.id === 'product' ? productProjectCount : recentByStudio[item.id] ?? 0; return <a key={item.id} className="studio" href={item.status !== 'planned' ? `#/studio/${item.id}` : '#'} data-c="StudioCard" data-status={item.status} onClick={(event) => { if (item.status === 'planned') { event.preventDefault(); notify(`Espace de création ${item.label} — écran non prototypé`); return } if (item.id === 'product') { event.preventDefault(); createProductProject() } }}>
               <div className="studio-head"><span className="tile"><Icon name={item.icon} /></span><h2>{item.label}</h2>{item.status === 'planned' && <span className="pill">Bientôt</span>}{item.status === 'demo' && <span className="pill" title="Surface de démonstration : aucun moteur branché">Maquette</span>}</div><p>{item.desc}</p>
               <dl><dt>Espace de création</dt><dd>{item.surface}</dd><dt>Vos projets</dt><dd>{count ? `${count} projet${count > 1 ? 's' : ''}` : "Aucun pour l'instant"}</dd></dl>
             </a> })}</div>
           </div>}
-          {currentView === 'studio' && activeStudio && studioConfig && ((activeStudio.id === 'brand' || activeStudio.id === 'graphic')
+          {currentView === 'studio' && projectScopedStudio && !projectParam && <div data-view="studio"><div className="page-head"><h1 tabIndex={-1}>Ouverture du projet…</h1><p>Préparation d’un espace de travail isolé.</p></div></div>}
+          {currentView === 'studio' && activeStudio && studioConfig && (!projectScopedStudio || projectParam) && ((activeStudio.id === 'brand' || activeStudio.id === 'graphic')
             ? <StudioWorkspace studio={activeStudio.id} projectId={projectId} onBack={() => { window.location.hash = '#/projects' }} onSwitchStudio={(id) => { window.location.hash = `#/studio/${id}?project=${encodeURIComponent(projectId)}` }} themeChoice={prefs.theme} onThemeChange={(value) => setPref('theme', value)} highContrast={prefs.contrast === 'high'} onHighContrastChange={() => setPref('contrast', prefs.contrast === 'high' ? 'normal' : 'high')} reduceMotion={prefs.motion === 'reduce'} onReduceMotionChange={() => setPref('motion', prefs.motion === 'reduce' ? 'normal' : 'reduce')} textSize={prefs.text} onTextSizeChange={(value) => setPref('text', value)} />
             : activeStudio.id === 'product'
               ? <ProductStudio projectId={projectId} onBack={() => { window.location.hash = '#/projects' }} themeChoice={prefs.theme} highContrast={prefs.contrast === 'high'} reduceMotion={prefs.motion === 'reduce'} textSize={prefs.text} />

@@ -284,3 +284,33 @@ test('cas K — la politique de révision ignore les métadonnées et le layout 
   const changed = changeTitle(attested, 'Titre métier modifié')
   assert.equal(changed.revision, attested.revision + 1)
 })
+
+test('cas L — un contenu modifié sans changement de révision est détecté par l’empreinte', () => {
+  const project = demoProject('l')
+  const validated = addValidationRun(project, NOW)
+  const run = latestValidationRun(validated)
+  assert.ok(run)
+
+  const tampered = structuredClone(validated)
+  tampered.title = 'Contenu modifié sans bump de révision'
+  const parsed = validateProductProject(tampered)
+  assert.equal(parsed.revision, run.revision)
+  assert.equal(validationIsStale(parsed, run), true)
+  assert.equal(validationDisplayState(parsed), 'stale')
+  assert.equal(latestCurrentValidationRun(parsed), undefined)
+})
+
+test('cas M — une attestation humaine porte aussi l’empreinte du contenu examiné', () => {
+  const project = demoProject('m')
+  const validated = addValidationRun(project, NOW)
+  const attested = attestHumanReview(validated, 'Alice', LATER)
+  const review = latestHumanReview(attested)
+  assert.ok(review)
+  assert.equal(review.contentHash, productContentHash(attested))
+
+  const tampered = structuredClone(attested)
+  tampered.title = 'Contenu modifié sans bump de révision'
+  const parsed = validateProductProject(tampered)
+  assert.equal(humanReviewIsStale(parsed, review), true)
+  assert.equal(humanReviewDisplayState(parsed), 'stale')
+})

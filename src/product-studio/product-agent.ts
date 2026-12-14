@@ -642,7 +642,7 @@ export function acceptProductProposal(project: ProductProjectV1, proposal: Produ
   next.validationRuns = next.validationRuns.map((run) => knownRuns.has(run.id) ? run : {
     ...run,
     revision,
-    contentHash: run.contentHash ?? productContentHash(next),
+    contentHash: productContentHash(next),
   })
   next.revision = revision
   next.updatedAt = now
@@ -808,6 +808,7 @@ export function attestHumanReview(project: ProductProjectV1, reviewer?: string, 
   const review: HumanReviewAttestation = {
     id: nextId('human-review', project.humanReviews.map((item) => item.id)),
     revision: project.revision,
+    contentHash: productContentHash(project),
     createdAt: now,
     ...(reviewer?.trim() ? { reviewer: reviewer.trim().slice(0, 160) } : {}),
     status: 'attested',

@@ -3,8 +3,8 @@ import { Icon } from '../miracraft-icons'
 import messages from '../registry/product-studio.i18n.json'
 import { BrandSystemStore, createBrandSystemFromLegacy, type BrandSystemV1 } from '../studio/brand-system.ts'
 import { localStorageAssetStorage, memoryAssetStorage } from '../workspace/asset-store.ts'
-import { clone, makeId } from '../workspace/model.ts'
-import { getWorkspaceDocument } from '../workspace/repository.ts'
+import { clone, createDemoDocument, makeId } from '../workspace/model.ts'
+import { findWorkspaceDocument } from '../workspace/repository.ts'
 import {
   ProductProposalError,
   acceptProductProposal,
@@ -137,10 +137,12 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
     setRunState('idle')
     async function load() {
       try {
-        const document = getWorkspaceDocument(projectId)
+        const document = findWorkspaceDocument(projectId)
         let brand = await brandSystems.load(projectId)
         if (!brand) {
-          brand = createBrandSystemFromLegacy(projectId, document.brand)
+          brand = createBrandSystemFromLegacy(projectId, document?.brand ?? createDemoDocument().brand, {
+            releaseId: `brand-${projectId}-release-0`,
+          })
           await brandSystems.saveDraft(brand)
         }
         const ref = { brandSystemId: brand.id, brandReleaseId: brand.currentReleaseId, mode: 'pinned' as const }
@@ -414,7 +416,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       <button type="button" className="mc-icon-button" aria-label={t('backProjects')} title={t('backProjects')} onClick={onBack}><Icon name="x-back" /></button>
       <div className="mc-project-title-wrap"><label className="mc-sr-only" htmlFor="pd-project-title">{t('projectName')}</label><input id="pd-project-title" className="mc-project-title" defaultValue={project.title} key={project.title} onBlur={(event) => setProjectTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { setProjectTitle(event.currentTarget.value); event.currentTarget.blur() } }} /><span className="mc-demo-badge">{t('demoProject')}</span></div>
       <span className="pd-revision-pill">{t('projectRevision', { revision: project.revision })}</span>
-      <span className="pd-brand-pill" title={project.brandRef.brandReleaseId}><Icon name="brand" />{t('brandRelease')} · {project.brandRef.brandReleaseId.slice(-12)}</span>
+      <span className="pd-brand-pill" title={project.brandRef.brandReleaseId}><Icon name="brand" />{brandSystem?.name ?? t('brandRelease')} · {brandSystem?.releases.find((release) => release.id === project.brandRef.brandReleaseId)?.version ?? project.brandRef.brandReleaseId.slice(-12)}</span>
       <div className="mc-header-actions">
         <button type="button" className="mc-icon-button" aria-label={t('conversation')} title={t('conversation')} aria-pressed={conversationOpen} onClick={() => setConversationOpen((open) => !open)}><Icon name="auto" /></button>
         <button type="button" className="mc-icon-button" aria-label={t('runValidation')} title={t('runValidation')} onClick={runValidation}><Icon name="x-key" /></button>
@@ -435,7 +437,7 @@ export function ProductStudio({ projectId, onBack, themeChoice, highContrast, re
       <main className="pd-workspace" id="pd-workspace">
         <div className="pd-workspace-heading"><div><h1>{viewTitle}</h1><p>{t('projectRevision', { revision: project.revision })} · {t('demoProject')}</p></div><div className="pd-heading-actions">{view === 'validation' && <button type="button" className="mc-button mc-button--action" onClick={runValidation}>{t('runValidation')}</button>}{view === 'handoff' && <button type="button" className="mc-button mc-button--action" onClick={generateHandoff}>{t('generateHandoff')}</button>}</div></div>
         <div className="pd-view-scroll">
-          {view === 'overview' && <OverviewView project={project} t={t} lang={lang} onResolveReview={resolveReview} />}
+          {view === 'overview' && <OverviewView project={project} t={t} lang={lang} onResolveReview={resolveReview} brandLabel={brandSystem ? `${brandSystem.name} · ${brandSystem.releases.find((release) => release.id === project.brandRef.brandReleaseId)?.version ?? project.brandRef.brandReleaseId.slice(-12)}` : undefined} />}
           {view === 'brief' && <BriefView project={project} t={t} lang={lang} onUpdateBrief={updateBrief} />}
           {view === 'research' && <ResearchView project={project} t={t} lang={lang} />}
           {view === 'requirements' && <RequirementsView project={project} t={t} lang={lang} />}

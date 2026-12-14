@@ -114,3 +114,40 @@ export function countLocalProductProjects(prefix = 'miracraft.product.v1.'): num
     return 0
   }
 }
+
+export type LocalProductSummary = {
+  projectId: string
+  title: string
+  revision: number
+  updatedAt: string
+}
+
+/** Liste les projets Product Design réellement présents dans le stockage local. */
+export function listLocalProductProjects(prefix = 'miracraft.product.v1.'): LocalProductSummary[] {
+  try {
+    const storage = globalThis.localStorage
+    if (!storage) return []
+    const projects: LocalProductSummary[] = []
+    for (let index = 0; index < storage.length; index += 1) {
+      const key = storage.key(index)
+      if (!key?.startsWith(`${prefix}product/`)) continue
+      const raw = storage.getItem(key)
+      if (!raw) continue
+      try {
+        const value = JSON.parse(raw) as Partial<StoredProduct>
+        const project = parseProductProject(value.project ?? value)
+        projects.push({
+          projectId: projectIdFromProductId(project.id),
+          title: project.title,
+          revision: project.revision,
+          updatedAt: project.updatedAt,
+        })
+      } catch {
+        // Un projet illisible reste dans le stockage ; il n'est pas proposé à l'ouverture.
+      }
+    }
+    return projects.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  } catch {
+    return []
+  }
+}

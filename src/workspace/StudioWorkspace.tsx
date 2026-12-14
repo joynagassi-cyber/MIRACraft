@@ -4,7 +4,7 @@ import { Icon } from '../miracraft-icons'
 import messages from '../registry/studio-workspace.i18n.json'
 import { clone, convertDimension, createAgentPatch, displayDimensionInPx, formatPresets, makeId } from './model'
 import type { AgentEvent, AgentProposal, ArtboardPage, CanvasObject, GraphicDocument, HistoryEntry, ProposalPatch, StudioMode, ToolId, Unit } from './model'
-import { duplicateWorkspaceDocument, getWorkspaceDocument, saveWorkspaceDocument } from './repository'
+import { duplicateWorkspaceDocument, ensureWorkspaceDocument, findWorkspaceDocument, saveWorkspaceDocument } from './repository'
 import { FigcraftWasmClient, createFigcraftWorker } from '../engines/wasm/client'
 import { ImportRegistry, localStorageStore } from '../engines/import/import-registry'
 import { runGraphicImport } from '../engines/import/import-service'
@@ -82,7 +82,7 @@ function readPosition(): Position {
   } catch { return 'center' }
 }
 function readDocument(projectId: string) {
-  return clone(getWorkspaceDocument(projectId))
+  return clone(ensureWorkspaceDocument(projectId))
 }
 function applyTemplate(template: string, values: Record<string, string | number>) {
   return Object.entries(values).reduce((result, [key, value]) => result.replace(new RegExp(`\\{${key}\\}`, 'g'), String(value)), template)
@@ -428,6 +428,11 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   }, [])
 
   useEffect(() => {
+    if (findWorkspaceDocument(projectId)) return
+    saveWorkspaceDocument(ensureWorkspaceDocument(projectId))
+  }, [projectId])
+
+  useEffect(() => {
     const session = sessionRef.current + 1
     sessionRef.current = session
     const next = readDocument(projectId)
@@ -486,6 +491,17 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     void load()
     return () => { cancelled = true }
   }, [projectId])
+
+  useEffect(() => {
+    const flush = () => { void persistDocument(documentRef.current, lastLabelRef.current || t('autosave')) }
+    const onVisibility = () => { if (window.document.visibilityState === 'hidden') flush() }
+    window.addEventListener('pagehide', flush)
+    window.document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      window.document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [persistDocument, t])
 
   useEffect(() => {
     const updateWidth = () => setViewportWidth(window.innerWidth)
@@ -633,10 +649,36 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     window.location.hash = `#/studio/${studio}?project=${encodeURIComponent(fork.id)}`
   }
 
+  function flushDocument() {
+    void persistDocument(documentRef.current, lastLabelRef.current || t('autosave'))
+  }
+  function switchStudio(next: StudioMode) {
+    flushDocument()
+    onSwitchStudio(next)
+  }
+  function backToProjects() {
+    flushDocument()
+    onBack()
+  }
   function editDocument(mutator: (draft: GraphicDocument) => void, label: string) {
     const next = clone(documentRef.current)
     mutator(next)
     commitDocument(next, label)
+  }
+  function syncBrandPage(system: BrandSystemV1) {
+    const primary = system.tokens.find((token) => token.id === 'color.primary')?.value
+    editDocument((draft) => {
+      for (const page of draft.pages.filter((item) => item.mode === 'brand')) {
+        page.releaseId = system.currentReleaseId
+        page.brandRef = { brandSystemId: system.id, brandReleaseId: system.currentReleaseId, mode: 'pinned' }
+        page.objects = page.objects.map((object) => {
+          if (object.name === 'Nom provisoire') return { ...object, text: system.name }
+          if (object.name === 'Marque temporaire' && primary) return { ...object, fill: primary, fillToken: 'color.primary' }
+          if (object.name === 'Mention de démonstration') return { ...object, text: `Identité de marque · ${system.releases.find((release) => release.id === system.currentReleaseId)?.version ?? 'brouillon'}` }
+          return object
+        })
+      }
+    }, t('brandIntentApplied'))
   }
   function updatePage(mutator: (page: ArtboardPage) => void, label: string) {
     if (!activePage) return
@@ -901,6 +943,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     const patch = proposal.patch
     if (patch.kind === 'brand') {
       setBrandSystem(patch.system)
+      syncBrandPage(patch.system)
       setBrandReleaseLabel(`Release ${patch.system.releases.length}`)
       setBrandError('')
       void brandSystems.saveDraft(patch.system).catch((error) => setBrandError(error instanceof Error ? error.message : String(error)))
@@ -947,8 +990,11 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   }
   function changeBrandName(value: string) {
     if (!brandSystem || !value.trim() || value.trim() === brandSystem.name) return
-    try { saveBrandDraft(updateBrandDraft(brandSystem, { name: value.trim() })) }
-    catch (error) { setBrandError(error instanceof Error ? error.message : String(error)) }
+    try {
+      const next = updateBrandDraft(brandSystem, { name: value.trim() })
+      saveBrandDraft(next)
+      syncBrandPage(next)
+    } catch (error) { setBrandError(error instanceof Error ? error.message : String(error)) }
   }
   function changeBrandBrief(value: string) {
     if (!brandSystem || value.trim() === brandSystem.brief) return
@@ -975,6 +1021,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
         label: brandReleaseLabel.trim() || `Release ${brandSystem.releases.length}`,
       })
       setBrandSystem(system)
+      syncBrandPage(system)
       setBrandReleaseLabel(`Release ${system.releases.length}`)
       notify(t('brandReleasePublished', { version: release.version }))
     } catch (error) {
@@ -1258,14 +1305,14 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   return <section className="studio-workspace" data-theme={resolvedTheme} data-text={textSize} data-contrast={highContrast ? 'high' : 'normal'} data-motion={reduceMotion ? 'reduce' : 'normal'} data-agent-state={runState} data-agent-position={currentPosition} data-agent-choice={agentPosition} data-studio={studio} aria-label={`${t(studio)} · ${t('canvas')}`}>
     <a className="mc-skip" href="#mc-canvas">{t('skip')}</a>
     <header className="mc-editor-header">
-      <button type="button" className="mc-icon-button" aria-label={t('backProjects')} title={t('backProjects')} onClick={onBack}><Icon name="x-back" /></button>
+      <button type="button" className="mc-icon-button" aria-label={t('backProjects')} title={t('backProjects')} onClick={backToProjects}><Icon name="x-back" /></button>
       <div className="mc-project-title-wrap">
         <label className="mc-sr-only" htmlFor="mc-project-title">{t('projectName')}</label>
         <input ref={titleInputRef} id="mc-project-title" className="mc-project-title" value={currentProjectTitle} onChange={(event) => setCurrentProjectTitle(event.target.value)} onBlur={renameProject} onKeyDown={(event) => { if (event.key === 'Enter') { renameProject(); event.currentTarget.blur() } }} />
         <span className="mc-demo-badge">{t('demoProject')}</span>
       </div>
       <div className="mc-studio-switch" role="group" aria-label={t('switchStudio')}>
-        {(['brand', 'graphic'] as const).map((id) => <button key={id} type="button" aria-pressed={studio === id} onClick={() => onSwitchStudio(id)}>{t(id)}</button>)}
+        {(['brand', 'graphic'] as const).map((id) => <button key={id} type="button" aria-pressed={studio === id} onClick={() => switchStudio(id)}>{t(id)}</button>)}
       </div>
       <button type="button" className="mc-dimensions-pill" aria-label={t('pageFormat')} title={t('pageFormat')} aria-expanded={dimensionOpen} onClick={() => dimensionOpen ? setDimensionOpen(false) : openDimensionEditor()}><Icon name="x-shp" /><span>{selectedDimension}</span><Icon name="chev" /></button>
       <button type="button" className="mc-icon-button mc-mobile-pages-toggle" aria-label={t('pages')} title={t('pages')} aria-expanded={mobilePagesOpen} onClick={() => setMobilePagesOpen((open) => !open)}><Icon name="layers" /></button>

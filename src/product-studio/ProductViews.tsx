@@ -62,7 +62,7 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="pd-empty">{children}</p>
 }
 
-export function OverviewView({ project, t, lang, onResolveReview }: { project: ProductProjectV1; t: T; lang: Lang; onResolveReview: (flagId: string) => void }) {
+export function OverviewView({ project, t, lang, onResolveReview, brandLabel }: { project: ProductProjectV1; t: T; lang: Lang; onResolveReview: (flagId: string) => void; brandLabel?: string }) {
   const run = latestValidationRun(project)
   const runState = validationDisplayState(project, run)
   const review = latestHumanReview(project)
@@ -78,7 +78,7 @@ export function OverviewView({ project, t, lang, onResolveReview }: { project: P
   return <div className="pd-view pd-overview">
     <div className="pd-hero-card">
       <div><Badge tone="accent">{t('demoProject')}</Badge><h1>{project.title}</h1><p>{project.brief?.problem ?? t('emptyBody')}</p></div>
-      <div className="pd-hero-meta"><span>{t('projectRevision', { revision: project.revision })}</span><span>{t('brandRelease')} · {project.brandRef.brandReleaseId.slice(-12)}</span></div>
+      <div className="pd-hero-meta"><span>{t('projectRevision', { revision: project.revision })}</span><span>{brandLabel ?? `${t('brandRelease')} · ${project.brandRef.brandReleaseId.slice(-12)}`}</span></div>
     </div>
     <div className="pd-stat-grid">{counts.map(([label, count]) => <div key={label} className="pd-stat"><strong>{count}</strong><span>{t(label)}</span></div>)}</div>
     <div className="pd-two-col">

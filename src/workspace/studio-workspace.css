@@ -8,7 +8,7 @@
   --mc-c1:#46CEFA; --mc-c2:#2D86F9; --mc-c3:#415AF8; --mc-c4:#8445FA; --mc-c5:#E061FA; --mc-c6:#FE78C7; --mc-c7:#FE8280; --mc-c8:#FEB055; --mc-c9:#FED268;
   --mc-font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mc-ease:cubic-bezier(.2,0,0,1);
   --mc-z-panel:10; --mc-z-context:20; --mc-z-popover:30; --mc-z-dialog:40; --mc-z-toast:50;
-  --mc-header-height:56px; --mc-page-rail:80px; --mc-tool-rail:48px; --mc-property-panel:288px; --mc-agent-panel:360px;
+  --mc-header-height:56px; --mc-page-rail:144px; --mc-tool-rail:48px; --mc-property-panel:288px; --mc-agent-panel:360px;
   position:relative; isolation:isolate; display:flex; width:100%; height:calc(100dvh - var(--topbar-h) - var(--nav-h)); min-height:420px; flex-direction:column; overflow:hidden;
   background:var(--mc-bg); color:var(--mc-text); font:400 14px/20px var(--mc-font);
 }
@@ -41,6 +41,7 @@
 .mc-button { position:relative; display:inline-flex; min-height:40px; align-items:center; justify-content:center; gap:8px; padding:0 16px; border:1px solid var(--mc-control); border-radius:12px; background:var(--mc-s2); color:var(--mc-text); font-size:14px; font-weight:500; line-height:20px; white-space:nowrap; transition:background 100ms var(--mc-ease); }
 .mc-button:hover:not(:disabled) { background:var(--mc-s3); }
 .mc-button--action { border-color:transparent; background:var(--mc-action-bg); color:var(--mc-action-fg); }
+.studio-workspace .mc-button--action { color:var(--mc-action-fg); }
 .mc-button--action:hover:not(:disabled) { background:var(--mc-text); color:var(--mc-bg); }
 .mc-button--quiet { border-color:transparent; background:transparent; color:var(--mc-text-2); }
 .mc-ring::before { position:absolute; z-index:0; inset:0; padding:1.5px; border-radius:inherit; background:conic-gradient(from var(--mc-angle,0deg),var(--mc-c1),var(--mc-c2),var(--mc-c3),var(--mc-c4),var(--mc-c5),var(--mc-c6),var(--mc-c7),var(--mc-c8),var(--mc-c9) 38%,transparent 38% 100%); content:""; opacity:0; pointer-events:none; transition:opacity 120ms var(--mc-ease); -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#fff 0 0) content-box exclude,linear-gradient(#fff 0 0); }
@@ -49,7 +50,7 @@
 .mc-button--action > * { position:relative; z-index:1; }
 .mc-editor-header { position:relative; z-index:var(--mc-z-context); display:flex; flex:none; height:56px; min-height:56px; align-items:center; gap:8px; padding:0 12px; border-bottom:1px solid var(--mc-line); background:var(--mc-bg); container-type:inline-size; container-name:mc-header; }
 .mc-editor-header::after { position:absolute; bottom:-1px; left:20px; width:min(44%,520px); height:2px; background:linear-gradient(90deg,var(--mc-c1),var(--mc-c2),var(--mc-c3),var(--mc-c4),var(--mc-c5),var(--mc-c6),var(--mc-c7),var(--mc-c8),var(--mc-c9)); content:""; pointer-events:none; }
-.mc-project-title-wrap { display:flex; flex:1 1 190px; min-width:120px; max-width:280px; align-items:center; gap:8px; }
+.mc-project-title-wrap { display:flex; flex:1 1 240px; min-width:120px; max-width:360px; align-items:center; gap:8px; }
 .mc-project-title { width:100%; min-width:0; height:36px; padding:0 8px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--mc-text); font-size:16px!important; font-weight:600!important; line-height:22px!important; text-overflow:ellipsis; }
 .mc-project-title:hover,.mc-project-title:focus { border-color:var(--mc-line); background:var(--mc-s1); }
 .mc-demo-badge { flex:none; padding:2px 8px; border:1px solid var(--mc-line); border-radius:999px; color:var(--mc-text-3); font-size:12px; line-height:18px; }
@@ -123,7 +124,7 @@
 .mc-page-item.is-active { border-color:var(--mc-text); background:var(--mc-s2); }
 .mc-page-item[draggable="true"] { cursor:grab; }
 .mc-page-select { display:flex; min-width:0; flex-direction:column; align-items:stretch; gap:2px; border:0; background:transparent; text-align:left; }
-.mc-page-thumbnail { display:block; width:88px; max-width:100%; border:1px solid var(--mc-line); border-radius:3px; background:var(--mc-bg); }
+.mc-page-thumbnail { display:block; width:100%; max-width:100%; border:1px solid var(--mc-line); border-radius:3px; background:var(--mc-bg); }
 .mc-page-number { padding:2px 2px 0; color:var(--mc-text-3); font-size:11px; font-variant-numeric:tabular-nums; }
 .mc-page-name { overflow:hidden; padding:0 2px; color:var(--mc-text); font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
 .mc-page-mode { padding:0 2px; color:var(--mc-text-3); font-size:10px; }

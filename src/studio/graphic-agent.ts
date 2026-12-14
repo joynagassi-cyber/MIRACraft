@@ -1,6 +1,6 @@
 import { makeId } from '../workspace/model.ts';
 import type { ArtboardPage, CanvasObject } from '../workspace/model.ts';
-import { findRelease, type BrandSystemV1 } from './brand-system.ts';
+import { findRelease, type BrandSystemV1, type BrandToken } from './brand-system.ts';
 
 export type GraphicIntent = {
   kind: 'poster' | 'social' | 'flyer';
@@ -54,6 +54,8 @@ function titleFromRequest(request: string): string {
   if (launch) return sentenceCase(`Lancement de ${clean(launch[1])}`);
   const announce = request.match(/(?:annoncer|présenter|promouvoir|mettre en avant)\s+(.+?)(?:[.;!?]|$)/iu);
   if (announce) return sentenceCase(clean(announce[1]));
+  const subject = request.match(/(?:affiche|post|publication|visuel|flyer|bannière|banner|story)\s+(?:(?:promotionnelle?|sociale?|professionnelle?|éditoriale?)\s+)?(?:pour|sur|autour de|de|d['’])\s+(?:une?\s+|un\s+|le\s+|la\s+|les\s+|l['’])?(.+?)(?:[.;!?]|,\s*(?:style|public|avec|ton|ambiance|dans)|$)/iu);
+  if (subject) return sentenceCase(clean(subject[1]));
   const first = request.split(/[.;!?]/u)[0] ?? request;
   return sentenceCase(first.replace(/^(?:crée|créer|fais|faire|génère|generer|je veux|je souhaite)\s+/iu, '').slice(0, 90));
 }
@@ -85,7 +87,11 @@ function formatFromRequest(request: string): Pick<GraphicIntent, 'kind' | 'width
 }
 
 export function isGraphicCreationRequest(request: string): boolean {
-  return /affiche|poster|visuel|post|flyer|bannière|banner|story|instagram|linkedin|réseaux sociaux|reseaux sociaux/iu.test(request);
+  return /affiche|poster|visuel|post|publication|sociale?|sociaux|flyer|bannière|banner|story|instagram|linkedin/iu.test(request);
+}
+
+function stripAudienceClause(value: string): string {
+  return value.replace(/\s+(?:destinée?|destiné)\s+(?:à|aux?|pour)\b.*$/iu, '').replace(/\s+à destination de\b.*$/iu, '').trim();
 }
 
 export function analyzeGraphicIntent(request: string): GraphicIntent {
@@ -94,7 +100,7 @@ export function analyzeGraphicIntent(request: string): GraphicIntent {
   const palette = PALETTES[style];
   return {
     ...format,
-    title: titleFromRequest(request) || 'Votre prochain événement',
+    title: stripAudienceClause(titleFromRequest(request)) || 'Votre prochain événement',
     audience: audienceFromRequest(request),
     detail: 'Date et lieu à préciser · informations à compléter',
     style,
@@ -103,9 +109,8 @@ export function analyzeGraphicIntent(request: string): GraphicIntent {
   };
 }
 
-function fontTokens(brandSystem: BrandSystemV1 | null): { display?: string; body?: string } {
-  if (!brandSystem) return {};
-  const typography = brandSystem.tokens.filter((token) => token.type === 'typography');
+function fontTokens(tokens: BrandToken[]): { display?: string; body?: string } {
+  const typography = tokens.filter((token) => token.type === 'typography');
   return {
     display: typography.find((token) => token.id === 'font.display')?.id ?? typography[0]?.id,
     body: typography.find((token) => token.id !== 'font.display')?.id ?? typography[0]?.id,
@@ -156,8 +161,11 @@ export function createGraphicPagesFromIntent(input: GraphicIntentInput): Artboar
   const releaseId = release?.id ?? input.releaseId ?? 'brand-release-draft';
   const nextId = input.idFactory ?? makeId;
   const palette = PALETTES[intent.style];
-  const fonts = fontTokens(input.brandSystem);
-  const brandPrimary = input.brandSystem?.tokens.find((token) => token.id === 'color.primary')?.value;
+  // Un document épinglé doit consommer le snapshot de sa release, jamais le
+  // brouillon courant qui peut contenir des tokens non publiés.
+  const tokens = release?.snapshot.tokens ?? input.brandSystem?.tokens ?? [];
+  const fonts = fontTokens(tokens);
+  const brandPrimary = tokens.find((token) => token.id === 'color.primary')?.value;
   const accent = brandPrimary ?? intent.accent;
   const accentToken = brandPrimary ? 'color.primary' : undefined;
   const margin = Math.round(intent.width * 0.08);

@@ -3,7 +3,7 @@ import test from 'node:test'
 import { sha256Hex } from '../engines/container.ts'
 import { memoryAssetStorage } from '../workspace/asset-store.ts'
 import { canonicalJson } from '../workspace/revision-store.ts'
-import { ProductProjectStore, ProductStoreError } from './product-store.ts'
+import { ProductProjectStore, ProductStoreError, listLocalProductProjects } from './product-store.ts'
 import { createEmptyProductProject } from './product-model.ts'
 
 const brandRef = { brandSystemId: 'brand-store-test', brandReleaseId: 'brand-release-draft', mode: 'pinned' as const }
@@ -52,4 +52,30 @@ test('le store accepte un enregistrement antérieur avant les champs de validati
   assert.deepEqual(loaded.humanReviews, [])
   assert.equal(loaded.validationRuns[0].engineVersion, 'product-validation/legacy')
   assert.deepEqual(loaded.validationRuns[0].warnings, [])
+})
+
+test('liste les projets Product réellement présents dans le stockage local', () => {
+  const entries = new Map<string, string>()
+  const fake = {
+    get length() { return entries.size },
+    key(index: number) { return [...entries.keys()][index] ?? null },
+    getItem(key: string) { return entries.get(key) ?? null },
+    setItem(key: string, value: string) { entries.set(key, value) },
+    removeItem(key: string) { entries.delete(key) },
+    clear() { entries.clear() },
+  }
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  Object.defineProperty(globalThis, 'localStorage', { value: fake, configurable: true })
+  try {
+    const project = createEmptyProductProject('listed', brandRef)
+    project.title = 'Application listée'
+    fake.setItem('miracraft.product.v1.product/listed', JSON.stringify({ project }))
+    const listed = listLocalProductProjects()
+    assert.equal(listed.length, 1)
+    assert.equal(listed[0].projectId, 'listed')
+    assert.equal(listed[0].title, 'Application listée')
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original)
+    else delete (globalThis as { localStorage?: unknown }).localStorage
+  }
 })

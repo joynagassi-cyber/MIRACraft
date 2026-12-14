@@ -10,7 +10,9 @@ export type CampaignOperationInput = {
 };
 
 export function isCampaignRequest(request: string): boolean {
-  return /campagne|déclin|declin|multipage|série|serie/i.test(request);
+  if (/(?:déclin|declin|multipage|série|serie|kit de campagne|supports? multiples?|trois supports?|3 supports?)/i.test(request)) return true;
+  // « campagne » seule décrit un contexte, pas une demande de trois supports.
+  return /campagne/i.test(request) && /(?:affiche|post|flyer)/i.test(request);
 }
 
 function text(id: string, name: string, value: string, x: number, y: number, width: number, height: number, fontSize: number, fill = '#17181C', fontToken?: string): CanvasObject {
@@ -65,7 +67,7 @@ export function createCampaignPages(input: CampaignOperationInput): ArtboardPage
   const nextId = input.idFactory ?? makeId;
   const brandName = input.brandSystem.name;
   const brief = input.brandSystem.brief.trim() || 'Campagne de démonstration';
-  const typography = input.brandSystem.tokens.filter((token) => token.type === 'typography');
+  const typography = release.snapshot.tokens.filter((token) => token.type === 'typography');
   const displayFont = typography.find((token) => token.id === 'font.display')?.id ?? typography[0]?.id;
   const bodyFont = typography.find((token) => token.id !== 'font.display')?.id ?? typography[0]?.id;
 

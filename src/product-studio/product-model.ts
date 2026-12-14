@@ -340,6 +340,7 @@ export type ValidationRun = z.infer<typeof ValidationRunSchema>
 export const HumanReviewAttestationSchema = z.object({
   id,
   revision: z.number().int().positive(),
+  contentHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   createdAt: z.string().datetime(),
   reviewer: z.string().min(1).max(160).optional(),
   status: z.literal('attested'),
@@ -504,11 +505,12 @@ export function latestValidationRun(project: ProductProjectV1): ValidationRun | 
 }
 
 export function latestCurrentValidationRun(project: ProductProjectV1): ValidationRun | undefined {
-  return [...project.validationRuns].reverse().find((run) => run.revision === project.revision)
+  return [...project.validationRuns].reverse().find((run) => !validationIsStale(project, run))
 }
 
 export function validationIsStale(project: ProductProjectV1, run: ValidationRun): boolean {
-  return run.revision !== project.revision
+  if (run.revision !== project.revision) return true
+  return Boolean(run.contentHash && run.contentHash !== productContentHash(project))
 }
 
 export function validationDisplayState(project: ProductProjectV1, run = latestValidationRun(project)): ValidationDisplayState {
@@ -521,7 +523,8 @@ export function latestHumanReview(project: ProductProjectV1): HumanReviewAttesta
 }
 
 export function humanReviewIsStale(project: ProductProjectV1, review: HumanReviewAttestation): boolean {
-  return review.revision !== project.revision
+  if (review.revision !== project.revision) return true
+  return Boolean(review.contentHash && review.contentHash !== productContentHash(project))
 }
 
 export function humanReviewDisplayState(project: ProductProjectV1, review = latestHumanReview(project)): ValidationDisplayState {

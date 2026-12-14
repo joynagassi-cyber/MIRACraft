@@ -220,3 +220,30 @@ test('un stockage corrompu est refusé au lieu d’être accepté', async () => 
     return true;
   });
 });
+
+test('un brand system avec une release courante inconnue est refusé', async () => {
+  const store = new BrandSystemStore(memoryAssetStorage());
+  await assert.rejects(
+    store.saveDraft({ ...system(), currentReleaseId: 'release-inconnue' }),
+    (error: unknown) => error instanceof BrandSystemError && error.code === 'INVALID',
+  );
+});
+
+test('un brand system avec des releases dupliquées est refusé', async () => {
+  const store = new BrandSystemStore(memoryAssetStorage());
+  const brand = system();
+  await assert.rejects(
+    store.saveDraft({ ...brand, releases: [...brand.releases, brand.releases[0]] }),
+    (error: unknown) => error instanceof BrandSystemError && error.code === 'INVALID',
+  );
+});
+
+test('un stockage Brand corrompu est conservé et non écrasé par un brouillon', async () => {
+  const storage = memoryAssetStorage({ 'brand-system/projet-1': '{pas du json' });
+  const store = new BrandSystemStore(storage);
+  await assert.rejects(
+    store.saveDraft(system()),
+    (error: unknown) => error instanceof BrandSystemError && error.code === 'CORRUPT_STORAGE',
+  );
+  assert.equal(await storage.get('brand-system/projet-1'), '{pas du json');
+});

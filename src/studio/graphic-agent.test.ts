@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { resolveGraphicObjectForRelease } from './brand-system.ts';
+import { resolveGraphicObjectForRelease, updateBrandDraft } from './brand-system.ts';
 import { createBrandSystemFromIntent } from './brand-agent.ts';
-import { analyzeGraphicIntent, createGraphicPagesFromIntent } from './graphic-agent.ts';
+import { analyzeGraphicIntent, createGraphicPagesFromIntent, isGraphicCreationRequest } from './graphic-agent.ts';
 
 const request = "Crée une affiche professionnelle pour annoncer une conférence sur l'entrepreneuriat des jeunes. Style moderne et chaleureux, public cible : étudiants et jeunes entrepreneurs.";
 
@@ -59,4 +59,56 @@ test('un format social est produit sans Brand lorsque la demande le précise', (
   assert.equal(pages[0].height, 1350);
   assert.equal(pages[0].brandRef, undefined);
   assert.equal(pages[0].objects.find((object) => object.name === 'Titre')?.fontToken, undefined);
+});
+
+test('une affiche épinglée ignore les tokens du brouillon non publiés', () => {
+  const system = brand();
+  const primary = system.tokens.find((token) => token.id === 'color.primary');
+  assert.ok(primary);
+  const modified = updateBrandDraft(system, {
+    tokens: system.tokens.map((token) => token.id === 'color.primary' ? { ...token, value: '#ABCDEF' } : token),
+  });
+  let counter = 0;
+  const pages = createGraphicPagesFromIntent({
+    brandSystem: modified,
+    releaseId: modified.currentReleaseId,
+    request,
+    idFactory: (prefix) => `${prefix}-${++counter}`,
+  });
+  const accent = pages[0].objects.find((object) => object.name === 'Accent de marque');
+  assert.ok(accent);
+  assert.equal(accent.fill, primary.value);
+  assert.notEqual(accent.fill, '#ABCDEF');
+});
+
+test('une release inconnue ne retombe pas silencieusement sur la plus récente', () => {
+  const system = brand();
+  let counter = 0;
+  const pages = createGraphicPagesFromIntent({
+    brandSystem: system,
+    releaseId: system.currentReleaseId,
+    request,
+    idFactory: (prefix) => `${prefix}-${++counter}`,
+  });
+  const accent = pages[0].objects.find((object) => object.name === 'Accent de marque');
+  assert.ok(accent);
+  const unresolved = resolveGraphicObjectForRelease(accent, system, 'release-inconnue');
+  assert.equal(unresolved.fill, accent.fill);
+  assert.equal(unresolved.fillToken, 'color.primary');
+});
+
+test('les demandes génériques produisent un titre de sujet plutôt qu’une instruction', () => {
+  assert.equal(analyzeGraphicIntent('Crée une affiche pour une conférence entrepreneuriale.').title, 'Conférence entrepreneuriale');
+  assert.equal(analyzeGraphicIntent('Crée une publication sociale pour une campagne éducative.').title, 'Campagne éducative');
+  assert.equal(analyzeGraphicIntent('Crée une affiche promotionnelle pour un événement culturel.').title, 'Événement culturel');
+});
+
+test('une publication sociale est reconnue comme création Graphic', () => {
+  const request = 'Crée une publication sociale pour une campagne éducative sur les sciences.'
+  assert.equal(isGraphicCreationRequest(request), true)
+  assert.equal(analyzeGraphicIntent(request).kind, 'social')
+});
+
+test('le titre ne conserve pas la clause de public destinée à', () => {
+  assert.equal(analyzeGraphicIntent('Crée une affiche pour une conférence entrepreneuriale destinée aux jeunes diplômés.').title, 'Conférence entrepreneuriale');
 });
