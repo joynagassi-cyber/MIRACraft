@@ -126,6 +126,13 @@ interdisent d'ajouter une dépendance d'exécution sans verdict écrit ; `three`
 l'existant, et 32 tâches sur 8 phases (`graphic-plan.ts`, testé : 31/31 capacités planifiées).
 P0 (parité) et P1 (moteur navigateur) bloquent le reste.
 
+**Passation d'exécution (à lire avant de coder)** :
+[integration/graphic-studio-handoff.md](integration/graphic-studio-handoff.md) — ce qui est mesuré,
+ce qui est construit mais jamais exécuté (le rendu navigateur, faute de navigateur dans
+l'environnement précédent), l'ordre des tâches restantes et les pièges déjà payés. **P0 est close** :
+scène pure, deux rendus, banc de parité et rapport sur trois formats réels. P1 est partielle :
+logique d'interaction testée, interface non vérifiée à l'écran.
+
 **Licences des modèles hors boucle** : [integration/graphic-model-licenses.md](integration/graphic-model-licenses.md)
 — la licence du code n'est pas celle des poids (`rembg` MIT peut tirer un modèle CC BY-NC 4.0).
 `graphic-models.ts` enregistre licence de poids, provenance des données et empreinte SHA-256 ;
