@@ -49,6 +49,10 @@ export type ToolboxTool = {
   gate: string
   /** Capacités de `graphic-capability.ts` servies. */
   serves: string[]
+  /** Modèle hors boucle utilisé, s'il y en a un (voir `graphic-models.ts`). */
+  model?: string
+  /** Ce qui reste possible si le modèle n'est pas approuvé ou est indisponible. */
+  fallback?: string
 }
 
 export type PipelineStage = {
@@ -221,6 +225,8 @@ export const TOOLBOX: ToolboxTool[] = [
     cost: 'modèle ~350 Mo, 200–600 ms par image, pré-calculé hors rendu',
     gate: 'seuil de similarité déclaré ; une référence n’est jamais copiée',
     serves: ['agent.ops'],
+    model: 'clip-vit-l14',
+    fallback: 'aucune analyse automatique : la direction est choisie par l’utilisateur',
   },
 
   // ── Assets ────────────────────────────────────────────────────────────────
@@ -247,6 +253,8 @@ export const TOOLBOX: ToolboxTool[] = [
     cost: 'modèle ~40–170 Mo, 300 ms à 2 s selon la taille',
     gate: 'masque alpha conservé et corrigeable au pinceau, original intact',
     serves: ['pixel.mask'],
+    model: 'birefnet-general',
+    fallback: 'masque peint au pinceau : l’utilisateur détoure à la main, le produit ne bloque pas',
   },
   {
     id: 'assets.upscale',
@@ -259,6 +267,8 @@ export const TOOLBOX: ToolboxTool[] = [
     cost: '1–4 s par image, GPU conseillé',
     gate: 'résolution effective ≥ 300 dpi au format, sinon avertissement explicite',
     serves: ['pixel.import', 'out.dpi-guard'],
+    model: 'realesr-general-x4v3',
+    fallback: 'redimensionnement bicubique, avec avertissement de résolution insuffisante',
   },
   {
     id: 'assets.inpaint',
@@ -271,6 +281,8 @@ export const TOOLBOX: ToolboxTool[] = [
     cost: '1–5 s, résultat stocké comme calque séparé',
     gate: 'l’original reste dans le document : retouche non destructive',
     serves: ['pixel.adjust'],
+    model: 'big-lama',
+    fallback: 'aucun : l’outil est désactivé si le modèle n’est pas approuvé, le reste du studio fonctionne',
   },
   {
     id: 'assets.vectorize',
@@ -283,6 +295,8 @@ export const TOOLBOX: ToolboxTool[] = [
     cost: '< 1 s pour un logo simple',
     gate: 'chemins éditables (points et poignées), pas une bouillie de points',
     serves: ['vector.bezier'],
+    model: 'vtracer',
+    fallback: 'aucun : import du bitmap tel quel, sans tracé éditable',
   },
   {
     id: 'assets.texture',

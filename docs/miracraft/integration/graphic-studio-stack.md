@@ -5,6 +5,12 @@
 **Cible associée :** [graphic-studio-target.md](graphic-studio-target.md) (31 capacités, 8 livrables)
 **Mesure associée :** `src/studio/graphic-stack.ts` + `src/studio/graphic-stack.test.ts`, exécutés par `npm test`
 
+> **Mise à jour du 2026-12-12 — ADR-039 accepté.** `fontkit`, `subset-font`, `@resvg/resvg-js` et
+> `pdfkit` sont **supersédés** : Skia mesure, sous-ensemble les polices, rastérise et émet le PDF.
+> Seuls `sharp` (ingestion) et `hyphen` (césure) restent, plus `lcms-wasm` (CMJN). Les lignes
+> ci-dessous sont conservées comme trace du raisonnement, pas comme état de la pile ; l'état
+> courant est `graphic-stack.ts` (`decision: 'engine'` / `'superseded'`).
+
 ---
 
 ## 1. Ce que cette revue remplace

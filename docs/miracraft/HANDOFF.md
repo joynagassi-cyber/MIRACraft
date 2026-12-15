@@ -121,6 +121,12 @@ Pile technologique : [integration/graphic-studio-stack.md](integration/graphic-s
 interdisent d'ajouter une dépendance d'exécution sans verdict écrit ; `three` et
 `@grida/canvas-wasm` sont déclarés à retirer.
 
+**Licences des modèles hors boucle** : [integration/graphic-model-licenses.md](integration/graphic-model-licenses.md)
+— la licence du code n'est pas celle des poids (`rembg` MIT peut tirer un modèle CC BY-NC 4.0).
+`graphic-models.ts` enregistre licence de poids, provenance des données et empreinte SHA-256 ;
+aucun modèle n'est `approved` sans empreinte, et aucun outil hors boucle ne dépend d'un modèle non
+approuvé sans repli déclaré.
+
 **Décision prise le 2026-12-12** : [ADR-039](architecture/v1.7/adr/ADR-039.md) est **accepté** —
 Skia est le moteur unique de Graphic (CanvasKit 2,82 Mio gzip côté navigateur, skia-canvas côté
 serveur), LittleCMS entre dès la phase 1, `resvg`/`pdfkit`/`fontkit`/`subset-font` sont supersédés.
