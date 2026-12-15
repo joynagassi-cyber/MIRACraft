@@ -15,7 +15,7 @@ propriétaire est en attente. Réponds en français.
    la V1 valide la boucle agentique avec un Brand System transversal, un document Graphic SVG et un
    document Product Design DOM. M0–M2 utilisent un agent simulé et des opérations déterministes,
    sans fournisseur LLM imposé ; le choix du fournisseur intervient à M3.
-2. Installe et vérifie AVANT de coder : npm install (pas npm ci, qui échoue sur ce lockfile),
+2. Installe et vérifie AVANT de coder : npm ci (lockfile verrouillé, vérifié le 2026-12-12),
    puis npm test, npm run lint, npm run build, npm run check:registry,
    npm run smoke:pd-cor-02, npm run smoke:mvp-pillars et
    python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py.

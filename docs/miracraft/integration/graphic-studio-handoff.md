@@ -77,20 +77,24 @@ Tentative réelle et son échec : `@sparticuz/chromium` 158 s'installe depuis np
 qui refuse de démarrer — `libnspr4.so`, `libnss3.so`, `libnssutil3.so` absents de l'image, non
 installables (pas de root, pas de liste apt, rien sur npm, miroirs Debian hors des hôtes autorisés).
 
-**Le harnais est prêt et livré.** Sur une machine avec un navigateur :
+**La preuve est déportée en CI**, où le navigateur existe : le job `artboard` de
+`.github/workflows/ci.yml` installe Chromium via Playwright et lance `npm run verify:artboard` sur
+chaque PR. Localement, la même commande marche dès qu'un navigateur est présent :
 
 ```bash
-npm install                     # ce dépôt : npm ci échoue sur ce lockfile (voir §4)
-npx vite --port 5173 --host 0.0.0.0
-npm install --no-save @sparticuz/chromium     # ou tout Chromium local
-npm run verify:artboard                       # → artifacts/artboard-engine.png + .json
+npm ci
+npm run verify:artboard      # démarre Vite, ouvre /artboard-check.html, compte les pixels
+                             # → artifacts/artboard-engine.png + .json
 ```
+
+`CHROMIUM_PATH=/chemin/vers/chromium` force un binaire ; sinon `/usr/bin/chromium` puis le Chromium
+de Playwright sont essayés (`scripts/smoke/chromium.mjs`, déjà utilisé par les autres smokes).
 
 - `artboard-check.html` + `src/dev/artboard-check.tsx` montent **uniquement** `SceneArtboard` : pas de
   Supabase, pas de compte, pas d'état applicatif.
-- `scripts/verify-artboard-browser.mjs` attend `data-artboard-mode="engine"`, compte les pixels
-  non-fond du canvas, écrit une capture et **sort 1** si le repli SVG est affiché ou si le canvas est
-  vide (< 1000 px non-fond).
+- `scripts/smoke/artboard-browser-smoke.mjs` attend `data-artboard-mode="engine"`, compte les pixels
+  non-fond et les couleurs, écrit une capture, et **sort 1** si le repli SVG est affiché, si le canvas
+  est vide (< 1000 px non-fond) ou s'il y a moins de 8 couleurs.
 
 **À vérifier à l'écran, dans cet ordre :**
 
@@ -137,7 +141,7 @@ L'ordre vient de `graphic-plan.ts` (`dependsOn`), pas d'une préférence. **Ne p
 | `skia-canvas` image | `new Image()` + `src = Buffer` est **synchrone** | utilisable dans un rendu sync |
 | `node --test` | ne charge pas les `.tsx` | tester la logique pure, pas les composants |
 | Dépôt shallow | après un reset, `git push` échoue « fetch first » | `git diff --name-only origin/main <commit>` puis `--force-with-lease` |
-| `npm ci` | échoue sur ce lockfile | `npm install` |
+| `npm ci` | fonctionne (vérifié le 2026-12-12) — la consigne inverse du briefing était périmée | `npm ci` |
 | Chromium | `libnspr4`/`libnss3` absents | environnement avec navigateur, ou libs système |
 
 ---
@@ -167,7 +171,7 @@ artboard-check.html
 ## 6. Commandes
 
 ```bash
-npm install                                          # puis :
+npm ci                                               # le lockfile est verrouillé et à jour
 npm test                                             # 320 tests
 npm run lint && npx tsc -b && npm run build
 npm run check:registry && npm run sbom

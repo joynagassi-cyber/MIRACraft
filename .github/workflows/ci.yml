@@ -51,6 +51,33 @@ jobs:
           name: sbom-npm
           path: artifacts/sbom-npm.json
 
+  # Preuve navigateur de l'artboard Graphic : CanvasKit chargé, scène rendue, pixels comptés.
+  # C'est la vérification qui manquait à l'environnement de développement (aucun navigateur
+  # utilisable, libnspr4/libnss3 absents). Le script échoue si le repli SVG est affiché.
+  artboard:
+    name: Artboard navigateur (CanvasKit réel)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - name: Installer (lockfile verrouillé)
+        run: npm ci
+      - name: Installer Chromium pour Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Rendre l'artboard dans un vrai navigateur
+        run: npm run verify:artboard
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artboard-browser
+          path: |
+            artifacts/artboard-engine.png
+            artifacts/artboard-engine.json
+          if-no-files-found: warn
+
   render:
     name: Reproduction du build Render
     runs-on: ubuntu-latest
