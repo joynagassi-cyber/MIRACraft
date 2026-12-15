@@ -38,7 +38,7 @@ export const ALLOWED_LICENSES = ['MIT', 'ISC', 'BSD-3-Clause', 'Apache-2.0', 'MP
 
 /** Paquets écartés par principe, quel que soit leur intérêt technique. */
 export const FORBIDDEN_PACKAGES: Record<string, string> = {
-  'canvaskit-wasm': 'Bundle Skia de 25 Mo : contredit le budget produit et l’esprit « document structuré » d’ADR-037.',
+  'canvaskit-wasm': 'Écarté tant que la décision moteur (ADR-039) n’est pas prise : aucune dépendance WASM n’entre par effet de bord. Voir graphic-engine.ts.',
   '@grida/canvas-wasm': 'Canal canary uniquement (0.91.0-canary.22) et 17,6 Mo : pas une dépendance de production.',
   'wasm-vips': '11,9 Mo pour un besoin que sharp couvre côté serveur.',
   'pngquant-bin': 'GPL-3.0+ : contamination du produit propriétaire.',

@@ -121,6 +121,13 @@ Pile technologique : [integration/graphic-studio-stack.md](integration/graphic-s
 interdisent d'ajouter une dépendance d'exécution sans verdict écrit ; `three` et
 `@grida/canvas-wasm` sont déclarés à retirer.
 
+Revue du moteur : [integration/graphic-engine-review.md](integration/graphic-engine-review.md) —
+six moteurs comparés sur faits mesurés (Skia 6,98 Mio brut / 2,82 Mio gzip, init 59 ms, rendu
+3000×2000 chargé en 3,8 s CPU, texte paragraphe mesuré, PDF serveur avec police sous-ensemblée,
+**aucun PDF dans la build WASM**, aucun OutputIntent donc pas de PDF/X). Recommandation : Skia
+(CanvasKit + skia-canvas) avec decision `pending` dans `graphic-engine.ts` ; l'adoption exige
+**ADR-039** qui supersède ADR-037 sur le seul périmètre Graphic.
+
 Trois décisions attendues du propriétaire avant toute capacité supplémentaire : moteur (étendre
 SVG/DOM ou passer à une scène Skia, ce qui tranche le sort de `src/canvas/PosterCanvas.tsx`,
 orphelin), niveau d'exigence imprimeur, périmètre de la retouche photo.
