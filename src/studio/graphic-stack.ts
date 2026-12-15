@@ -373,6 +373,10 @@ export const RUNTIME_DEPENDENCIES: Record<string, { verdict: RuntimeVerdict; why
   react: { verdict: 'keep', why: 'Base de l’interface React 19 ; aucune alternative crédible dans ce dépôt.' },
   'react-dom': { verdict: 'keep', why: 'Rendu DOM de React ; indispensable au studio.' },
   'react-router-dom': { verdict: 'keep', why: 'Navigation de l’application, déjà en place.' },
+  'skia-canvas': {
+    verdict: 'keep',
+    why: 'Moteur de rendu serveur adopté par ADR-039 (MIT, amont vérifié) : produit le PNG de référence et, en phase 5, le PDF. Binaire natif côté serveur uniquement, jamais dans le bundle navigateur.',
+  },
   three: { verdict: 'remove', why: '24 Mo installés pour une démo 3D non routée (ButterflyDemo) : hors périmètre produit.' },
   zod: { verdict: 'keep', why: 'Contrats de schéma de tous les documents ; pierre angulaire du modèle.' },
   zustand: { verdict: 'keep', why: 'État du studio, utilisé par l’historique et la sélection.' },

@@ -263,7 +263,10 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Export PNG/JPG à la résolution demandée (300 dpi au format)',
     serves: ['poster', 'card', 'social', 'label', 'banner', 'cover'],
     requires: 'Rastérisation à l’échelle du DPI, pas au pixel écran',
-    evidence: [],
+    evidence: [
+      'le rendu serveur produit un PNG à la taille de la page, sans navigateur',
+      'le rendu serveur respecte le DPI de la page',
+    ],
   },
   {
     id: 'out.print',
@@ -299,7 +302,7 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Même document + même version de moteur = même sortie',
     serves: ['poster', 'card', 'social', 'label', 'banner', 'cover', 'book'],
     requires: 'Empreinte du document et version du moteur dans le rapport',
-    evidence: [],
+    evidence: ['deux rendus de la même scène sont identiques : la sortie est déterministe'],
   },
   {
     id: 'out.multisize',

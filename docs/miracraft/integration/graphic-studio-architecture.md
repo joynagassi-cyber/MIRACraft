@@ -114,6 +114,17 @@ journal réversible (annuler/rétablir)
 | Profils ICC non redistribuables | trou identifié | P5.2, bloquant pour toute promesse couleur |
 | Dérive du plan | 32 tâches, 31/31 capacités couvertes | le test refuse une capacité sans tâche |
 
+## 6 bis. État d'exécution au 2026-12-12
+
+| Tâche | État | Preuve |
+|---|---|---|
+| P0.1 — scène pure | **fait** | `scene/` + `build-scene.test.ts` : pureté prouvée par non-mutation de l'entrée |
+| P0.2 — rendu serveur | **fait** | `render-skia.server.test.ts` : PNG à la taille et au DPI de la page, sans navigateur |
+| P0.3 — banc de parité | **fait** | `parity/pixel-diff.ts` : écart mesuré, seuil 2 %, dimensions incompatibles refusées |
+| P0.4 — rapport sur 3 formats | à faire | dépend de P1.2 pour un second rendu à comparer |
+
+Deux capacités passent `proven` par ces tests : `out.raster` et `out.deterministic`.
+
 ## 7. Le plan de codage
 
 32 tâches sur 8 phases. **P0 et P1 bloquent** : sans scène ni parité, le reste est de la
