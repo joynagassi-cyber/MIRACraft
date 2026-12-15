@@ -121,6 +121,11 @@ Pile technologique : [integration/graphic-studio-stack.md](integration/graphic-s
 interdisent d'ajouter une dépendance d'exécution sans verdict écrit ; `three` et
 `@grida/canvas-wasm` sont déclarés à retirer.
 
+**Architecture et plan de codage** : [integration/graphic-studio-architecture.md](integration/graphic-studio-architecture.md)
+— quatre couches (document → scène → rendu → sortie), modules et frontières, migration de
+l'existant, et 32 tâches sur 8 phases (`graphic-plan.ts`, testé : 31/31 capacités planifiées).
+P0 (parité) et P1 (moteur navigateur) bloquent le reste.
+
 **Licences des modèles hors boucle** : [integration/graphic-model-licenses.md](integration/graphic-model-licenses.md)
 — la licence du code n'est pas celle des poids (`rembg` MIT peut tirer un modèle CC BY-NC 4.0).
 `graphic-models.ts` enregistre licence de poids, provenance des données et empreinte SHA-256 ;
