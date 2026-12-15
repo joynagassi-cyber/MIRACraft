@@ -7,6 +7,7 @@ import type { Scene } from '../scene/scene.ts'
 import { renderSceneToPng } from '../scene/render-skia.server.ts'
 import { renderSceneToRgba } from '../scene/render-canvaskit.ts'
 import type { CanvasKit, Typeface } from 'canvaskit-wasm'
+import { FontLibrary } from 'skia-canvas'
 import { diffPixels } from './pixel-diff.ts'
 import { decodePngToRgba } from './decode-png.server.ts'
 
@@ -78,8 +79,14 @@ export type ParityReport = {
 export const GATE_GEOMETRY = 0.02
 export const GATE_TEXT = 0.05
 
-/** Contenu d'affiche utilisé pour la mesure : des formes, du texte, un dégradé. */
-export function probeObjects(width: number, height: number): CanvasObject[] {
+/**
+ * Contenu d'affiche utilisé pour la mesure : des formes, du texte, un dégradé.
+ *
+ * `fontFamily` n'est pas cosmétique : sans famille épinglée, le serveur résout `sans-serif` via
+ * Fontconfig et le navigateur via la typeface fournie. On mesurerait alors la substitution de
+ * police, pas l'écart entre moteurs — et le résultat changerait d'une machine à l'autre.
+ */
+export function probeObjects(width: number, height: number, fontFamily = 'sans-serif'): CanvasObject[] {
   const base: Omit<CanvasObject, 'id' | 'name'> = {
     kind: 'rect',
     x: 0,
@@ -134,12 +141,13 @@ export function probeObjects(width: number, height: number): CanvasObject[] {
       height: height * 0.12,
       text: 'Parité mesurée',
       fontSize: Math.max(12, Math.round(width * 0.045)),
+      fontFamily,
       fill: '#111111',
     },
   ]
 }
 
-export function sceneForFormat(format: FormatSpec, objects?: CanvasObject[]): Scene {
+export function sceneForFormat(format: FormatSpec, objects?: CanvasObject[], fontFamily?: string): Scene {
   const document = createDemoDocument()
   return buildScene({
     ...document,
@@ -152,7 +160,7 @@ export function sceneForFormat(format: FormatSpec, objects?: CanvasObject[]): Sc
         height: format.height,
         dpi: format.dpi,
         background: '#ffffff',
-        objects: objects ?? probeObjects(format.width, format.height),
+        objects: objects ?? probeObjects(format.width, format.height, fontFamily),
       },
     ],
   })
@@ -170,16 +178,27 @@ export type ParityReportOptions = {
   scale?: number
   /** Contenu à mesurer ; par défaut la sonde standard (formes, dégradé, texte). */
   objects?: CanvasObject[]
+  /**
+   * Police épinglée pour les deux rendus. Fournir ce chemin enregistre la famille côté
+   * skia-canvas et l'applique au texte : sans elle, on compare deux polices, pas deux moteurs.
+   */
+  fontPath?: string
+  /** Famille utilisée quand `fontPath` est fourni. */
+  fontFamily?: string
 }
+
+export const PARITY_FONT_FAMILY = 'MiraParitySans'
 
 export async function buildParityReport(ck: CanvasKit, options: ParityReportOptions = {}): Promise<ParityReport> {
   const formats = options.formats ?? PARITY_FORMATS
   const scale = options.scale ?? 1
+  const fontFamily = options.fontPath ? (options.fontFamily ?? PARITY_FONT_FAMILY) : options.fontFamily
+  if (options.fontPath) FontLibrary.use(fontFamily ?? PARITY_FONT_FAMILY, options.fontPath)
   const entries: FormatParity[] = []
   let documentHash = ''
 
   for (const format of formats) {
-    const scene = sceneForFormat(format, options.objects)
+    const scene = sceneForFormat(format, options.objects, fontFamily)
     documentHash = scene.sourceHash
     const gate = hasText(scene) ? GATE_TEXT : GATE_GEOMETRY
     const gateWhy = hasText(scene)

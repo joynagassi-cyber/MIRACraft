@@ -36,7 +36,7 @@ jobs:
         run: |
           set -o pipefail
           node --test --test-reporter=tap 2>&1 | tee /tmp/tests.log || {
-            grep -nE "(^not ok|# fail [1-9]|AssertionError|Error:)" /tmp/tests.log | head -25 | while IFS= read -r line; do
+            grep -nE -A2 "(^not ok|# fail [1-9]|AssertionError)" /tmp/tests.log | head -30 | while IFS= read -r line; do
               echo "::error::${line:0:700}"
             done
             echo "::error::dernières lignes: $(tail -6 /tmp/tests.log | tr '\n' ' ' | cut -c1-600)"
