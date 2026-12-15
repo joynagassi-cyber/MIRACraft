@@ -30,8 +30,20 @@ jobs:
           cache: npm
       - name: Installer (lockfile verrouillé)
         run: npm ci
+      # Les logs d'Actions ne sont pas lisibles depuis tous les environnements : les tests en
+      # échec remontent donc en annotations de check, nommés, au lieu d'un simple « exit code 1 ».
       - name: Tests unitaires et de contrat
-        run: npm test
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee /tmp/tests.log || {
+            grep -E "^not ok" /tmp/tests.log | head -20 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            grep -E "error:|AssertionError|expected|actual" /tmp/tests.log | head -20 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          }
       - name: Lint
         run: npm run lint
       - name: Build de production
