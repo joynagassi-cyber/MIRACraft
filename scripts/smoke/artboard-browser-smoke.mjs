@@ -12,7 +12,7 @@ import { launchChromium } from './chromium.mjs'
 
 const root = resolve(import.meta.dirname, '../..')
 const failures = []
-const observations = {}
+const observations = { messages: [] }
 const server = await createServer({ root, server: { port: 5199, strictPort: true, host: '127.0.0.1' }, logLevel: 'error' })
 await server.listen()
 const { port } = server.httpServer.address()
@@ -22,11 +22,17 @@ try {
   const page = await browser.newPage({ viewport: { width: 820, height: 1020 } })
   page.on('pageerror', (error) => failures.push(`pageerror: ${error.message}`))
   page.on('console', (message) => {
+    // Tout est conservé : sans logs de CI lisibles, ce tableau est la seule trace.
+    observations.messages.push(`${message.type()}: ${message.text()}`)
     if (message.type() === 'error') failures.push(`console: ${message.text()}`)
   })
+  page.on('requestfailed', (request) => failures.push(`requête échouée: ${request.url()} (${request.failure()?.errorText ?? '?'})`))
 
   await page.goto(`http://127.0.0.1:${port}/artboard-check.html`, { waitUntil: 'load' })
-  await page.waitForSelector('[data-artboard-mode]', { timeout: 30_000 })
+  observations.userAgent = await page.evaluate(() => navigator.userAgent)
+  await page.waitForSelector('[data-artboard-mode]', { timeout: 30_000 }).catch(() => {
+    failures.push('aucun élément [data-artboard-mode] : le composant n’a pas monté')
+  })
   observations.initialMode = await page.getAttribute('[data-artboard-mode]', 'data-artboard-mode')
 
   // Le repli SVG est un échec ici : cette preuve existe pour dire si le moteur marche.
@@ -67,7 +73,10 @@ try {
   await server.close()
 }
 
-console.log(`Artboard navigateur : ${JSON.stringify(observations)}`)
+// Les commandes `::error::` deviennent des annotations de check : c'est le seul canal lisible
+// depuis un environnement où les logs d'Actions et les artefacts sont inaccessibles.
+for (const failure of failures) console.log(`::error::${failure.replace(/\n/g, ' ')}`.slice(0, 800))
+console.log(`Artboard navigateur : ${JSON.stringify(observations).slice(0, 4000)}`)
 if (failures.length > 0) {
   console.error(`ÉCHEC\n- ${failures.join('\n- ')}`)
   process.exitCode = 1
