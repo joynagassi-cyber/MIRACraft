@@ -121,11 +121,12 @@ journal réversible (annuler/rétablir)
 | P0.1 — scène pure | **fait** | `scene/` + `build-scene.test.ts` : pureté prouvée par non-mutation de l'entrée |
 | P0.2 — rendu serveur | **fait** | `render-skia.server.test.ts` : PNG à la taille et au DPI de la page, sans navigateur |
 | P0.3 — banc de parité | **fait** | `parity/pixel-diff.ts` : écart mesuré, seuil 2 %, dimensions incompatibles refusées |
-| P0.4 — rapport sur 3 formats | à faire | dépend de P1.2 pour un second rendu à comparer |
+| P0.4 — rapport sur 3 formats | **fait** | `parity-report.ts` : trois formats réels mesurés, verdict `non-mesuré` dès qu'une vérification manque |
 | P1.1 — CanvasKit paresseux | **fait** | `render-canvaskit.ts` : aucun import statique, test structurel sur la source |
 | P1.2 — rendu navigateur | **fait** | même scène rendue par CanvasKit, mesurée contre le serveur |
 
 Trois capacités passent `proven` par ces tests : `out.raster`, `out.deterministic`, `preview.parity`.
+**La phase P0 est close** : scène pure, deux rendus, instrument de mesure, rapport sur formats réels.
 
 **Parité mesurée le 2026-12-12** (scène 400 × 300, même police) :
 

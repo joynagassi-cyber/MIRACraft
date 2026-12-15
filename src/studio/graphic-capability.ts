@@ -315,6 +315,7 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
       'parité des formes pleines : rectangle, ellipse, polygone, rotation, opacité',
       'parité des dégradés : linéaire et radial',
       'synthèse : chaque mesure est sous le seuil d’ADR-039',
+      'un texte absent côté navigateur est détecté, même si le ratio global reste bas',
     ],
   },
   {
