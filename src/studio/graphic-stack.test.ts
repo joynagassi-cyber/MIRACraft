@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { GRAPHIC_CAPABILITIES } from './graphic-capability.ts'
+import { ENGINE_PACKAGES } from './graphic-engine.ts'
 import {
   ALLOWED_LICENSES,
   FORBIDDEN_PACKAGES,
@@ -42,9 +43,11 @@ test('une brique adoptée nomme sa version, sa licence, et reste dans le budget'
     summary.browserAdoptions <= STACK_BUDGET.browserAdoptions,
     `${summary.browserAdoptions} dépendances navigateur : budget de ${STACK_BUDGET.browserAdoptions}`,
   )
-  // Aucun bundle WASM n'entre dans le runtime : c'est la contrainte qui protège le produit.
+  // Un seul moteur WASM entre dans le runtime, et il est nommé par ADR-039.
+  const enginePackages = new Set(ENGINE_PACKAGES.map((item) => item.package))
   const wasm = adoptedPackages().filter((entry) => /wasm|canvaskit/i.test(entry.package ?? ''))
-  assert.deepEqual(wasm.map((entry) => entry.package), [])
+  const notDeclared = wasm.map((entry) => entry.package!).filter((name) => !enginePackages.has(name))
+  assert.deepEqual(notDeclared, [], 'bundle WASM hors décision moteur')
 })
 
 test('aucune dépendance d’exécution n’existe sans décision écrite', () => {
@@ -68,7 +71,7 @@ test('les refus technologiques sont écrits et motivés', () => {
   }
   // Trois refus structurent la pile : ils ne doivent pas disparaître en silence.
   const rejected = GRAPHIC_STACK.flatMap((entry) => entry.alternatives ?? []).filter((item) => item.verdict === 'rejected')
-  for (const name of ['fabric', 'canvaskit-wasm', 'ghostscript', 'pdf-lib']) {
+  for (const name of ['fabric', 'ghostscript', 'pdf-lib', 'pdfkit', '@resvg/resvg-js']) {
     assert.ok(rejected.some((item) => item.name === name), `${name} devrait figurer parmi les refus motivés`)
   }
 })
@@ -79,7 +82,13 @@ test('le résumé de pile reste lisible et n’oublie aucune capacité', () => {
   assert.equal(summary.decided, GRAPHIC_CAPABILITIES.length)
   assert.ok(summary.adopted > 0 && summary.adopted <= 6, `adoptions : ${summary.adopted}`)
   assert.deepEqual(summary.dependenciesToRemove.sort(), ['@grida/canvas-wasm', 'three'])
-  assert.equal(stackFor('out.raster')[0]?.package, '@resvg/resvg-js')
+  assert.equal(stackFor('out.raster')[0]?.package, 'skia-canvas')
+  // Les capacités fournies par le moteur ne doivent pas réclamer un second paquet.
+  const engineEntries = GRAPHIC_STACK.filter((entry) => entry.decision === 'engine')
+  assert.ok(engineEntries.length >= 4, `capacités moteur : ${engineEntries.length}`)
+  for (const entry of engineEntries) {
+    assert.ok(entry.package && ENGINE_PACKAGES.some((item) => item.package === entry.package), `${entry.capability} sans paquet moteur`)
+  }
   console.log(
     `\nPile Graphic : ${summary.decided}/${summary.capabilities} capacités tranchées · ` +
       `${summary.inHouse} maison · ${summary.adopted} briques adoptées ` +

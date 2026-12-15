@@ -15,7 +15,7 @@ import { GRAPHIC_CAPABILITIES } from './graphic-capability.ts'
  *   - aucune dépendance d'exécution ne peut être ajoutée sans décision écrite.
  */
 
-export type StackDecision = 'in-house' | 'adopt' | 'defer' | 'reject'
+export type StackDecision = 'in-house' | 'adopt' | 'engine' | 'defer' | 'superseded' | 'reject'
 export type IntegrationMode = 'browser' | 'node' | 'sidecar' | 'none'
 
 export type Alternative = { name: string; verdict: 'rejected' | 'deferred'; why: string }
@@ -38,7 +38,6 @@ export const ALLOWED_LICENSES = ['MIT', 'ISC', 'BSD-3-Clause', 'Apache-2.0', 'MP
 
 /** Paquets écartés par principe, quel que soit leur intérêt technique. */
 export const FORBIDDEN_PACKAGES: Record<string, string> = {
-  'canvaskit-wasm': 'Écarté tant que la décision moteur (ADR-039) n’est pas prise : aucune dépendance WASM n’entre par effet de bord. Voir graphic-engine.ts.',
   '@grida/canvas-wasm': 'Canal canary uniquement (0.91.0-canary.22) et 17,6 Mo : pas une dépendance de production.',
   'wasm-vips': '11,9 Mo pour un besoin que sharp couvre côté serveur.',
   'pngquant-bin': 'GPL-3.0+ : contamination du produit propriétaire.',
@@ -141,13 +140,13 @@ export const GRAPHIC_STACK: StackEntry[] = [
   // ── Typographie ───────────────────────────────────────────────────────────
   {
     capability: 'type.paragraph',
-    decision: 'adopt',
-    label: 'Composition de paragraphe',
-    package: 'fontkit',
-    version: '3.1.1',
-    license: 'MIT',
+    decision: 'engine',
+    label: 'Composition de paragraphe (mesure et shaping)',
+    package: 'canvaskit-wasm',
+    version: '0.42.0',
+    license: 'BSD-3-Clause',
     mode: 'browser',
-    why: 'Mesure réelle des glyphes (largeur, crénage, unités/em) sans navigateur ; c’est la seule façon de garantir « le texte ne déborde pas » côté agent et côté serveur.',
+    why: 'SkParagraph (shaping HarfBuzz, retour à la ligne mesuré, justification) mesuré à 1 976 px de ligne sur 2 000 px de large. C’est le moteur adopté qui mesure, plus une brique séparée.',
     alternatives: [
       { name: 'hypher', verdict: 'rejected', why: 'Dernière publication 2016 : motifs de césure figés.' },
       { name: 'opentype.js', verdict: 'rejected', why: '3,6 Mo et shaping inférieur à fontkit pour le même besoin.' },
@@ -174,13 +173,13 @@ export const GRAPHIC_STACK: StackEntry[] = [
   },
   {
     capability: 'type.embed',
-    decision: 'adopt',
+    decision: 'engine',
     label: 'Embarquement de polices',
-    package: 'subset-font',
-    version: '2.10.0',
-    license: 'BSD-3-Clause',
+    package: 'skia-canvas',
+    version: '4.0.2',
+    license: 'MIT',
     mode: 'node',
-    why: 'Sous-ensemble de police pour l’export (27 Ko, publié 2026-12) : indispensable pour qu’un PDF imprimeur ne dépende pas des polices installées.',
+    why: 'Le PDF produit côté serveur embarque une police sous-ensemblée (vérifié : AAAAAA+DejaVuSans, CIDFontType2, FontFile2) : aucun sous-ensembleur séparé n’est nécessaire.',
     alternatives: [
       { name: 'fonttools', verdict: 'deferred', why: 'Référence Python (4.69.1, MIT) mais impose un sidecar pour une seule tâche.' },
       { name: '@pdf-lib/fontkit', verdict: 'rejected', why: 'Fork figé en 2020 (1.1.1) : plus aucune correction depuis, il reste inutilisé.' },
@@ -251,10 +250,13 @@ export const GRAPHIC_STACK: StackEntry[] = [
   },
   {
     capability: 'pixel.cmyk',
-    decision: 'defer',
-    label: 'Conversion CMJN',
-    mode: 'none',
-    why: 'Aucune chaîne open source honnête sans preuve tierce : on reste sur « non vérifié » plutôt que d’inventer une conformité.',
+    decision: 'adopt',
+    label: 'Conversion CMJN et profils de sortie',
+    package: 'lcms-wasm',
+    version: '1.0.5',
+    license: 'MIT',
+    mode: 'browser',
+    why: 'LittleCMS est la seule bibliothèque permissive qui fasse sérieusement la conversion CMJN ; Skia gère les profils à l’entrée mais n’émet ni CMJN ni OutputIntent. La conformité PDF/X reste « non vérifiée ».',
     alternatives: [{ name: 'ghostscript', verdict: 'rejected', why: 'AGPL-3.0 : interdit de lier au produit.' }],
   },
 
@@ -269,16 +271,16 @@ export const GRAPHIC_STACK: StackEntry[] = [
   },
   {
     capability: 'out.raster',
-    decision: 'adopt',
+    decision: 'engine',
     label: 'Rastérisation au DPI demandé',
-    package: '@resvg/resvg-js',
-    version: '2.6.2',
-    license: 'MPL-2.0',
+    package: 'skia-canvas',
+    version: '4.0.2',
+    license: 'MIT',
     mode: 'node',
-    why: 'SVG → PNG sans navigateur, donc déterministe et utilisable par un agent. Dernière publication 2024-03 : stable mais à surveiller, version à épingler.',
+    why: 'La même scène est rastérisée côté serveur à la résolution demandée (300 dpi au format), sans navigateur, donc utilisable par un agent.',
     alternatives: [
       { name: 'playwright-core', verdict: 'deferred', why: 'Déjà en devDependency pour les tests de parité ; trop lourd et trop lent pour la production.' },
-      { name: 'canvaskit-wasm', verdict: 'rejected', why: '25 Mo de WASM pour rastériser un SVG déjà rendu par le navigateur.' },
+      { name: '@resvg/resvg-js', verdict: 'rejected', why: 'Supersédé par ADR-039 : un second rastériseur pour la même scène créerait une divergence de rendu.' },
     ],
   },
   {
@@ -290,14 +292,15 @@ export const GRAPHIC_STACK: StackEntry[] = [
   },
   {
     capability: 'out.pdfx',
-    decision: 'adopt',
+    decision: 'engine',
     label: 'PDF d’impression',
-    package: 'pdfkit',
-    version: '0.21.0',
+    package: 'skia-canvas',
+    version: '4.0.2',
     license: 'MIT',
     mode: 'node',
-    why: 'Génération active (publié 2026-11) avec embarquement de polices et injection d’objets bas niveau (OutputIntent, XMP). La conformité PDF/X reste déclarée « non vérifiée » sans outil tiers.',
+    why: 'Skia émet un PDF vectoriel avec polices sous-ensemblées depuis la même scène que l’écran. Il n’émet aucun OutputIntent : la conformité PDF/X reste « non vérifiée » et un validateur tiers reste nécessaire.',
     alternatives: [
+      { name: 'pdfkit', verdict: 'rejected', why: 'Supersédé par ADR-039 : un second moteur d’impression pour la même scène serait une divergence garantie.' },
       { name: 'pdf-lib', verdict: 'rejected', why: 'API agréable mais dernière publication 2021 ; on ne bâtit pas l’impression dessus.' },
       { name: 'typst', verdict: 'deferred', why: 'Excellent pour la mise en page de livre, mais ajoute un langage et un binaire : à rouvrir pour `book` seulement.' },
       { name: 'weasyprint', verdict: 'deferred', why: 'HTML→PDF par sidecar Python : utile pour `book`, hors M1–M3.' },

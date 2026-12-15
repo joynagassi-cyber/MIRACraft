@@ -188,13 +188,46 @@ export const ENGINE_DECISION: {
   recommended: EngineId | null
   adr: string
   reason: string
+  decidedAt: string | null
 } = {
-  status: 'pending',
+  status: 'adopted',
   recommended: 'skia',
   adr: 'ADR-039',
+  decidedAt: '2026-12-12',
   reason:
-    'Skia est le seul moteur qui couvre composition, image, texte et sortie vectorielle. Il contredit l’arbitrage « moteur léger » d’ADR-037 : la bascule doit donc être écrite, pas glissée dans une dépendance.',
+    'Skia est le seul moteur qui couvre composition, image, texte et sortie vectorielle. Il amende ADR-037 sur le seul périmètre Graphic : la bascule est écrite dans ADR-039, pas glissée dans une dépendance.',
 }
+
+/** Paquets du moteur adopté (ADR-039). Installés en phase 1, pas avant. */
+export const ENGINE_PACKAGES: Array<{
+  package: string
+  version: string
+  license: string
+  mode: 'browser' | 'node'
+  role: string
+}> = [
+  {
+    package: 'canvaskit-wasm',
+    version: '0.42.0',
+    license: 'BSD-3-Clause',
+    mode: 'browser',
+    role: 'Skia WASM : composition, texte, filtres, raster (6,98 Mio brut · 2,82 Mio gzip)',
+  },
+  {
+    package: 'skia-canvas',
+    version: '4.0.2',
+    license: 'MIT',
+    mode: 'node',
+    role: 'Skia natif côté serveur : PNG, PDF vectoriel et SVG, sans navigateur',
+  },
+  {
+    package: 'lcms-wasm',
+    version: '1.0.5',
+    license: 'MIT',
+    mode: 'browser',
+    role: 'LittleCMS : conversion CMJN et profils de sortie, que Skia ne fait pas',
+  },
+]
 
 /** Ce que Skia remplace dans la pile actuelle, s’il est adopté. */
 export const ENGINE_SUPERSEDES = ['@resvg/resvg-js', 'pdfkit', 'fontkit', 'subset-font'] as const
@@ -202,7 +235,7 @@ export const ENGINE_SUPERSEDES = ['@resvg/resvg-js', 'pdfkit', 'fontkit', 'subse
 /** Ce que Skia ne remplace pas, et qu’il faut garder. */
 export const ENGINE_KEEPS = [
   'sharp : ingestion et normalisation des images (EXIF, ICC, redimensionnement)',
-  'LittleCMS (à ajouter) : conversion CMJN et profils de sortie, que Skia ne fait pas',
+  'LittleCMS (lcms-wasm) : conversion CMJN et profils de sortie, que Skia ne fait pas',
   'le document JSON : la scène est notre contrat, Skia n’est qu’un rendu',
 ] as const
 
@@ -223,8 +256,11 @@ export function wasmAllowed(): boolean {
 }
 
 export function wasmProhibitionReason(): string {
+  if (ENGINE_DECISION.status === 'adopted') {
+    return `WASM autorisé par ${ENGINE_DECISION.adr}, et par lui seul : un bundle Skia (2,82 Mio gzip) et aucun second bundle WASM dans le runtime.`
+  }
   return (
     FORBIDDEN_PACKAGES['canvaskit-wasm'] ??
-    'Aucune formulation de refus trouvée : la pile doit dire pourquoi le WASM est écarté.'
+    `WASM interdit tant que ${ENGINE_DECISION.adr} n’est pas écrit : aucune dépendance n’entre par effet de bord.`
   )
 }

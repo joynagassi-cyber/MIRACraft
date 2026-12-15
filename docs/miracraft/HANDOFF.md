@@ -121,6 +121,14 @@ Pile technologique : [integration/graphic-studio-stack.md](integration/graphic-s
 interdisent d'ajouter une dépendance d'exécution sans verdict écrit ; `three` et
 `@grida/canvas-wasm` sont déclarés à retirer.
 
+**Décision prise le 2026-12-12** : [ADR-039](architecture/v1.7/adr/ADR-039.md) est **accepté** —
+Skia est le moteur unique de Graphic (CanvasKit 2,82 Mio gzip côté navigateur, skia-canvas côté
+serveur), LittleCMS entre dès la phase 1, `resvg`/`pdfkit`/`fontkit`/`subset-font` sont supersédés.
+La boîte à outils du designer et son ordonnancement sont dans
+[integration/graphic-studio-toolbox.md](integration/graphic-studio-toolbox.md) : 44 outils, 10
+étapes, trois règles (moteur au centre, rien de lent dans le rendu, tout non destructif et
+contrôlé).
+
 Revue du moteur : [integration/graphic-engine-review.md](integration/graphic-engine-review.md) —
 six moteurs comparés sur faits mesurés (Skia 6,98 Mio brut / 2,82 Mio gzip, init 59 ms, rendu
 3000×2000 chargé en 3,8 s CPU, texte paragraphe mesuré, PDF serveur avec police sous-ensemblée,
