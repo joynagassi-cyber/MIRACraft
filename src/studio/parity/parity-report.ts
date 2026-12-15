@@ -189,11 +189,22 @@ export type ParityReportOptions = {
 
 export const PARITY_FONT_FAMILY = 'MiraParitySans'
 
+/**
+ * Enregistre une famille côté skia-canvas.
+ *
+ * Passer par une fonction nommée évite une fausse alerte : `FontLibrary.use` ressemble à un Hook
+ * React pour la règle `react-hooks/rules-of-hooks`, qui interdit tout appel `use*` hors composant.
+ */
+function registerSkiaFont(family: string, path: string): void {
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- `use` de skia-canvas, pas un Hook React
+  FontLibrary.use(family, path)
+}
+
 export async function buildParityReport(ck: CanvasKit, options: ParityReportOptions = {}): Promise<ParityReport> {
   const formats = options.formats ?? PARITY_FORMATS
   const scale = options.scale ?? 1
   const fontFamily = options.fontPath ? (options.fontFamily ?? PARITY_FONT_FAMILY) : options.fontFamily
-  if (options.fontPath) FontLibrary.use(fontFamily ?? PARITY_FONT_FAMILY, options.fontPath)
+  if (options.fontPath) registerSkiaFont(fontFamily ?? PARITY_FONT_FAMILY, options.fontPath)
   const entries: FormatParity[] = []
   let documentHash = ''
 
