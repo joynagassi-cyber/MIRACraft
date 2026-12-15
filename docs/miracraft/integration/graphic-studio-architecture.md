@@ -124,9 +124,38 @@ journal réversible (annuler/rétablir)
 | P0.4 — rapport sur 3 formats | **fait** | `parity-report.ts` : trois formats réels mesurés, verdict `non-mesuré` dès qu'une vérification manque |
 | P1.1 — CanvasKit paresseux | **fait** | `render-canvaskit.ts` : aucun import statique, test structurel sur la source |
 | P1.2 — rendu navigateur | **fait** | même scène rendue par CanvasKit, mesurée contre le serveur |
+| P1.3 — artboard branché sur la scène | **fait, non vu dans un navigateur** | `artboard-surface.ts` : stratégie et repli SVG testés ; composant `SceneArtboard` compilé et bundlé, jamais exécuté dans un navigateur (aucun Chromium disponible ici) |
 
 Trois capacités passent `proven` par ces tests : `out.raster`, `out.deterministic`, `preview.parity`.
 **La phase P0 est close** : scène pure, deux rendus, instrument de mesure, rapport sur formats réels.
+
+### L'artboard et son repli (P1.3)
+
+L'artboard de l'application est un SVG interactif. Y substituer d'un coup le rendu moteur aurait
+supprimé la sélection et le déplacement, qui ne sont portés par la scène qu'à la tâche P1.4. La
+bascule est donc explicite et réversible : un bouton « Moteur » superpose une couche rendue par
+CanvasKit (`pointer-events: none`), le SVG reste la surface d'édition en dessous.
+
+Trois états, aucun silencieux :
+
+| État du moteur | Rendu | Message |
+|---|---|---|
+| `ready` | CanvasKit | aucun |
+| `loading` | SVG | « Moteur en cours de chargement — aperçu simplifié. » |
+| `unavailable` | SVG | « Moteur indisponible — aperçu simplifié. (cause) » |
+
+Décision et sérialisation SVG vivent dans `artboard-surface.ts`, testées sans navigateur (7 tests).
+Les SVG produits ont été **parsés par ElementTree** sur les deux pages du document de démonstration
+et sur une version enrichie (dégradés, rotation, opacité, polygone, texte contenant
+`<script>alert("x")</script>`) : 4 documents, 0 erreur de syntaxe, balises attendues. Cette
+vérification n'est pas encore dans la CI — elle demande un parseur XML absent des dépendances.
+`sceneToSvg` est le troisième rendu issu de la même scène, et le seul qui ne demande ni WASM ni réseau.
+
+**Ce qui n'est pas prouvé** : le composant React `SceneArtboard` compile, se bundle et son chunk est
+séparé (`canvaskit-*.js` 118 Ko, `canvaskit-*.wasm` 2,81 Mio gzip, entrée +13 Ko), mais **il n'a
+jamais tourné dans un navigateur** — aucun Chromium n'est disponible dans cet environnement et son
+téléchargement est bloqué. Le chemin navigateur est donc « construit », pas « vu ». À vérifier à la
+première ouverture réelle, avant P1.4.
 
 **Parité mesurée le 2026-12-12** (scène 400 × 300, même police) :
 

@@ -19,12 +19,18 @@ export type CanvasKitLoaderOptions = {
   locateFile?: (file: string) => string
 }
 
+export type CanvasKitFactory = (options?: { locateFile?: (file: string) => string }) => Promise<CanvasKit>
+
 let cached: Promise<CanvasKit> | null = null
 
 export function loadCanvasKit(options: CanvasKitLoaderOptions = {}): Promise<CanvasKit> {
   if (!cached) {
     cached = (async () => {
-      const factory = (await import('canvaskit-wasm')).default
+      // Sous Node le paquet est CommonJS (`default`) ; Vite peut exposer la fabrique
+      // directement. On accepte les deux plutôt que de dépendre du bundle.
+      const module = (await import('canvaskit-wasm')) as unknown as { default?: CanvasKitFactory } & CanvasKitFactory
+      const factory: CanvasKitFactory = typeof module.default === 'function' ? module.default : module
+      if (typeof factory !== 'function') throw new Error('Fabrique CanvasKit introuvable dans le module chargé.')
       return factory(options.locateFile ? { locateFile: options.locateFile } : {})
     })()
     // Un échec de chargement n'est pas mémorisé : on doit pouvoir réessayer.

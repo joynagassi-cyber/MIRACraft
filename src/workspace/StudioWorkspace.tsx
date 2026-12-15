@@ -4,6 +4,7 @@ import { Icon } from '../miracraft-icons'
 import messages from '../registry/studio-workspace.i18n.json'
 import { clone, convertDimension, createAgentPatch, displayDimensionInPx, formatPresets, makeId } from './model'
 import type { AgentEvent, AgentProposal, ArtboardPage, CanvasObject, GraphicDocument, HistoryEntry, ProposalPatch, StudioMode, ToolId, Unit } from './model'
+import { SceneArtboard } from './SceneArtboard'
 import { duplicateWorkspaceDocument, ensureWorkspaceDocument, findWorkspaceDocument, saveWorkspaceDocument } from './repository'
 import { graphicDocumentBrandLinkWarnings } from './brand-link.ts'
 import { buildGraphicExportReport } from '../studio/graphic-export-report.ts'
@@ -286,6 +287,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const [proposal, setProposal] = useState<AgentProposal | null>(null)
   const [messagesInChat, setMessagesInChat] = useState<Message[]>([])
   const [zoom, setZoom] = useState(50)
+  const [enginePreview, setEnginePreview] = useState(false)
   const [pageMenu, setPageMenu] = useState<PageMenuState>(null)
   const [renamePageId, setRenamePageId] = useState<string | null>(null)
   const [renamePageDraft, setRenamePageDraft] = useState('')
@@ -1419,11 +1421,12 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
               {resolvedObjects.filter((object) => object.visible).map((object) => <CanvasObjectView key={object.id} object={dragPreview?.id === object.id ? { ...object, x: dragPreview.x, y: dragPreview.y } : object} selected={selectedObjectId === object.id} dimmed={Boolean(overlay && ghost?.changedId === object.id)} resolveImage={(target) => (target.asset ? assetUrls[target.asset.sha256] : undefined)} onPointerDown={handleObjectPointerDown} />)}
               {overlay && ghost?.objects.filter((object) => object.id === ghost.addedId || object.id === ghost.changedId).map((object) => <CanvasObjectView key={`ghost-${object.id}`} object={object} selected={false} ghost resolveImage={(target) => (target.asset ? assetUrls[target.asset.sha256] : undefined)} />)}
             </svg>
+            {enginePreview && activePage && <div className="mc-engine-layer"><SceneArtboard className="mc-engine-artboard" document={document} pageId={activePage.id} /></div>}
             {showOriginal && overlay && <span className="mc-original-hint">{t('original')}</span>}
           </div> : <div className="mc-empty-canvas"><h2>{t('emptyPage')}</h2><p>{t('emptyPageAction')}</p></div>}
         </div>
         <div className="mc-canvas-controls">
-          <button type="button" className="mc-icon-button" aria-label={t('zoomOut')} onClick={() => setZoom((value) => Math.max(10, value - 10))}>−</button><output>{zoom}%</output><button type="button" className="mc-icon-button" aria-label={t('zoomIn')} onClick={() => setZoom((value) => Math.min(200, value + 10))}>+</button><button type="button" className="mc-button mc-button--quiet" onClick={() => { const viewport = canvasRef.current; if (!viewport || !activePage) return; const fit = Math.min((viewport.clientWidth - 80) / displayWidth, (viewport.clientHeight - 80) / displayHeight) * 100; setZoom(Math.max(10, Math.min(200, Math.floor(fit)))) }}>{t('fit')}</button>
+          <button type="button" className="mc-icon-button" aria-label={t('zoomOut')} onClick={() => setZoom((value) => Math.max(10, value - 10))}>−</button><output>{zoom}%</output><button type="button" className="mc-icon-button" aria-label={t('zoomIn')} onClick={() => setZoom((value) => Math.min(200, value + 10))}>+</button><button type="button" className="mc-button mc-button--quiet" aria-pressed={enginePreview} onClick={() => setEnginePreview((value) => !value)} title="Rendu du moteur (CanvasKit) ou aperçu SVG">Moteur</button><button type="button" className="mc-button mc-button--quiet" onClick={() => { const viewport = canvasRef.current; if (!viewport || !activePage) return; const fit = Math.min((viewport.clientWidth - 80) / displayWidth, (viewport.clientHeight - 80) / displayHeight) * 100; setZoom(Math.max(10, Math.min(200, Math.floor(fit)))) }}>{t('fit')}</button>
         </div>
         <p className="mc-tool-hint">{t('toolHelp')}</p>
       </main>
