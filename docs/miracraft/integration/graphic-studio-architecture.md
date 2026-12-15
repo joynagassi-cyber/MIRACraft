@@ -124,7 +124,7 @@ journal réversible (annuler/rétablir)
 | P0.4 — rapport sur 3 formats | **fait** | `parity-report.ts` : trois formats réels mesurés, verdict `non-mesuré` dès qu'une vérification manque |
 | P1.1 — CanvasKit paresseux | **fait** | `render-canvaskit.ts` : aucun import statique, test structurel sur la source |
 | P1.2 — rendu navigateur | **fait** | même scène rendue par CanvasKit, mesurée contre le serveur |
-| P1.3 — artboard branché sur la scène | **fait, non vu dans un navigateur** | `artboard-surface.ts` : stratégie et repli SVG testés ; composant `SceneArtboard` compilé et bundlé, jamais exécuté dans un navigateur (Chromium inutilisable ici, voir plus bas) |
+| P1.3 — artboard branché sur la scène | **fait et vérifié en CI** (`Artboard navigateur`) | `artboard-surface.ts` : stratégie et repli SVG testés ; composant `SceneArtboard` compilé et bundlé, jamais exécuté dans un navigateur (Chromium inutilisable ici, voir plus bas) |
 | P1.4 — interaction (logique) | **fait** | `hit-test.ts`, `handles.ts`, `apply-transform.ts` : 18 tests — sélection, poignées, redimensionnement à ancre fixe, rotation alignée, annulation exacte |
 
 Trois capacités passent `proven` par ces tests : `out.raster`, `out.deterministic`, `preview.parity`.
@@ -152,20 +152,17 @@ et sur une version enrichie (dégradés, rotation, opacité, polygone, texte con
 vérification n'est pas encore dans la CI — elle demande un parseur XML absent des dépendances.
 `sceneToSvg` est le troisième rendu issu de la même scène, et le seul qui ne demande ni WASM ni réseau.
 
-**Ce qui n'est pas prouvé** : le composant React `SceneArtboard` compile, se bundle et son chunk est
-séparé (`canvaskit-*.js` 118 Ko, `canvaskit-*.wasm` 2,81 Mio gzip, entrée +13 Ko), mais **il n'a
-jamais tourné dans un navigateur**. Le chemin navigateur est « construit », pas « vu ».
+**Preuve navigateur** : le composant `SceneArtboard` tourne désormais dans un vrai Chromium, en CI
+(job `Artboard navigateur (CanvasKit réel)`) — CanvasKit chargé, scène rendue, canvas non vide
+(> 1000 px non-fond, > 8 couleurs), repli SVG interdit par le test. La capture est publiée en
+artefact. Ce qui reste non vérifié est **visuel** : personne n'a comparé l'image au design attendu.
 
-Tentative de vérification réelle, et son échec documenté : `@sparticuz/chromium` 158 s'installe
-depuis npm et fournit un binaire, mais celui-ci réclame `libnspr4.so`, `libnss3.so` et
-`libnssutil3.so`, absents de l'image, et **non installables** : pas de droits root, aucune liste
-apt, et aucun paquet npm ne fournit ces bibliothèques. Le reste de la chaîne est prêt et
-utilisable sur une machine qui a un navigateur :
+L'environnement de développement n'avait aucun navigateur exploitable (`@sparticuz/chromium` réclame
+`libnspr4.so`, `libnss3.so`, `libnssutil3.so`, absents et non installables : pas de root, pas de
+liste apt, rien sur npm). La preuve tourne donc en CI, où Chromium existe :
 
 ```
-npx vite --port 5173 --host 0.0.0.0          # sert /artboard-check.html
-npm install --no-save @sparticuz/chromium    # ou tout Chromium local
-node scripts/verify-artboard-browser.mjs      # captures + compte les pixels, sort 1 si le moteur n'a pas rendu
+npm run verify:artboard     # démarre Vite, ouvre /artboard-check.html, compte les pixels
 ```
 
 `artboard-check.html` et `src/dev/artboard-check.tsx` montent **uniquement** `SceneArtboard`, sans

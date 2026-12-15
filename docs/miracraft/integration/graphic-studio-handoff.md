@@ -69,13 +69,22 @@ SVG (`sceneToSvg`, le seul sans WASM ni réseau — 4 SVG validés par un parseu
 
 ---
 
-## 2. Ce qui est construit mais JAMAIS exécuté — à faire en premier
+## 2. La preuve navigateur — faite en CI, le 2026-12-12
 
-**`SceneArtboard` n'a jamais tourné dans un navigateur.** Aucun écran n'a affiché le rendu CanvasKit.
+Elle manquait à l'environnement de développement : `@sparticuz/chromium` 158 s'installe depuis npm et
+fournit un binaire, qui refuse de démarrer — `libnspr4.so`, `libnss3.so`, `libnssutil3.so` absents de
+l'image, non installables (pas de root, pas de liste apt, rien sur npm, miroirs Debian hors des hôtes
+autorisés). Aucun navigateur d'aucune sorte n'était disponible.
 
-Tentative réelle et son échec : `@sparticuz/chromium` 158 s'installe depuis npm et fournit un binaire,
-qui refuse de démarrer — `libnspr4.so`, `libnss3.so`, `libnssutil3.so` absents de l'image, non
-installables (pas de root, pas de liste apt, rien sur npm, miroirs Debian hors des hôtes autorisés).
+**La preuve est donc déportée en CI, où elle passe** : le job `Artboard navigateur (CanvasKit réel)`
+de `.github/workflows/ci.yml` installe Chromium via Playwright, ouvre `/artboard-check.html`, attend
+`data-artboard-mode="engine"`, compte les pixels et les couleurs, et échoue si le repli SVG est
+affiché. État au commit `b154355` : **les six checks sont verts**, dont celui-ci.
+
+Ce que cela prouve : CanvasKit se charge depuis un vrai navigateur, la scène est rendue, le canvas
+n'est pas vide (> 1000 px non-fond, > 8 couleurs).
+Ce que cela ne prouve pas : que l'image soit **belle** ou conforme au design — personne ne l'a
+regardée. La capture est publiée en artefact (`artboard-browser`) ; c'est le premier fichier à ouvrir.
 
 **La preuve est déportée en CI**, où le navigateur existe : le job `artboard` de
 `.github/workflows/ci.yml` installe Chromium via Playwright et lance `npm run verify:artboard` sur
@@ -96,7 +105,7 @@ de Playwright sont essayés (`scripts/smoke/chromium.mjs`, déjà utilisé par l
   non-fond et les couleurs, écrit une capture, et **sort 1** si le repli SVG est affiché, si le canvas
   est vide (< 1000 px non-fond) ou s'il y a moins de 8 couleurs.
 
-**À vérifier à l'écran, dans cet ordre :**
+**À regarder à l'œil, dans cet ordre (la CI ne juge pas l'esthétique) :**
 
 1. Le mode `engine` s'atteint (le WASM se charge depuis `/artboard-check.html`).
 2. Le canvas n'est pas blanc : titre « Une idée, plusieurs formats », ellipse dégradée, légende.
@@ -128,6 +137,23 @@ L'ordre vient de `graphic-plan.ts` (`dependsOn`), pas d'une préférence. **Ne p
    **P7 déclinaisons** (26 formats, retrait de `three`, `@grida/canvas-wasm`, `PosterCanvas.tsx`).
 
 ---
+
+## 3 bis. Travailler avec cette CI depuis un environnement bridé
+
+Les logs d'Actions et les artefacts sont inaccessibles depuis certains environnements (les URL de
+stockage `results-receiver` et `blob.core.windows.net` ne sont pas dans les hôtes autorisés). Ce qui
+**passe** : `api.github.com`. D'où deux conventions à garder :
+
+```bash
+# état d'un job, étape par étape
+gh api repos/<owner>/<repo>/actions/jobs/<job-id> --jq '.steps[] | "\(.name) → \(.conclusion)"'
+# cause d'un échec : les tests émettent des commandes ::error::, qui deviennent des annotations
+gh api repos/<owner>/<repo>/check-runs/<id>/annotations --jq '.[] | .message'
+```
+
+C'est ainsi que les deux défauts suivants ont été trouvés et corrigés en CI, pas en local :
+une police `sans-serif` résolue différemment selon la machine (les tests de parité comparaient deux
+polices, pas deux moteurs — corrigé par `fontPath`), et un faux positif ESLint sur `FontLibrary.use`.
 
 ## 4. Pièges mesurés — ne pas les redécouvrir
 
