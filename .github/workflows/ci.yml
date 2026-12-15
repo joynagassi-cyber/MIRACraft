@@ -35,13 +35,11 @@ jobs:
       - name: Tests unitaires et de contrat
         run: |
           set -o pipefail
-          npm test 2>&1 | tee /tmp/tests.log || {
-            grep -E "^not ok" /tmp/tests.log | head -20 | while IFS= read -r line; do
-              echo "::error::$line"
+          node --test --test-reporter=tap 2>&1 | tee /tmp/tests.log || {
+            grep -nE "(^not ok|# fail [1-9]|AssertionError|Error:)" /tmp/tests.log | head -25 | while IFS= read -r line; do
+              echo "::error::${line:0:700}"
             done
-            grep -E "error:|AssertionError|expected|actual" /tmp/tests.log | head -20 | while IFS= read -r line; do
-              echo "::error::$line"
-            done
+            echo "::error::dernières lignes: $(tail -6 /tmp/tests.log | tr '\n' ' ' | cut -c1-600)"
             exit 1
           }
       - name: Lint
