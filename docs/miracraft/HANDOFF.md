@@ -98,6 +98,32 @@ d'investir dans FigCraft/WASM.
   fournisseur intervient à M3.
 - FigCraft/WASM, PhotoCraft et VectorCraft : **ni cible long terme ni chemin critique** ; forks et
   preuves conservés sans engagement de réintégration. ADR-031 est supersédé comme stratégie active.
+
+### Cible Graphic Studio au 2026-12-14 — mesurée, pas promise
+
+Le propriétaire a demandé un Graphic Studio capable de produire **n'importe quel visuel** (affiche,
+carte, post, étiquette, bannière, couverture, livre, retouche photo) : c'est-à-dire un « Photoshop +
+Illustrator » utile. Le cadrage et les critères sont dans
+[integration/graphic-studio-target.md](integration/graphic-studio-target.md).
+
+Ce qui rend la cible opposable : `src/studio/graphic-capability.ts` liste 31 capacités (couche,
+priorité P0/P1/P2, livrables servis, exigence sur le document, **test qui la prouve**). Le statut
+est calculé en lisant les tests réellement présents ; une capacité sans preuve est `planned`. Le
+tableau de bord s'affiche à chaque `npm test`.
+
+État mesuré : **8/31 capacités prouvées, 32 % des P0** — la boucle agent est prête, le moteur ne
+l'est pas. Livré dans la passe : noyau de rendu pur (`graphic-render.ts`), rotation, opacité et
+dégradé portés par le document et exportés, `<defs>` émis dans l'artboard (donc dans l'export SVG).
+
+Pile technologique : [integration/graphic-studio-stack.md](integration/graphic-studio-stack.md) —
+**zéro WASM**, 2 dépendances navigateur (`fontkit`, `hyphen`) et 4 serveur (`sharp`, `resvg`,
+`pdfkit`, `subset-font`), 22 capacités écrites dans le dépôt. `graphic-stack.ts` et son test
+interdisent d'ajouter une dépendance d'exécution sans verdict écrit ; `three` et
+`@grida/canvas-wasm` sont déclarés à retirer.
+
+Trois décisions attendues du propriétaire avant toute capacité supplémentaire : moteur (étendre
+SVG/DOM ou passer à une scène Skia, ce qui tranche le sort de `src/canvas/PosterCanvas.tsx`,
+orphelin), niveau d'exigence imprimeur, périmètre de la retouche photo.
   Le job CI `wasm` (~17 min) a été retiré du chemin bloquant : il ne tourne que sur demande
   (`workflow_dispatch`, entrée `wasm=true`). Les preuves WASM restent rejouables sans bloquer une PR.
 - Polotno reste une référence fonctionnelle et concurrentielle, pas une dépendance technique

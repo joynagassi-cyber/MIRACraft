@@ -35,6 +35,17 @@ export type CanvasObject = {
   /** Token Brand typographique résolu à la release de la page. */
   fontToken?: string
   fontFamily?: string
+  /** Rotation autour du centre de l'objet, en degrés. Absent = 0. */
+  rotation?: number
+  /** Opacité 0–1. Absent = 1. */
+  opacity?: number
+  /** Remplissage dégradé (vecteur). Absent = `fill` uni. */
+  gradient?: {
+    type: 'linear' | 'radial'
+    /** Degrés : 0 = gauche → droite, 90 = haut → bas. */
+    angle: number
+    stops: Array<{ offset: number; color: string }>
+  }
 }
 
 export type BrandRef = {

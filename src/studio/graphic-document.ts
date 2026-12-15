@@ -19,6 +19,15 @@ const AssetRefSchema = z.object({
   bytes: z.number().int().nonnegative(),
 });
 
+const GradientSchema = z.object({
+  type: z.enum(['linear', 'radial']),
+  angle: z.number().finite(),
+  stops: z
+    .array(z.object({ offset: z.number().finite().min(0).max(1), color }))
+    .min(2)
+    .max(16),
+});
+
 const CanvasObjectSchema = z.object({
   id,
   name: z.string().min(1).max(160),
@@ -40,6 +49,9 @@ const CanvasObjectSchema = z.object({
   strokeToken: z.string().max(120).optional(),
   fontToken: z.string().max(120).optional(),
   fontFamily: z.string().max(200).optional(),
+  rotation: z.number().finite().optional(),
+  opacity: z.number().finite().min(0).max(1).optional(),
+  gradient: GradientSchema.optional(),
 });
 
 const BrandRefSchema = z.object({

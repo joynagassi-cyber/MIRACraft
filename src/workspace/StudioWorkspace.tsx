@@ -7,6 +7,7 @@ import type { AgentEvent, AgentProposal, ArtboardPage, CanvasObject, GraphicDocu
 import { duplicateWorkspaceDocument, ensureWorkspaceDocument, findWorkspaceDocument, saveWorkspaceDocument } from './repository'
 import { graphicDocumentBrandLinkWarnings } from './brand-link.ts'
 import { buildGraphicExportReport } from '../studio/graphic-export-report.ts'
+import { linearGradientVector, objectRenderPlan } from '../studio/graphic-render.ts'
 import { FigcraftWasmClient, createFigcraftWorker } from '../engines/wasm/client'
 import { ImportRegistry, localStorageStore } from '../engines/import/import-registry'
 import { runGraphicImport } from '../engines/import/import-service'
@@ -154,19 +155,21 @@ function CanvasObjectView({ object, selected, ghost = false, dimmed = false, res
   resolveImage?: (object: CanvasObject) => string | undefined
   onPointerDown?: (event: ReactPointerEvent<SVGGElement>, id: string) => void
 }) {
+  const plan = objectRenderPlan(object)
   const objectStyle = { opacity: dimmed ? 0.35 : 1, cursor: object.locked ? 'not-allowed' : 'move' } as CSSProperties
   const textLines = (object.text ?? '').split('\n')
   const imageHref = object.imageData ?? (object.asset ? resolveImage?.(object) : undefined)
-  return <g data-object-id={object.id} className={`mc-object${selected ? ' is-selected' : ''}${ghost ? ' is-ghost' : ''}${object.locked ? ' is-locked' : ''}`} style={objectStyle} onPointerDown={onPointerDown ? (event) => onPointerDown(event, object.id) : undefined}>
+  const fill = object.kind === 'image' ? object.fill : plan.fill
+  return <g data-object-id={object.id} className={`mc-object${selected ? ' is-selected' : ''}${ghost ? ' is-ghost' : ''}${object.locked ? ' is-locked' : ''}`} style={objectStyle} transform={plan.transform} opacity={plan.opacity} onPointerDown={onPointerDown ? (event) => onPointerDown(event, object.id) : undefined}>
     {!object.visible && !ghost ? null : object.kind === 'ellipse'
-      ? <ellipse cx={object.x + object.width / 2} cy={object.y + object.height / 2} rx={object.width / 2} ry={object.height / 2} fill={object.fill} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.strokeWidth} />
+      ? <ellipse cx={object.x + object.width / 2} cy={object.y + object.height / 2} rx={object.width / 2} ry={object.height / 2} fill={fill} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.strokeWidth} />
       : object.kind === 'text'
-        ? <text x={object.x} y={object.y + (object.fontSize ?? 28)} fill={object.fill} fontSize={object.fontSize ?? 28} fontFamily={object.fontFamily ?? "var(--mc-font)"} fontWeight="500">{textLines.map((line, index) => <tspan key={`${index}-${line}`} x={object.x} dy={index === 0 ? 0 : (object.fontSize ?? 28) * 1.15}>{line}</tspan>)}</text>
+        ? <text x={object.x} y={object.y + (object.fontSize ?? 28)} fill={fill} fontSize={object.fontSize ?? 28} fontFamily={object.fontFamily ?? "var(--mc-font)"} fontWeight="500">{textLines.map((line, index) => <tspan key={`${index}-${line}`} x={object.x} dy={index === 0 ? 0 : (object.fontSize ?? 28) * 1.15}>{line}</tspan>)}</text>
         : object.kind === 'path'
           ? <path d={`M ${object.x} ${object.y + object.height} L ${object.x + object.width / 2} ${object.y} L ${object.x + object.width} ${object.y + object.height}`} fill="none" stroke={object.stroke === 'none' ? object.fill : object.stroke} strokeWidth={Math.max(object.strokeWidth, 2)} />
           : object.kind === 'image' && imageHref
             ? <image href={imageHref} x={object.x} y={object.y} width={object.width} height={object.height} preserveAspectRatio="xMidYMid slice" />
-            : <rect x={object.x} y={object.y} width={object.width} height={object.height} rx={object.kind === 'image' ? 12 : 0} fill={object.kind === 'image' ? 'var(--mc-s2)' : object.fill} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.strokeWidth} />}
+            : <rect x={object.x} y={object.y} width={object.width} height={object.height} rx={object.kind === 'image' ? 12 : 0} fill={object.kind === 'image' ? 'var(--mc-s2)' : fill} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.strokeWidth} />}
     {selected && !ghost && <g className="mc-selection-outline" pointerEvents="none">
       <rect x={object.x - 2} y={object.y - 2} width={object.width + 4} height={object.height + 4} fill="none" stroke="var(--mc-sel-1)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
       <rect x={object.x - 3} y={object.y - 3} width={object.width + 6} height={object.height + 6} fill="none" stroke="var(--mc-sel-2)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
@@ -1402,6 +1405,16 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
           {activePage ? <div className="mc-artboard-wrap" style={artboardStyle}>
             <div className="mc-artboard-title">{pageName} <span>{selectedDimension}</span></div>
             <svg ref={svgRef} className="mc-artboard-svg" viewBox={`0 0 ${activePage.width} ${activePage.height}`} role="img" aria-label={`${t('canvas')} — ${pageName}`} onClick={handleCanvasClick} onPointerMove={handleCanvasPointerMove} onPointerUp={handleCanvasPointerUp} onPointerCancel={handleCanvasPointerUp}>
+              <defs>
+                {resolvedObjects.filter((object) => object.visible && object.gradient && (object.gradient.stops?.length ?? 0) >= 2).map((object) => {
+                  const plan = objectRenderPlan(object)
+                  if (!plan.gradient || !plan.gradientId) return null
+                  const vector = linearGradientVector(plan.gradient.angle)
+                  return plan.gradient.type === 'linear'
+                    ? <linearGradient key={plan.gradientId} id={plan.gradientId} x1={vector.x1} y1={vector.y1} x2={vector.x2} y2={vector.y2}>{plan.gradient.stops.map((stop, index) => <stop key={index} offset={stop.offset} stopColor={stop.color} />)}</linearGradient>
+                    : <radialGradient key={plan.gradientId} id={plan.gradientId} cx="50%" cy="50%" r="50%">{plan.gradient.stops.map((stop, index) => <stop key={index} offset={stop.offset} stopColor={stop.color} />)}</radialGradient>
+                })}
+              </defs>
               <rect x="0" y="0" width={activePage.width} height={activePage.height} fill={activePage.background} />
               {resolvedObjects.filter((object) => object.visible).map((object) => <CanvasObjectView key={object.id} object={dragPreview?.id === object.id ? { ...object, x: dragPreview.x, y: dragPreview.y } : object} selected={selectedObjectId === object.id} dimmed={Boolean(overlay && ghost?.changedId === object.id)} resolveImage={(target) => (target.asset ? assetUrls[target.asset.sha256] : undefined)} onPointerDown={handleObjectPointerDown} />)}
               {overlay && ghost?.objects.filter((object) => object.id === ghost.addedId || object.id === ghost.changedId).map((object) => <CanvasObjectView key={`ghost-${object.id}`} object={object} selected={false} ghost resolveImage={(target) => (target.asset ? assetUrls[target.asset.sha256] : undefined)} />)}
