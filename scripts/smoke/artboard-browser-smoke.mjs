@@ -24,9 +24,11 @@ try {
   page.on('console', (message) => {
     // Tout est conservé : sans logs de CI lisibles, ce tableau est la seule trace.
     observations.messages.push(`${message.type()}: ${message.text()}`)
-    if (message.type() === 'error') failures.push(`console: ${message.text()}`)
   })
   page.on('requestfailed', (request) => failures.push(`requête échouée: ${request.url()} (${request.failure()?.errorText ?? '?'})`))
+  page.on('response', (response) => {
+    if (response.status() >= 400) failures.push(`HTTP ${response.status()} sur ${response.url()}`)
+  })
 
   await page.goto(`http://127.0.0.1:${port}/artboard-check.html`, { waitUntil: 'load' })
   observations.userAgent = await page.evaluate(() => navigator.userAgent)
@@ -61,7 +63,13 @@ try {
   })
 
   Object.assign(observations, measured)
-  if (measured.mode !== 'engine') failures.push(`mode final ${measured.mode}, message ${measured.notice ?? 'aucun'}`)
+  if (measured.mode !== 'engine') {
+    failures.push(`mode final ${measured.mode}, message ${measured.notice ?? 'aucun'}`)
+    // Le détail ne compte que si le moteur n'est jamais arrivé.
+    for (const message of observations.messages.filter((entry) => entry.startsWith('error:'))) {
+      failures.push(`console: ${message}`)
+    }
+  }
   if (measured.ink < 1000) failures.push(`canvas ${measured.width}×${measured.height} avec seulement ${measured.ink} pixels non-fond`)
   if (measured.colours < 8) failures.push(`seulement ${measured.colours} couleurs : le rendu est probablement vide`)
 
