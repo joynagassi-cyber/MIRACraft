@@ -124,7 +124,8 @@ journal réversible (annuler/rétablir)
 | P0.4 — rapport sur 3 formats | **fait** | `parity-report.ts` : trois formats réels mesurés, verdict `non-mesuré` dès qu'une vérification manque |
 | P1.1 — CanvasKit paresseux | **fait** | `render-canvaskit.ts` : aucun import statique, test structurel sur la source |
 | P1.2 — rendu navigateur | **fait** | même scène rendue par CanvasKit, mesurée contre le serveur |
-| P1.3 — artboard branché sur la scène | **fait, non vu dans un navigateur** | `artboard-surface.ts` : stratégie et repli SVG testés ; composant `SceneArtboard` compilé et bundlé, jamais exécuté dans un navigateur (aucun Chromium disponible ici) |
+| P1.3 — artboard branché sur la scène | **fait, non vu dans un navigateur** | `artboard-surface.ts` : stratégie et repli SVG testés ; composant `SceneArtboard` compilé et bundlé, jamais exécuté dans un navigateur (Chromium inutilisable ici, voir plus bas) |
+| P1.4 — interaction (logique) | **fait** | `hit-test.ts`, `handles.ts`, `apply-transform.ts` : 18 tests — sélection, poignées, redimensionnement à ancre fixe, rotation alignée, annulation exacte |
 
 Trois capacités passent `proven` par ces tests : `out.raster`, `out.deterministic`, `preview.parity`.
 **La phase P0 est close** : scène pure, deux rendus, instrument de mesure, rapport sur formats réels.
@@ -153,9 +154,24 @@ vérification n'est pas encore dans la CI — elle demande un parseur XML absent
 
 **Ce qui n'est pas prouvé** : le composant React `SceneArtboard` compile, se bundle et son chunk est
 séparé (`canvaskit-*.js` 118 Ko, `canvaskit-*.wasm` 2,81 Mio gzip, entrée +13 Ko), mais **il n'a
-jamais tourné dans un navigateur** — aucun Chromium n'est disponible dans cet environnement et son
-téléchargement est bloqué. Le chemin navigateur est donc « construit », pas « vu ». À vérifier à la
-première ouverture réelle, avant P1.4.
+jamais tourné dans un navigateur**. Le chemin navigateur est « construit », pas « vu ».
+
+Tentative de vérification réelle, et son échec documenté : `@sparticuz/chromium` 158 s'installe
+depuis npm et fournit un binaire, mais celui-ci réclame `libnspr4.so`, `libnss3.so` et
+`libnssutil3.so`, absents de l'image, et **non installables** : pas de droits root, aucune liste
+apt, et aucun paquet npm ne fournit ces bibliothèques. Le reste de la chaîne est prêt et
+utilisable sur une machine qui a un navigateur :
+
+```
+npx vite --port 5173 --host 0.0.0.0          # sert /artboard-check.html
+npm install --no-save @sparticuz/chromium    # ou tout Chromium local
+node scripts/verify-artboard-browser.mjs      # captures + compte les pixels, sort 1 si le moteur n'a pas rendu
+```
+
+`artboard-check.html` et `src/dev/artboard-check.tsx` montent **uniquement** `SceneArtboard`, sans
+le reste de l'application : la vérification ne dépend ni de Supabase ni d'un compte. Le script
+attend le mode `engine`, compte les pixels non-fond du canvas et écrit une capture : il échoue si
+le repli SVG est affiché.
 
 **Parité mesurée le 2026-12-12** (scène 400 × 300, même police) :
 
@@ -170,6 +186,22 @@ gamma d'anticrénelage. Le cadre d'encre est identique au pixel, la quantité d'
 2 %. Le critère est donc scindé (2 % géométrie, 5 % + égalité structurelle pour le texte) et la
 hiérarchie est explicite : **le rendu serveur fait autorité, l'aperçu est une approximation
 contrôlée** — détail dans l'amendement d'ADR-039 du 2026-12-12.
+
+### L'interaction (P1.4, logique seulement)
+
+Trois modules purs, sans DOM : `hit-test.ts` (qui est sous le curseur, rotation défaite avant le
+test, ellipse testée par son équation et non par sa boîte, polygone par lancer de rayon),
+`handles.ts` (neuf poignées, redimensionnement à **coin opposé fixe**, rotation alignée sur un pas,
+gestes qui retournent un nouveau nœud) et `apply-transform.ts` (le document n'est jamais modifié en
+place, l'annulation est la conservation du précédent).
+
+Ce qui est prouvé par test : un objet tourné se sélectionne là où il est dessiné ; un changement de
+taille ne fait pas dériver l'objet ; trois gestes appliqués puis annulés rendent un document
+**identique à l'octet** à l'original, autres pages comprises.
+
+Ce qui n'est pas fait : **le branchement de ces modules à la souris dans l'artboard**. Tant que le
+navigateur ne peut pas être vu ici, ajouter de la manipulation directe serait empiler du non-vérifié
+sur du non-vérifié.
 
 ## 7. Le plan de codage
 

@@ -59,7 +59,11 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Rotation libre d’un objet autour de son centre',
     serves: ['poster', 'card', 'social', 'label', 'banner', 'cover', 'book'],
     requires: 'CanvasObject.rotation (degrés), appliqué au rendu',
-    evidence: ['rotation — un objet tourne autour de son centre, pas de l’origine'],
+    evidence: [
+      'rotation — un objet tourne autour de son centre, pas de l’origine',
+      'la rotation vise, s’aligne sur le pas, et reste dans [0, 360)',
+      'redimensionner garde le coin opposé fixe',
+    ],
   },
   {
     id: 'vector.opacity',
@@ -140,7 +144,10 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Annuler / rétablir sur toute opération',
     serves: ['poster', 'card', 'social', 'label', 'banner', 'cover', 'book', 'photo'],
     requires: 'Journal d’opérations réversible, pas un historique de titres',
-    evidence: [],
+    evidence: [
+      'annuler un geste rend un document identique à l’origine',
+      'les gestes sont purs : le nœud d’origine ne bouge pas',
+    ],
   },
 
   // ── Typographie ───────────────────────────────────────────────────────────

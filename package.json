@@ -26,7 +26,8 @@
     "check:wasm": "node scripts/check-wasm.mjs",
     "smoke:pd-cor-02": "node scripts/smoke/pd-cor-02-browser-smoke.mjs",
     "smoke:mvp-pillars": "node scripts/smoke/mvp-pillars-browser-smoke.mjs",
-    "smoke:private-beta": "node scripts/smoke/private-beta-audit.mjs"
+    "smoke:private-beta": "node scripts/smoke/private-beta-audit.mjs",
+    "verify:artboard": "node scripts/verify-artboard-browser.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "3.0.145",
