@@ -647,6 +647,18 @@ export const TOOLBOX: ToolboxTool[] = [
     serves: ['out.dpi-guard'],
   },
   {
+    id: 'finish.parity',
+    stage: 'finish',
+    label: 'Contrôle d’aperçu',
+    need: 'Savoir si ce que je vois à l’écran sortira tel quel',
+    tech: 'banc de parité pixel du produit (scène identique, deux rendus)',
+    license: 'aucune (code du produit)',
+    mode: 'in-process',
+    cost: 'environ une seconde par page',
+    gate: 'écart au-delà du seuil = export bloqué, pas de « ça a l’air bon »',
+    serves: ['preview.parity'],
+  },
+  {
     id: 'finish.preflight',
     stage: 'finish',
     label: 'Contrôle final',

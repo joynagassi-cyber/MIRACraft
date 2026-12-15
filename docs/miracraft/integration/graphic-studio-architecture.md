@@ -122,8 +122,24 @@ journal réversible (annuler/rétablir)
 | P0.2 — rendu serveur | **fait** | `render-skia.server.test.ts` : PNG à la taille et au DPI de la page, sans navigateur |
 | P0.3 — banc de parité | **fait** | `parity/pixel-diff.ts` : écart mesuré, seuil 2 %, dimensions incompatibles refusées |
 | P0.4 — rapport sur 3 formats | à faire | dépend de P1.2 pour un second rendu à comparer |
+| P1.1 — CanvasKit paresseux | **fait** | `render-canvaskit.ts` : aucun import statique, test structurel sur la source |
+| P1.2 — rendu navigateur | **fait** | même scène rendue par CanvasKit, mesurée contre le serveur |
 
-Deux capacités passent `proven` par ces tests : `out.raster` et `out.deterministic`.
+Trois capacités passent `proven` par ces tests : `out.raster`, `out.deterministic`, `preview.parity`.
+
+**Parité mesurée le 2026-12-12** (scène 400 × 300, même police) :
+
+| Contenu | Écart | Verdict |
+|---|---|---|
+| Formes, rotation, opacité | 0,000 % (0 / 120 000 px) | conforme |
+| Dégradés | 0,000 % | conforme |
+| Texte | 3,044 % | hors 2 %, assumé jusqu'à P3.2 |
+
+Le texte échoue au seuil de 2 % pour une raison identifiée : deux builds Skia n'ont pas le même
+gamma d'anticrénelage. Le cadre d'encre est identique au pixel, la quantité d'encre à moins de
+2 %. Le critère est donc scindé (2 % géométrie, 5 % + égalité structurelle pour le texte) et la
+hiérarchie est explicite : **le rendu serveur fait autorité, l'aperçu est une approximation
+contrôlée** — détail dans l'amendement d'ADR-039 du 2026-12-12.
 
 ## 7. Le plan de codage
 

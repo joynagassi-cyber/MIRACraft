@@ -322,6 +322,19 @@ export const GRAPHIC_STACK: StackEntry[] = [
     why: 'Version de moteur et empreinte de document déjà dans le rapport d’export ; reste à épingler les versions des briques adoptées.',
   },
   {
+    capability: 'preview.parity',
+    decision: 'engine',
+    label: 'Aperçu conforme à l’export',
+    package: 'canvaskit-wasm',
+    version: '0.42.0',
+    license: 'Apache-2.0',
+    mode: 'browser',
+    why: 'Même scène rendue par deux builds Skia : serveur skia-canvas, navigateur CanvasKit. Écart mesuré 0,000 % sur formes et dégradés, 3,04 % sur le texte (gamma d’anticrénelage), avec égalité structurelle du cadre d’encre. L’aperçu n’est jamais l’autorité : l’export serveur l’est.',
+    alternatives: [
+      { name: 'Rendu unique côté serveur avec aperçu par image', verdict: 'rejected', why: 'Latence par frappe : chaque caractère saisi exigerait un aller-retour réseau.' },
+    ],
+  },
+    {
     capability: 'out.multisize',
     decision: 'in-house',
     label: 'Un document, plusieurs formats',
@@ -373,6 +386,10 @@ export const RUNTIME_DEPENDENCIES: Record<string, { verdict: RuntimeVerdict; why
   react: { verdict: 'keep', why: 'Base de l’interface React 19 ; aucune alternative crédible dans ce dépôt.' },
   'react-dom': { verdict: 'keep', why: 'Rendu DOM de React ; indispensable au studio.' },
   'react-router-dom': { verdict: 'keep', why: 'Navigation de l’application, déjà en place.' },
+  'canvaskit-wasm': {
+    verdict: 'keep',
+    why: 'Rendu navigateur de la scène, chargé paresseusement (ADR-039). Apache-2.0, 2,82 Mio gzip. Présent uniquement dans le chunk de l’éditeur : le bundle d’entrée reste à 866 Ko.',
+  },
   'skia-canvas': {
     verdict: 'keep',
     why: 'Moteur de rendu serveur adopté par ADR-039 (MIT, amont vérifié) : produit le PNG de référence et, en phase 5, le PDF. Binaire natif côté serveur uniquement, jamais dans le bundle navigateur.',

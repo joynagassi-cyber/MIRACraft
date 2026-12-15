@@ -131,7 +131,7 @@ export const PLAN_TASKS: PlanTask[] = [
     phase: 'P0',
     title: 'Banc de parité pixel entre deux rendus',
     targets: ['src/studio/parity/pixel-diff.ts', 'src/studio/parity/pixel-diff.test.ts', 'scripts/parity-bench.mjs'],
-    capabilities: ['out.deterministic'],
+    capabilities: ['out.deterministic', 'preview.parity'],
     tools: ['export.raster'],
     gate: 'le banc mesure un écart de pixels et échoue au-delà de 2 % ; deux rendus identiques donnent 0',
     size: 'M',

@@ -65,6 +65,11 @@ declare module 'skia-canvas' {
     readonly svg: Promise<Buffer>
   }
 
+  export const FontLibrary: {
+    /** Associe une famille à un fichier de police : indispensable pour comparer deux moteurs sur la même police. */
+    use(family: string, path: string): void
+  }
+
   export const Image: typeof SkiaImage
   export type Image = SkiaImage
 }

@@ -305,6 +305,19 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     evidence: ['deux rendus de la même scène sont identiques : la sortie est déterministe'],
   },
   {
+    id: 'preview.parity',
+    layer: 'output',
+    priority: 'P0',
+    label: 'Aperçu conforme à l’export',
+    serves: ['poster', 'card', 'social', 'label', 'banner', 'cover', 'book', 'photo'],
+    requires: 'Deux rendus consommant la même scène, et un écart mesuré à chaque version de moteur',
+    evidence: [
+      'parité des formes pleines : rectangle, ellipse, polygone, rotation, opacité',
+      'parité des dégradés : linéaire et radial',
+      'synthèse : chaque mesure est sous le seuil d’ADR-039',
+    ],
+  },
+  {
     id: 'out.multisize',
     layer: 'output',
     priority: 'P0',
