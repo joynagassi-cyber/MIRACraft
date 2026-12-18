@@ -133,13 +133,23 @@ try {
   // 6. Les presets de format, atteints par l'interface elle-même (`selectPreset`).
   //    Le registre des 26 formats n'existe pas encore dans le code ; les 5 presets, si.
   observations.formats = []
+  // La liste des presets vit dans le popover « format de page » : il faut l'ouvrir par son
+  // déclencheur, comme un utilisateur, sinon on mesure zéro bouton et on croit l'interface cassée.
+  await page.locator('.mc-dimensions-pill').first().click()
+  await page.locator('.mc-preset').first().waitFor({ timeout: 10_000 })
   const presetCount = await page.locator('.mc-preset').count()
   if (presetCount < 5) failures.push(`presets : ${presetCount} boutons trouvés, 5 attendus`)
   for (let index = 0; index < presetCount; index += 1) {
     const preset = page.locator('.mc-preset').nth(index)
     const label = (await preset.innerText()).replace(/\s+/g, ' ').trim()
     await preset.click()
-    await page.waitForTimeout(250)
+    await page.waitForTimeout(350)
+    // Choisir un preset applique les dimensions puis referme le popover : on le rouvre pour le
+    // preset suivant, sinon le deuxième clic vise le vide.
+    if (!(await page.locator('.mc-preset').count())) {
+      await page.locator('.mc-dimensions-pill').first().click()
+      await page.locator('.mc-preset').first().waitFor({ timeout: 10_000 })
+    }
     const viewBox = await page.evaluate(() => document.querySelector('.mc-artboard-svg')?.getAttribute('viewBox') ?? '')
     const [, , width, height] = viewBox.split(/\s+/).map(Number)
     const expected = (await preset.innerText()).match(/(\d+)\s*×\s*(\d+)/)
