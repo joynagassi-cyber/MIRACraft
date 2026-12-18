@@ -31,13 +31,14 @@ const prState = pullRequestState(state.fields.pr)
 if (mode === 'write') {
   const path = resolve(root, STATE_PATH)
   const text = readFileSync(path, 'utf8')
-  const withoutStalePrState = text.replace(/^pr-etat: .*$\n?/mu, '')
-  const withNumbers = withoutStalePrState
+  const withNumbers = text
     .replace(/^capacites-prouvees: .*$/mu, `capacites-prouvees: ${measured.proven}`)
     .replace(/^capacites-total: .*$/mu, `capacites-total: ${measured.total}`)
     .replace(/^mis-a-jour: .*$/mu, `mis-a-jour: ${new Date().toISOString().slice(0, 10)}`)
+  // Sans réponse de `gh`, on ne touche pas à `pr-etat` : l'effacer rendrait le garde-fou muet au
+  // prochain passage, alors que la CI, elle, sait lire l'API.
   const updated = prState
-    ? withNumbers.replace(/^pr: (\d+)$/mu, `pr: $1\npr-etat: ${prState}`)
+    ? withNumbers.replace(/^(pr: (?:\d+))(?:\npr-etat: .*)?$/mu, `$1\npr-etat: ${prState}`)
     : withNumbers
   if (updated !== text) writeFileSync(path, updated)
   console.log(`état écrit : ${measured.proven}/${measured.total} capacités${prState ? `, PR ${prState}` : ''}`)
@@ -55,8 +56,11 @@ if (mode !== 'write') {
   console.log(`PR        ${prState ?? 'non vérifiée (gh indisponible)'}${state.fields['pr-etat'] ? ` · page : ${state.fields['pr-etat']}` : ''}`)
 }
 
-if (prState && state.fields['pr-etat'] && state.fields['pr-etat'] !== prState) {
-  problems.push(`la page annonce la PR ${state.fields['pr-etat']}, GitHub dit ${prState}`)
+if (prState) {
+  if (!state.fields['pr-etat']) problems.push(`pr-etat absent alors que GitHub répond ${prState} : lancer state:write`)
+  else if (state.fields['pr-etat'] !== prState) problems.push(`la page annonce la PR ${state.fields['pr-etat']}, GitHub dit ${prState}`)
+} else if (process.env.CI) {
+  problems.push('état de la PR non vérifiable en CI : GH_TOKEN manquant')
 }
 
 if (problems.length > 0) {
