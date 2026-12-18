@@ -5,7 +5,10 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'public/engine'] },
+  // `artifacts` contient des sorties de build (dont le bundle de vérification de l'artboard) :
+  // elle est déjà ignorée par git, elle doit l'être par le linter pour que `npm run lint`
+  // reste vert après un smoke.
+  { ignores: ['dist', 'node_modules', 'public/engine', 'artifacts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
