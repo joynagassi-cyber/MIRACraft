@@ -1,6 +1,7 @@
 import { hashDocument } from '../../socle/canonical.ts'
 import type { ArtboardPage, CanvasObject, GraphicDocument, PathCommand } from '../../workspace/model.ts'
 import type { Scene, SceneNode, ScenePage, ScenePaint, SceneStop, SceneTextStyle } from './scene.ts'
+import { pageObjects } from './layers.ts'
 import { SceneBuildError } from './scene.ts'
 import { pathFromPoints, pathIsClosed, pathToBox } from './path.ts'
 
@@ -54,7 +55,7 @@ function mapPage(page: ArtboardPage): ScenePage {
     unit: page.unit,
     dpi: page.dpi,
     background: page.background,
-    nodes: page.objects.map(mapObject),
+    nodes: pageObjects(page).map(mapObject),
   }
 }
 

@@ -7,6 +7,7 @@ import type { AgentEvent, AgentProposal, ArtboardPage, CanvasObject, GraphicDocu
 import { SceneArtboard } from './SceneArtboard'
 import { SelectionOverlay } from './SelectionOverlay'
 import { PathAnchorOverlay } from './PathAnchorOverlay'
+import { pageObjects } from '../studio/scene/layers.ts'
 import { moveAnchor, moveHandle } from '../studio/scene/path-editor.ts'
 import { objectPathData, objectUnitPath } from '../studio/graphic-render.ts'
 import { mapObject } from '../studio/scene/build-scene.ts'
@@ -145,7 +146,7 @@ function NumberControl({ label, value, unit, onCommit, min = -16000, max = 16000
 
 function PageThumbnail({ page, selected, brandSystem }: { page: ArtboardPage; selected: boolean; brandSystem?: BrandSystemV1 | null }) {
   const releaseId = page.brandRef?.brandReleaseId ?? page.releaseId
-  const objects = page.objects.map((object) => resolveGraphicObjectForRelease(object, brandSystem ?? null, releaseId))
+  const objects = pageObjects(page).map((object) => resolveGraphicObjectForRelease(object, brandSystem ?? null, releaseId))
   return <svg className="mc-page-thumbnail" viewBox={`0 0 ${page.width} ${page.height}`} aria-hidden="true" data-selected={selected}>
     <rect x="0" y="0" width={page.width} height={page.height} fill={page.background} />
     {objects.filter((object) => object.visible).slice(0, 14).map((object) => object.kind === 'text'
@@ -366,7 +367,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const currentBrandRelease = brandSystem?.releases.find((release) => release.id === brandSystem.currentReleaseId) ?? brandSystem?.releases.at(-1)
   const activePageReleaseId = activePage ? activePage.brandRef?.brandReleaseId ?? activePage.releaseId : undefined
   const resolvedObjects = activePage
-    ? activePage.objects.map((object) => resolveGraphicObjectForRelease(object, brandSystem, activePageReleaseId))
+    ? pageObjects(activePage).map((object) => resolveGraphicObjectForRelease(object, brandSystem, activePageReleaseId))
     : []
   // La scène du cadre de sélection suit le geste en cours : les poignées ne décrochent pas.
   const selectedOverlayObject = resolvedObjects.find((candidate) => candidate.id === selectedObjectId)

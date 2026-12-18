@@ -21,10 +21,10 @@ Sources de vérité, dans cet ordre :
 
 ## 1. Ce qui est fait, testé, poussé
 
-État vérifié au dernier commit : **347 tests / 0 échec**, `lint` 0, `build` 0, `tsc -b` 0,
-`verify_docs_v1_7.py` 0 erreur, `sbom` conforme. **13/32 capacités `proven`**, couverture P0 **48 %**
+État vérifié au dernier commit : **368 tests / 0 échec**, `lint` 0, `build` 0, `tsc -b` 0,
+`verify_docs_v1_7.py` 0 erreur, `sbom` conforme. **14/32 capacités `proven`**, couverture P0 **52 %**
 (objectif de sortie de phase 1 : ≥ 20/32 — **non atteint** : les capacités manquantes sont des
-fonctions de moteur P2+, pas du câblage).
+fonctions de moteur P2+ (masques, typographie, image, impression), pas du câblage).
 
 Deux preuves ont été **exécutées** cette fois dans un vrai Chromium (2026-12-18) :
 `npm run verify:artboard` (rendu moteur, contrôlé par zone) et `npm run verify:interaction`
@@ -210,6 +210,37 @@ pas d'import SVG dans l'interface (le lecteur existe, il n'est branché nulle pa
 de suppression de point à l'écran (les opérations sont pures et testées, sans bouton), pas de
 `vector.stroke` (tirets, extrémités, épaisseur variable) — la capacité reste `planned`.
 
+### Calques et document v2 (P2.2) — faits le 2026-12-18
+
+L'arbre de calques existe dans le document, et la migration v1 → v2 est **explicite**.
+
+**Décision de modèle, à ne pas défaire par confort.** L'arbre ne porte **que des références**
+(`{ kind: 'object', id }` ou un groupe avec `children`) : la géométrie reste dans `page.objects`,
+seul endroit où elle s'écrit. Conséquence : les 26 sites d'édition de `StudioWorkspace` n'ont pas été
+touchés, et un objet absent de l'arbre reste peint — une référence perdue n'efface pas un dessin.
+L'ordre de peinture, lui, vient de l'arbre (`pageObjects`), plus de l'ordre du tableau.
+
+**Migration, et ce que « pas de réécriture silencieuse » veut dire ici.** `parseGraphicDocument`
+accepte v1 et v2 et **conserve la version d'origine** : charger un v1 le laisse v1. `migrateV1ToV2`
+est une fonction séparée qui rend un rapport (`idsPreserved`, `orderPreserved`, comptes) ; elle n'est
+appelée nulle part automatiquement. C'est la seule façon de tenir le gate sans mentir : tant que
+personne ne l'appelle, aucun document utilisateur n'est réécrit.
+
+| Élément | État | Preuve |
+|---|---|---|
+| Types `LayerNode`, `page.layers?`, schéma Zod v2 (récursif) | fait | `graphic-document.test.ts` + `migrate-v1-v2.test.ts` |
+| Ordre de peinture par l'arbre, profondeur d'abord | fait | `layers.test.ts` |
+| Groupe masqué → sous-arbre entier retiré | fait | `layers.test.ts` |
+| Grouper des objets (place du premier groupé, ordre relatif conservé) | fait, pur, sans interface | `layers.test.ts` (11 tests) |
+| Migration v1 → v2 sans perte : ids, ordre, géométrie | fait | `migrate-v1-v2.test.ts` |
+| Rendu identique **au bit près** après migration | fait | SHA-256 du PNG serveur identique avant/après |
+| Duplication de projet/page : références réécrites vers les nouveaux ids | fait | `remapLayerIds` + `layers.test.ts` |
+
+**Ce que P2.2 ne fait pas encore** : aucun panneau de calques à l'écran (grouper n'est appelable que
+depuis le code), pas de déplacement d'objet entre groupes ni de réordonnancement à la souris, pas de
+`saveLayer` Skia (l'isolation de groupe appartient à P2.4), pas de transformation portée par le groupe.
+Conséquence assumée : `vector.group` est `proven` sur le **document et le rendu**, pas sur l'**édition**.
+
 ### Comment relancer, et ce que ça ne prouve pas
 
 ```bash
@@ -242,8 +273,9 @@ L'ordre vient de `graphic-plan.ts` (`dependsOn`), pas d'une préférence. **Ne p
    ouvert : le même gate sur les **26 formats** (le smoke n'en couvre qu'un), le tactile, et le clavier
    (flèches) — rien de tout cela n'est mesuré.
 2. **P2 vectoriel** — ~~P2.1 Bézier réels~~ **fait le 2026-12-18** (voir plus haut ; reste : plume
-   multi-clics, import SVG, insertion/suppression de point à l'écran, `vector.stroke`). P2.2 calques +
-   migration document v1→v2, P2.3 masques, P2.4 modes de fusion, P2.5 opérations booléennes (aucune
+   multi-clics, import SVG, insertion/suppression de point à l'écran, `vector.stroke`). ~~P2.2 calques +
+   migration document v1→v2~~ **fait le 2026-12-18** (reste : panneau de calques, réordonnancement,
+   déplacement entre groupes). P2.3 masques, P2.4 modes de fusion, P2.5 opérations booléennes (aucune
    bibliothèque retenue : à écrire ou à arbitrer, voir `graphic-stack.ts`).
 3. **P3 typographie** — paragraphe mesuré, césure, police embarquée dans le PDF, **et la tâche qui
    doit clore ou assumer l'écart de 3,04 % sur le texte** (P3.2).
@@ -329,7 +361,7 @@ artboard-check.html · interaction-check.html
 
 ```bash
 npm ci                                               # le lockfile est verrouillé et à jour
-npm test                                             # 347 tests
+npm test                                             # 368 tests
 npm run lint && npx tsc -b && npm run build
 npm run check:registry && npm run sbom
 python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py

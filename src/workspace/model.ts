@@ -70,6 +70,14 @@ export type BrandRef = {
   mode: 'pinned' | 'follow-latest' | 'selective'
 }
 
+/**
+ * Nœud de l'arbre de calques. Les feuilles ne portent qu'un identifiant : la géométrie
+ * reste dans `page.objects`, un seul endroit où l'écrire.
+ */
+export type LayerNode =
+  | { kind: 'group'; id: string; name: string; visible: boolean; locked: boolean; children: LayerNode[] }
+  | { kind: 'object'; id: string }
+
 export type ArtboardPage = {
   id: string
   name: string
@@ -82,6 +90,8 @@ export type ArtboardPage = {
   releaseId?: string
   brandRef?: BrandRef
   objects: CanvasObject[]
+  /** Arbre de calques (document v2). Absent = un seul calque dans l'ordre de `objects`. */
+  layers?: LayerNode[]
 }
 
 export type BrandDocument = {
@@ -94,7 +104,7 @@ export type BrandDocument = {
 }
 
 export type GraphicDocument = {
-  schema?: 'miracraft.graphic/1'
+  schema?: 'miracraft.graphic/1' | 'miracraft.graphic/2'
   id: string
   title: string
   revision: number

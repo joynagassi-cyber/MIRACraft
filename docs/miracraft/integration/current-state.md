@@ -1,8 +1,8 @@
 ---
 branche: arena/71621722-miracraft
 pr: 17
-mis-a-jour: 2026-12-12
-capacites-prouvees: 13
+mis-a-jour: 2026-12-18
+capacites-prouvees: 14
 capacites-total: 32
 ---
 
@@ -18,46 +18,49 @@ pas être fusionné.
 
 ## Dernier incrément
 
-P2.1 — chemins de Bézier réels. Commit `5750b3e`, PR #17 ouverte, non fusionnée.
+P2.2 — arbre de calques et document v2, migration explicite. PR #17 ouverte, non fusionnée.
 
-- `src/studio/scene/path.ts` : lecture et écriture SVG (`M L H V C S Q T Z`, absolu, relatif,
-  répétitions implicites, réflexion `S` et `T`), arcs refusés avec leur position, boîte par extrema de
-  dérivée, aplatissement, quadratique vers cubique exact, projection unitaire vers document.
-- `src/studio/scene/path-editor.ts` : points et poignées, déplacer, insérer par découpe de Casteljau,
-  supprimer avec reconnexion.
-- Le nœud de scène `polygon` a disparu au profit de `path`. Rendu serveur (`bezierCurveTo`), CanvasKit
-  (`CUBIC_VERB`), SVG (`<path d>`) et hit-test (aplatissement) consomment la même géométrie.
-- `PathAnchorOverlay.tsx` câblé dans `StudioWorkspace` : points et poignées glissables, commit au
-  relâchement, `Ctrl+Z` exact.
-- Décision structurante : les commandes sont stockées en coordonnées unitaires de la boîte, donc
-  déplacer ou redimensionner ne réécrit aucune commande.
-- Défaut trouvé en chemin : le `<rect>` de fond de l'artboard avalait le clic (`handleCanvasClick`
-  exige `target === currentTarget`), donc les outils forme, texte et tracé ne créaient rien dans la
-  page. Corrigé par `pointerEvents="none"`.
+- `src/studio/scene/layers.ts` : l'arbre ne porte **que des références** (`{ kind: 'object', id }`, ou
+  un groupe avec `children`). La géométrie reste dans `page.objects`, seul endroit où elle s'écrit,
+  donc les 26 sites d'édition de `StudioWorkspace` n'ont pas bougé. L'ordre de peinture vient de
+  `pageObjects(page)` : profondeur d'abord, groupe masqué = sous-arbre entier retiré, objet absent de
+  l'arbre **reste peint** (une référence perdue n'efface pas un dessin).
+- `src/studio/scene/migrate-v1-v2.ts` : migration pure avec rapport (`idsPreserved`,
+  `orderPreserved`, comptes). Elle n'est appelée nulle part automatiquement.
+- `src/studio/graphic-document.ts` : schéma Zod v2 (récursif), `parseGraphicDocument` accepte v1 et v2
+  et **conserve la version d'origine** — charger un v1 le laisse v1, aucune réécriture silencieuse.
+  `graphicDocumentVersion` expose la version lue.
+- `repository.ts` : dupliquer un projet ou une page réécrit les références de l'arbre vers les
+  nouveaux identifiants (`remapLayerIds`) au lieu de casser les groupes.
+- `createGroup` prend la place du premier objet groupé ; grouper des objets non contigus les
+  rapproche, comme dans tout éditeur — c'est dit, pas caché.
 
 ## Preuve
 
-- `npm run verify:agent` : état, types, lint, tests verts ; 350 tests, 0 échec (347 au commit
-  `5750b3e`, plus 3 qui gardent cette page).
-- Parité : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, texte 3,044 %.
-- `verify:interaction` : 8 étapes vertes, chemin `M 1382 1079 L 1670 841 L 1958 1079 Z`, 3 points,
-  0 `<polygon>`, point déplacé sans perte, annulation exacte.
-- CI : tous les jobs verts au commit `5750b3e` ; `artifacts/artboard-engine.png` regardé, titre,
-  ellipse dégradée et légende en place.
+- `npm test` : 368 tests, 0 échec ; `lint` 0, `tsc -b` 0, `build` 0, `verify_docs_v1_7.py` 0 erreur,
+  `check:registry` 0, `sbom` conforme (copyleft = dev seulement).
+- Migration sans perte : `idsPreserved` et `orderPreserved` vrais, et le **PNG serveur est identique
+  au bit près** avant/après migration (SHA-256).
+- `verify:artboard` et `verify:interaction` verts dans un vrai Chromium (moteur, encre par zone,
+  chemin créé et édité, annulation).
+- Parité inchangée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, texte 3,044 %.
+- Capacités : **14/32 `proven`**, couverture P0 **52 %**.
 
 ## Manque
 
+- Aucun panneau de calques à l'écran : grouper n'est appelable que depuis le code, pas de
+  réordonnancement, pas de déplacement d'objet entre groupes. `vector.group` est prouvé sur le
+  document et le rendu, pas sur l'édition.
+- Pas de `saveLayer` Skia ni d'isolation de groupe : c'est P2.4.
 - Plume multi-clics, import SVG dans l'interface, insertion et suppression de point à l'écran.
-- `vector.stroke` reste `planned`.
-- Poignées de courbe non prouvées au navigateur : aucun chemin courbe n'est créable depuis l'interface.
-- 13 capacités sur 32 prouvées ; objectif ≥ 20 non atteint.
+- `vector.stroke`, `vector.mask`, typographie, image, impression restent non prouvés.
 - Décision humaine ouverte : assumer ou corriger les 3,044 % de parité texte.
 
 ## Prochaine unité
 
-Créer une courbe depuis l'interface (outil plume, deux clics), puis prouver ses poignées dans
-`verify:interaction`. C'est la seule façon de faire passer la courbe de « logique testée » à
-« prouvée au navigateur », et c'est ce qui débloque l'insertion et la suppression de point à l'écran.
+P2.3 — masques (`clip`, alpha, luminance) : `src/studio/scene/mask.ts`, capacité `vector.mask` et
+`pixel.mask`, outil `edit.mask`. Gate du plan : le masque survit à l'export PNG et PDF, jamais aplati
+à la volée. Ordre imposé par `graphic-plan.ts`, pas par préférence.
 
 ## Tenue
 

@@ -1,5 +1,6 @@
 import { clone, createDemoDocument, makeId, type GraphicDocument } from './model'
 import { parseGraphicDocument } from '../studio/graphic-document.ts'
+import { remapLayerIds } from '../studio/scene/layers.ts'
 
 const STORAGE_KEY = 'miracraft.workspace.documents.v1'
 let loadIssue: string | null = null
@@ -79,20 +80,24 @@ function buildWorkspaceDocument(projectId: string, title: string): GraphicDocume
   const releaseId = `brand-${projectId}-release-0`
   return {
     ...source,
-    schema: 'miracraft.graphic/1',
+    schema: source.schema ?? 'miracraft.graphic/1',
     id: projectId,
     title,
     revision: 1,
     updatedAt: new Date().toISOString(),
     brand: { ...source.brand, releaseId },
-    pages: source.pages.map((page) => ({
-      ...page,
-      id: makeId('page'),
-      name: page.mode === 'brand' ? 'Identité' : 'Visuel',
-      releaseId,
-      brandRef: { brandSystemId: `brand-${projectId}`, brandReleaseId: releaseId, mode: 'pinned' },
-      objects: page.objects.map((object) => ({ ...object, id: makeId('object') })),
-    })),
+    pages: source.pages.map((page) => {
+      const mapping = new Map(page.objects.map((object) => [object.id, makeId('object')]))
+      return {
+        ...page,
+        id: makeId('page'),
+        name: page.mode === 'brand' ? 'Identité' : 'Visuel',
+        releaseId,
+        brandRef: { brandSystemId: `brand-${projectId}`, brandReleaseId: releaseId, mode: 'pinned' },
+        objects: page.objects.map((object) => ({ ...object, id: mapping.get(object.id) ?? object.id })),
+        layers: page.layers ? remapLayerIds(page.layers, mapping) : undefined,
+      }
+    }),
   }
 }
 
@@ -123,16 +128,20 @@ export function duplicateWorkspaceDocument(document: GraphicDocument, title?: st
   const copy = clone(document)
   const projectId = makeId('project')
   copy.id = projectId
-  copy.schema = 'miracraft.graphic/1'
+  copy.schema = document.schema ?? 'miracraft.graphic/1'
   copy.title = title ?? `${document.title} — branche`
   copy.revision = 1
   copy.updatedAt = new Date().toISOString()
-  copy.pages = copy.pages.map((page) => ({
-    ...page,
-    id: makeId('page'),
-    brandRef: page.brandRef ? { ...page.brandRef, brandSystemId: `brand-${projectId}` } : undefined,
-    objects: page.objects.map((object) => ({ ...object, id: makeId('object') })),
-  }))
+  copy.pages = copy.pages.map((page) => {
+    const mapping = new Map(page.objects.map((object) => [object.id, makeId('object')]))
+    return {
+      ...page,
+      id: makeId('page'),
+      brandRef: page.brandRef ? { ...page.brandRef, brandSystemId: `brand-${projectId}` } : undefined,
+      objects: page.objects.map((object) => ({ ...object, id: mapping.get(object.id) ?? object.id })),
+      layers: page.layers ? remapLayerIds(page.layers, mapping) : undefined,
+    }
+  })
   publish([copy, ...documents])
   return copy
 }

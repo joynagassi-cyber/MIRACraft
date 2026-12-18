@@ -142,7 +142,15 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Groupes et calques imbriqués, ordre de superposition explicite',
     serves: ['poster', 'card', 'cover', 'book'],
     requires: 'Arbre d’objets au lieu d’une liste plate',
-    evidence: [],
+    evidence: [
+      'l’ordre de peinture suit l’arbre, profondeur d’abord, pas l’ordre du tableau',
+      'un groupe masqué retire tout son sous-arbre du rendu',
+      'grouper prend la place du premier objet groupé et garde l’ordre relatif',
+      'la migration v1 → v2 conserve identifiants, ordre et géométrie',
+      'la migration ne change pas un pixel du rendu de référence',
+      'un document v1 chargé reste v1 : aucune réécriture silencieuse',
+      'un document v2 se relit à l’identique, calques compris',
+    ],
   },
   {
     id: 'vector.history',
