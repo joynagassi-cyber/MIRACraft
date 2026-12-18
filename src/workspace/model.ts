@@ -55,6 +55,8 @@ export type CanvasObject = {
   opacity?: number
   /** Chemin vectoriel (kind « path ») : commandes réelles, pas un triangle implicite. */
   path?: PathCommand[]
+  /** Écrêtage par un autre objet de la page : référence, jamais un bitmap. */
+  mask?: { objectId: string }
   /** Remplissage dégradé (vecteur). Absent = `fill` uni. */
   gradient?: {
     type: 'linear' | 'radial'

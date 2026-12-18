@@ -52,6 +52,7 @@ const CanvasObjectSchema = z.object({
   rotation: z.number().finite().optional(),
   opacity: z.number().finite().min(0).max(1).optional(),
   gradient: GradientSchema.optional(),
+  mask: z.object({ objectId: id }).optional(),
 });
 
 const BrandRefSchema = z.object({

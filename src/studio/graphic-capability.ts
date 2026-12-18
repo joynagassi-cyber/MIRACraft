@@ -124,7 +124,15 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Masque d’écrêtage (image dans un texte ou une forme)',
     serves: ['poster', 'cover', 'social', 'banner'],
     requires: 'clipPath référencé par l’objet, conservé à l’export',
-    evidence: [],
+    evidence: [
+      'la scène porte l’écrêtage de l’objet masqué, et seulement de lui',
+      'la rotation du masque est appliquée aux commandes, pas au canevas',
+      'le SVG de l’artboard garde un clipPath, pas un bitmap aplati',
+      'parité des masques d’écrêtage : un dégradé découpé par une ellipse et par un chemin',
+      'un masque introuvable est refusé, jamais ignoré en silence',
+      'un cycle de masques est refusé',
+      'le hit-test refuse un point hors du masque',
+    ],
   },
   {
     id: 'vector.blend',

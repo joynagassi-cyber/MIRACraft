@@ -2,6 +2,7 @@ import { Canvas, Image, type SkiaContext } from 'skia-canvas'
 import type { Scene, SceneNode, ScenePaint } from './scene.ts'
 import { renderScaleFor } from './scene.ts'
 import { pathSubpaths } from './path.ts'
+import type { SceneClip } from './scene.ts'
 
 /**
  * Rendu serveur de la scène (Skia natif, `skia-canvas`, MIT — ADR-039).
@@ -48,6 +49,7 @@ export function drawNode(ctx: SkiaContext, node: SceneNode): void {
   if (!node.visible) return
   ctx.save()
   ctx.globalAlpha = node.opacity
+  if (node.clip) applyClip(ctx, node.clip)
   if (node.rotation !== 0) {
     const centerX = node.x + node.width / 2
     const centerY = node.y + node.height / 2
@@ -128,6 +130,16 @@ export function drawNode(ctx: SkiaContext, node: SceneNode): void {
     }
   }
   ctx.restore()
+}
+
+function applyClip(ctx: SkiaContext, clip: SceneClip): void {
+  ctx.beginPath()
+  for (const subpath of pathSubpaths(clip.commands)) {
+    ctx.moveTo(subpath.start.x, subpath.start.y)
+    for (const segment of subpath.segments) (ctx as unknown as CurveContext).bezierCurveTo(segment.c1.x, segment.c1.y, segment.c2.x, segment.c2.y, segment.to.x, segment.to.y)
+    if (subpath.closed) ctx.closePath()
+  }
+  ctx.clip()
 }
 
 function paintFor(

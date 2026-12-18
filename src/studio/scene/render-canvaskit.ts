@@ -113,6 +113,7 @@ function drawNode(
     canvas.rotate(node.rotation, 0, 0)
     canvas.translate(-centerX, -centerY)
   }
+  if (node.clip) applyClip(ck, canvas, node.clip)
 
   switch (node.kind) {
     case 'rect': {
@@ -198,6 +199,22 @@ function drawNode(
   }
 
   canvas.restore()
+}
+
+function applyClip(ck: CanvasKit, canvas: Canvas, clip: NonNullable<SceneNode['clip']>): void {
+  const commands: number[] = []
+  for (const subpath of pathSubpaths(clip.commands)) {
+    commands.push(ck.MOVE_VERB, subpath.start.x, subpath.start.y)
+    for (const segment of subpath.segments) {
+      commands.push(ck.CUBIC_VERB, segment.c1.x, segment.c1.y, segment.c2.x, segment.c2.y, segment.to.x, segment.to.y)
+    }
+    if (subpath.closed) commands.push(ck.CLOSE_VERB)
+  }
+  if (commands.length === 0) return
+  const path: Path | null = ck.Path.MakeFromCmds(commands)
+  if (!path) return
+  canvas.clipPath(path, ck.ClipOp.Intersect, true)
+  path.delete()
 }
 
 function strokePaintFor(ck: CanvasKit, color: string, width: number, opacity: number): Paint {

@@ -101,6 +101,14 @@ export function sceneToSvg(scene: Scene): string {
 }
 
 function nodeToSvg(node: SceneNode, defs: string[]): string {
+  const markup = nodeMarkup(node, defs)
+  if (!node.clip) return markup
+  const clipId = `clip-${node.id.replace(/[^a-zA-Z0-9_-]/g, '')}`
+  defs.push(`<clipPath id="${clipId}"><path d="${attr(serializePathData(node.clip.commands))}"/></clipPath>`)
+  return `<g clip-path="url(#${clipId})">${markup}</g>`
+}
+
+function nodeMarkup(node: SceneNode, defs: string[]): string {
   const transform = rotationTransform(node)
   const opacity = node.opacity < 1 ? ` opacity="${num(node.opacity)}"` : ''
   const fill = fillValue(node, defs)

@@ -21,8 +21,8 @@ Sources de vérité, dans cet ordre :
 
 ## 1. Ce qui est fait, testé, poussé
 
-État vérifié au dernier commit : **368 tests / 0 échec**, `lint` 0, `build` 0, `tsc -b` 0,
-`verify_docs_v1_7.py` 0 erreur, `sbom` conforme. **14/32 capacités `proven`**, couverture P0 **52 %**
+État vérifié au dernier commit : **381 tests / 0 échec**, `lint` 0, `build` 0, `tsc -b` 0,
+`verify_docs_v1_7.py` 0 erreur, `sbom` conforme. **15/32 capacités `proven`**, couverture P0 **57 %**
 (objectif de sortie de phase 1 : ≥ 20/32 — **non atteint** : les capacités manquantes sont des
 fonctions de moteur P2+ (masques, typographie, image, impression), pas du câblage).
 
@@ -241,6 +241,28 @@ depuis le code), pas de déplacement d'objet entre groupes ni de réordonnanceme
 `saveLayer` Skia (l'isolation de groupe appartient à P2.4), pas de transformation portée par le groupe.
 Conséquence assumée : `vector.group` est `proven` sur le **document et le rendu**, pas sur l'**édition**.
 
+### Masques d'écrêtage (P2.3) — partiel, le 2026-12-18
+
+Le document ne porte qu'une **référence** (`object.mask.objectId`). La scène en porte un contour
+**absolu, rotation comprise** : rectangle → 4 segments, ellipse → 4 cubiques (kappa 0,5523), chemin →
+ses commandes projetées dans sa boîte. Décision à ne pas défaire : **aucune transformation de canevas**
+n'est utilisée pour poser le masque, donc les trois moteurs consomment exactement les mêmes nombres —
+c'est ce qui rend la parité mesurable au lieu d'être espérée.
+
+| Élément | État | Preuve |
+|---|---|---|
+| Résolution et géométrie du masque (rect, ellipse, chemin, rotation) | fait, pur | `mask.test.ts` |
+| Référence cassée : `MASK_SELF`, `MASK_MISSING`, `MASK_CYCLE` | refusée, jamais ignorée | `mask.test.ts` |
+| Rendu serveur (`ctx.clip`) et CanvasKit (`clipPath Intersect`) | fait | parité **0,162 %** |
+| SVG : `<clipPath>` + `<g clip-path>`, pas de bitmap | fait | `mask.test.ts` |
+| Hit-test : pas de sélection hors masque | fait | `mask.test.ts` |
+| Masque alpha et de luminance | **non fait** : exigent `saveLayer` (P2.4) et une rastérisation (P4) | — |
+| Export PDF | **non prouvé** : aucun écrivain PDF dans le code, seulement le rapport d'export | — |
+| Panneau de masque à l'écran | absent : le masque se pose par le document | — |
+
+Reste 0,162 % d'écart, tous sur le bord du masque (écart max 20, 194 pixels) : anticrénelage du bord,
+pas un décalage de géométrie. Ne pas « corriger » en adoucissant le seuil.
+
 ### Comment relancer, et ce que ça ne prouve pas
 
 ```bash
@@ -275,8 +297,9 @@ L'ordre vient de `graphic-plan.ts` (`dependsOn`), pas d'une préférence. **Ne p
 2. **P2 vectoriel** — ~~P2.1 Bézier réels~~ **fait le 2026-12-18** (voir plus haut ; reste : plume
    multi-clics, import SVG, insertion/suppression de point à l'écran, `vector.stroke`). ~~P2.2 calques +
    migration document v1→v2~~ **fait le 2026-12-18** (reste : panneau de calques, réordonnancement,
-   déplacement entre groupes). P2.3 masques, P2.4 modes de fusion, P2.5 opérations booléennes (aucune
-   bibliothèque retenue : à écrire ou à arbitrer, voir `graphic-stack.ts`).
+   déplacement entre groupes). ~~P2.3 masques~~ **partiel le 2026-12-18** (écrêtage seul ; alpha,
+   luminance et PDF restent). P2.4 modes de fusion, P2.5 opérations booléennes (aucune bibliothèque
+   retenue : à écrire ou à arbitrer, voir `graphic-stack.ts`).
 3. **P3 typographie** — paragraphe mesuré, césure, police embarquée dans le PDF, **et la tâche qui
    doit clore ou assumer l'écart de 3,04 % sur le texte** (P3.2).
 4. **P4 image**, **P5 couleur/impression** (ICC CMJN manquant : aucun profil redistribuable inventorié,
@@ -361,7 +384,7 @@ artboard-check.html · interaction-check.html
 
 ```bash
 npm ci                                               # le lockfile est verrouillé et à jour
-npm test                                             # 368 tests
+npm test                                             # 381 tests
 npm run lint && npx tsc -b && npm run build
 npm run check:registry && npm run sbom
 python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py

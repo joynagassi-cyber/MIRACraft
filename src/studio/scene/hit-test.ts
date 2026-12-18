@@ -1,5 +1,6 @@
 import type { Scene, SceneNode } from './scene.ts'
 import { flattenPath } from './path.ts'
+import { clipContains } from './mask.ts'
 
 /**
  * Hit-test de la scène — qui est sous le curseur, et par quel coin on l'attrape.
@@ -31,6 +32,7 @@ export function toLocalPoint(node: SceneNode, point: Point): Point {
 /** Le point touche-t-il la géométrie du nœud, rotation comprise ? */
 export function hitsNode(node: SceneNode, point: Point, tolerance = 0): boolean {
   if (!node.visible) return false
+  if (node.clip && !clipContains(node.clip, point.x, point.y)) return false
   const local = toLocalPoint(node, point)
   const left = node.x - tolerance
   const top = node.y - tolerance

@@ -30,6 +30,15 @@ export type SceneTextStyle = {
   align: 'left' | 'center' | 'right'
 }
 
+/**
+ * Écrêtage : géométrie d'un autre objet de la page, projetée en coordonnées document.
+ * Le masque reste une référence dans le document ; la scène en porte la forme, jamais un bitmap aplati.
+ */
+export type SceneClip = {
+  /** Contour absolu, en coordonnées document, rotation du masque déjà appliquée. */
+  commands: PathCommand[]
+}
+
 type SceneNodeBase = {
   id: string
   name: string
@@ -44,6 +53,8 @@ type SceneNodeBase = {
   /** Rotation autour du centre, en degrés. */
   rotation: number
   visible: boolean
+  /** Écrêtage par un autre objet. Absent = pas de masque. */
+  clip?: SceneClip
 }
 
 export type SceneRectNode = SceneNodeBase & { kind: 'rect'; radius: number }
@@ -88,7 +99,7 @@ export type Scene = {
 }
 
 export class SceneBuildError extends Error {
-  readonly code: 'PAGE_NOT_FOUND' | 'EMPTY_DOCUMENT'
+  readonly code: 'PAGE_NOT_FOUND' | 'EMPTY_DOCUMENT' | 'MASK_MISSING' | 'MASK_SELF' | 'MASK_CYCLE'
   constructor(code: SceneBuildError['code'], message: string) {
     super(message)
     this.name = 'SceneBuildError'

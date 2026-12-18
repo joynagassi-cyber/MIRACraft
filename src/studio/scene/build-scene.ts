@@ -2,6 +2,7 @@ import { hashDocument } from '../../socle/canonical.ts'
 import type { ArtboardPage, CanvasObject, GraphicDocument, PathCommand } from '../../workspace/model.ts'
 import type { Scene, SceneNode, ScenePage, ScenePaint, SceneStop, SceneTextStyle } from './scene.ts'
 import { pageObjects } from './layers.ts'
+import { resolveClip } from './mask.ts'
 import { SceneBuildError } from './scene.ts'
 import { pathFromPoints, pathIsClosed, pathToBox } from './path.ts'
 
@@ -55,11 +56,11 @@ function mapPage(page: ArtboardPage): ScenePage {
     unit: page.unit,
     dpi: page.dpi,
     background: page.background,
-    nodes: pageObjects(page).map(mapObject),
+    nodes: pageObjects(page).map((object) => mapObject(object, page.objects)),
   }
 }
 
-export function mapObject(object: CanvasObject): SceneNode {
+export function mapObject(object: CanvasObject, objects: readonly CanvasObject[] = []): SceneNode {
   const base = {
     id: object.id,
     name: object.name,
@@ -74,6 +75,7 @@ export function mapObject(object: CanvasObject): SceneNode {
     opacity: clamp(object.opacity ?? 1, 0, 1),
     rotation: typeof object.rotation === 'number' && Number.isFinite(object.rotation) ? object.rotation : 0,
     visible: object.visible,
+    clip: resolveClip(object, objects) ?? undefined,
   }
 
   switch (object.kind) {

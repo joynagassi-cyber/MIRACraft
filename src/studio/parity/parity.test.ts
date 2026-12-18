@@ -129,6 +129,22 @@ test('parité des chemins courbes : cubiques remplies et tracées', async () => 
   )
 })
 
+test('parité des masques d’écrêtage : un dégradé découpé par une ellipse et par un chemin', async () => {
+  const scene = sceneWith([
+    base({
+      id: 'm1', x: 20, y: 20, width: 160, height: 160, fill: '#000000', mask: { objectId: 'ellipse-mask' },
+      gradient: { type: 'linear', angle: 30, stops: [{ offset: 0, color: '#102030' }, { offset: 1, color: '#e0c040' }] },
+    }),
+    base({ id: 'ellipse-mask', kind: 'ellipse', x: 60, y: 40, width: 90, height: 120, fill: '#000000' }),
+    base({ id: 'm2', x: 220, y: 20, width: 160, height: 160, fill: '#cc3344', mask: { objectId: 'path-mask' } }),
+    base({ id: 'path-mask', kind: 'path', x: 230, y: 40, width: 140, height: 120, fill: '#000000', rotation: 15 }),
+    // Le masque ne doit pas se voir : un objet non masqué reste entier à côté.
+    base({ id: 'plain', x: 20, y: 200, width: 360, height: 60, fill: '#2255aa' }),
+  ])
+  const result = await measure('masques', scene)
+  assert.ok(result.ratio <= GATE_GEOMETRY, `parité insuffisante sur les masques : ${(result.ratio * 100).toFixed(3)} %`)
+})
+
 test('parité du texte, même police des deux côtés', async () => {
   assert.ok(existsSync(DejaVuPath), `police de comparaison absente : ${DejaVuPath}`)
   FontLibrary.use('ParitySans', DejaVuPath)
