@@ -130,6 +130,89 @@ try {
   observations.textObjects = textCount
   if (textCount !== 2) failures.push(`document : ${textCount} objets texte au lieu de 2`)
 
+  // 6. Les presets de format, atteints par l'interface elle-même (`selectPreset`).
+  //    Le registre des 26 formats n'existe pas encore dans le code ; les 5 presets, si.
+  observations.formats = []
+  const presetCount = await page.locator('.mc-preset').count()
+  if (presetCount < 5) failures.push(`presets : ${presetCount} boutons trouvés, 5 attendus`)
+  for (let index = 0; index < presetCount; index += 1) {
+    const preset = page.locator('.mc-preset').nth(index)
+    const label = (await preset.innerText()).replace(/\s+/g, ' ').trim()
+    await preset.click()
+    await page.waitForTimeout(250)
+    const viewBox = await page.evaluate(() => document.querySelector('.mc-artboard-svg')?.getAttribute('viewBox') ?? '')
+    const [, , width, height] = viewBox.split(/\s+/).map(Number)
+    const expected = (await preset.innerText()).match(/(\d+)\s*×\s*(\d+)/)
+    const result = { index, label, viewBox, width, height }
+    if (!expected) {
+      failures.push(`preset ${index} : dimensions illisibles dans « ${label} »`)
+    } else {
+      result.expected = [Number(expected[1]), Number(expected[2])]
+      if (width !== Number(expected[1]) || height !== Number(expected[2])) {
+        failures.push(`preset ${index} (${label}) : artboard ${width}×${height} au lieu de ${expected[1]}×${expected[2]}`)
+      }
+    }
+
+    // Un geste réel sur ce format, puis annulation.
+    const before = await page.evaluate(GEOMETRY)
+    const target = page.locator('[data-object-id] ellipse').first()
+    const targetBox = await target.boundingBox()
+    if (targetBox) {
+      await drag(
+        page,
+        { x: targetBox.x + targetBox.width / 2, y: targetBox.y + targetBox.height / 2 },
+        { x: targetBox.x + targetBox.width / 2 + 30, y: targetBox.y + targetBox.height / 2 + 18 },
+      )
+      const after = await page.evaluate(GEOMETRY)
+      result.moved = after.cx !== before.cx
+      if (!(after.cx > before.cx + 5)) failures.push(`preset ${index} (${label}) : le déplacement ne suit pas (${before.cx} → ${after.cx})`)
+      await page.keyboard.press('Control+z')
+      await page.waitForTimeout(150)
+      const back = await page.evaluate(GEOMETRY)
+      result.restored = same(back.cx, before.cx, 0.01) && same(back.cy, before.cy, 0.01)
+      if (!result.restored) failures.push(`preset ${index} (${label}) : annulation inexacte (${before.cx},${before.cy} → ${back.cx},${back.cy})`)
+    } else {
+      failures.push(`preset ${index} (${label}) : aucun objet sélectionnable`)
+    }
+    observations.formats.push(result)
+  }
+
+  // 7. Tactile : vrais événements de toucher via CDP, sur le contexte tactile.
+  const touchContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, hasTouch: true })
+  try {
+    const touchPage = await touchContext.newPage()
+    touchPage.on('pageerror', (error) => failures.push(`tactile pageerror : ${String(error).slice(0, 300)}`))
+    await touchPage.goto('http://127.0.0.1:5202/interaction-check.html', { waitUntil: 'networkidle' })
+    await touchPage.locator('[data-object-id] ellipse').first().waitFor({ timeout: 20000 })
+    const before = await touchPage.evaluate(GEOMETRY)
+    const box = await touchPage.locator('[data-object-id] ellipse').first().boundingBox()
+    if (box) {
+      const cdp = await touchContext.newCDPSession(touchPage)
+      const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: start.x, y: start.y }] })
+      for (let step = 1; step <= 6; step += 1) {
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x: start.x + (48 * step) / 6, y: start.y + (24 * step) / 6 }],
+        })
+        await touchPage.waitForTimeout(24)
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await touchPage.waitForTimeout(200)
+      const after = await touchPage.evaluate(GEOMETRY)
+      observations.touch = { before: before.cx, after: after.cx }
+      if (!(after.cx > before.cx + 8)) failures.push(`tactile : glissement sans effet (cx ${before.cx} → ${after.cx})`)
+      await touchPage.keyboard.press('Control+z')
+      await touchPage.waitForTimeout(150)
+      const back = await touchPage.evaluate(GEOMETRY)
+      if (!same(back.cx, before.cx, 0.01)) failures.push(`tactile : annulation inexacte (${before.cx} → ${back.cx})`)
+    } else {
+      failures.push('tactile : objet introuvable')
+    }
+  } finally {
+    await touchContext.close()
+  }
+
   await mkdir(resolve(root, 'artifacts'), { recursive: true })
   await page.screenshot({ path: resolve(root, 'artifacts/interaction-after.png') })
   await writeFile(resolve(root, 'artifacts/interaction.json'), JSON.stringify({ observations, failures }, null, 2))
