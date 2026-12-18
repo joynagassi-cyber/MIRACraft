@@ -1,7 +1,7 @@
 ---
 branche: arena/71621722-miracraft
-pr: 17
-pr-etat: MERGED
+pr: 18
+pr-etat: OPEN
 mis-a-jour: 2026-12-18
 capacites-prouvees: 15
 capacites-total: 32
@@ -37,9 +37,10 @@ externe, `bc5b9fa`) et la **perte de document** qu'il a mise au jour.
 
 ## État de la PR
 
-PR #17 **fusionnée** le 2026-12-18 (`e81e979`) : la branche a continué d'avancer après la fusion, donc
-`f348ae6` n'a **aucune PR ouverte** et attend la sienne. Ce champ est vérifié contre l'API
-(`state:check` interroge `gh`), parce que la page a déjà annoncé « non fusionnée » après la fusion.
+PR #17 **fusionnée** le 2026-12-18 (`e81e979`). La branche a continué d'avancer après la fusion : le
+travail postérieur (`f348ae6`, `25e1f69`) est porté par la **PR #18**. Ce champ est vérifié contre
+l'API (`state:check` interroge `gh`), parce que la page a déjà annoncé « non fusionnée » après la
+fusion.
 
 ## Preuve
 
