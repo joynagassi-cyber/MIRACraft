@@ -142,14 +142,16 @@ try {
   for (let index = 0; index < presetCount; index += 1) {
     const preset = page.locator('.mc-preset').nth(index)
     const label = (await preset.innerText()).replace(/\s+/g, ' ').trim()
-    await preset.click()
-    await page.waitForTimeout(350)
-    // Choisir un preset applique les dimensions puis referme le popover : on le rouvre pour le
-    // preset suivant, sinon le deuxième clic vise le vide.
     if (!(await page.locator('.mc-preset').count())) {
       await page.locator('.mc-dimensions-pill').first().click()
       await page.locator('.mc-preset').first().waitFor({ timeout: 10_000 })
     }
+    // Un preset ne fait que remplir le brouillon : c'est le bouton « appliquer » du popover qui
+    // engage le redimensionnement. Sans lui, l'artboard garde ses dimensions et le popover
+    // reste ouvert au-dessus du canevas — deux échecs qui n'en font qu'un.
+    await page.locator('.mc-preset').nth(index).click()
+    await page.locator('.mc-dimension-popover .mc-button--action').click()
+    await page.waitForTimeout(400)
     const viewBox = await page.evaluate(() => document.querySelector('.mc-artboard-svg')?.getAttribute('viewBox') ?? '')
     const [, , width, height] = viewBox.split(/\s+/).map(Number)
     const expected = (await preset.innerText()).match(/(\d+)\s*×\s*(\d+)/)
