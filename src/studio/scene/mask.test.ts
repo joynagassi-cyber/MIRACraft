@@ -119,6 +119,34 @@ test('la forme d’écrêtage ne capte pas le clic : c’est l’objet masqué q
   assert.equal(hitTest(scene, { x: 10, y: 10 }), null)
 })
 
+test('un masque caché par son calque ne découpe plus', () => {
+  const target = object({ id: 'target', x: 20, y: 20, width: 160, height: 160, mask: { objectId: 'mask' } })
+  const mask = object({ id: 'mask', x: 120, y: 120, width: 60, height: 60 })
+  const page: ArtboardPage = {
+    ...pageWith([target, mask]),
+    layers: [
+      { kind: 'group', id: 'g1', name: 'Cible', visible: true, locked: false, children: [{ kind: 'object', id: 'target' }] },
+      { kind: 'group', id: 'g2', name: 'Forme', visible: false, locked: false, children: [{ kind: 'object', id: 'mask' }] },
+    ],
+  }
+  const scene = buildScene(documentWith(page))
+  assert.equal(scene.page.nodes.find((node) => node.id === 'target')?.clip, undefined)
+})
+
+test('une cible cachée par son calque libère la forme du masque', () => {
+  const target = object({ id: 'target', x: 20, y: 20, width: 160, height: 160, mask: { objectId: 'mask' } })
+  const mask = object({ id: 'mask', x: 120, y: 120, width: 60, height: 60 })
+  const page: ArtboardPage = {
+    ...pageWith([target, mask]),
+    layers: [
+      { kind: 'group', id: 'g1', name: 'Cible', visible: false, locked: false, children: [{ kind: 'object', id: 'target' }] },
+      { kind: 'group', id: 'g2', name: 'Forme', visible: true, locked: false, children: [{ kind: 'object', id: 'mask' }] },
+    ],
+  }
+  const scene = buildScene(documentWith(page))
+  assert.deepEqual(scene.page.nodes.map((node) => node.id), ['mask'])
+})
+
 test('un masque qui se référence lui-même échoue au build au lieu de disparaître', () => {
   const target = object({ id: 'target', x: 0, y: 0, width: 200, height: 200, mask: { objectId: 'target' } })
   assert.throws(() => buildScene(documentWith(pageWith([target]))), SceneBuildError)

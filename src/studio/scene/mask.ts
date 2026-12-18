@@ -89,7 +89,11 @@ export function clipGeometry(mask: CanvasObject): SceneClip {
  * Une référence cassée **échoue** au lieu de disparaître en silence : un masque perdu ne doit pas
  * ressembler à un masque appliqué.
  */
-export function resolveClip(target: CanvasObject, objects: readonly CanvasObject[]): SceneClip | null {
+export function resolveClip(
+  target: CanvasObject,
+  objects: readonly CanvasObject[],
+  hidden: ReadonlySet<string> = new Set(),
+): SceneClip | null {
   const reference = target.mask?.objectId
   if (!reference) return null
   if (reference === target.id) {
@@ -100,8 +104,9 @@ export function resolveClip(target: CanvasObject, objects: readonly CanvasObject
   if (!mask) {
     throw new SceneBuildError('MASK_MISSING', `Masque introuvable pour ${target.id} : ${reference}.`)
   }
-  // Masquer le masque est le seul moyen de désactiver un écrêtage depuis le document.
-  if (mask.visible === false) return null
+  // Masquer le masque est le seul moyen de désactiver un écrêtage depuis le document. La visibilité
+  // s'entend par les calques : cacher le groupe qui porte le masque le cache aussi.
+  if (mask.visible === false || hidden.has(mask.id)) return null
   const seen = new Set<string>([target.id])
   let current: CanvasObject | undefined = mask
   while (current) {

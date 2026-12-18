@@ -28,18 +28,33 @@ trous de sémantique comblés, une faiblesse de mesure nommée.
   moyen de désactiver un écrêtage depuis le document) ; un objet **masqué** ne consomme plus sa forme
   (sinon masquer la cible faisait disparaître le masque, sans rien pour le découper). Les deux règles
   sont dans `resolveClip` **et** `maskSourceIds` : elles doivent rester alignées.
+- **Visibilité par les calques, ajoutée ici** : les deux règles ci-dessus ne tenaient que sur le
+  drapeau `object.visible`. Un masque caché par **son groupe** continuait de découper, et une cible
+  cachée par son groupe laissait le masque consommé donc invisible. `hiddenObjectIds(page)` calcule la
+  visibilité effective dans l'arbre, et `resolveClip` comme `maskSourceIds` la reçoivent : une seule
+  règle, deux portes, plus de cas muet.
 - **Mesure honnête** : la parité compare les moteurs **entre eux**. Trois renderers d’accord sur une
   image fausse donnent 0,000 %. Un test compare désormais l’image à l’**intention** : dans le masque
   la couleur de la cible, hors du masque le fond. C’est lui qui aurait attrapé le masque peint.
 
 ## Preuve
 
-- `npm test` : 387 tests, 0 échec ; `lint` 0, `tsc -b` 0, `build` 0.
-- Sondes au pixel sur la scène de revue (cible 160×160 en `#2255aa`, masque 60×60 en noir) :
-  `(70,70)` → `34,85,170` (cible), `(140,140)` → `255,255,255` (fond, découpé), clic `(70,70)` →
-  `target`, scène `target` seul.
+- `npm test` : 389 tests, 0 échec ; `lint` 0, `tsc -b` 0, `build` 0.
+- Sondes au pixel, **géométrie toujours donnée avec la mesure** (cible 160×160 en `#2255aa`, masque
+  60×60 noir) :
+
+| Masque posé en | `(70,70)` | `(140,140)` | clic |
+|---|---|---|---|
+| `(60,60)` | `34,85,170` cible | `255,255,255` fond | `target` en `(70,70)` |
+| `(120,120)` | `255,255,255` fond | `34,85,170` cible | `target` en `(140,140)` |
+
+Deux chiffres qui se contredisaient venaient de deux géométries différentes, pas d'une erreur de
+mesure : une sonde sans sa géométrie n'est pas une preuve.
+- Masque caché par son groupe : plus de découpe (les deux pixels sont `34,85,170`). Cible cachée par
+  son groupe : la scène ne porte plus que la forme du masque, peinte en `(140,140)` à `0,0,0`.
 - Preuves négatives : en revenant à `pageObjects()` le masque se repeint et le clic tombe sur le
-  masque ; en retirant les règles de visibilité, 2 tests tombent (16 pass / 2 fail).
+  masque ; en retirant les règles de visibilité, 2 tests tombent (16 pass / 2 fail) ; en revenant au
+  drapeau `visible` seul, les 2 tests de calque tombent (18 pass / 2 fail), restaurés 20/20.
 - Parité mesurée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, masques 0,162 %, texte 3,044 %.
 - Capacités : **15/32 `proven`**, couverture P0 **57 %**.
 

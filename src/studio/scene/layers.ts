@@ -43,6 +43,26 @@ export function pageObjects(page: ArtboardPage): CanvasObject[] {
 }
 
 /**
+ * Objets invisibles, groupe compris. `visible` sur l'objet ne suffit pas : l'interface cache par les
+ * calques, donc une règle écrite sur le drapeau seul laisse passer le cas du groupe masqué.
+ */
+export function hiddenObjectIds(page: ArtboardPage): Set<string> {
+  const hidden = new Set<string>()
+  const walk = (nodes: LayerNode[], inherited: boolean): void => {
+    for (const node of nodes) {
+      if (node.kind === 'object') {
+        if (inherited) hidden.add(node.id)
+        continue
+      }
+      walk(node.children, inherited || node.visible === false)
+    }
+  }
+  walk(layerTree(page), false)
+  for (const object of page.objects) if (object.visible === false) hidden.add(object.id)
+  return hidden
+}
+
+/**
  * Identifiants consommés comme forme d'écrêtage. Une forme qui découpe un autre objet n'est pas
  * peinte elle-même : sinon le masque se voit, ce qui est exactement ce qu'on ne veut pas.
  *
@@ -50,16 +70,15 @@ export function pageObjects(page: ArtboardPage): CanvasObject[] {
  * et un masque **masqué** ne découpe rien — donc il ne consomme rien, sinon la forme disparaîtrait
  * sans que rien ne la découpe. Cette règle doit rester alignée sur `resolveClip`.
  */
-export function maskSourceIds(objects: readonly CanvasObject[]): Set<string> {
-  const byId = new Map(objects.map((object) => [object.id, object]))
+export function maskSourceIds(objects: readonly CanvasObject[], hidden: ReadonlySet<string> = new Set()): Set<string> {
   const ids = new Set<string>()
   for (const object of objects) {
     const reference = object.mask?.objectId
     if (!reference || reference === object.id) continue
     // Un objet non peint ne consomme pas sa forme : sinon masquer la cible ferait disparaître le masque.
-    if (object.visible === false) continue
+    if (object.visible === false || hidden.has(object.id)) continue
     // Un masque masqué ne découpe plus (voir `resolveClip`) : il redevient une forme comme une autre.
-    if (byId.get(reference)?.visible === false) continue
+    if (hidden.has(reference)) continue
     ids.add(reference)
   }
   return ids
@@ -67,7 +86,7 @@ export function maskSourceIds(objects: readonly CanvasObject[]): Set<string> {
 
 /** Objets réellement peints, dans l'ordre de peinture. L'éditeur continue de voir tous les objets. */
 export function paintedObjects(page: ArtboardPage): CanvasObject[] {
-  const consumed = maskSourceIds(page.objects)
+  const consumed = maskSourceIds(page.objects, hiddenObjectIds(page))
   const ordered = pageObjects(page)
   if (consumed.size === 0) return ordered
   return ordered.filter((object) => !consumed.has(object.id))
