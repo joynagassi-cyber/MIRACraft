@@ -141,13 +141,24 @@ try {
   const presetCount = await page.locator('.mc-preset').count()
   if (presetCount < 5) failures.push(`presets : ${presetCount} boutons trouvés, 5 attendus`)
   for (let index = 0; index < presetCount; index += 1) {
-    // Rouvrir d'abord : après « appliquer », le popover est fermé et la liste n'existe plus.
-    if (!(await page.locator('.mc-preset').count())) {
-      await page.locator('.mc-dimensions-pill').first().click()
-      await page.locator('.mc-preset').first().waitFor({ timeout: 10_000 })
+    // Ouvrir de façon déterministe : on lit `aria-expanded` du déclencheur (source de vérité de
+    // l'interface) plutôt que de deviner à partir du nombre de boutons présents.
+    const pill = page.locator('.mc-dimensions-pill').first()
+    if ((await pill.getAttribute('aria-expanded')) !== 'true') {
+      await pill.click()
+      await page.locator('.mc-dimension-popover').waitFor({ state: 'visible', timeout: 10_000 })
     }
-    const preset = page.locator('.mc-preset').nth(index)
-    const label = (await preset.innerText()).replace(/\s+/g, ' ').trim()
+    const visiblePresets = page.locator('.mc-preset')
+    const visibleCount = await visiblePresets.count()
+    if (index >= visibleCount) {
+      failures.push(`preset ${index} : ${visibleCount} presets visibles seulement`)
+      observations.formats.push({ index, skipped: true, visibleCount })
+      continue
+    }
+    const preset = visiblePresets.nth(index)
+    // `textContent` ne dépend pas de la visibilité : un libellé ne doit pas faire échouer un test
+    // de géométrie (mesuré : innerText attendait 30 s une liste pourtant présente).
+    const label = (await preset.textContent())?.replace(/\s+/g, ' ').trim() ?? ''
     // Un preset ne fait que remplir le brouillon : c'est le bouton « appliquer » du popover qui
     // engage le redimensionnement. Sans lui, l'artboard garde ses dimensions et le popover
     // reste ouvert au-dessus du canevas — deux échecs qui n'en font qu'un.
@@ -191,7 +202,13 @@ try {
     }
     } catch (error) {
       result.error = String(error).slice(0, 300)
-      failures.push(`preset ${index} (${label}) : ${result.error}`)
+      const state = await page.evaluate(() => ({
+        presets: document.querySelectorAll('.mc-preset').length,
+        popover: Boolean(document.querySelector('.mc-dimension-popover')),
+        pill: document.querySelector('.mc-dimensions-pill')?.getAttribute('aria-expanded') ?? null,
+        viewBox: document.querySelector('.mc-artboard-svg')?.getAttribute('viewBox') ?? null,
+      })).catch(() => null)
+      failures.push(`preset ${index} (${label}) : ${result.error} · état ${JSON.stringify(state)}`)
     }
     observations.formats.push(result)
   }
