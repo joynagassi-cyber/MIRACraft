@@ -50,6 +50,7 @@ async function drag(page, from, to) {
 }
 
 try {
+  try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
   page.on('pageerror', (error) => failures.push(`pageerror : ${String(error).slice(0, 300)}`))
   page.on('console', (message) => {
@@ -166,6 +167,7 @@ try {
     }
 
     // Un geste réel sur ce format, puis annulation.
+    try {
     const before = await page.evaluate(GEOMETRY)
     const target = page.locator('[data-object-id] ellipse').first()
     const targetBox = await target.boundingBox()
@@ -185,6 +187,10 @@ try {
       if (!result.restored) failures.push(`preset ${index} (${label}) : annulation inexacte (${before.cx},${before.cy} → ${back.cx},${back.cy})`)
     } else {
       failures.push(`preset ${index} (${label}) : aucun objet sélectionnable`)
+    }
+    } catch (error) {
+      result.error = String(error).slice(0, 300)
+      failures.push(`preset ${index} (${label}) : ${result.error}`)
     }
     observations.formats.push(result)
   }
@@ -228,6 +234,11 @@ try {
   await mkdir(resolve(root, 'artifacts'), { recursive: true })
   await page.screenshot({ path: resolve(root, 'artifacts/interaction-after.png') })
   await writeFile(resolve(root, 'artifacts/interaction.json'), JSON.stringify({ observations, failures }, null, 2))
+  } catch (error) {
+    // Une exception (timeout de locator, sélecteur absent) sortait sans rien dire : elle devient
+    // une annotation, sinon la CI n'affiche qu'« exit code 1 ».
+    failures.push(`exception : ${String(error).slice(0, 400)}`)
+  }
 } finally {
   await browser.close()
   await server.close()
