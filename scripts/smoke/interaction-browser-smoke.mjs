@@ -159,6 +159,9 @@ try {
     // Tout le corps est protégé : une exception ne doit pas sortir de la boucle (mesuré : un
     // `innerText` laissé hors du bloc a masqué six cycles de CI).
     let label = ''
+    // `result` doit exister avant le `try` : le bloc `catch` le complète, et une exception survenue
+    // tôt (clic du bouton « appliquer ») le référençait avant sa déclaration — ReferenceError.
+    const result = { index, label: '', viewBox: '', width: 0, height: 0 }
     try {
     // `textContent` ne dépend pas de la visibilité : un libellé ne doit pas faire échouer un test
     // de géométrie (mesuré : innerText attendait 30 s une liste pourtant présente).
@@ -172,7 +175,7 @@ try {
     const viewBox = await page.evaluate(() => document.querySelector('.mc-artboard-svg')?.getAttribute('viewBox') ?? '')
     const [, , width, height] = viewBox.split(/\s+/).map(Number)
     const expected = ((await preset.textContent()) ?? '').match(/(\d+)\s*×\s*(\d+)/)
-    const result = { index, label, viewBox, width, height }
+    Object.assign(result, { label, viewBox, width, height })
     if (!expected) {
       failures.push(`preset ${index} : dimensions illisibles dans « ${label} »`)
     } else {
