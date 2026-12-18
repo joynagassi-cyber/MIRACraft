@@ -21,9 +21,14 @@ Sources de vérité, dans cet ordre :
 
 ## 1. Ce qui est fait, testé, poussé
 
-État vérifié au dernier commit : **320 tests / 0 échec**, `lint` 0, `build` 0, `tsc -b` 0,
+État vérifié au dernier commit : **330 tests / 0 échec**, `lint` 0, `build` 0, `tsc -b` 0,
 `verify_docs_v1_7.py` 0 erreur, `sbom` conforme. **12/32 capacités `proven`**, couverture P0 **43 %**
-(objectif de sortie de phase 1 : ≥ 20/32).
+(objectif de sortie de phase 1 : ≥ 20/32 — **non atteint**, et rien dans cette passe ne l'approche :
+les capacités manquantes sont des fonctions de moteur P2+, pas du câblage).
+
+Deux preuves ont été **exécutées** cette fois dans un vrai Chromium (2026-12-18) :
+`npm run verify:artboard` (rendu moteur, contrôlé par zone) et `npm run verify:interaction`
+(sélection, déplacement, redimensionnement, rotation, annulation sur le vrai `StudioWorkspace`).
 
 ### Phase P0 — close
 
@@ -61,61 +66,93 @@ hiérarchie écrite : **le rendu serveur fait autorité, l'aperçu est une appro
 |---|---|---|
 | P1.1 CanvasKit paresseux | **fait** | import dynamique, test structurel sur la source ; WASM hors de l'entrée (2,81 Mio gzip à part, chunk JS 118 Ko, entrée +13 Ko) |
 | P1.2 rendu navigateur | **fait** | `render-canvaskit.ts`, mesuré contre le serveur |
-| P1.3 artboard + repli SVG | **fait, jamais vu dans un navigateur** | `artboard-surface.ts` (7 tests), `workspace/SceneArtboard.tsx`, bascule « Moteur » dans `StudioWorkspace.tsx` |
-| P1.4 interaction | **logique faite, non branchée** | `hit-test.ts`, `handles.ts`, `apply-transform.ts` (18 tests) |
+| P1.3 artboard + repli SVG | **fait et vu dans un navigateur** | `artboard-surface.ts` (7 tests), `workspace/SceneArtboard.tsx`, bascule « Moteur » dans `StudioWorkspace.tsx` ; texte absent au premier regard → corrigé (police embarquée) |
+| P1.4 interaction | **branchée et prouvée à l'écran** | `hit-test.ts`, `handles.ts` (14 tests), `gesture.ts` (4 tests), `SelectionOverlay.tsx`, câblage pointeur dans `StudioWorkspace.tsx` ; `npm run verify:interaction` |
 
 Trois rendus sortent désormais de la **même** scène : serveur (skia-canvas), navigateur (CanvasKit),
 SVG (`sceneToSvg`, le seul sans WASM ni réseau — 4 SVG validés par un parseur XML).
 
 ---
 
-## 2. La preuve navigateur — faite en CI, le 2026-12-12
+## 2. La preuve navigateur — faite, regardée, corrigée (2026-12-18)
 
-Elle manquait à l'environnement de développement : `@sparticuz/chromium` 158 s'installe depuis npm et
-fournit un binaire, qui refuse de démarrer — `libnspr4.so`, `libnss3.so`, `libnssutil3.so` absents de
-l'image, non installables (pas de root, pas de liste apt, rien sur npm, miroirs Debian hors des hôtes
-autorisés). Aucun navigateur d'aucune sorte n'était disponible.
+Le job CI `Artboard navigateur (CanvasKit réel)` était vert, et il ne prouvait presque rien : le
+canvas « passait » (> 1000 px non-fond, > 8 couleurs) alors que **le texte n'était pas dessiné**.
+Mesure : 61 693 px d'encre, 548 couleurs, mode `engine` — et zéro glyphe, titre compris. Un canvas
+sans texte pèse ~45 % de l'encre d'un canvas avec texte : aucun seuil global ne pouvait le voir.
 
-**La preuve est donc déportée en CI, où elle passe** : le job `Artboard navigateur (CanvasKit réel)`
-de `.github/workflows/ci.yml` installe Chromium via Playwright, ouvre `/artboard-check.html`, attend
-`data-artboard-mode="engine"`, compte les pixels et les couleurs, et échoue si le repli SVG est
-affiché. État au commit `b154355` : **les six checks sont verts**, dont celui-ci.
+**Cause** : CanvasKit n'écrit rien sans `Typeface`, sans erreur. **Correctif** : la police est
+embarquée dans le dépôt (`engines/mira-engine-figcraft-wasm/fonts/DejaVuSans-subset.ttf`, 226 glyphes,
+34 780 octets, Bitstream Vera/DejaVu), chargée par `scene/typeface.ts`, et `render-canvaskit.ts`
+**déclare** désormais les nœuds texte qu'il n'a pas pu dessiner (`skippedText`) au lieu de les taire.
+`SceneArtboard` refuse alors le mode moteur et bascule sur le repli SVG qui, lui, affiche le texte.
 
-Ce que cela prouve : CanvasKit se charge depuis un vrai navigateur, la scène est rendue, le canvas
-n'est pas vide (> 1000 px non-fond, > 8 couleurs).
-Ce que cela ne prouve pas : que l'image soit **belle** ou conforme au design — personne ne l'a
-regardée. La capture est publiée en artefact (`artboard-browser`) ; c'est le premier fichier à ouvrir.
+État mesuré après correctif (`npm run verify:artboard`, Chromium 156, capture
+`artifacts/artboard-engine.png`) :
 
-**La preuve est déportée en CI**, où le navigateur existe : le job `artboard` de
-`.github/workflows/ci.yml` installe Chromium via Playwright et lance `npm run verify:artboard` sur
-chaque PR. Localement, la même commande marche dès qu'un navigateur est présent :
+| Contrôle | Mesure | Seuil |
+|---|---|---|
+| zone `graphic-title` | 17 267 px d'encre | ≥ 2 000 |
+| zone `graphic-caption` | 5 322 px d'encre | ≥ 500 |
+| zone `graphic-shape` | 548 couleurs distinctes, `70,206,250` → `45,133,249` | ≥ 32 couleurs et haut ≠ bas |
+| canvas entier | 84 282 px d'encre, 946 couleurs | ≥ 1 000 / ≥ 8 |
+
+Le contrôle par zone est la correction du défaut de méthode : **un ratio global ne contrôle rien**.
+Le dégradé n'est pas dans la démo produit (l'ellipse y est en aplat) : la page de vérification lui en
+applique un, sinon la preuve navigateur ne couvrirait pas les dégradés.
+
+**Preuve négative exécutée** : en retirant la `Typeface` du rendu, le smoke sort 1 avec
+`zone de texte graphic-title : 0 px d’encre` et `graphic-caption : 0 px d’encre` — les deux zones
+tombent, alors que les anciens seuils (1 000 px, 8 couleurs) restaient verts.
+
+### Interaction à l'écran (P1.4)
+
+`npm run verify:interaction` monte le **vrai** `StudioWorkspace` (`/interaction-check.html`, dépôt
+local, ni Supabase ni compte) et envoie de vrais pointeurs. Mesure du dernier passage :
+
+| Geste | Attendu | Mesuré |
+|---|---|---|
+| clic sur l'ellipse | 9 poignées | 9 |
+| glissement du corps (+40, +25 px écran) | `cx` 770 → 849 | 849 |
+| poignée `se` (+60, +60) | `rx` 140 → 199, coin NO fixe | 199, coin NO 709 → 709 |
+| poignée `rotate` (à droite du centre) | 90° ± 4 | 90° |
+| `Ctrl+Z` ×3 | géométrie d'origine | `cx 770, cy 640, rx 140, ry 140, 0°` |
+| document | 2 objets texte toujours là | 2 |
+
+Trois défauts réels ont été payés pour arriver là, tous corrigés :
+
+1. **Le repère change sous le geste.** Sélectionner ouvre le panneau de propriétés, l'artboard se
+   réajuste : `getScreenCTM` passe de 0,158 à 0,508 entre le `pointerdown` et le `pointermove`. Un
+   déplacement calculé entre un point mémorisé et un point reconverti plus tard saute de −154 px.
+   Corrigé : le geste ancre les coordonnées **client** et compare deux relevés du même instant.
+2. **Le glissement natif tue le geste.** Passer sur un `<text>` avec le bouton enfoncé démarre un
+   drag-and-drop HTML : Chromium émet `pointercancel` (à `0,0`) et le geste meurt au premier pas.
+   Corrigé : `onDragStart` annulé sur l'artboard, et `pointercancel` **annule** désormais le geste au
+   lieu de le valider.
+3. **Les poignées doivent suivre la rotation.** `handlePositions` renvoie la boîte alignée sur les
+   axes ; pour un objet tourné, ce n'est pas sa forme. `rotatedHandlePositions`,
+   `hitRotatedHandle` et `resizeRotatedNode` travaillent dans le repère local (coin opposé fixe
+   vérifié à 1e-9 près sous 30°).
+
+### Comment relancer, et ce que ça ne prouve pas
 
 ```bash
-npm ci
-npm run verify:artboard      # démarre Vite, ouvre /artboard-check.html, compte les pixels
-                             # → artifacts/artboard-engine.png + .json
+npm run verify:artboard      # Vite + Chromium → artifacts/artboard-engine.png + .json
+npm run verify:interaction   # Vite + Chromium → artifacts/interaction-after.png + .json
 ```
 
 `CHROMIUM_PATH=/chemin/vers/chromium` force un binaire ; sinon `/usr/bin/chromium` puis le Chromium
-de Playwright sont essayés (`scripts/smoke/chromium.mjs`, déjà utilisé par les autres smokes).
+de Playwright sont essayés (`scripts/smoke/chromium.mjs`).
 
-- `artboard-check.html` + `src/dev/artboard-check.tsx` montent **uniquement** `SceneArtboard` : pas de
-  Supabase, pas de compte, pas d'état applicatif.
-- `scripts/smoke/artboard-browser-smoke.mjs` attend `data-artboard-mode="engine"`, compte les pixels
-  non-fond et les couleurs, écrit une capture, et **sort 1** si le repli SVG est affiché, si le canvas
-  est vide (< 1000 px non-fond) ou s'il y a moins de 8 couleurs.
+Ce que ces smokes ne prouvent pas : la conformité esthétique, la parité de rendu (c'est
+`parity.test.ts`, 0,000 % / 0,000 % / 3,044 %), ni le comportement tactile, ni les 26 formats (le
+smoke d'interaction n'en couvre qu'un).
 
-**À regarder à l'œil, dans cet ordre (la CI ne juge pas l'esthétique) :**
-
-1. Le mode `engine` s'atteint (le WASM se charge depuis `/artboard-check.html`).
-2. Le canvas n'est pas blanc : titre « Une idée, plusieurs formats », ellipse dégradée, légende.
-3. Le texte est à sa place (baseline, interligne 1,15) — c'est le point le plus fragile.
-4. Dans l'application : le bouton « Moteur » des contrôles de canevas superpose le rendu, la sélection
-   au clic SVG fonctionne toujours en dessous (`pointer-events: none` sur la couche moteur).
-
-Si le texte manque ou est décalé : la cause la plus probable est la **typeface absente** côté
-navigateur (`ck.Font` sans `Typeface` n'écrit rien, en silence). P3.1 (police embarquée) est la vraie
-réponse ; en attendant, `loadComparisonTypeface()` de `parity-report.ts` montre le chemin.
+**Duplication connue, non résolue** : le chemin livré écrit dans le document par `updateObject`
+(historique, révision, état de sauvegarde), alors que `scene/apply-transform.ts` propose la même
+mutation en pur (`applyNodeTransform` / `restoreObject`, 18 tests) — **sans être appelé par
+l'application**. Les deux doivent converger ; en l'état, une régression de `apply-transform.ts` ne
+casserait pas l'éditeur, et inversement. C'est le premier nettoyage à faire avant P2.
 
 ---
 
@@ -124,9 +161,9 @@ réponse ; en attendant, `loadComparisonTypeface()` de `parity-report.ts` montre
 L'ordre vient de `graphic-plan.ts` (`dependsOn`), pas d'une préférence. **Ne pas sauter P2 pour aller
 à P7** : retirer une dépendance dont un module dépend encore casse le build pour rien.
 
-1. **P1.3/P1.4 à l'écran** — brancher `hit-test`/`handles`/`apply-transform` sur les événements
-   pointeur de l'artboard, sélection et glissement réels. Gate : sélectionner, déplacer, tourner,
-   annuler sur les 26 formats sans perdre l'état du document (la logique pure est déjà testée).
+1. ~~P1.3/P1.4 à l'écran~~ — **fait le 2026-12-18**, prouvé par `npm run verify:interaction`. Reste
+   ouvert : le même gate sur les **26 formats** (le smoke n'en couvre qu'un), le tactile, et le clavier
+   (flèches) — rien de tout cela n'est mesuré.
 2. **P2 vectoriel** — P2.1 Bézier réels (`kind: 'path'` n'a aujourd'hui que trois points), P2.2
    calques + migration document v1→v2, P2.3 masques, P2.4 modes de fusion, P2.5 opérations booléennes
    (aucune bibliothèque retenue : à écrire ou à arbitrer, voir `graphic-stack.ts`).
@@ -163,6 +200,10 @@ polices, pas deux moteurs — corrigé par `fontPath`), et un faux positif ESLin
 | `Path.moveTo/addPoly` | n'existent pas en 0.42 | `Path.MakeFromCmds([MOVE_VERB, x, y, …])` |
 | Texte sans typeface | CanvasKit n'écrit **rien**, sans erreur | toujours fournir une `Typeface`, sinon déclarer `non-mesuré` |
 | Ratio de pixels | aveugle aux petits éléments : un titre absent sur une affiche = 0,2 % | contrôle par zone (`checkTextRegions`) |
+| `getScreenCTM` en cours de geste | sélectionner ouvre le panneau, l'artboard se réajuste, le facteur passe de 0,158 à 0,508 : un déplacement mémorisé saute de −154 px | ancrer les coordonnées **client** et comparer deux relevés du même instant |
+| Drag natif sur `<text>` | un glissement avec bouton enfoncé sur du texte déclenche le drag-and-drop HTML → `pointercancel` à `0,0`, le geste meurt au premier pas | `onDragStart` annulé sur l'artboard ; `pointercancel` **annule** le geste |
+| `handlePositions` sur objet tourné | renvoie la boîte alignée sur les axes, pas la forme | `rotatedHandlePositions` / `resizeRotatedNode` dans le repère local |
+| Playwright + relayout | une `boundingBox()` prise avant un clic qui réajuste la page est périmée : on « clique » à côté et le test échoue sans raison apparente | relire la boîte **après** l'action qui change la mise en page |
 | `skia-canvas` polices | dépend de Fontconfig ; `sans-serif` résout ici, ailleurs non | police explicite (`FontLibrary.use`) pour toute comparaison |
 | `skia-canvas` image | `new Image()` + `src = Buffer` est **synchrone** | utilisable dans un rendu sync |
 | `node --test` | ne charge pas les `.tsx` | tester la logique pure, pas les composants |
@@ -182,28 +223,35 @@ src/studio/
   scene/render-canvaskit.ts    rendu navigateur (CanvasKit), chargement paresseux
   scene/artboard-surface.ts    stratégie engine/svg + sceneToSvg + écran ↔ page
   scene/hit-test.ts            qui est sous le curseur (rotation défaite)
-  scene/handles.ts             neuf poignées, redimensionnement à ancre fixe
+  scene/handles.ts             neuf poignées, redimensionnement à ancre fixe, repère local si rotation
+  scene/gesture.ts             session de geste : origine figée, recalcul, libellé d'historique
   scene/apply-transform.ts     geste → nouveau document, annulation = conservation
+  scene/typeface.ts            police embarquée → `Typeface` CanvasKit (échec explicite)
   parity/pixel-diff.ts         écart mesuré (pur, sans dépendance)
   parity/decode-png.server.ts  PNG → RGBA
   parity/parity.test.ts        les 3 mesures publiées à chaque exécution
   parity/parity-report.ts      rapport formats réels, verdict à trois états
-src/workspace/SceneArtboard.tsx  composant (moteur + repli SVG visible)
-src/dev/artboard-check.tsx       page de vérification isolée
-scripts/verify-artboard-browser.mjs
-artboard-check.html
+src/workspace/SceneArtboard.tsx   composant (moteur + repli SVG visible), charge la police
+src/workspace/SelectionOverlay.tsx  cadre tourné + 9 poignées (ne calcule rien)
+src/dev/artboard-check.tsx        page de vérification du rendu (publie les zones à contrôler)
+src/dev/interaction-check.tsx     page de vérification de l'interaction (vrai StudioWorkspace)
+scripts/smoke/artboard-browser-smoke.mjs
+scripts/smoke/interaction-browser-smoke.mjs
+artboard-check.html · interaction-check.html
 ```
 
 ## 6. Commandes
 
 ```bash
 npm ci                                               # le lockfile est verrouillé et à jour
-npm test                                             # 320 tests
+npm test                                             # 330 tests
 npm run lint && npx tsc -b && npm run build
 npm run check:registry && npm run sbom
 python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py
 node --test src/studio/parity/parity.test.ts          # affiche les 3 mesures de parité
 node --test src/studio/parity/parity-report.test.ts   # affiche le tableau des 3 formats
+CHROMIUM_PATH=/usr/bin/chromium npm run verify:artboard      # rendu moteur, contrôlé par zone
+CHROMIUM_PATH=/usr/bin/chromium npm run verify:interaction   # gestes réels sur le vrai workspace
 ```
 
 ## 7. Ce qui reste à décider (humain, pas agent)

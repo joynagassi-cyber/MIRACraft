@@ -3,7 +3,16 @@ import test from 'node:test'
 import { createDemoDocument } from '../../workspace/model.ts'
 import type { CanvasObject } from '../../workspace/model.ts'
 import { buildScene } from './build-scene.ts'
-import { handlePositions, hitHandle, moveNode, resizeNode, rotateNode } from './handles.ts'
+import {
+  handlePositions,
+  hitHandle,
+  hitRotatedHandle,
+  moveNode,
+  resizeNode,
+  resizeRotatedNode,
+  rotateNode,
+  rotatedHandlePositions,
+} from './handles.ts'
 
 function nodeWith(patch: Partial<CanvasObject>) {
   const document = createDemoDocument()
@@ -86,4 +95,41 @@ test('les gestes sont purs : le nœud d’origine ne bouge pas', () => {
   assert.equal(moved.x, 110)
   assert.equal(moved.rotation, 12, 'un déplacement ne change pas la rotation')
   assert.equal(node.x, 100)
+})
+
+test('les poignées d’un objet tourné suivent sa rotation, pas sa boîte englobante', () => {
+  const base = nodeWith({ x: 100, y: 100, width: 200, height: 100, rotation: 0 })
+  const turned = { ...base, rotation: 90 }
+  const flat = rotatedHandlePositions(base)
+  const rotated = rotatedHandlePositions(turned)
+
+  // À 90°, la poignée « n » (haut) passe à droite du centre.
+  const center = { x: 200, y: 150 }
+  const north = rotated.find((handle) => handle.id === 'n')!
+  assert.ok(Math.abs(north.x - (center.x + 50)) < 1e-9, `n.x = ${north.x}`)
+  assert.ok(Math.abs(north.y - center.y) < 1e-9, `n.y = ${north.y}`)
+  assert.notDeepEqual(rotated, flat)
+})
+
+test('redimensionner un objet tourné garde le coin opposé fixe dans le repère de la page', () => {
+  const turned = nodeWith({ x: 100, y: 100, width: 200, height: 100, rotation: 30 })
+  const corner = (item: typeof turned, id: 'nw' | 'se') =>
+    rotatedHandlePositions(item).find((handle) => handle.id === id)!
+
+  const fixedBefore = corner(turned, 'nw')
+  const grabbed = corner(turned, 'se')
+  const resized = resizeRotatedNode(turned, 'se', { x: grabbed.x + 60, y: grabbed.y + 40 })
+  const fixedAfter = corner(resized, 'nw')
+
+  assert.ok(Math.abs(fixedAfter.x - fixedBefore.x) < 1e-9, `nw.x : ${fixedAfter.x} ≠ ${fixedBefore.x}`)
+  assert.ok(Math.abs(fixedAfter.y - fixedBefore.y) < 1e-9, `nw.y : ${fixedAfter.y} ≠ ${fixedBefore.y}`)
+  assert.equal(resized.rotation, 30)
+  assert.ok(resized.width > turned.width && resized.height > turned.height)
+})
+
+test('le hit-test des poignées tournées retrouve la poignée saisie', () => {
+  const turned = nodeWith({ x: 100, y: 100, width: 200, height: 100, rotation: 45 })
+  const se = rotatedHandlePositions(turned).find((handle) => handle.id === 'se')!
+  assert.equal(hitRotatedHandle(turned, { x: se.x + 2, y: se.y - 2 }), 'se')
+  assert.equal(hitRotatedHandle(turned, { x: 200, y: 150 }), null)
 })

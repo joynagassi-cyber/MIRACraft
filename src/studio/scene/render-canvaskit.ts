@@ -52,7 +52,18 @@ export type CanvasKitRenderOptions = {
   typeface?: Typeface
 }
 
-export type RenderedRgba = { width: number; height: number; data: Uint8Array; scale: number }
+export type RenderedRgba = {
+  width: number
+  height: number
+  data: Uint8Array
+  scale: number
+  /**
+   * Identifiants des nœuds de texte qui n'ont **pas** été dessinés faute de typeface.
+   * CanvasKit n'écrit rien dans ce cas, sans erreur : sans cette liste, la perte est
+   * invisible (mesuré : un titre absent pèse 0,2 % d'une affiche).
+   */
+  skippedText: string[]
+}
 
 export function renderSceneToRgba(ck: CanvasKit, scene: Scene, options: CanvasKitRenderOptions = {}): RenderedRgba {
   const scale = options.scale ?? 1
@@ -60,11 +71,12 @@ export function renderSceneToRgba(ck: CanvasKit, scene: Scene, options: CanvasKi
   const height = Math.max(1, Math.round(scene.page.height * scale))
   const surface: Surface | null = ck.MakeSurface(width, height)
   if (!surface) throw new Error(`Surface CanvasKit indisponible pour ${width}×${height}.`)
+  const skippedText: string[] = []
   try {
     const canvas = surface.getCanvas()
     canvas.scale(scale, scale)
     canvas.clear(colorFromCss(ck, scene.page.background))
-    for (const node of scene.page.nodes) drawNode(ck, canvas, node, options.typeface)
+    for (const node of scene.page.nodes) drawNode(ck, canvas, node, options.typeface, skippedText)
     const image: Image = surface.makeImageSnapshot()
     const pixels = image.readPixels(0, 0, {
       width,
@@ -74,7 +86,7 @@ export function renderSceneToRgba(ck: CanvasKit, scene: Scene, options: CanvasKi
       colorSpace: ck.ColorSpace.SRGB,
     })
     if (!pixels) throw new Error('Lecture des pixels impossible : la surface n’a rien produit.')
-    return { width, height, data: new Uint8Array(pixels), scale }
+    return { width, height, data: new Uint8Array(pixels), scale, skippedText }
   } finally {
     surface.delete()
   }
@@ -84,7 +96,13 @@ export function renderSceneAtPageDpi(ck: CanvasKit, scene: Scene, options: Canva
   return renderSceneToRgba(ck, scene, { ...options, scale: options.scale ?? renderScaleFor(scene.page) })
 }
 
-function drawNode(ck: CanvasKit, canvas: Canvas, node: SceneNode, typeface: Typeface | undefined): void {
+function drawNode(
+  ck: CanvasKit,
+  canvas: Canvas,
+  node: SceneNode,
+  typeface: Typeface | undefined,
+  skippedText: string[],
+): void {
   if (!node.visible) return
   canvas.save()
   if (node.rotation !== 0) {
@@ -158,6 +176,8 @@ function drawNode(ck: CanvasKit, canvas: Canvas, node: SceneNode, typeface: Type
         })
         font.delete()
         textPaint.delete()
+      } else {
+        skippedText.push(node.id)
       }
       break
     }

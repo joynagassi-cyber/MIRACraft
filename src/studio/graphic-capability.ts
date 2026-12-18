@@ -323,6 +323,7 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
       'parité des dégradés : linéaire et radial',
       'synthèse : chaque mesure est sous le seuil d’ADR-039',
       'un texte absent côté navigateur est détecté, même si le ratio global reste bas',
+      'la police embarquée du dépôt rend le texte de la démo, cadre d’encre identique au serveur',
     ],
   },
   {

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import wasmUrl from 'canvaskit-wasm/bin/canvaskit.wasm?url'
+import typefaceUrl from '../../engines/mira-engine-figcraft-wasm/fonts/DejaVuSans-subset.ttf?url'
 import { buildScene } from '../studio/scene/build-scene.ts'
 import type { Scene } from '../studio/scene/scene.ts'
 import { SceneBuildError } from '../studio/scene/scene.ts'
 import { loadCanvasKit, renderSceneToRgba } from '../studio/scene/render-canvaskit.ts'
-import type { CanvasKit } from 'canvaskit-wasm'
+import { loadTypefaceFromUrl } from '../studio/scene/typeface.ts'
+import type { CanvasKit, Typeface } from 'canvaskit-wasm'
 import type { EngineState } from '../studio/scene/artboard-surface.ts'
 import { resolveArtboardStrategy, sceneToSvg } from '../studio/scene/artboard-surface.ts'
 import type { GraphicDocument } from './model'
@@ -28,6 +30,7 @@ export function SceneArtboard({
   const [state, setState] = useState<EngineState>('loading')
   const [detail, setDetail] = useState<string | undefined>(undefined)
   const [engine, setEngine] = useState<CanvasKit | null>(null)
+  const [typeface, setTypeface] = useState<Typeface | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
   const scene: Scene | null = useMemo(() => {
@@ -42,9 +45,13 @@ export function SceneArtboard({
   useEffect(() => {
     let cancelled = false
     loadCanvasKit({ locateFile: (file) => (file.endsWith('.wasm') ? wasmUrl : file) })
-      .then((loaded) => {
+      .then(async (loaded) => {
         if (cancelled) return
         setEngine(loaded)
+        // Sans typeface, CanvasKit n'écrit aucun glyphe et ne le dit pas : on refuse
+        // le mode moteur plutôt que d'afficher un aperçu amputé de son texte.
+        setTypeface(await loadTypefaceFromUrl(loaded, typefaceUrl))
+        if (cancelled) return
         setState('ready')
       })
       .catch((error: unknown) => {
@@ -59,15 +66,20 @@ export function SceneArtboard({
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas || !engine || !scene) return
-    const rendered = renderSceneToRgba(engine, scene)
+    if (!canvas || !engine || !typeface || !scene) return
+    const rendered = renderSceneToRgba(engine, scene, { typeface })
+    if (rendered.skippedText.length > 0) {
+      setState('unavailable')
+      setDetail(`Texte non rendu par le moteur : ${rendered.skippedText.join(', ')}`)
+      return
+    }
     canvas.width = rendered.width
     canvas.height = rendered.height
     const context = canvas.getContext('2d')
     if (!context) return
     const image = new ImageData(new Uint8ClampedArray(rendered.data), rendered.width, rendered.height)
     context.putImageData(image, 0, 0)
-  }, [engine, scene])
+  }, [engine, typeface, scene])
 
   const strategy = resolveArtboardStrategy(state, detail)
 

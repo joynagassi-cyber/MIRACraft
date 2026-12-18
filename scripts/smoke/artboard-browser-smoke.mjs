@@ -45,20 +45,73 @@ try {
   const measured = await page.evaluate(() => {
     const canvas = document.querySelector('canvas')
     const notice = document.querySelector('[data-artboard-notice]')
-    const result = { mode: document.querySelector('[data-artboard-mode]')?.getAttribute('data-artboard-mode') ?? 'absent', notice: notice?.textContent ?? null, width: 0, height: 0, ink: 0, colours: 0 }
+    const probe = window.__artboardCheck
+    const result = {
+      mode: document.querySelector('[data-artboard-mode]')?.getAttribute('data-artboard-mode') ?? 'absent',
+      notice: notice?.textContent ?? null,
+      width: 0,
+      height: 0,
+      ink: 0,
+      colours: 0,
+      textZones: [],
+      gradientZone: null,
+    }
     if (!canvas) return result
     result.width = canvas.width
     result.height = canvas.height
     const context = canvas.getContext('2d')
     if (!context) return result
     const data = context.getImageData(0, 0, canvas.width, canvas.height).data
+    const background = probe?.background ?? '#FBFCFF'
+    const reference = [
+      Number.parseInt(background.slice(1, 3), 16),
+      Number.parseInt(background.slice(3, 5), 16),
+      Number.parseInt(background.slice(5, 7), 16),
+    ]
     const seen = new Set()
     for (let index = 0; index < data.length; index += 4) {
       const key = `${data[index]},${data[index + 1]},${data[index + 2]}`
-      if (key !== '251,252,255') result.ink += 1
+      const distance =
+        Math.abs(data[index] - reference[0]) + Math.abs(data[index + 1] - reference[1]) + Math.abs(data[index + 2] - reference[2])
+      if (distance > 60) result.ink += 1
       if (seen.size < 4096) seen.add(key)
     }
     result.colours = seen.size
+
+    // Chaque zone est contrôlée pour elle-même : un titre absent pèse 0,2 % d'une affiche.
+    for (const zone of probe?.textZones ?? []) {
+      let ink = 0
+      for (let y = Math.floor(zone.y); y < Math.min(canvas.height, Math.ceil(zone.y + zone.height)); y += 1) {
+        for (let x = Math.floor(zone.x); x < Math.min(canvas.width, Math.ceil(zone.x + zone.width)); x += 1) {
+          const index = (y * canvas.width + x) * 4
+          const distance =
+            Math.abs(data[index] - reference[0]) + Math.abs(data[index + 1] - reference[1]) + Math.abs(data[index + 2] - reference[2])
+          if (distance > 60) ink += 1
+        }
+      }
+      result.textZones.push({ id: zone.id, ink })
+    }
+
+    if (probe?.gradientZone) {
+      const zone = probe.gradientZone
+      const zoneColours = new Set()
+      const pixel = (x, y) => {
+        const index = (Math.round(y) * canvas.width + Math.round(x)) * 4
+        return `${data[index]},${data[index + 1]},${data[index + 2]}`
+      }
+      for (let y = Math.floor(zone.y); y < Math.min(canvas.height, Math.ceil(zone.y + zone.height)); y += 1) {
+        for (let x = Math.floor(zone.x); x < Math.min(canvas.width, Math.ceil(zone.x + zone.width)); x += 1) {
+          zoneColours.add(pixel(x, y))
+        }
+      }
+      const centreX = zone.x + zone.width / 2
+      result.gradientZone = {
+        id: zone.id,
+        colours: zoneColours.size,
+        top: pixel(centreX, zone.y + zone.height * 0.15),
+        bottom: pixel(centreX, zone.y + zone.height * 0.85),
+      }
+    }
     return result
   })
 
@@ -72,6 +125,22 @@ try {
   }
   if (measured.ink < 1000) failures.push(`canvas ${measured.width}×${measured.height} avec seulement ${measured.ink} pixels non-fond`)
   if (measured.colours < 8) failures.push(`seulement ${measured.colours} couleurs : le rendu est probablement vide`)
+
+  // Contrôle par zone : le ratio global est aveugle aux petits éléments (ADR-039, 2e amendement).
+  // Mesuré avant correctif : le canvas « passait » sans le moindre glyphe, titre compris.
+  const TEXT_MIN_INK = { 'graphic-title': 2000, 'graphic-caption': 500 }
+  if (measured.textZones.length === 0) failures.push('aucune zone de texte déclarée par la page de contrôle')
+  for (const zone of measured.textZones) {
+    const minimum = TEXT_MIN_INK[zone.id] ?? 200
+    if (zone.ink < minimum) {
+      failures.push(`zone de texte ${zone.id} : ${zone.ink} px d’encre, minimum ${minimum} (texte sauté, typeface absente ?)`)
+    }
+  }
+  if (measured.gradientZone) {
+    const { id, colours, top, bottom } = measured.gradientZone
+    if (colours < 32) failures.push(`dégradé ${id} : ${colours} couleurs distinctes, minimum 32 (rempli en aplat ?)`)
+    if (top === bottom) failures.push(`dégradé ${id} : même couleur en haut et en bas (${top})`)
+  }
 
   await mkdir(resolve(root, 'artifacts'), { recursive: true })
   await page.screenshot({ path: resolve(root, 'artifacts/artboard-engine.png') })
