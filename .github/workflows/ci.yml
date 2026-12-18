@@ -87,6 +87,10 @@ jobs:
       # 548 couleurs, seuils verts). Voir ADR-039, amendements 2 et 3.
       - name: Sélectionner, déplacer, tourner, annuler dans un vrai navigateur
         run: npm run verify:interaction
+      # L'éditeur a son propre SVG : il peignait la forme d'écrêtage et ne découpait pas la cible,
+      # donc l'écran contredisait l'artboard. Preuve au DOM et au pixel, document semé avant chargement.
+      - name: L'éditeur découpe par le masque, sans peindre la forme
+        run: npm run verify:editor-mask
       - uses: actions/upload-artifact@v4
         if: always()
         with:
