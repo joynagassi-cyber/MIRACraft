@@ -21,7 +21,7 @@ Sources de vérité, dans cet ordre :
 
 ## 1. Ce qui est fait, testé, poussé
 
-État vérifié au dernier commit : **381 tests / 0 échec**, `lint` 0, `build` 0, `tsc -b` 0,
+État vérifié au dernier commit : **387 tests / 0 échec**, `lint` 0, `build` 0, `tsc -b` 0,
 `verify_docs_v1_7.py` 0 erreur, `sbom` conforme. **15/32 capacités `proven`**, couverture P0 **57 %**
 (objectif de sortie de phase 1 : ≥ 20/32 — **non atteint** : les capacités manquantes sont des
 fonctions de moteur P2+ (masques, typographie, image, impression), pas du câblage).
@@ -263,6 +263,19 @@ c'est ce qui rend la parité mesurable au lieu d'être espérée.
 Reste 0,162 % d'écart, tous sur le bord du masque (écart max 20, 194 pixels) : anticrénelage du bord,
 pas un décalage de géométrie. Ne pas « corriger » en adoucissant le seuil.
 
+**Défaut trouvé en exerçant le rendu, pas en relisant** (revue adverse, `80c32b6`) : la forme
+d'écrêtage restait dans la liste de peinture — elle se voyait et captait le clic. `paintedObjects()`
+la retire de la peinture, `pageObjects()` reste intact pour l'éditeur. Deux règles de visibilité
+complètent, et doivent rester alignées entre `resolveClip` et `maskSourceIds` : un masque **masqué**
+ne découpe plus ; un objet **masqué** ne consomme plus sa forme (sinon le masque disparaît sans rien
+pour le découper).
+
+**Leçon de mesure, plus utile que le défaut** : la parité compare les moteurs **entre eux**. Trois
+renderers d'accord sur une image fausse donnent 0,000 %. Un test compare maintenant l'image à
+l'intention (dans le masque = couleur de la cible, hors du masque = fond) : c'est le seul type de test
+qui aurait vu le masque peint. À répliquer pour chaque capacité de rendu, pas seulement pour les
+masques.
+
 ### Comment relancer, et ce que ça ne prouve pas
 
 ```bash
@@ -384,7 +397,7 @@ artboard-check.html · interaction-check.html
 
 ```bash
 npm ci                                               # le lockfile est verrouillé et à jour
-npm test                                             # 381 tests
+npm test                                             # 387 tests
 npm run lint && npx tsc -b && npm run build
 npm run check:registry && npm run sbom
 python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py

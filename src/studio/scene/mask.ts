@@ -100,6 +100,8 @@ export function resolveClip(target: CanvasObject, objects: readonly CanvasObject
   if (!mask) {
     throw new SceneBuildError('MASK_MISSING', `Masque introuvable pour ${target.id} : ${reference}.`)
   }
+  // Masquer le masque est le seul moyen de désactiver un écrêtage depuis le document.
+  if (mask.visible === false) return null
   const seen = new Set<string>([target.id])
   let current: CanvasObject | undefined = mask
   while (current) {

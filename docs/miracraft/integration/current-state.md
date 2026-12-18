@@ -18,56 +18,36 @@ pas être fusionné.
 
 ## Dernier incrément
 
-P2.3 — masques d’écrêtage (`clip`), **partiel et dit comme tel**. PR #17 ouverte, non fusionnée.
+P2.3 — masques d’écrêtage (`clip`), partiel. Revue adverse passée : un défaut réel corrigé, deux
+trous de sémantique comblés, une faiblesse de mesure nommée.
 
-- `src/studio/scene/mask.ts` : le document ne porte qu’une **référence** (`object.mask.objectId`) ; la
-  scène en porte un contour **absolu, rotation comprise** (rectangle → 4 segments, ellipse → 4 cubiques
-  kappa 0,5523, chemin → ses commandes projetées). Aucune transformation de canevas à répliquer entre
-  moteurs, donc les trois rendus consomment les mêmes nombres.
-- Références invalides **refusées** (`MASK_SELF`, `MASK_MISSING`, `MASK_CYCLE`) : un masque perdu ne
-  doit pas ressembler à un masque appliqué.
-- Rendu serveur : `ctx.clip()` sur le contour. CanvasKit : `clipPath(..., Intersect, true)`.
-  SVG : `<clipPath id="clip-…"><path d="…"/></clipPath>` + `<g clip-path>`, jamais un bitmap aplati.
-- Hit-test : un objet masqué ne se sélectionne pas hors de son masque.
-- Mesure : parité masques **0,162 %** (194 pixels sur 120 000, écart max 20 — bord d’écrêtage
-  anticrénelé), sous le seuil de 2 %. Formes, dégradés et courbes restent à 0,000 %, texte 3,044 %.
-
-**Ce que P2.3 ne fait pas, et pourquoi** : masque **alpha** et masque de **luminance** demandent un
-`saveLayer` et une rastérisation du masque — c’est P2.4 (modes de fusion) et P4 (image). L’export
-**PDF** n’existe pas encore dans le code (seul le rapport d’export existe) : le gate du plan
-« le masque survit à l’export PNG et PDF » n’est donc **tenu qu’à moitié** — PNG et SVG oui, PDF non.
-`vector.mask` est `proven` sur ce périmètre ; `pixel.mask` reste `planned`. Aucun panneau de masque à
-l’écran : le masque se pose par le document, pas par un outil.
-
-## Correctif de revue
-
-La revue adverse a exercé le rendu au lieu de lire le rapport. Trois renderers d'accord sur une
-image fausse : `mask.ts` calculait bien l'écrêtage, mais la forme qui découpe restait dans la liste de
-peinture. Un rectangle masqué par un carré noir affichait donc **le carré noir**, et un clic dedans
-sélectionnait le masque au lieu de l'objet masqué.
-
-- Mesure d'avant : pixel `(140,140)` = `0,0,0` (masque peint), `hitTest` → `masker`.
-- Mesure d'après : pixel `(140,140)` = `34,85,170` (la cible), `hitTest` → `target`.
-- Correctif : `paintedObjects()` dans `layers.ts` retire de la peinture les identifiants consommés
-  comme écrêtage ; `build-scene.ts` l'utilise. `pageObjects()` reste intact pour l'éditeur, qui doit
-  continuer de lister le masque.
-- Garde-fous : trois tests (forme consommée, sélection de l'objet masqué, auto-référence qui échoue).
-  Preuve négative : en revenant à `pageObjects()`, 2 tests tombent.
-
-La parité ne pouvait pas voir ce défaut : elle compare les moteurs entre eux, jamais l'image à
-l'intention. C'est l'argument le plus court contre « 0,162 % donc c'est juste ».
+- **Défaut corrigé** (`80c32b6`, revue) : la forme d’écrêtage restait dans la liste de peinture. Elle
+  se voyait et captait le clic. `paintedObjects()` retire les identifiants consommés comme masque ;
+  `pageObjects()` reste intact pour l’éditeur.
+- **Sémantique de visibilité, comblée ici** : un masque **masqué** ne découpe plus (c’est le seul
+  moyen de désactiver un écrêtage depuis le document) ; un objet **masqué** ne consomme plus sa forme
+  (sinon masquer la cible faisait disparaître le masque, sans rien pour le découper). Les deux règles
+  sont dans `resolveClip` **et** `maskSourceIds` : elles doivent rester alignées.
+- **Mesure honnête** : la parité compare les moteurs **entre eux**. Trois renderers d’accord sur une
+  image fausse donnent 0,000 %. Un test compare désormais l’image à l’**intention** : dans le masque
+  la couleur de la cible, hors du masque le fond. C’est lui qui aurait attrapé le masque peint.
 
 ## Preuve
 
-- `npm test` : 384 tests, 0 échec ; `lint` 0, `tsc -b` 0, `build` 0.
-- Parité mesurée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, **masques 0,162 %**, texte 3,044 %.
+- `npm test` : 387 tests, 0 échec ; `lint` 0, `tsc -b` 0, `build` 0.
+- Sondes au pixel sur la scène de revue (cible 160×160 en `#2255aa`, masque 60×60 en noir) :
+  `(70,70)` → `34,85,170` (cible), `(140,140)` → `255,255,255` (fond, découpé), clic `(70,70)` →
+  `target`, scène `target` seul.
+- Preuves négatives : en revenant à `pageObjects()` le masque se repeint et le clic tombe sur le
+  masque ; en retirant les règles de visibilité, 2 tests tombent (16 pass / 2 fail).
+- Parité mesurée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, masques 0,162 %, texte 3,044 %.
 - Capacités : **15/32 `proven`**, couverture P0 **57 %**.
-- Migration v1 → v2 : identifiants, ordre et géométrie conservés ; PNG identique au bit près.
 
 ## Manque
 
-- Masques alpha et de luminance (P2.4/P4), export PDF (aucun écrivain PDF), panneau de masque.
-- Panneau de calques absent : grouper et masquer ne s’appellent que depuis le code.
+- Masques alpha et de luminance (P2.4/P4), export PDF (aucun écrivain PDF), panneaux de calques et de
+  masque. Sans panneau, le masque est **inatteignable à l’écran** : ni sélectionnable, ni désactivable
+  autrement qu’en éditant le document.
 - Plume multi-clics, import SVG dans l’interface, insertion/suppression de point à l’écran.
 - `vector.stroke`, typographie, image, impression non prouvés.
 - Décision humaine ouverte : assumer ou corriger les 3,044 % de parité texte.
@@ -76,8 +56,9 @@ l'intention. C'est l'argument le plus court contre « 0,162 % donc c'est juste �
 
 P2.4 — modes de fusion et isolation de groupe : `CanvasObject.blendMode` → `saveLayer` Skia,
 `mix-blend-mode` + `isolation: isolate` en SVG, capacité `vector.blend`, outil `edit.blend`. C’est aussi
-ce qui rend possibles les masques alpha. Gate du plan à lire avant de coder : un mode non séparable
-(multiply, screen, overlay) doit donner le même pixel des deux côtés, mesuré.
+ce qui rend possibles les masques alpha. Gate du plan : un mode non séparable doit donner le même pixel
+des deux côtés, mesuré — et un test d’intention en plus, parce que la parité ne voit pas une image
+fausse si les trois moteurs s’accordent.
 
 ## Tenue
 

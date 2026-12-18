@@ -45,13 +45,22 @@ export function pageObjects(page: ArtboardPage): CanvasObject[] {
 /**
  * Identifiants consommés comme forme d'écrêtage. Une forme qui découpe un autre objet n'est pas
  * peinte elle-même : sinon le masque se voit, ce qui est exactement ce qu'on ne veut pas.
- * Une auto-référence est exclue : elle doit échouer au build, pas escamoter l'objet.
+ *
+ * Deux exceptions, mesurées : une auto-référence doit échouer au build plutôt qu'escamoter l'objet,
+ * et un masque **masqué** ne découpe rien — donc il ne consomme rien, sinon la forme disparaîtrait
+ * sans que rien ne la découpe. Cette règle doit rester alignée sur `resolveClip`.
  */
 export function maskSourceIds(objects: readonly CanvasObject[]): Set<string> {
+  const byId = new Map(objects.map((object) => [object.id, object]))
   const ids = new Set<string>()
   for (const object of objects) {
     const reference = object.mask?.objectId
-    if (reference && reference !== object.id) ids.add(reference)
+    if (!reference || reference === object.id) continue
+    // Un objet non peint ne consomme pas sa forme : sinon masquer la cible ferait disparaître le masque.
+    if (object.visible === false) continue
+    // Un masque masqué ne découpe plus (voir `resolveClip`) : il redevient une forme comme une autre.
+    if (byId.get(reference)?.visible === false) continue
+    ids.add(reference)
   }
   return ids
 }

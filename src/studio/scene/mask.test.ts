@@ -6,6 +6,8 @@ import { clipContains, clipGeometry, resolveClip } from './mask.ts'
 import { hitTest, hitsNode } from './hit-test.ts'
 import { sceneToSvg } from './artboard-surface.ts'
 import { pathFromPoints } from './path.ts'
+import { renderSceneToPng } from './render-skia.server.ts'
+import { decodePngToRgba } from '../parity/decode-png.server.ts'
 import { SceneBuildError } from './scene.ts'
 
 function object(overrides: Partial<CanvasObject> & { id: string }): CanvasObject {
@@ -143,4 +145,34 @@ test('le point dans un masque elliptique suit l’ellipse, pas sa boîte', () =>
   assert.equal(clipContains(clip, 50, 50), true)
   assert.equal(clipContains(clip, 2, 2), false)
   assert.equal(clipContains(clip, 50, 2), true)
+})
+
+test('un masque masqué ne découpe plus : la cible redevient entière', () => {
+  const target = object({ id: 'target', x: 20, y: 20, width: 160, height: 160, mask: { objectId: 'mask' } })
+  const mask = object({ id: 'mask', x: 60, y: 60, width: 60, height: 60, visible: false })
+  const scene = buildScene(documentWith(pageWith([target, mask])))
+  const node = scene.page.nodes.find((item) => item.id === 'target')
+  assert.equal(node?.clip, undefined, 'masquer le masque est le seul moyen de désactiver l’écrêtage')
+})
+
+test('la forme d’écrêtage redevient peinte quand l’objet qu’elle masque est masqué', () => {
+  const target = object({ id: 'target', x: 20, y: 20, width: 160, height: 160, visible: false, mask: { objectId: 'mask' } })
+  const mask = object({ id: 'mask', x: 60, y: 60, width: 60, height: 60 })
+  const scene = buildScene(documentWith(pageWith([target, mask])))
+  assert.deepEqual(scene.page.nodes.map((node) => node.id), ['target', 'mask'])
+})
+
+test('le rendu montre l’objet masqué, pas la forme qui découpe', async () => {
+  // La parité compare les moteurs entre eux : trois renderers d'accord sur une image fausse donnent
+  // 0,000 %. Ce test compare l'image à l'intention, et il aurait attrapé le masque peint.
+  const target = object({ id: 'target', x: 20, y: 20, width: 160, height: 160, fill: '#2255aa', mask: { objectId: 'mask' } })
+  const mask = object({ id: 'mask', x: 60, y: 60, width: 60, height: 60, fill: '#000000' })
+  const image = decodePngToRgba((await renderSceneToPng(buildScene(documentWith(pageWith([target, mask]))))).png)
+  const pixel = (x: number, y: number) => {
+    const index = (y * image.width + x) * 4
+    return [image.data[index], image.data[index + 1], image.data[index + 2]]
+  }
+  assert.deepEqual(pixel(70, 70), [0x22, 0x55, 0xaa], 'dans le masque : la couleur de la cible, pas le noir du masque')
+  assert.deepEqual(pixel(140, 140), [0xff, 0xff, 0xff], 'hors du masque mais dans la cible : le fond, la cible est découpée')
+  assert.deepEqual(pixel(10, 10), [0xff, 0xff, 0xff], 'hors de la cible : le fond')
 })
