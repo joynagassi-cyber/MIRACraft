@@ -18,63 +18,48 @@ pas être fusionné.
 
 ## Dernier incrément
 
-P2.3 — masques d’écrêtage (`clip`), partiel. Trois tours de contre-revue, trois défauts réels ; le
-dernier était une **surface** entière, pas une ligne.
+P2.3 toujours partiel, mais deux défauts de fond sont tombés : le coût quadratique (contre-revue
+externe, `bc5b9fa`) et la **perte de document** qu'il a mise au jour.
 
-- **La scène** (`80c32b6`, `e1ac9a2`, `12d0425`) : la forme d’écrêtage n’est plus peinte ; un masque
-  masqué ne découpe plus ; un objet non peint libère sa forme. La visibilité se lit dans l’arbre
-  (`hiddenObjectIds`), pas dans le seul drapeau `visible` : l’interface cache par les calques.
-- **L’éditeur** (ce commit) : `StudioWorkspace` a son propre rendu SVG, objet par objet. Il peignait
-  la forme d’écrêtage et ne découpait pas la cible — donc l’écran montrait autre chose que l’artboard.
-  `paintPlan(page)` (`src/studio/scene/paint-plan.ts`) donne les objets peints et le contour de chaque
-  cible ; l’éditeur le consomme. Un masque cassé ne fait pas tomber l’éditeur : il le dit dans la
-  barre du canevas, alors que l’artboard échoue bruyamment.
-- **Preuve navigateur permanente** : `npm run verify:editor-mask` (dans `verify:agent`) sème un
-  document à masque avant chargement et mesure le vrai `StudioWorkspace` dans Chromium.
-
-## Coût de la scène, mesuré
-
-`npm run bench:scene` (min de trois passages, `artifacts/bench-scene.json`). Le build et le plan de
-peinture construisaient un index d'objets **par objet** : quadratique, visible à partir de 1 600.
-
-| Objets | `buildScene` avant | après | `paintPlan` avant | après |
-|---|---|---|---|---|
-| 400 | 13,5 ms | 7,7 ms | 4,6 ms | 0,7 ms |
-| 1 600 | 95,1 ms | 27,5 ms | 58,5 ms | 1,4 ms |
-| 3 200 | 351,8 ms | 53,4 ms | 268,9 ms | 2,2 ms |
-
-8× plus d'objets coûtait 26× avant, 5× après : la courbe est redevenue linéaire. `indexObjects()` et
-`hiddenObjectIds()` se calculent une fois par page, `resolveClipFrom()` et
-`paintedObjects(page, hidden)` les reçoivent ; `resolveClip()` et `paintedObjects(page)` restent en
-enveloppe pour les tests et les appelants isolés.
+- **Coût** : `resolveClip` reconstruisait l'index des objets à chaque appel, comme `hiddenObjectIds`
+  recalculait la visibilité. Un index et un ensemble par page désormais (`indexObjects`,
+  `resolveClipFrom`, `paintedObjects(page, hidden)`), enveloppes conservées pour les appelants.
+  `npm run bench:scene` rejoue la mesure : 8× d'objets coûtaient 26×, ils coûtent 5×.
+- **Plafond du format** : le schéma refuse plus de **2 000 objets par page** (et 2 000 enfants par
+  groupe). Ce n'était écrit nulle part, l'éditeur ne s'arrêtait pas, et un document au-delà devenait
+  illisible au rechargement — puis était **remplacé** par un projet neuf : la démonstration écrasait
+  les octets du client. Constaté dans un vrai Chromium sur 2 001 objets. Corrigé : `MAX_PAGE_OBJECTS`
+  exporté par le schéma, trois points d'insertion refusent au plafond avec un message, et un contenu
+  illisible n'est **plus jamais réécrit** (`loadWorkspaceDocuments` rend `writable: false`).
+- La mesure de bench au-delà de 2 000 objets est étiquetée : elle décrit une page que le produit
+  refuse.
 
 ## Preuve
 
-- `npm test` : 393 tests, 0 échec ; `lint` 0, `tsc -b` 0, `build` 0 ; `state:check` cohérent.
-- Éditeur, Chromium réel : `[data-object-id="probe-masker"]` absent du DOM ; cible enveloppée dans
-  `<g clip-path="url(#mc-clip-probe-target)">` avec `M 200 200 L 400 200 L 400 400 L 200 400 Z` ;
-  pixel dans le masque `70,206,250` (couleur de la cible), hors du masque mais dans la cible
-  `251,252,255` (fond). Avec un masque caché par son groupe : aucun `clip-path`, les deux pixels
-  égaux. Preuve négative : ancien câblage → le masque est peint et la cible couvre le fond.
-- Parité mesurée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, masques 0,162 %, texte 3,044 %.
-- Capacités : **15/32 `proven`**, couverture P0 **57 %**.
+- `npm test` : 400 tests, 0 échec ; `lint`, `tsc -b`, `build` 0 ; `state:check` cohérent.
+- `bench:scene` : 400 → 3 200 objets, `buildScene` 7,8 → 37,0 ms, `paintPlan` 0,3 → 1,8 ms.
+- Chromium réel, 2 001 objets : stockage **identique** après chargement et clic (394 825 octets,
+  titre conservé) ; à 2 000 objets, l'écriture a toujours lieu et les 2 000 objets survivent.
+- Parité mesurée inchangée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, masques 0,162 %,
+  texte 3,044 %. Capacités 15/32, P0 57 %.
 
 ## Manque
 
-- Masques alpha et de luminance (P2.4/P4), export PDF (aucun écrivain PDF), panneaux de calques et de
-  masque. Sans panneau, le masque reste **inatteignable** : on ne peut ni le sélectionner ni le
-  désactiver à la souris, et le smoke doit semer le document avant chargement.
-- Plume multi-clics, import SVG dans l’interface, insertion/suppression de point à l’écran.
-- `vector.stroke`, typographie, image, impression non prouvés.
-- Décision humaine ouverte : assumer ou corriger les 3,044 % de parité texte.
+- **Rien n'avertit l'utilisateur dans l'atelier** quand l'écriture est bloquée : le bandeau existe
+  dans `App.tsx`, pas dans `StudioWorkspace`. Un projet illisible reste non réparable depuis
+  l'interface : il faut un export/import de secours ou un écran de récupération.
+- Glisser un objet sur une page de 2 000 objets : une tâche longue de 105 ms a été observée pendant
+  la tentative, mais le glissement n'a pas démarré (objet non sélectionné), donc **rien n'est
+  attribué**. À instrumenter avant d'affirmer un coût par image.
+- Panneau de calques et de masque, masques alpha/luminance, écrivain PDF, décision texte 3,044 %.
 
 ## Prochaine unité
 
 P2.4 — modes de fusion et isolation de groupe : `CanvasObject.blendMode` → `saveLayer` Skia,
 `mix-blend-mode` + `isolation: isolate` en SVG, capacité `vector.blend`, outil `edit.blend`. Gate du
-plan : un mode non séparable doit donner le même pixel des deux côtés, mesuré — et un test d’intention
-en plus, parce que la parité ne voit pas une image fausse si les trois moteurs s’accordent. Prévoir le
-même plan de peinture pour l’éditeur dès le premier jour, pas au troisième tour de revue.
+plan : un mode non séparable doit donner le même pixel des deux côtés, mesuré — et un test d'intention
+en plus, parce que la parité ne voit pas une image fausse si les trois moteurs s'accordent. Prévoir le
+même plan de peinture pour l'éditeur dès le premier jour, pas au troisième tour de revue.
 
 ## Tenue
 

@@ -6,6 +6,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildScene } from '../../src/studio/scene/build-scene.ts'
 import { paintPlan } from '../../src/studio/scene/paint-plan.ts'
+import { MAX_PAGE_OBJECTS } from '../../src/studio/graphic-document.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const sizes = [400, 800, 1600, 3200]
@@ -80,5 +81,8 @@ writeFileSync(
   `${JSON.stringify({ at: new Date().toISOString(), node: process.version, rows }, null, 2)}\n`,
 )
 for (const row of rows) {
-  console.log(`${String(row.objects).padStart(5)} objets  buildScene ${String(row.buildScene).padStart(7)} ms  paintPlan ${String(row.paintPlan).padStart(6)} ms`)
+  // Au-delà du plafond, la page ne serait pas relisible : la pente reste utile, mais la ligne décrit
+  // un document que le produit refuse.
+  const beyond = row.objects > MAX_PAGE_OBJECTS ? `  (au-delà du plafond de ${MAX_PAGE_OBJECTS} objets par page)` : ''
+  console.log(`${String(row.objects).padStart(5)} objets  buildScene ${String(row.buildScene).padStart(7)} ms  paintPlan ${String(row.paintPlan).padStart(6)} ms${beyond}`)
 }

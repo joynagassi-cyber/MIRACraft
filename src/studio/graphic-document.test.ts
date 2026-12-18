@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createDemoDocument } from '../workspace/model.ts';
-import { brandSystemIdForProject, isGraphicDocumentV1, parseGraphicDocument } from './graphic-document.ts';
+import { MAX_PAGE_OBJECTS, brandSystemIdForProject, isGraphicDocumentV1, parseGraphicDocument } from './graphic-document.ts';
 
 test('le document de démonstration respecte GraphicDocumentV1', () => {
   const document = createDemoDocument();
@@ -26,3 +26,16 @@ test('un document hors contrat est refusé', () => {
   assert.equal(parseGraphicDocument({ id: 'x', pages: [] }, 'p'), null);
   assert.equal(isGraphicDocumentV1({ schema: 'miracraft.graphic/1' }), false);
 });
+
+test('le plafond d’objets par page est celui du format : 2000 relus, 2001 refusés', () => {
+  const document = createDemoDocument()
+  const page = document.pages.find((candidate) => candidate.mode === 'graphic')!
+  const template = page.objects[0]
+  const withObjects = (count: number) => ({
+    ...document,
+    id: 'plafond',
+    pages: [{ ...page, objects: Array.from({ length: count }, (_, index) => ({ ...template, id: `bulk-${index}` })) }],
+  })
+  assert.ok(parseGraphicDocument(withObjects(MAX_PAGE_OBJECTS), 'plafond'))
+  assert.equal(parseGraphicDocument(withObjects(MAX_PAGE_OBJECTS + 1), 'plafond'), null)
+})

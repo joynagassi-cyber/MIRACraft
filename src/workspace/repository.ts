@@ -1,9 +1,10 @@
 import { clone, createDemoDocument, makeId, type GraphicDocument } from './model'
-import { parseGraphicDocument } from '../studio/graphic-document.ts'
+import { loadWorkspaceDocuments } from './workspace-storage.ts'
 import { remapLayerIds } from '../studio/scene/layers.ts'
 
 const STORAGE_KEY = 'miracraft.workspace.documents.v1'
 let loadIssue: string | null = null
+let storageWritable = true
 let documents = loadDocuments()
 const pendingDocuments = new Map<string, GraphicDocument>()
 const listeners = new Set<() => void>()
@@ -17,33 +18,13 @@ function loadDocuments(): GraphicDocument[] {
     loadIssue = 'Le stockage local est inaccessible ; les projets ne peuvent pas être relus.'
     return [createDemoDocument()]
   }
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw) as unknown
-      if (Array.isArray(parsed)) {
-        const valid: GraphicDocument[] = []
-        for (const item of parsed) {
-          const document = item && typeof item === 'object' && typeof (item as GraphicDocument).id === 'string'
-            ? parseGraphicDocument(item, (item as GraphicDocument).id)
-            : null
-          if (!document) {
-            loadIssue = 'Le stockage local contient un projet illisible. Il est conservé intact ; aucun écrasement automatique n’a été effectué.'
-            return [createDemoDocument()]
-          }
-          valid.push(document)
-        }
-        if (valid.length) return valid
-      }
-    } catch {
-      loadIssue = 'Le stockage local est illisible. Il est conservé intact ; aucun écrasement automatique n’a été effectué.'
-      return [createDemoDocument()]
-    }
-    loadIssue = 'Le stockage local ne contient aucun projet exploitable. Il est conservé intact.'
-    return [createDemoDocument()]
+  const loaded = loadWorkspaceDocuments(raw)
+  loadIssue = loaded.issue
+  storageWritable = loaded.writable
+  if (!raw) {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded.documents)) } catch { /* in-memory fallback */ }
   }
-  const initial = [createDemoDocument()]
-  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(initial)) } catch { /* in-memory fallback */ }
-  return initial
+  return loaded.documents
 }
 
 export function getWorkspaceLoadIssue(): string | null {
@@ -53,7 +34,8 @@ export function getWorkspaceLoadIssue(): string | null {
 function publish(next: GraphicDocument[]) {
   documents = next
   for (const document of next) pendingDocuments.delete(document.id)
-  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(documents)) } catch { /* caller exposes the real save status */ }
+  // Contenu existant illisible : la session reste en mémoire, les octets d'origine restent en place.
+  if (storageWritable) try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(documents)) } catch { /* caller exposes the real save status */ }
   listeners.forEach((listener) => listener())
 }
 

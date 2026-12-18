@@ -9,6 +9,7 @@ import { SelectionOverlay } from './SelectionOverlay'
 import { PathAnchorOverlay } from './PathAnchorOverlay'
 import { pageObjects } from '../studio/scene/layers.ts'
 import { paintPlan } from '../studio/scene/paint-plan.ts'
+import { MAX_PAGE_OBJECTS } from '../studio/graphic-document.ts'
 import { moveAnchor, moveHandle } from '../studio/scene/path-editor.ts'
 import { objectPathData, objectUnitPath } from '../studio/graphic-render.ts'
 import { mapObject } from '../studio/scene/build-scene.ts'
@@ -727,6 +728,12 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     if (!activePage) return
     editDocument((draft) => { const page = draft.pages.find((item) => item.id === activePage.id); if (page) mutator(page) }, label)
   }
+  /** Le format refuse plus d'objets que ça : laisser grandir produirait un document illisible. */
+  function pageHasRoom(page: ArtboardPage, count = 1) {
+    if (page.objects.length + count <= MAX_PAGE_OBJECTS) return true
+    notify(t('objectLimit', { max: MAX_PAGE_OBJECTS }))
+    return false
+  }
   function updateObject(objectId: string, changes: Partial<CanvasObject>, label = t('properties')) {
     if (!activePage) return
     const object = getObject(documentRef.current, activePage.id, objectId)
@@ -759,6 +766,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     const point = screenToDocument(event)
     const objectKind = activeTool === 'text' ? 'text' : activeTool === 'path' ? 'path' : 'rect'
     const object = newObject(objectKind, point.x, point.y)
+    if (!pageHasRoom(activePage)) return
     updatePage((page) => { page.objects.push(object) }, t('objectAdded'))
     setSelectedObjectId(object.id)
     setActiveTool('select')
@@ -1115,6 +1123,12 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     } else {
       const target = patch.kind === 'update' ? getObject(documentRef.current, proposal.pageId, patch.objectId) : undefined
       if (patch.kind === 'update' && target?.locked) { notify(t('proposalLocked')); return }
+      const proposalPage = documentRef.current.pages.find((item) => item.id === proposal.pageId)
+      if (patch.kind === 'add' && proposalPage && !pageHasRoom(proposalPage)) {
+        setProposal({ ...proposal, state: 'rejected' })
+        setRunState('ready')
+        return
+      }
       editDocument((draft) => {
         const page = draft.pages.find((item) => item.id === proposal.pageId)
         if (!page) return
@@ -1225,6 +1239,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
       } else {
         object.imageData = dataUrl
       }
+      if (!pageHasRoom(activePage)) return
       updatePage((page) => page.objects.push(object), t('image'))
       setSelectedObjectId(object.id)
       notify(t('imageAdded'))

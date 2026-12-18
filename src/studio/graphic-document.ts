@@ -61,6 +61,13 @@ const BrandRefSchema = z.object({
   mode: z.enum(['pinned', 'follow-latest', 'selective']),
 });
 
+/**
+ * Plafond du format, pas une préférence : `parseGraphicDocument` refuse au-delà, donc un document qui
+ * le dépasse est illisible au rechargement. Les surfaces d'édition doivent s'arrêter avant.
+ */
+export const MAX_PAGE_OBJECTS = 2000
+export const MAX_LAYER_CHILDREN = 2000
+
 type LayerNodeOutput =
   | { kind: 'group'; id: string; name: string; visible: boolean; locked: boolean; children: LayerNodeOutput[] }
   | { kind: 'object'; id: string }
@@ -72,7 +79,7 @@ const LayerNodeSchema: z.ZodType<LayerNodeOutput, z.ZodTypeDef, unknown> = z.laz
     name: z.string().min(1).max(160),
     visible: z.boolean(),
     locked: z.boolean(),
-    children: z.array(LayerNodeSchema).max(2000),
+    children: z.array(LayerNodeSchema).max(MAX_LAYER_CHILDREN),
   }),
   z.object({ kind: z.literal('object'), id }),
 ]))
@@ -88,7 +95,7 @@ const ArtboardPageSchema = z.object({
   background: color,
   releaseId: id.optional(),
   brandRef: BrandRefSchema.optional(),
-  objects: z.array(CanvasObjectSchema).max(2000),
+  objects: z.array(CanvasObjectSchema).max(MAX_PAGE_OBJECTS),
   layers: z.array(LayerNodeSchema).min(1).optional(),
 });
 
