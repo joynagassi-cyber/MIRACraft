@@ -58,9 +58,22 @@ fusion.
 - **Rien n'avertit l'utilisateur dans l'atelier** quand l'écriture est bloquée : le bandeau existe
   dans `App.tsx`, pas dans `StudioWorkspace`. Un projet illisible reste non réparable depuis
   l'interface : il faut un export/import de secours ou un écran de récupération.
-- Glisser un objet sur une page de 2 000 objets : une tâche longue de 105 ms a été observée pendant
-  la tentative, mais le glissement n'a pas démarré (objet non sélectionné), donc **rien n'est
-  attribué**. À instrumenter avant d'affirmer un coût par image.
+- Le coût d'un clic de sélection est mesuré, et la tâche longue de 105 ms est **retirée** : c'était
+  un artefact du serveur de développement. Même harnais, deux runtimes, 6 clics alternés :
+
+  | Clic de sélection | 3 objets | 2 000 objets | tâche longue |
+  |---|---|---|---|
+  | Vite dev (React dev, `jsxDEV`) | médiane 47 ms | médiane 47-80 ms | jusqu'à 327 ms |
+  | build Rollup (production) | médiane 30 ms | médiane 47 ms | **aucune** |
+
+  Le plancher de la sonde est le clic plus deux `requestAnimationFrame`, soit ≈ 33 ms : le coût réel
+  marginal de 2 000 objets est donc ≈ 17 ms, un budget d'image, sans à-coup. Le profil CPU en dev
+  montre 38 % de `jsxDEV` + `validateProperty` — instrumenter la production n'est pas une option,
+  c'est la seule mesure valide.
+- Mémoïser les quatre passes (`pageObjects`, `resolveGraphicObjectForRelease` ×2, `paintPlan`) a été
+  implémenté puis **retiré** : mesuré en production, 47 ms avant, 48 ms après — aucun effet. Le coût
+  est la création des éléments React par objet, pas les dérivations. La piste utile est `memo` sur
+  `CanvasObjectView`, qui exige d'abord des rappels stables (`resolveImage`, `onPointerDown`).
 - Panneau de calques et de masque, masques alpha/luminance, écrivain PDF, décision texte 3,044 %.
 
 ## Prochaine unité
