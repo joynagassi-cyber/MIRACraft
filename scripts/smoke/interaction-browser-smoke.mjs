@@ -174,7 +174,10 @@ try {
     await page.waitForTimeout(400)
     const viewBox = await page.evaluate(() => document.querySelector('.mc-artboard-svg')?.getAttribute('viewBox') ?? '')
     const [, , width, height] = viewBox.split(/\s+/).map(Number)
-    const expected = ((await preset.textContent()) ?? '').match(/(\d+)\s*×\s*(\d+)/)
+    // Les dimensions attendues se lisent dans le libellé déjà capturé : relire le bouton après
+    // « appliquer » est impossible, le popover est fermé à ce moment-là (mesuré : presets 0,
+    // popover false dans l'état consigné).
+    const expected = label.match(/(\d+)\s*×\s*(\d+)/)
     Object.assign(result, { label, viewBox, width, height })
     if (!expected) {
       failures.push(`preset ${index} : dimensions illisibles dans « ${label} »`)
