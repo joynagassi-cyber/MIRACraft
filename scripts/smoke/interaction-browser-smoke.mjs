@@ -156,9 +156,13 @@ try {
       continue
     }
     const preset = visiblePresets.nth(index)
+    // Tout le corps est protégé : une exception ne doit pas sortir de la boucle (mesuré : un
+    // `innerText` laissé hors du bloc a masqué six cycles de CI).
+    let label = ''
+    try {
     // `textContent` ne dépend pas de la visibilité : un libellé ne doit pas faire échouer un test
     // de géométrie (mesuré : innerText attendait 30 s une liste pourtant présente).
-    const label = (await preset.textContent())?.replace(/\s+/g, ' ').trim() ?? ''
+    label = (await preset.textContent())?.replace(/\s+/g, ' ').trim() ?? ''
     // Un preset ne fait que remplir le brouillon : c'est le bouton « appliquer » du popover qui
     // engage le redimensionnement. Sans lui, l'artboard garde ses dimensions et le popover
     // reste ouvert au-dessus du canevas — deux échecs qui n'en font qu'un.
@@ -167,7 +171,7 @@ try {
     await page.waitForTimeout(400)
     const viewBox = await page.evaluate(() => document.querySelector('.mc-artboard-svg')?.getAttribute('viewBox') ?? '')
     const [, , width, height] = viewBox.split(/\s+/).map(Number)
-    const expected = (await preset.innerText()).match(/(\d+)\s*×\s*(\d+)/)
+    const expected = ((await preset.textContent()) ?? '').match(/(\d+)\s*×\s*(\d+)/)
     const result = { index, label, viewBox, width, height }
     if (!expected) {
       failures.push(`preset ${index} : dimensions illisibles dans « ${label} »`)
@@ -179,7 +183,6 @@ try {
     }
 
     // Un geste réel sur ce format, puis annulation.
-    try {
     const before = await page.evaluate(GEOMETRY)
     const target = page.locator('[data-object-id] ellipse').first()
     const targetBox = await target.boundingBox()
