@@ -67,7 +67,7 @@ hiérarchie écrite : **le rendu serveur fait autorité, l'aperçu est une appro
 | P1.1 CanvasKit paresseux | **fait** | import dynamique, test structurel sur la source ; WASM hors de l'entrée (2,81 Mio gzip à part, chunk JS 118 Ko, entrée +13 Ko) |
 | P1.2 rendu navigateur | **fait** | `render-canvaskit.ts`, mesuré contre le serveur |
 | P1.3 artboard + repli SVG | **fait et vu dans un navigateur** | `artboard-surface.ts` (7 tests), `workspace/SceneArtboard.tsx`, bascule « Moteur » dans `StudioWorkspace.tsx` ; texte absent au premier regard → corrigé (police embarquée) |
-| P1.4 interaction | **branchée et prouvée à l'écran** | `hit-test.ts`, `handles.ts` (14 tests), `gesture.ts` (4 tests), `SelectionOverlay.tsx`, câblage pointeur dans `StudioWorkspace.tsx` ; `npm run verify:interaction` |
+| P1.4 interaction | **branchée et prouvée à l'écran, sur 5 formats + tactile** | `hit-test.ts`, `handles.ts` (14 tests), `gesture.ts` (4 tests), `SelectionOverlay.tsx`, câblage pointeur dans `StudioWorkspace.tsx` ; `npm run verify:interaction` |
 
 Trois rendus sortent désormais de la **même** scène : serveur (skia-canvas), navigateur (CanvasKit),
 SVG (`sceneToSvg`, le seul sans WASM ni réseau — 4 SVG validés par un parseur XML).
@@ -134,6 +134,44 @@ Trois défauts réels ont été payés pour arriver là, tous corrigés :
    `hitRotatedHandle` et `resizeRotatedNode` travaillent dans le repère local (coin opposé fixe
    vérifié à 1e-9 près sous 30°).
 
+### Interaction sur les cinq formats et au doigt
+
+Le 2026-12-12, `verify:interaction` ne se contente plus d'un format : il **choisit** chaque preset
+dans le popover de format (comme un utilisateur : déclencheur `.mc-dimensions-pill`, puis bouton
+« Appliquer »), vérifie le `viewBox` obtenu, puis rejoue le geste de déplacement et son annulation sur
+ce format. Un second passage ouvre un contexte `hasTouch` et envoie de vrais `Input.dispatchTouchEvent`
+via CDP.
+
+| Preset | `viewBox` attendu | `viewBox` mesuré | Glissement | Annulation |
+|---|---|---|---|---|
+| Carré | 0 0 1080 1080 | 0 0 1080 1080 | suivi | exacte |
+| Post portrait | 0 0 1080 1350 | 0 0 1080 1350 | suivi | exacte |
+| Story | 0 0 1080 1920 | 0 0 1080 1920 | suivi | exacte |
+| Affiche | 0 0 2480 3508 | 0 0 2480 3508 | suivi | exacte |
+| Paysage | 0 0 1920 1080 | 0 0 1920 1080 | suivi | exacte |
+
+Les cinq formats sont **ceux du code** (`src/workspace/StudioWorkspace.tsx`, `formatPresets`) : il
+n'existe pas de registre de 26 formats dans le dépôt, et un test qui en présuppose 26 échoue.
+
+**Sept passages rouges pour un seul geste**, tous dus au script, aucun au produit — la trace est
+gardée parce qu'elle dit comment travailler ici :
+
+1. `presets : 0 boutons trouvés` — la liste vit dans un popover fermé : il faut cliquer son
+   déclencheur.
+2. `artboard 1080×1350 au lieu de 1920×1080` — un preset ne remplit que le brouillon : c'est
+   `applyDimensions` (« Appliquer ») qui redimensionne. Le popover resté ouvert interceptait aussi le
+   glissement.
+3. `exit code 1` sans annotation — une exception Playwright sortait avant l'émission des `::error::`.
+4. `innerText` en attente 30 s — lu avant de rouvrir le popover.
+5. même message — une **seconde** occurrence de `innerText` vivait hors du bloc protégé.
+6. `ReferenceError: result is not defined` — le `catch` complétait un objet déclaré plus loin.
+7. `textContent` en attente — les dimensions attendues étaient relues **après** « Appliquer », quand
+   le popover est fermé. C'est l'état DOM consigné dans l'annotation (`presets: 0, popover: false,
+   viewBox: 0 0 1920 1080`) qui l'a désigné : les formats étaient déjà corrects.
+
+Règle qui en sort : **toute exception devient une annotation, et l'annotation porte l'état du DOM**
+(nombre de nœuds, `aria-expanded`, `viewBox`). Sans ça, la CI bridée ne rend qu'« exit code 1 ».
+
 ### Comment relancer, et ce que ça ne prouve pas
 
 ```bash
@@ -145,8 +183,9 @@ npm run verify:interaction   # Vite + Chromium → artifacts/interaction-after.p
 de Playwright sont essayés (`scripts/smoke/chromium.mjs`).
 
 Ce que ces smokes ne prouvent pas : la conformité esthétique, la parité de rendu (c'est
-`parity.test.ts`, 0,000 % / 0,000 % / 3,044 %), ni le comportement tactile, ni les 26 formats (le
-smoke d'interaction n'en couvre qu'un).
+`parity.test.ts`, 0,000 % / 0,000 % / 3,044 %), la rotation au doigt (le passage tactile ne rejoue
+que sélection, glissement et annulation), ni les 26 formats — le smoke couvre les **5 presets qui
+existent**, pas un catalogue qui reste à écrire.
 
 **Duplication connue, non résolue** : le chemin livré écrit dans le document par `updateObject`
 (historique, révision, état de sauvegarde), alors que `scene/apply-transform.ts` propose la même

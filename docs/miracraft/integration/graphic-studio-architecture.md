@@ -126,6 +126,7 @@ journal réversible (annuler/rétablir)
 | P1.2 — rendu navigateur | **fait** | même scène rendue par CanvasKit, mesurée contre le serveur |
 | P1.3 — artboard branché sur la scène | **fait et vérifié en CI** (`Artboard navigateur`) | `artboard-surface.ts` : stratégie et repli SVG testés ; composant `SceneArtboard` compilé et bundlé, jamais exécuté dans un navigateur (Chromium inutilisable ici, voir plus bas) |
 | P1.4 — interaction (logique) | **fait** | `hit-test.ts`, `handles.ts`, `apply-transform.ts` : 18 tests — sélection, poignées, redimensionnement à ancre fixe, rotation alignée, annulation exacte |
+| P1.4 — interaction (écran) | **fait et vérifié en CI** | `verify:interaction` sur les **5 presets** (viewBox, glissement, annulation) + un passage tactile CDP ; vert dans le job `Artboard navigateur` |
 
 Trois capacités passent `proven` par ces tests : `out.raster`, `out.deterministic`, `preview.parity`.
 **La phase P0 est close** : scène pure, deux rendus, instrument de mesure, rapport sur formats réels.

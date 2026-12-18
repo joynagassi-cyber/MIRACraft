@@ -43,7 +43,8 @@ le rendu**. C'est le premier trou réel.
 1. **Vérifier l'image à l'œil** (capture CI ou `npm run verify:artboard`) : titre, ellipse dégradée,
    légende à leur place. Si le texte manque, la cause probable est une typeface absente — CanvasKit
    n'écrit rien, silencieusement.
-2. **P1.3/P1.4 à l'écran** : brancher `hit-test` / `handles` / `apply-transform` sur les événements
+2. ~~**P1.3/P1.4 à l'écran**~~ : **fait** (5 presets + tactile, vert en CI). L'ancienne consigne, gardée
+   pour mémoire : brancher `hit-test` / `handles` / `apply-transform` sur les événements
    pointeur de l'artboard. Gate : sélectionner, déplacer, tourner, annuler, sans perdre l'état du
    document. La logique est déjà testée ; ce qui manque est le câblage.
 3. **P2.1 Bézier réels** : le `kind: 'path'` du document ne porte que trois points. Puis P2.2 calques
