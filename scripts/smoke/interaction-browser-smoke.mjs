@@ -141,12 +141,13 @@ try {
   const presetCount = await page.locator('.mc-preset').count()
   if (presetCount < 5) failures.push(`presets : ${presetCount} boutons trouvés, 5 attendus`)
   for (let index = 0; index < presetCount; index += 1) {
-    const preset = page.locator('.mc-preset').nth(index)
-    const label = (await preset.innerText()).replace(/\s+/g, ' ').trim()
+    // Rouvrir d'abord : après « appliquer », le popover est fermé et la liste n'existe plus.
     if (!(await page.locator('.mc-preset').count())) {
       await page.locator('.mc-dimensions-pill').first().click()
       await page.locator('.mc-preset').first().waitFor({ timeout: 10_000 })
     }
+    const preset = page.locator('.mc-preset').nth(index)
+    const label = (await preset.innerText()).replace(/\s+/g, ' ').trim()
     // Un preset ne fait que remplir le brouillon : c'est le bouton « appliquer » du popover qui
     // engage le redimensionnement. Sans lui, l'artboard garde ses dimensions et le popover
     // reste ouvert au-dessus du canevas — deux échecs qui n'en font qu'un.
