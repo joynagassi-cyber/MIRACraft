@@ -1,6 +1,7 @@
 ---
 branche: arena/71621722-miracraft
 pr: 17
+pr-etat: MERGED
 mis-a-jour: 2026-12-18
 capacites-prouvees: 15
 capacites-total: 32
@@ -34,10 +35,18 @@ externe, `bc5b9fa`) et la **perte de document** qu'il a mise au jour.
 - La mesure de bench au-delà de 2 000 objets est étiquetée : elle décrit une page que le produit
   refuse.
 
+## État de la PR
+
+PR #17 **fusionnée** le 2026-12-18 (`e81e979`) : la branche a continué d'avancer après la fusion, donc
+`f348ae6` n'a **aucune PR ouverte** et attend la sienne. Ce champ est vérifié contre l'API
+(`state:check` interroge `gh`), parce que la page a déjà annoncé « non fusionnée » après la fusion.
+
 ## Preuve
 
 - `npm test` : 400 tests, 0 échec ; `lint`, `tsc -b`, `build` 0 ; `state:check` cohérent.
-- `bench:scene` : 400 → 3 200 objets, `buildScene` 7,8 → 37,0 ms, `paintPlan` 0,3 → 1,8 ms.
+- `bench:scene` : 250 → 2 000 objets (le plafond du schéma), `buildScene` 5 → 31 ms, `paintPlan`
+  0,4 → 1,5 ms. Au-delà de 2 000, la page n'est pas relisible : `--beyond` mesure la pente et marque
+  ces lignes hors schéma.
 - Chromium réel, 2 001 objets : stockage **identique** après chargement et clic (394 825 octets,
   titre conservé) ; à 2 000 objets, l'écriture a toujours lieu et les 2 000 objets survivent.
 - Parité mesurée inchangée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, masques 0,162 %,
