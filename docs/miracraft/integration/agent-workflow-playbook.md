@@ -155,6 +155,26 @@ Prochaine unité: <une seule>.
 Commence par lire <2 fichiers>, puis lance <commande> avant de proposer quoi que ce soit.
 ```
 
+## 5 bis. Faire entrer l'état dans la tête de chaque agent
+
+Une passation écrite dans un rapport de tour meurt au tour suivant. Trois niveaux, du plus faible au
+plus fort, et ici les trois sont en place :
+
+| Niveau | Mécanisme | Ce qu'il garantit |
+|---|---|---|
+| Prose | `AGENTS.md` dit de lire `current-state.md` avant et de l'écrire après | OpenHands le charge toujours ; un autre agent doit être pointé dessus |
+| Outil | `npm run state:write` recalcule les champs mesurés ; `npm run verify:agent` affiche l'état en tête de sa sortie | l'agent qui prouve son travail lit l'état sans le chercher |
+| Contrôle | `src/agents/state.test.ts` échoue si les capacités déclarées ne correspondent plus au code ; `npm run state:check` sort 1 avec une annotation | un état périmé ne peut pas être fusionné, donc pas hérité |
+
+La règle qui rend le troisième niveau possible : ne mettre dans l'en-tête que des chiffres qu'un test
+peut recalculer. Les capacités prouvées le sont (`assessCapabilities` sur les titres de tests réels).
+Un numéro de commit ne le serait pas : il change à chaque commit, la page serait périmée en
+permanence et l'agent apprendrait à ignorer l'alerte.
+
+Preuve négative exécutée : en déclarant 14 capacités au lieu de 13,
+`npm run state:check` sort 1 avec `état courant — capacités déclarées 14/32, mesurées 13/32`, et
+`node --test src/agents/state.test.ts` rend 2 pass, 1 fail.
+
 ## 6. Cible et mesure
 
 Sans chiffres, ce document est de la prose — exactement ce que la méthode refuse.

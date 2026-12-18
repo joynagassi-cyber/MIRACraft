@@ -11,6 +11,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const browserEnabled = process.env.VERIFY_BROWSER === '1'
 
 const steps = [
+  { name: 'state', command: 'node', args: ['scripts/agents/state.mjs', '--check'], show: true },
   { name: 'types', command: 'node_modules/.bin/tsc', args: ['-b'], needs: 'node_modules/.bin/tsc' },
   { name: 'lint', command: 'node_modules/.bin/eslint', args: ['.'], needs: 'node_modules/.bin/eslint' },
   { name: 'tests', command: 'node', args: ['--test'], counts: true },
@@ -33,6 +34,7 @@ for (const step of steps) {
   const seconds = Number(((Date.now() - startedAt) / 1000).toFixed(1))
   const output = `${run.stdout ?? ''}${run.stderr ?? ''}`
   const detail = step.counts ? countTests(output) : ''
+  if (step.show) console.log(output.trimEnd())
   results.push({
     name: step.name,
     status: run.status === 0 ? 'ok' : 'fail',

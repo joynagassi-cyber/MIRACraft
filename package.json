@@ -30,7 +30,9 @@
     "verify:artboard": "node scripts/smoke/artboard-browser-smoke.mjs",
     "verify:interaction": "node scripts/smoke/interaction-browser-smoke.mjs",
     "verify:artboard:prod": "node scripts/smoke/artboard-browser-smoke.mjs --prod",
-    "verify:agent": "node scripts/agents/verify.mjs"
+    "verify:agent": "node scripts/agents/verify.mjs",
+    "state:check": "node scripts/agents/state.mjs --check",
+    "state:write": "node scripts/agents/state.mjs --write"
   },
   "dependencies": {
     "@ai-sdk/openai": "3.0.145",

@@ -4,13 +4,22 @@ MIRACraft est un studio graphique (React, TypeScript, Vite) dont le moteur de re
 La scène, la parité de rendu et la logique de studio vivent dans `src/studio/` ; l'interface dans
 `src/workspace/`.
 
+## Lire l'état avant, l'écrire après
+
+`docs/miracraft/integration/current-state.md` est la seule page qui fait foi : dernier incrément,
+preuves, manques, prochaine unité. La lire avant toute tâche. La mettre à jour avant de rendre la main,
+ou lancer `npm run state:write` pour les champs mesurés.
+
+Un test échoue si les capacités déclarées ne correspondent plus au code (`src/agents/state.test.ts`).
+Un état périmé ne peut pas être fusionné, donc il ne peut pas non plus être hérité par l'agent suivant.
+
 ## Preuve avant affirmation
 
 Une affirmation sans commande ni sortie n'a pas de valeur ici. La preuve minimale est :
 
 ```bash
 npm ci
-npm run verify:agent          # types, lint, tests ; résumé dans artifacts/agent-verify/summary.json
+npm run verify:agent          # état, types, lint, tests ; résumé dans artifacts/agent-verify/summary.json
 VERIFY_BROWSER=1 npm run verify:agent   # ajoute les smokes navigateur (Chromium requis)
 ```
 
