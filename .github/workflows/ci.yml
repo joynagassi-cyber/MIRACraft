@@ -30,8 +30,18 @@ jobs:
           cache: npm
       - name: Installer (lockfile verrouillé)
         run: npm ci
+      # Les logs d'Actions ne sont pas lisibles depuis tous les environnements : les tests en
+      # échec remontent donc en annotations de check, nommés, au lieu d'un simple « exit code 1 ».
       - name: Tests unitaires et de contrat
-        run: npm test
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap 2>&1 | tee /tmp/tests.log || {
+            grep -nE -A2 "(^not ok|# fail [1-9]|AssertionError)" /tmp/tests.log | head -30 | while IFS= read -r line; do
+              echo "::error::${line:0:700}"
+            done
+            echo "::error::dernières lignes: $(tail -6 /tmp/tests.log | tr '\n' ' ' | cut -c1-600)"
+            exit 1
+          }
       - name: Lint
         run: npm run lint
       - name: Build de production
@@ -50,6 +60,49 @@ jobs:
         with:
           name: sbom-npm
           path: artifacts/sbom-npm.json
+
+  # Preuve navigateur de l'artboard Graphic : CanvasKit chargé, scène rendue, pixels comptés.
+  # C'est la vérification qui manquait à l'environnement de développement (aucun navigateur
+  # utilisable, libnspr4/libnss3 absents). Le script échoue si le repli SVG est affiché.
+  artboard:
+    name: Artboard navigateur (CanvasKit réel)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - name: Installer (lockfile verrouillé)
+        run: npm ci
+      - name: Installer Chromium pour Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Rendre l'artboard dans un vrai navigateur
+        run: npm run verify:artboard
+      # Le serveur de dev n'est pas la production : `?url` du WASM, interop CommonJS et émission
+      # de la police passent par Rollup. Ce second passage exerce le bundle réel.
+      - name: Exercer le build de production dans un navigateur
+        run: npm run verify:artboard:prod
+      # Contrôle par zone : sans lui, un rendu sans le moindre glyphe passait (61 693 px d'encre,
+      # 548 couleurs, seuils verts). Voir ADR-039, amendements 2 et 3.
+      - name: Sélectionner, déplacer, tourner, annuler dans un vrai navigateur
+        run: npm run verify:interaction
+      # L'éditeur a son propre SVG : il peignait la forme d'écrêtage et ne découpait pas la cible,
+      # donc l'écran contredisait l'artboard. Preuve au DOM et au pixel, document semé avant chargement.
+      - name: L'éditeur découpe par le masque, sans peindre la forme
+        run: npm run verify:editor-mask
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artboard-browser
+          path: |
+            artifacts/artboard-engine.png
+            artifacts/artboard-engine.json
+            artifacts/artboard-engine-prod.png
+            artifacts/artboard-engine-prod.json
+            artifacts/interaction-after.png
+            artifacts/interaction.json
+          if-no-files-found: warn
 
   render:
     name: Reproduction du build Render

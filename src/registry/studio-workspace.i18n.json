@@ -75,6 +75,7 @@
     "shape": "Forme",
     "image": "Image",
     "path": "Tracé",
+    "pathPoint": "Point de chemin",
     "undo": "Annuler",
     "redo": "Rétablir",
     "zoomOut": "Réduire le zoom",
@@ -224,7 +225,8 @@
     "exportVisualError": "L’export visuel a échoué.",
     "exportRunning": "Génération…",
     "brandModeNotExecuted": "Mode de liaison Brand différé, non exécuté",
-    "brandModeNotExecutedHint": "Le mode suit la release {release} (traité comme « pinned ») : les modes follow-latest et selective restent spécifiés mais ne sont pas implémentés en V1."
+    "brandModeNotExecutedHint": "Le mode suit la release {release} (traité comme « pinned ») : les modes follow-latest et selective restent spécifiés mais ne sont pas implémentés en V1.",
+    "rotation": "Rotation"
   },
   "en": {
     "skip": "Skip to editor",
@@ -302,6 +304,7 @@
     "shape": "Shape",
     "image": "Image",
     "path": "Path",
+    "pathPoint": "Path point",
     "undo": "Undo",
     "redo": "Redo",
     "zoomOut": "Zoom out",
@@ -451,6 +454,7 @@
     "exportVisualError": "Visual export failed.",
     "exportRunning": "Generating…",
     "brandModeNotExecuted": "Deferred Brand link mode, not executed",
-    "brandModeNotExecutedHint": "The mode follows release {release} (treated as “pinned”): follow-latest and selective modes are specified but not implemented in V1."
+    "brandModeNotExecutedHint": "The mode follows release {release} (treated as “pinned”): follow-latest and selective modes are specified but not implemented in V1.",
+    "rotation": "Rotation"
   }
 }

@@ -26,7 +26,15 @@
     "check:wasm": "node scripts/check-wasm.mjs",
     "smoke:pd-cor-02": "node scripts/smoke/pd-cor-02-browser-smoke.mjs",
     "smoke:mvp-pillars": "node scripts/smoke/mvp-pillars-browser-smoke.mjs",
-    "smoke:private-beta": "node scripts/smoke/private-beta-audit.mjs"
+    "smoke:private-beta": "node scripts/smoke/private-beta-audit.mjs",
+    "verify:artboard": "node scripts/smoke/artboard-browser-smoke.mjs",
+    "verify:interaction": "node scripts/smoke/interaction-browser-smoke.mjs",
+    "verify:editor-mask": "node scripts/smoke/editor-mask-browser-smoke.mjs",
+    "verify:artboard:prod": "node scripts/smoke/artboard-browser-smoke.mjs --prod",
+    "verify:agent": "node scripts/agents/verify.mjs",
+    "state:check": "node scripts/agents/state.mjs --check",
+    "state:write": "node scripts/agents/state.mjs --write",
+    "bench:scene": "node scripts/agents/bench-scene.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "3.0.145",
@@ -35,12 +43,14 @@
     "@grida/canvas-wasm": "0.91.0-canary.22",
     "@xmldom/xmldom": "0.9.12",
     "@xyflow/react": "13.1.0",
+    "canvaskit-wasm": "^0.42.0",
     "fflate": "^0.8.2",
     "lucide-react": "^0.468.0",
     "nanoid": "^5.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.18.7",
+    "skia-canvas": "^4.0.2",
     "three": "^0.187.0",
     "zod": "3.25.76",
     "zustand": "^5.0.2"

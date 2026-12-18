@@ -12,6 +12,20 @@ export type AssetRef = {
   bytes: number
 }
 
+export type PathPoint = { x: number; y: number }
+
+/**
+ * Commandes d'un chemin vectoriel, en coordonnées **unitaires** de la boîte de
+ * l'objet (0–1) : la géométrie reste portée par `x/y/width/height`, donc un
+ * déplacement ou un redimensionnement n'a aucune commande à réécrire.
+ */
+export type PathCommand =
+  | { kind: 'move'; to: PathPoint }
+  | { kind: 'line'; to: PathPoint }
+  | { kind: 'curve'; c1: PathPoint; c2: PathPoint; to: PathPoint }
+  | { kind: 'quad'; c: PathPoint; to: PathPoint }
+  | { kind: 'close' }
+
 export type CanvasObject = {
   id: string
   name: string
@@ -35,6 +49,21 @@ export type CanvasObject = {
   /** Token Brand typographique résolu à la release de la page. */
   fontToken?: string
   fontFamily?: string
+  /** Rotation autour du centre de l'objet, en degrés. Absent = 0. */
+  rotation?: number
+  /** Opacité 0–1. Absent = 1. */
+  opacity?: number
+  /** Chemin vectoriel (kind « path ») : commandes réelles, pas un triangle implicite. */
+  path?: PathCommand[]
+  /** Écrêtage par un autre objet de la page : référence, jamais un bitmap. */
+  mask?: { objectId: string }
+  /** Remplissage dégradé (vecteur). Absent = `fill` uni. */
+  gradient?: {
+    type: 'linear' | 'radial'
+    /** Degrés : 0 = gauche → droite, 90 = haut → bas. */
+    angle: number
+    stops: Array<{ offset: number; color: string }>
+  }
 }
 
 export type BrandRef = {
@@ -42,6 +71,14 @@ export type BrandRef = {
   brandReleaseId: string
   mode: 'pinned' | 'follow-latest' | 'selective'
 }
+
+/**
+ * Nœud de l'arbre de calques. Les feuilles ne portent qu'un identifiant : la géométrie
+ * reste dans `page.objects`, un seul endroit où l'écrire.
+ */
+export type LayerNode =
+  | { kind: 'group'; id: string; name: string; visible: boolean; locked: boolean; children: LayerNode[] }
+  | { kind: 'object'; id: string }
 
 export type ArtboardPage = {
   id: string
@@ -55,6 +92,8 @@ export type ArtboardPage = {
   releaseId?: string
   brandRef?: BrandRef
   objects: CanvasObject[]
+  /** Arbre de calques (document v2). Absent = un seul calque dans l'ordre de `objects`. */
+  layers?: LayerNode[]
 }
 
 export type BrandDocument = {
@@ -67,7 +106,7 @@ export type BrandDocument = {
 }
 
 export type GraphicDocument = {
-  schema?: 'miracraft.graphic/1'
+  schema?: 'miracraft.graphic/1' | 'miracraft.graphic/2'
   id: string
   title: string
   revision: number

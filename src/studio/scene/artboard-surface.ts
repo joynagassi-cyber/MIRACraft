@@ -1,0 +1,188 @@
+import type { Scene, SceneNode } from './scene.ts'
+import { serializePathData } from './path.ts'
+
+/**
+ * Surface d'artboard — la décision de rendu, isolée du React.
+ *
+ * Deux questions auxquelles ce module répond, et qui doivent être testables sans
+ * navigateur :
+ *   1. Peut-on rendre avec le moteur, ou faut-il le repli SVG ? Et si le moteur
+ *      manque, **le dit-on** à l'utilisateur ?
+ *   2. Comment une scène devient-elle un SVG complet, sans moteur ?
+ *
+ * Le repli n'est pas une dégradation honteuse : c'est ce qui permet d'ouvrir un
+ * document quand CanvasKit ne charge pas (réseau coupé, WASM refusé, machine
+ * ancienne). Mais un repli silencieux serait un mensonge : `notice` est toujours
+ * renseigné quand le moteur n'est pas utilisé.
+ */
+
+export type EngineState = 'ready' | 'loading' | 'unavailable'
+
+export type ArtboardStrategy = {
+  mode: 'engine' | 'svg'
+  /** Message à afficher quand l'aperçu n'est pas rendu par le moteur. `null` si tout va bien. */
+  notice: string | null
+  reason: string
+}
+
+export function resolveArtboardStrategy(state: EngineState, detail?: string): ArtboardStrategy {
+  switch (state) {
+    case 'ready':
+      return { mode: 'engine', notice: null, reason: 'Moteur prêt : aperçu rendu par CanvasKit.' }
+    case 'loading':
+      return {
+        mode: 'svg',
+        notice: 'Moteur en cours de chargement — aperçu simplifié.',
+        reason: 'Le WASM n’est pas encore disponible ; on n’attend pas pour afficher.',
+      }
+    case 'unavailable':
+      return {
+        mode: 'svg',
+        notice: `Moteur indisponible — aperçu simplifié.${detail ? ` (${detail})` : ''}`,
+        reason: detail ?? 'Échec de chargement du moteur.',
+      }
+  }
+}
+
+export type ViewportTransform = { scale: number; translateX: number; translateY: number }
+
+export function viewportTransform(zoomPercent: number, panX = 0, panY = 0): ViewportTransform {
+  const scale = Math.min(8, Math.max(0.05, zoomPercent / 100))
+  return { scale, translateX: panX, translateY: panY }
+}
+
+/** Écran → page : nécessaire pour le hit-test (P1.4), déjà vérifiable ici. */
+export function screenToPage(
+  point: { x: number; y: number },
+  transform: ViewportTransform,
+): { x: number; y: number } {
+  return {
+    x: (point.x - transform.translateX) / transform.scale,
+    y: (point.y - transform.translateY) / transform.scale,
+  }
+}
+
+export function pageToScreen(
+  point: { x: number; y: number },
+  transform: ViewportTransform,
+): { x: number; y: number } {
+  return {
+    x: point.x * transform.scale + transform.translateX,
+    y: point.y * transform.scale + transform.translateY,
+  }
+}
+
+/**
+ * Scène → SVG complet. Troisième rendu issu de la **même** scène, et le seul qui
+ * fonctionne sans moteur ni WASM.
+ *
+ * Limite assumée : le dégradé radial est approché par un `radialGradient` centré
+ * (SVG ne connaît pas l'angle de notre modèle) et l'image sans contenu binaire
+ * reste un rectangle de réserve.
+ */
+export function sceneToSvg(scene: Scene): string {
+  const { page } = scene
+  const defs: string[] = []
+  const body: string[] = [
+    `<rect x="0" y="0" width="${num(page.width)}" height="${num(page.height)}" fill="${attr(page.background)}"/>`,
+  ]
+
+  for (const node of page.nodes) {
+    if (!node.visible) continue
+    body.push(nodeToSvg(node, defs))
+  }
+
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${num(page.width)} ${num(page.height)}" width="${num(page.width)}" height="${num(page.height)}" role="img" data-scene="miracraft.scene/1">`,
+    defs.length > 0 ? `<defs>${defs.join('')}</defs>` : '',
+    body.join(''),
+    '</svg>',
+  ].join('')
+}
+
+function nodeToSvg(node: SceneNode, defs: string[]): string {
+  const markup = nodeMarkup(node, defs)
+  if (!node.clip) return markup
+  const clipId = `clip-${node.id.replace(/[^a-zA-Z0-9_-]/g, '')}`
+  defs.push(`<clipPath id="${clipId}"><path d="${attr(serializePathData(node.clip.commands))}"/></clipPath>`)
+  return `<g clip-path="url(#${clipId})">${markup}</g>`
+}
+
+function nodeMarkup(node: SceneNode, defs: string[]): string {
+  const transform = rotationTransform(node)
+  const opacity = node.opacity < 1 ? ` opacity="${num(node.opacity)}"` : ''
+  const fill = fillValue(node, defs)
+
+  switch (node.kind) {
+    case 'rect':
+      return `<rect x="${num(node.x)}" y="${num(node.y)}" width="${num(node.width)}" height="${num(node.height)}" fill="${fill}"${strokeAttrs(node)}${transform}${opacity}/>`
+    case 'ellipse':
+      return `<ellipse cx="${num(node.x + node.width / 2)}" cy="${num(node.y + node.height / 2)}" rx="${num(node.width / 2)}" ry="${num(node.height / 2)}" fill="${fill}"${strokeAttrs(node)}${transform}${opacity}/>`
+    case 'path': {
+      const paint = node.stroke ? `fill="none"${strokeAttrs(node)}` : `fill="${fill}"`
+      return `<path d="${attr(serializePathData(node.commands))}" ${paint}${transform}${opacity}/>`
+    }
+    case 'text': {
+      const { fontSize, lineHeight } = node.style
+      const lines = node.lines
+        .map(
+          (line, index) =>
+            `<tspan x="${num(node.x)}" y="${num(node.y + fontSize + index * fontSize * lineHeight)}">${escapeXml(line)}</tspan>`,
+        )
+        .join('')
+      return `<text font-family="${attr(node.style.fontFamily)}" font-size="${num(fontSize)}" fill="${fill}" xml:space="preserve"${transform}${opacity}>${lines}</text>`
+    }
+    case 'image':
+      return `<rect x="${num(node.x)}" y="${num(node.y)}" width="${num(node.width)}" height="${num(node.height)}" fill="rgba(0,0,0,0.06)" data-image-placeholder="true"${transform}${opacity}/>`
+  }
+}
+
+function fillValue(node: SceneNode, defs: string[]): string {
+  if (node.paint.kind === 'solid') return node.paint.color
+  const id = `grad-${node.id.replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const stops = node.paint.stops
+    .map((stop) => `<stop offset="${num(stop.offset)}" stop-color="${attr(stop.color)}"/>`)
+    .join('')
+  if (node.paint.kind === 'radial-gradient') {
+    defs.push(`<radialGradient id="${id}" cx="50%" cy="50%" r="50%">${stops}</radialGradient>`)
+  } else {
+    const radians = (node.paint.angle * Math.PI) / 180
+    const dx = Math.cos(radians)
+    const dy = Math.sin(radians)
+    defs.push(
+      `<linearGradient id="${id}" x1="${num(50 - dx * 50)}%" y1="${num(50 - dy * 50)}%" x2="${num(50 + dx * 50)}%" y2="${num(50 + dy * 50)}%">${stops}</linearGradient>`,
+    )
+  }
+  return `url(#${id})`
+}
+
+function strokeAttrs(node: SceneNode): string {
+  if (!node.stroke) return ''
+  return ` stroke="${attr(node.stroke.color)}" stroke-width="${num(node.stroke.width)}"`
+}
+
+function rotationTransform(node: SceneNode): string {
+  if (node.rotation === 0) return ''
+  const centerX = node.x + node.width / 2
+  const centerY = node.y + node.height / 2
+  return ` transform="rotate(${num(node.rotation)} ${num(centerX)} ${num(centerY)})"`
+}
+
+function num(value: number): string {
+  if (!Number.isFinite(value)) return '0'
+  return Number.isInteger(value) ? String(value) : String(Math.round(value * 1000) / 1000)
+}
+
+/** Les attributs SVG passent par ici : une couleur ou une famille ne peut pas casser le document. */
+function attr(value: string): string {
+  return escapeXml(value)
+}
+
+export function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
+}

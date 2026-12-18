@@ -3,10 +3,22 @@ import type { ChangeEvent, CSSProperties, PointerEvent as ReactPointerEvent } fr
 import { Icon } from '../miracraft-icons'
 import messages from '../registry/studio-workspace.i18n.json'
 import { clone, convertDimension, createAgentPatch, displayDimensionInPx, formatPresets, makeId } from './model'
-import type { AgentEvent, AgentProposal, ArtboardPage, CanvasObject, GraphicDocument, HistoryEntry, ProposalPatch, StudioMode, ToolId, Unit } from './model'
+import type { AgentEvent, AgentProposal, ArtboardPage, CanvasObject, GraphicDocument, HistoryEntry, PathCommand, ProposalPatch, StudioMode, ToolId, Unit } from './model'
+import { SceneArtboard } from './SceneArtboard'
+import { SelectionOverlay } from './SelectionOverlay'
+import { PathAnchorOverlay } from './PathAnchorOverlay'
+import { pageObjects } from '../studio/scene/layers.ts'
+import { paintPlan } from '../studio/scene/paint-plan.ts'
+import { moveAnchor, moveHandle } from '../studio/scene/path-editor.ts'
+import { objectPathData, objectUnitPath } from '../studio/graphic-render.ts'
+import { mapObject } from '../studio/scene/build-scene.ts'
+import { beginGesture, applyGesture, gestureLabel } from '../studio/scene/gesture.ts'
+import type { Gesture } from '../studio/scene/gesture.ts'
+import type { HandleId } from '../studio/scene/handles.ts'
 import { duplicateWorkspaceDocument, ensureWorkspaceDocument, findWorkspaceDocument, saveWorkspaceDocument } from './repository'
 import { graphicDocumentBrandLinkWarnings } from './brand-link.ts'
 import { buildGraphicExportReport } from '../studio/graphic-export-report.ts'
+import { linearGradientVector, objectRenderPlan } from '../studio/graphic-render.ts'
 import { FigcraftWasmClient, createFigcraftWorker } from '../engines/wasm/client'
 import { ImportRegistry, localStorageStore } from '../engines/import/import-registry'
 import { runGraphicImport } from '../engines/import/import-service'
@@ -135,7 +147,7 @@ function NumberControl({ label, value, unit, onCommit, min = -16000, max = 16000
 
 function PageThumbnail({ page, selected, brandSystem }: { page: ArtboardPage; selected: boolean; brandSystem?: BrandSystemV1 | null }) {
   const releaseId = page.brandRef?.brandReleaseId ?? page.releaseId
-  const objects = page.objects.map((object) => resolveGraphicObjectForRelease(object, brandSystem ?? null, releaseId))
+  const objects = pageObjects(page).map((object) => resolveGraphicObjectForRelease(object, brandSystem ?? null, releaseId))
   return <svg className="mc-page-thumbnail" viewBox={`0 0 ${page.width} ${page.height}`} aria-hidden="true" data-selected={selected}>
     <rect x="0" y="0" width={page.width} height={page.height} fill={page.background} />
     {objects.filter((object) => object.visible).slice(0, 14).map((object) => object.kind === 'text'
@@ -146,32 +158,37 @@ function PageThumbnail({ page, selected, brandSystem }: { page: ArtboardPage; se
   </svg>
 }
 
+type ObjectGeometry = { x: number; y: number; width: number; height: number; rotation: number }
+type GestureSession = { id: string; gesture: Gesture; startClient: { clientX: number; clientY: number }; moved: boolean }
+
+function editorClipId(objectId: string): string {
+  return `mc-clip-${objectId.replace(/[^a-zA-Z0-9_-]/g, '')}`
+}
+
 function CanvasObjectView({ object, selected, ghost = false, dimmed = false, resolveImage, onPointerDown }: {
   object: CanvasObject
   selected: boolean
   ghost?: boolean
   dimmed?: boolean
   resolveImage?: (object: CanvasObject) => string | undefined
-  onPointerDown?: (event: ReactPointerEvent<SVGGElement>, id: string) => void
+  onPointerDown?: (event: ReactPointerEvent<SVGElement>, id: string) => void
 }) {
+  const plan = objectRenderPlan(object)
   const objectStyle = { opacity: dimmed ? 0.35 : 1, cursor: object.locked ? 'not-allowed' : 'move' } as CSSProperties
   const textLines = (object.text ?? '').split('\n')
   const imageHref = object.imageData ?? (object.asset ? resolveImage?.(object) : undefined)
-  return <g data-object-id={object.id} className={`mc-object${selected ? ' is-selected' : ''}${ghost ? ' is-ghost' : ''}${object.locked ? ' is-locked' : ''}`} style={objectStyle} onPointerDown={onPointerDown ? (event) => onPointerDown(event, object.id) : undefined}>
+  const fill = object.kind === 'image' ? object.fill : plan.fill
+  return <g data-object-id={object.id} className={`mc-object${selected ? ' is-selected' : ''}${ghost ? ' is-ghost' : ''}${object.locked ? ' is-locked' : ''}`} style={objectStyle} transform={plan.transform} opacity={plan.opacity} onPointerDown={onPointerDown ? (event) => onPointerDown(event, object.id) : undefined}>
     {!object.visible && !ghost ? null : object.kind === 'ellipse'
-      ? <ellipse cx={object.x + object.width / 2} cy={object.y + object.height / 2} rx={object.width / 2} ry={object.height / 2} fill={object.fill} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.strokeWidth} />
+      ? <ellipse cx={object.x + object.width / 2} cy={object.y + object.height / 2} rx={object.width / 2} ry={object.height / 2} fill={fill} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.strokeWidth} />
       : object.kind === 'text'
-        ? <text x={object.x} y={object.y + (object.fontSize ?? 28)} fill={object.fill} fontSize={object.fontSize ?? 28} fontFamily={object.fontFamily ?? "var(--mc-font)"} fontWeight="500">{textLines.map((line, index) => <tspan key={`${index}-${line}`} x={object.x} dy={index === 0 ? 0 : (object.fontSize ?? 28) * 1.15}>{line}</tspan>)}</text>
+        ? <text x={object.x} y={object.y + (object.fontSize ?? 28)} fill={fill} fontSize={object.fontSize ?? 28} fontFamily={object.fontFamily ?? "var(--mc-font)"} fontWeight="500">{textLines.map((line, index) => <tspan key={`${index}-${line}`} x={object.x} dy={index === 0 ? 0 : (object.fontSize ?? 28) * 1.15}>{line}</tspan>)}</text>
         : object.kind === 'path'
-          ? <path d={`M ${object.x} ${object.y + object.height} L ${object.x + object.width / 2} ${object.y} L ${object.x + object.width} ${object.y + object.height}`} fill="none" stroke={object.stroke === 'none' ? object.fill : object.stroke} strokeWidth={Math.max(object.strokeWidth, 2)} />
+          ? <path d={objectPathData(object)} fill={object.stroke === 'none' ? fill : 'none'} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.stroke === 'none' ? undefined : Math.max(object.strokeWidth, 2)} />
           : object.kind === 'image' && imageHref
             ? <image href={imageHref} x={object.x} y={object.y} width={object.width} height={object.height} preserveAspectRatio="xMidYMid slice" />
-            : <rect x={object.x} y={object.y} width={object.width} height={object.height} rx={object.kind === 'image' ? 12 : 0} fill={object.kind === 'image' ? 'var(--mc-s2)' : object.fill} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.strokeWidth} />}
-    {selected && !ghost && <g className="mc-selection-outline" pointerEvents="none">
-      <rect x={object.x - 2} y={object.y - 2} width={object.width + 4} height={object.height + 4} fill="none" stroke="var(--mc-sel-1)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-      <rect x={object.x - 3} y={object.y - 3} width={object.width + 6} height={object.height + 6} fill="none" stroke="var(--mc-sel-2)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-      {[ [object.x - 4, object.y - 4], [object.x + object.width / 2 - 4, object.y - 4], [object.x + object.width - 4, object.y - 4], [object.x - 4, object.y + object.height / 2 - 4], [object.x + object.width - 4, object.y + object.height / 2 - 4], [object.x - 4, object.y + object.height - 4], [object.x + object.width / 2 - 4, object.y + object.height - 4], [object.x + object.width - 4, object.y + object.height - 4] ].map(([x, y], index) => <rect key={index} x={x} y={y} width="8" height="8" fill="var(--mc-sel-1)" stroke="var(--mc-sel-2)" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
-    </g>}
+            : <rect x={object.x} y={object.y} width={object.width} height={object.height} rx={object.kind === 'image' ? 12 : 0} fill={object.kind === 'image' ? 'var(--mc-s2)' : fill} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.strokeWidth} />}
+
   </g>
 }
 
@@ -283,6 +300,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const [proposal, setProposal] = useState<AgentProposal | null>(null)
   const [messagesInChat, setMessagesInChat] = useState<Message[]>([])
   const [zoom, setZoom] = useState(50)
+  const [enginePreview, setEnginePreview] = useState(false)
   const [pageMenu, setPageMenu] = useState<PageMenuState>(null)
   const [renamePageId, setRenamePageId] = useState<string | null>(null)
   const [renamePageDraft, setRenamePageDraft] = useState('')
@@ -323,9 +341,22 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const renamePageInputRef = useRef<HTMLInputElement>(null)
   const timersRef = useRef<number[]>([])
   const keyboardActionsRef = useRef<{ undo: () => void; redo: () => void; reorder: (pageId: string, direction: -1 | 1) => void }>({ undo: () => {}, redo: () => {}, reorder: () => {} })
-  const dragRef = useRef<{ id: string; startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null)
-  const dragPreviewRef = useRef<{ id: string; x: number; y: number } | null>(null)
-  const [dragPreview, setDragPreview] = useState<{ id: string; x: number; y: number } | null>(null)
+  const gestureRef = useRef<GestureSession | null>(null)
+  const dragPreviewRef = useRef<{ id: string; geometry: ObjectGeometry } | null>(null)
+  const [dragPreview, setDragPreview] = useState<{ id: string; geometry: ObjectGeometry } | null>(null)
+  const pathDragRef = useRef<{
+    id: string
+    anchorIndex: number
+    mode: 'anchor' | 'in' | 'out'
+    start: PathCommand[]
+    origin: { x: number; y: number }
+    width: number
+    height: number
+    startClient: { clientX: number; clientY: number }
+  } | null>(null)
+  const pathPreviewRef = useRef<{ id: string; path: PathCommand[] } | null>(null)
+  const [pathPreview, setPathPreview] = useState<{ id: string; path: PathCommand[] } | null>(null)
+  const [selectedAnchor, setSelectedAnchor] = useState<number | null>(null)
 
   const t = useCallback((key: string, vars?: Record<string, string | number>) => {
     const value = locale[lang][key] ?? locale.fr[key] ?? key
@@ -341,8 +372,17 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const currentBrandRelease = brandSystem?.releases.find((release) => release.id === brandSystem.currentReleaseId) ?? brandSystem?.releases.at(-1)
   const activePageReleaseId = activePage ? activePage.brandRef?.brandReleaseId ?? activePage.releaseId : undefined
   const resolvedObjects = activePage
-    ? activePage.objects.map((object) => resolveGraphicObjectForRelease(object, brandSystem, activePageReleaseId))
+    ? pageObjects(activePage).map((object) => resolveGraphicObjectForRelease(object, brandSystem, activePageReleaseId))
     : []
+  // L'éditeur dessine objet par objet : il consomme le même plan que la scène, sinon il peint la
+  // forme d'écrêtage et ne découpe pas la cible.
+  const editorPaint = activePage ? paintPlan(activePage) : { objects: [], clips: new Map<string, string>(), errors: [] }
+  const paintedResolved = editorPaint.objects.map((object) => resolveGraphicObjectForRelease(object, brandSystem, activePageReleaseId))
+  // La scène du cadre de sélection suit le geste en cours : les poignées ne décrochent pas.
+  const selectedOverlayObject = resolvedObjects.find((candidate) => candidate.id === selectedObjectId)
+  const selectedNode = selectedOverlayObject
+    ? mapObject(dragPreview?.id === selectedOverlayObject.id ? { ...selectedOverlayObject, ...dragPreview.geometry } : selectedOverlayObject)
+    : null
   const pagesOnOlderRelease = brandSystem
     ? document.pages.filter((page) => (page.brandRef?.brandReleaseId ?? page.releaseId) !== brandSystem.currentReleaseId).length
     : 0
@@ -581,6 +621,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
       }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'y') { event.preventDefault(); keyboardActionsRef.current.redo(); return }
       if (event.key === 'Escape') {
+        cancelGesture()
         setPageMenu(null); setHistoryOpen(false); setSettingsOpen(false); setDimensionOpen(false); setShareOpen(false); setExportOpen(false); setMobilePagesOpen(false)
         if (proposal?.state === 'awaiting_approval') setProposal((current) => current ? { ...current, state: 'rejected' } : null)
       }
@@ -703,7 +744,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
       fill: kind === 'text' ? 'var(--mc-text)' : '#ECF0FD', stroke: '#000000', strokeWidth: 2,
       ...(kind === 'text' ? { text: t('agentProposedText'), fontSize: Math.max(24, Math.round(activePage!.width * 0.055)) } : {}), visible: true, locked: false }
   }
-  function screenToDocument(event: ReactPointerEvent<SVGSVGElement> | React.MouseEvent<SVGSVGElement>) {
+  function screenToDocument(event: { clientX: number; clientY: number }) {
     const svg = svgRef.current
     const matrix = svg?.getScreenCTM()
     if (!svg || !matrix) return { x: 0, y: 0 }
@@ -722,35 +763,148 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     setSelectedObjectId(object.id)
     setActiveTool('select')
   }
-  function handleObjectPointerDown(event: ReactPointerEvent<SVGGElement>, id: string) {
+  /**
+   * Un seul chemin pour déplacer, redimensionner et tourner : une session de geste
+   * (`studio/scene/gesture.ts`) démarre sur le corps de l'objet ou sur une poignée,
+   * se recalcule toujours depuis le nœud d'origine, et ne touche au document qu'au
+   * relâchement. Annuler = jeter la session, donc aucun état intermédiaire à défaire.
+   */
+  function beginObjectGesture(event: ReactPointerEvent<SVGElement>, id: string, handle: HandleId | null) {
+    setSelectedAnchor(null)
     if (activeTool !== 'select' || !activePage) return
     event.stopPropagation()
     setSelectedObjectId(id)
     setPanelTab('properties')
     const object = getObject(documentRef.current, activePage.id, id)
     if (!object || object.locked) return
-    const point = screenToDocument(event as unknown as ReactPointerEvent<SVGSVGElement>)
-    dragRef.current = { id, startX: point.x, startY: point.y, originX: object.x, originY: object.y, moved: false }
+    gestureRef.current = {
+      id,
+      gesture: beginGesture(mapObject(object), screenToDocument(event), handle),
+      startClient: { clientX: event.clientX, clientY: event.clientY },
+      moved: false,
+    }
     svgRef.current?.setPointerCapture(event.pointerId)
   }
+  function beginPathPointGesture(event: ReactPointerEvent<SVGElement>, id: string, anchorIndex: number) {
+    if (activeTool !== 'select' || !activePage) return
+    event.stopPropagation()
+    const object = getObject(documentRef.current, activePage.id, id)
+    if (!object || object.locked) return
+    setSelectedObjectId(id)
+    setSelectedAnchor(anchorIndex)
+    pathDragRef.current = {
+      id,
+      anchorIndex,
+      mode: 'anchor',
+      start: objectUnitPath(object),
+      origin: { x: object.x, y: object.y },
+      width: object.width || 1,
+      height: object.height || 1,
+      startClient: { clientX: event.clientX, clientY: event.clientY },
+    }
+    svgRef.current?.setPointerCapture(event.pointerId)
+  }
+
+  function beginPathHandleGesture(event: ReactPointerEvent<SVGElement>, id: string, anchorIndex: number, side: 'in' | 'out') {
+    if (activeTool !== 'select' || !activePage) return
+    event.stopPropagation()
+    const object = getObject(documentRef.current, activePage.id, id)
+    if (!object || object.locked) return
+    setSelectedObjectId(id)
+    setSelectedAnchor(anchorIndex)
+    pathDragRef.current = {
+      id,
+      anchorIndex,
+      mode: side,
+      start: objectUnitPath(object),
+      origin: { x: object.x, y: object.y },
+      width: object.width || 1,
+      height: object.height || 1,
+      startClient: { clientX: event.clientX, clientY: event.clientY },
+    }
+    svgRef.current?.setPointerCapture(event.pointerId)
+  }
+
+  /**
+   * Le repère de l'artboard bouge en cours de route : sélectionner ouvre le panneau
+   * de propriétés, l'artboard se réajuste, et `getScreenCTM` change sous le geste.
+   * Un déplacement se calcule donc sur l'écart entre deux relevés **du même instant**,
+   * jamais entre un point mémorisé et un point converti plus tard.
+   */
+  function gesturePoint(session: GestureSession, event: { clientX: number; clientY: number }) {
+    const current = screenToDocument(event)
+    if (session.gesture.kind !== 'move') return current
+    const start = screenToDocument(session.startClient)
+    return { x: session.gesture.origin.x + (current.x - start.x), y: session.gesture.origin.y + (current.y - start.y) }
+  }
   function handleCanvasPointerMove(event: ReactPointerEvent<SVGSVGElement>) {
-    const drag = dragRef.current
-    if (!drag || !activePage) return
-    const point = screenToDocument(event)
-    const dx = point.x - drag.startX
-    const dy = point.y - drag.startY
-    drag.moved = drag.moved || Math.abs(dx) + Math.abs(dy) > 2
-    const next = { id: drag.id, x: Math.max(0, Math.min(activePage.width, drag.originX + dx)), y: Math.max(0, Math.min(activePage.height, drag.originY + dy)) }
-    dragPreviewRef.current = next
-    setDragPreview(next)
+    const pathSession = pathDragRef.current
+    if (pathSession) {
+      const current = screenToDocument(event)
+      const start = screenToDocument(pathSession.startClient)
+      // La poignée suit le pointeur en absolu ; le point d'ancrage se déplace en relatif.
+      const path = pathSession.mode === 'anchor'
+        ? moveAnchor(pathSession.start, pathSession.anchorIndex, {
+          x: (current.x - start.x) / pathSession.width,
+          y: (current.y - start.y) / pathSession.height,
+        })
+        : moveHandle(pathSession.start, pathSession.anchorIndex, pathSession.mode, {
+          x: (current.x - pathSession.origin.x) / pathSession.width,
+          y: (current.y - pathSession.origin.y) / pathSession.height,
+        })
+      pathPreviewRef.current = { id: pathSession.id, path }
+      setPathPreview({ id: pathSession.id, path })
+      return
+    }
+    const session = gestureRef.current
+    if (!session || !activePage) return
+    const next = applyGesture(session.gesture, gesturePoint(session, event), { constrain: event.shiftKey })
+    const origin = session.gesture.node
+    const moved = session.moved || Math.abs(next.x - origin.x) + Math.abs(next.y - origin.y) > 0.5 ||
+      Math.abs(next.width - origin.width) + Math.abs(next.height - origin.height) > 0.5 || next.rotation !== origin.rotation
+    if (moved) session.moved = true
+    const geometry: ObjectGeometry = {
+      // Le déplacement reste dans la page ; redimensionner ne se clampe pas, sinon
+      // la poignée décrocherait du curseur.
+      x: session.gesture.kind === 'move' ? Math.max(0, Math.min(activePage.width, next.x)) : next.x,
+      y: session.gesture.kind === 'move' ? Math.max(0, Math.min(activePage.height, next.y)) : next.y,
+      width: next.width,
+      height: next.height,
+      rotation: next.rotation,
+    }
+    const preview = { id: session.id, geometry }
+    dragPreviewRef.current = preview
+    setDragPreview(preview)
   }
   function handleCanvasPointerUp() {
-    const drag = dragRef.current
+    const pathSession = pathDragRef.current
+    if (pathSession) {
+      const preview = pathPreviewRef.current
+      pathDragRef.current = null
+      pathPreviewRef.current = null
+      setPathPreview(null)
+      if (preview) updateObject(pathSession.id, { path: preview.path }, t('pathPoint'))
+      return
+    }
+    const session = gestureRef.current
     const preview = dragPreviewRef.current
-    dragRef.current = null
+    gestureRef.current = null
     dragPreviewRef.current = null
     setDragPreview(null)
-    if (drag?.moved && preview) updateObject(drag.id, { x: Math.round(preview.x), y: Math.round(preview.y) }, t('position'))
+    if (!session?.moved || !preview) return
+    updateObject(
+      session.id,
+      { ...preview.geometry, x: Math.round(preview.geometry.x), y: Math.round(preview.geometry.y), width: Math.round(preview.geometry.width), height: Math.round(preview.geometry.height) },
+      t(gestureLabel(session.gesture)),
+    )
+  }
+  function cancelGesture() {
+    gestureRef.current = null
+    dragPreviewRef.current = null
+    pathDragRef.current = null
+    pathPreviewRef.current = null
+    setDragPreview(null)
+    setPathPreview(null)
   }
 
   function addPage(mode: StudioMode = studio) {
@@ -1396,21 +1550,39 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
       </div>
 
       <main className="mc-canvas-column" id="mc-canvas">
-        <div className="mc-canvas-topline"><div><span className="mc-canvas-label">{t('artboard')}</span><span className="mc-canvas-subtitle">{pageName} · {selectedDimension}</span></div><span className="mc-revision-label">{t('documentRevision', { revision: document.revision })}</span></div>
+        <div className="mc-canvas-topline"><div><span className="mc-canvas-label">{t('artboard')}</span><span className="mc-canvas-subtitle">{pageName} · {selectedDimension}</span>{editorPaint.errors.length > 0 && <span className="mc-canvas-subtitle" role="status">{editorPaint.errors[0]}</span>}</div><span className="mc-revision-label">{t('documentRevision', { revision: document.revision })}</span></div>
         {overlay && <div className="mc-preview-banner" role="status"><span>{t('preview')}</span><span>{ghost?.objects.find((object) => object.id === (proposal?.patch.kind === 'add' ? proposal.patch.object.id : proposal?.patch.kind === 'update' ? proposal.patch.objectId : ''))?.name ?? proposal?.summary}</span><button type="button" className="mc-button mc-button--secondary" onClick={rejectProposal}>{t('proposalReject')}</button><button type="button" className="mc-button mc-button--action" onClick={acceptProposal}>{t('proposalAccept')}</button><small>{t('original')}</small></div>}
         <div className="mc-canvas-viewport" ref={canvasRef} aria-label={t('canvas')}>
           {activePage ? <div className="mc-artboard-wrap" style={artboardStyle}>
             <div className="mc-artboard-title">{pageName} <span>{selectedDimension}</span></div>
-            <svg ref={svgRef} className="mc-artboard-svg" viewBox={`0 0 ${activePage.width} ${activePage.height}`} role="img" aria-label={`${t('canvas')} — ${pageName}`} onClick={handleCanvasClick} onPointerMove={handleCanvasPointerMove} onPointerUp={handleCanvasPointerUp} onPointerCancel={handleCanvasPointerUp}>
-              <rect x="0" y="0" width={activePage.width} height={activePage.height} fill={activePage.background} />
-              {resolvedObjects.filter((object) => object.visible).map((object) => <CanvasObjectView key={object.id} object={dragPreview?.id === object.id ? { ...object, x: dragPreview.x, y: dragPreview.y } : object} selected={selectedObjectId === object.id} dimmed={Boolean(overlay && ghost?.changedId === object.id)} resolveImage={(target) => (target.asset ? assetUrls[target.asset.sha256] : undefined)} onPointerDown={handleObjectPointerDown} />)}
+            <svg ref={svgRef} className="mc-artboard-svg" viewBox={`0 0 ${activePage.width} ${activePage.height}`} role="img" aria-label={`${t('canvas')} — ${pageName}`} onClick={handleCanvasClick} onPointerMove={handleCanvasPointerMove} onPointerUp={handleCanvasPointerUp} onPointerCancel={cancelGesture} onDragStart={(event) => event.preventDefault()}>
+              <defs>
+                {[...editorPaint.clips].map(([objectId, data]) => <clipPath key={objectId} id={editorClipId(objectId)}><path d={data} /></clipPath>)}
+                {resolvedObjects.filter((object) => object.visible && object.gradient && (object.gradient.stops?.length ?? 0) >= 2).map((object) => {
+                  const plan = objectRenderPlan(object)
+                  if (!plan.gradient || !plan.gradientId) return null
+                  const vector = linearGradientVector(plan.gradient.angle)
+                  return plan.gradient.type === 'linear'
+                    ? <linearGradient key={plan.gradientId} id={plan.gradientId} x1={vector.x1} y1={vector.y1} x2={vector.x2} y2={vector.y2}>{plan.gradient.stops.map((stop, index) => <stop key={index} offset={stop.offset} stopColor={stop.color} />)}</linearGradient>
+                    : <radialGradient key={plan.gradientId} id={plan.gradientId} cx="50%" cy="50%" r="50%">{plan.gradient.stops.map((stop, index) => <stop key={index} offset={stop.offset} stopColor={stop.color} />)}</radialGradient>
+                })}
+              </defs>
+              <rect x="0" y="0" width={activePage.width} height={activePage.height} fill={activePage.background} pointerEvents="none" />
+              {paintedResolved.filter((object) => object.visible).map((object) => {
+                const clip = editorPaint.clips.get(object.id)
+                const view = <CanvasObjectView key={object.id} object={pathPreview?.id === object.id ? { ...object, path: pathPreview.path } : dragPreview?.id === object.id ? { ...object, ...dragPreview.geometry } : object} selected={selectedObjectId === object.id} dimmed={Boolean(overlay && ghost?.changedId === object.id)} resolveImage={(target) => (target.asset ? assetUrls[target.asset.sha256] : undefined)} onPointerDown={(event, id) => beginObjectGesture(event, id, null)} />
+                return clip ? <g key={object.id} clipPath={`url(#${editorClipId(object.id)})`}>{view}</g> : view
+              })}
+              {selectedNode && !overlay && <SelectionOverlay node={selectedNode} onHandlePointerDown={(event, handle) => beginObjectGesture(event, selectedNode.id, handle)} />}
+              {selectedOverlayObject?.kind === 'path' && !overlay && <PathAnchorOverlay objectId={selectedOverlayObject.id} commands={pathPreview?.id === selectedOverlayObject.id ? pathPreview.path : objectUnitPath(selectedOverlayObject)} box={{ x: selectedOverlayObject.x, y: selectedOverlayObject.y, width: selectedOverlayObject.width, height: selectedOverlayObject.height }} rotation={selectedOverlayObject.rotation ?? 0} selectedAnchor={selectedAnchor} onAnchorPointerDown={beginPathPointGesture} onHandlePointerDown={beginPathHandleGesture} />}
               {overlay && ghost?.objects.filter((object) => object.id === ghost.addedId || object.id === ghost.changedId).map((object) => <CanvasObjectView key={`ghost-${object.id}`} object={object} selected={false} ghost resolveImage={(target) => (target.asset ? assetUrls[target.asset.sha256] : undefined)} />)}
             </svg>
+            {enginePreview && activePage && <div className="mc-engine-layer"><SceneArtboard className="mc-engine-artboard" document={document} pageId={activePage.id} /></div>}
             {showOriginal && overlay && <span className="mc-original-hint">{t('original')}</span>}
           </div> : <div className="mc-empty-canvas"><h2>{t('emptyPage')}</h2><p>{t('emptyPageAction')}</p></div>}
         </div>
         <div className="mc-canvas-controls">
-          <button type="button" className="mc-icon-button" aria-label={t('zoomOut')} onClick={() => setZoom((value) => Math.max(10, value - 10))}>−</button><output>{zoom}%</output><button type="button" className="mc-icon-button" aria-label={t('zoomIn')} onClick={() => setZoom((value) => Math.min(200, value + 10))}>+</button><button type="button" className="mc-button mc-button--quiet" onClick={() => { const viewport = canvasRef.current; if (!viewport || !activePage) return; const fit = Math.min((viewport.clientWidth - 80) / displayWidth, (viewport.clientHeight - 80) / displayHeight) * 100; setZoom(Math.max(10, Math.min(200, Math.floor(fit)))) }}>{t('fit')}</button>
+          <button type="button" className="mc-icon-button" aria-label={t('zoomOut')} onClick={() => setZoom((value) => Math.max(10, value - 10))}>−</button><output>{zoom}%</output><button type="button" className="mc-icon-button" aria-label={t('zoomIn')} onClick={() => setZoom((value) => Math.min(200, value + 10))}>+</button><button type="button" className="mc-button mc-button--quiet" aria-pressed={enginePreview} onClick={() => setEnginePreview((value) => !value)} title="Rendu du moteur (CanvasKit) ou aperçu SVG">Moteur</button><button type="button" className="mc-button mc-button--quiet" onClick={() => { const viewport = canvasRef.current; if (!viewport || !activePage) return; const fit = Math.min((viewport.clientWidth - 80) / displayWidth, (viewport.clientHeight - 80) / displayHeight) * 100; setZoom(Math.max(10, Math.min(200, Math.floor(fit)))) }}>{t('fit')}</button>
         </div>
         <p className="mc-tool-hint">{t('toolHelp')}</p>
       </main>

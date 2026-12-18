@@ -24,3 +24,4 @@ Les ADR enregistrent les choix et leurs preuves. Un ADR proposé n'est pas une d
 | 036 | Gel du format prototype et import one-way vers FigCraft | Accepté historiquement, hors chemin critique depuis ADR-037 |
 | 037 | Architecture V1 agent-first, documents structurés, FigCraft hors chemin critique | Actif pour la V1 — validation formelle du propriétaire en attente |
 | 038 | Studio visuel unifié Graphic + Brand et Brand System transversal | Actif — décision fonctionnelle ; validation formelle en attente |
+| 039 | Skia comme moteur unique de Graphic (CanvasKit + skia-canvas) | **Accepté le 2026-12-12** ; amende ADR-037 pour le seul périmètre Graphic |

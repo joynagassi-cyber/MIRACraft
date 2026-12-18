@@ -19,6 +19,15 @@ const AssetRefSchema = z.object({
   bytes: z.number().int().nonnegative(),
 });
 
+const GradientSchema = z.object({
+  type: z.enum(['linear', 'radial']),
+  angle: z.number().finite(),
+  stops: z
+    .array(z.object({ offset: z.number().finite().min(0).max(1), color }))
+    .min(2)
+    .max(16),
+});
+
 const CanvasObjectSchema = z.object({
   id,
   name: z.string().min(1).max(160),
@@ -40,6 +49,10 @@ const CanvasObjectSchema = z.object({
   strokeToken: z.string().max(120).optional(),
   fontToken: z.string().max(120).optional(),
   fontFamily: z.string().max(200).optional(),
+  rotation: z.number().finite().optional(),
+  opacity: z.number().finite().min(0).max(1).optional(),
+  gradient: GradientSchema.optional(),
+  mask: z.object({ objectId: id }).optional(),
 });
 
 const BrandRefSchema = z.object({
@@ -47,6 +60,22 @@ const BrandRefSchema = z.object({
   brandReleaseId: id,
   mode: z.enum(['pinned', 'follow-latest', 'selective']),
 });
+
+type LayerNodeOutput =
+  | { kind: 'group'; id: string; name: string; visible: boolean; locked: boolean; children: LayerNodeOutput[] }
+  | { kind: 'object'; id: string }
+
+const LayerNodeSchema: z.ZodType<LayerNodeOutput, z.ZodTypeDef, unknown> = z.lazy(() => z.union([
+  z.object({
+    kind: z.literal('group'),
+    id,
+    name: z.string().min(1).max(160),
+    visible: z.boolean(),
+    locked: z.boolean(),
+    children: z.array(LayerNodeSchema).max(2000),
+  }),
+  z.object({ kind: z.literal('object'), id }),
+]))
 
 const ArtboardPageSchema = z.object({
   id,
@@ -60,19 +89,31 @@ const ArtboardPageSchema = z.object({
   releaseId: id.optional(),
   brandRef: BrandRefSchema.optional(),
   objects: z.array(CanvasObjectSchema).max(2000),
+  layers: z.array(LayerNodeSchema).min(1).optional(),
 });
 
-export const GraphicDocumentV1Schema = z.object({
-  schema: z.literal('miracraft.graphic/1').default('miracraft.graphic/1'),
+const documentFields = {
   id,
   title: z.string().min(1).max(200),
   revision: z.number().int().positive(),
   updatedAt: z.string().datetime(),
-  pages: z.array(ArtboardPageSchema).min(1),
   brand: BrandDocumentSchema,
+};
+
+export const GraphicDocumentV1Schema = z.object({
+  schema: z.literal('miracraft.graphic/1').default('miracraft.graphic/1'),
+  ...documentFields,
+  pages: z.array(ArtboardPageSchema).min(1),
+});
+
+export const GraphicDocumentV2Schema = z.object({
+  schema: z.literal('miracraft.graphic/2'),
+  ...documentFields,
+  pages: z.array(ArtboardPageSchema.extend({ layers: z.array(LayerNodeSchema).min(1) })).min(1),
 });
 
 export type GraphicDocumentV1 = z.infer<typeof GraphicDocumentV1Schema>;
+export type GraphicDocumentV2 = z.infer<typeof GraphicDocumentV2Schema>;
 
 export function brandSystemIdForProject(projectId: string): string {
   return `brand-${projectId}`;
@@ -84,7 +125,11 @@ export function brandSystemIdForProject(projectId: string): string {
  * document est hors contrat : l'appelant conserve alors son fallback.
  */
 export function parseGraphicDocument(value: unknown, projectId: string): GraphicDocument | null {
-  const parsed = GraphicDocumentV1Schema.safeParse(value);
+  // La version d'origine est conservée : charger un v1 ne le réécrit pas en v2. La migration
+  // est une action explicite (`migrateV1ToV2`).
+  const parsed = GraphicDocumentV2Schema.safeParse(value).success
+    ? GraphicDocumentV2Schema.safeParse(value)
+    : GraphicDocumentV1Schema.safeParse(value);
   if (!parsed.success) return null;
   const brandSystemId = brandSystemIdForProject(projectId);
   const pages = parsed.data.pages.map((page) => ({
@@ -100,4 +145,10 @@ export function parseGraphicDocument(value: unknown, projectId: string): Graphic
 
 export function isGraphicDocumentV1(value: unknown): value is GraphicDocumentV1 {
   return GraphicDocumentV1Schema.safeParse(value).success;
+}
+
+export function graphicDocumentVersion(value: unknown): 'miracraft.graphic/1' | 'miracraft.graphic/2' | null {
+  if (GraphicDocumentV2Schema.safeParse(value).success) return 'miracraft.graphic/2';
+  if (GraphicDocumentV1Schema.safeParse(value).success) return 'miracraft.graphic/1';
+  return null;
 }

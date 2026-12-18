@@ -15,7 +15,7 @@ propriétaire est en attente. Réponds en français.
    la V1 valide la boucle agentique avec un Brand System transversal, un document Graphic SVG et un
    document Product Design DOM. M0–M2 utilisent un agent simulé et des opérations déterministes,
    sans fournisseur LLM imposé ; le choix du fournisseur intervient à M3.
-2. Installe et vérifie AVANT de coder : npm install (pas npm ci, qui échoue sur ce lockfile),
+2. Installe et vérifie AVANT de coder : npm ci (lockfile verrouillé, vérifié le 2026-12-12),
    puis npm test, npm run lint, npm run build, npm run check:registry,
    npm run smoke:pd-cor-02, npm run smoke:mvp-pillars et
    python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py.
@@ -98,6 +98,65 @@ d'investir dans FigCraft/WASM.
   fournisseur intervient à M3.
 - FigCraft/WASM, PhotoCraft et VectorCraft : **ni cible long terme ni chemin critique** ; forks et
   preuves conservés sans engagement de réintégration. ADR-031 est supersédé comme stratégie active.
+
+### Cible Graphic Studio au 2026-12-14 — mesurée, pas promise
+
+Le propriétaire a demandé un Graphic Studio capable de produire **n'importe quel visuel** (affiche,
+carte, post, étiquette, bannière, couverture, livre, retouche photo) : c'est-à-dire un « Photoshop +
+Illustrator » utile. Le cadrage et les critères sont dans
+[integration/graphic-studio-target.md](integration/graphic-studio-target.md).
+
+Ce qui rend la cible opposable : `src/studio/graphic-capability.ts` liste 31 capacités (couche,
+priorité P0/P1/P2, livrables servis, exigence sur le document, **test qui la prouve**). Le statut
+est calculé en lisant les tests réellement présents ; une capacité sans preuve est `planned`. Le
+tableau de bord s'affiche à chaque `npm test`.
+
+État mesuré : **8/31 capacités prouvées, 32 % des P0** — la boucle agent est prête, le moteur ne
+l'est pas. Livré dans la passe : noyau de rendu pur (`graphic-render.ts`), rotation, opacité et
+dégradé portés par le document et exportés, `<defs>` émis dans l'artboard (donc dans l'export SVG).
+
+Pile technologique : [integration/graphic-studio-stack.md](integration/graphic-studio-stack.md) —
+**zéro WASM**, 2 dépendances navigateur (`fontkit`, `hyphen`) et 4 serveur (`sharp`, `resvg`,
+`pdfkit`, `subset-font`), 22 capacités écrites dans le dépôt. `graphic-stack.ts` et son test
+interdisent d'ajouter une dépendance d'exécution sans verdict écrit ; `three` et
+`@grida/canvas-wasm` sont déclarés à retirer.
+
+**Architecture et plan de codage** : [integration/graphic-studio-architecture.md](integration/graphic-studio-architecture.md)
+— quatre couches (document → scène → rendu → sortie), modules et frontières, migration de
+l'existant, et 32 tâches sur 8 phases (`graphic-plan.ts`, testé : 31/31 capacités planifiées).
+P0 (parité) et P1 (moteur navigateur) bloquent le reste.
+
+**Passation d'exécution (à lire avant de coder)** :
+[integration/graphic-studio-handoff.md](integration/graphic-studio-handoff.md) — ce qui est mesuré,
+ce qui est construit mais jamais exécuté (le rendu navigateur, faute de navigateur dans
+l'environnement précédent), l'ordre des tâches restantes et les pièges déjà payés. **P0 est close** :
+scène pure, deux rendus, banc de parité et rapport sur trois formats réels. P1 est partielle :
+logique d'interaction testée, interface non vérifiée à l'écran.
+
+**Licences des modèles hors boucle** : [integration/graphic-model-licenses.md](integration/graphic-model-licenses.md)
+— la licence du code n'est pas celle des poids (`rembg` MIT peut tirer un modèle CC BY-NC 4.0).
+`graphic-models.ts` enregistre licence de poids, provenance des données et empreinte SHA-256 ;
+aucun modèle n'est `approved` sans empreinte, et aucun outil hors boucle ne dépend d'un modèle non
+approuvé sans repli déclaré.
+
+**Décision prise le 2026-12-12** : [ADR-039](architecture/v1.7/adr/ADR-039.md) est **accepté** —
+Skia est le moteur unique de Graphic (CanvasKit 2,82 Mio gzip côté navigateur, skia-canvas côté
+serveur), LittleCMS entre dès la phase 1, `resvg`/`pdfkit`/`fontkit`/`subset-font` sont supersédés.
+La boîte à outils du designer et son ordonnancement sont dans
+[integration/graphic-studio-toolbox.md](integration/graphic-studio-toolbox.md) : 44 outils, 10
+étapes, trois règles (moteur au centre, rien de lent dans le rendu, tout non destructif et
+contrôlé).
+
+Revue du moteur : [integration/graphic-engine-review.md](integration/graphic-engine-review.md) —
+six moteurs comparés sur faits mesurés (Skia 6,98 Mio brut / 2,82 Mio gzip, init 59 ms, rendu
+3000×2000 chargé en 3,8 s CPU, texte paragraphe mesuré, PDF serveur avec police sous-ensemblée,
+**aucun PDF dans la build WASM**, aucun OutputIntent donc pas de PDF/X). Recommandation : Skia
+(CanvasKit + skia-canvas) avec decision `pending` dans `graphic-engine.ts` ; l'adoption exige
+**ADR-039** qui supersède ADR-037 sur le seul périmètre Graphic.
+
+Trois décisions attendues du propriétaire avant toute capacité supplémentaire : moteur (étendre
+SVG/DOM ou passer à une scène Skia, ce qui tranche le sort de `src/canvas/PosterCanvas.tsx`,
+orphelin), niveau d'exigence imprimeur, périmètre de la retouche photo.
   Le job CI `wasm` (~17 min) a été retiré du chemin bloquant : il ne tourne que sur demande
   (`workflow_dispatch`, entrée `wasm=true`). Les preuves WASM restent rejouables sans bloquer une PR.
 - Polotno reste une référence fonctionnelle et concurrentielle, pas une dépendance technique

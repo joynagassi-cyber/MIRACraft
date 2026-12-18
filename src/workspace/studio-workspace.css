@@ -438,3 +438,11 @@
 .studio-workspace[data-text="xl"] .mc-page-name,.studio-workspace[data-text="xl"] .mc-object-select span,.studio-workspace[data-text="xl"] .mc-chat-message,.studio-workspace[data-text="xl"] .mc-agent-composer textarea { font-size:1.3em; }
 @media (prefers-reduced-motion:reduce) { .studio-workspace *,.studio-workspace *::before,.studio-workspace *::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
 .studio-workspace[data-motion="reduce"] *,.studio-workspace[data-motion="reduce"] *::before,.studio-workspace[data-motion="reduce"] *::after { animation:none!important; transition:none!important; }
+
+/* P1.3 — aperçu moteur : la couche rendue par CanvasKit se superpose à l'artboard SVG.
+   `pointer-events:none` laisse la sélection et le déplacement au SVG tant que P1.4
+   n'a pas porté l'interaction sur la scène. */
+.mc-engine-layer { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; }
+.mc-engine-artboard { display:block; width:100%; height:100%; }
+.mc-engine-artboard image, .mc-engine-artboard img { width:100%; height:100%; }
+.mc-engine-artboard [data-artboard-notice] { position:absolute; left:0; right:0; bottom:0; margin:0; padding:4px 8px; background:rgba(20,22,28,.86); color:#fff; font-size:11px; line-height:1.4; }
