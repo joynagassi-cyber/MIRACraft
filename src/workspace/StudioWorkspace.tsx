@@ -8,6 +8,7 @@ import { SceneArtboard } from './SceneArtboard'
 import { SelectionOverlay } from './SelectionOverlay'
 import { PathAnchorOverlay } from './PathAnchorOverlay'
 import { pageObjects } from '../studio/scene/layers.ts'
+import { paintPlan } from '../studio/scene/paint-plan.ts'
 import { moveAnchor, moveHandle } from '../studio/scene/path-editor.ts'
 import { objectPathData, objectUnitPath } from '../studio/graphic-render.ts'
 import { mapObject } from '../studio/scene/build-scene.ts'
@@ -159,6 +160,10 @@ function PageThumbnail({ page, selected, brandSystem }: { page: ArtboardPage; se
 
 type ObjectGeometry = { x: number; y: number; width: number; height: number; rotation: number }
 type GestureSession = { id: string; gesture: Gesture; startClient: { clientX: number; clientY: number }; moved: boolean }
+
+function editorClipId(objectId: string): string {
+  return `mc-clip-${objectId.replace(/[^a-zA-Z0-9_-]/g, '')}`
+}
 
 function CanvasObjectView({ object, selected, ghost = false, dimmed = false, resolveImage, onPointerDown }: {
   object: CanvasObject
@@ -369,6 +374,10 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const resolvedObjects = activePage
     ? pageObjects(activePage).map((object) => resolveGraphicObjectForRelease(object, brandSystem, activePageReleaseId))
     : []
+  // L'éditeur dessine objet par objet : il consomme le même plan que la scène, sinon il peint la
+  // forme d'écrêtage et ne découpe pas la cible.
+  const editorPaint = activePage ? paintPlan(activePage) : { objects: [], clips: new Map<string, string>(), errors: [] }
+  const paintedResolved = editorPaint.objects.map((object) => resolveGraphicObjectForRelease(object, brandSystem, activePageReleaseId))
   // La scène du cadre de sélection suit le geste en cours : les poignées ne décrochent pas.
   const selectedOverlayObject = resolvedObjects.find((candidate) => candidate.id === selectedObjectId)
   const selectedNode = selectedOverlayObject
@@ -1541,13 +1550,14 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
       </div>
 
       <main className="mc-canvas-column" id="mc-canvas">
-        <div className="mc-canvas-topline"><div><span className="mc-canvas-label">{t('artboard')}</span><span className="mc-canvas-subtitle">{pageName} · {selectedDimension}</span></div><span className="mc-revision-label">{t('documentRevision', { revision: document.revision })}</span></div>
+        <div className="mc-canvas-topline"><div><span className="mc-canvas-label">{t('artboard')}</span><span className="mc-canvas-subtitle">{pageName} · {selectedDimension}</span>{editorPaint.errors.length > 0 && <span className="mc-canvas-subtitle" role="status">{editorPaint.errors[0]}</span>}</div><span className="mc-revision-label">{t('documentRevision', { revision: document.revision })}</span></div>
         {overlay && <div className="mc-preview-banner" role="status"><span>{t('preview')}</span><span>{ghost?.objects.find((object) => object.id === (proposal?.patch.kind === 'add' ? proposal.patch.object.id : proposal?.patch.kind === 'update' ? proposal.patch.objectId : ''))?.name ?? proposal?.summary}</span><button type="button" className="mc-button mc-button--secondary" onClick={rejectProposal}>{t('proposalReject')}</button><button type="button" className="mc-button mc-button--action" onClick={acceptProposal}>{t('proposalAccept')}</button><small>{t('original')}</small></div>}
         <div className="mc-canvas-viewport" ref={canvasRef} aria-label={t('canvas')}>
           {activePage ? <div className="mc-artboard-wrap" style={artboardStyle}>
             <div className="mc-artboard-title">{pageName} <span>{selectedDimension}</span></div>
             <svg ref={svgRef} className="mc-artboard-svg" viewBox={`0 0 ${activePage.width} ${activePage.height}`} role="img" aria-label={`${t('canvas')} — ${pageName}`} onClick={handleCanvasClick} onPointerMove={handleCanvasPointerMove} onPointerUp={handleCanvasPointerUp} onPointerCancel={cancelGesture} onDragStart={(event) => event.preventDefault()}>
               <defs>
+                {[...editorPaint.clips].map(([objectId, data]) => <clipPath key={objectId} id={editorClipId(objectId)}><path d={data} /></clipPath>)}
                 {resolvedObjects.filter((object) => object.visible && object.gradient && (object.gradient.stops?.length ?? 0) >= 2).map((object) => {
                   const plan = objectRenderPlan(object)
                   if (!plan.gradient || !plan.gradientId) return null
@@ -1558,7 +1568,11 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
                 })}
               </defs>
               <rect x="0" y="0" width={activePage.width} height={activePage.height} fill={activePage.background} pointerEvents="none" />
-              {resolvedObjects.filter((object) => object.visible).map((object) => <CanvasObjectView key={object.id} object={pathPreview?.id === object.id ? { ...object, path: pathPreview.path } : dragPreview?.id === object.id ? { ...object, ...dragPreview.geometry } : object} selected={selectedObjectId === object.id} dimmed={Boolean(overlay && ghost?.changedId === object.id)} resolveImage={(target) => (target.asset ? assetUrls[target.asset.sha256] : undefined)} onPointerDown={(event, id) => beginObjectGesture(event, id, null)} />)}
+              {paintedResolved.filter((object) => object.visible).map((object) => {
+                const clip = editorPaint.clips.get(object.id)
+                const view = <CanvasObjectView key={object.id} object={pathPreview?.id === object.id ? { ...object, path: pathPreview.path } : dragPreview?.id === object.id ? { ...object, ...dragPreview.geometry } : object} selected={selectedObjectId === object.id} dimmed={Boolean(overlay && ghost?.changedId === object.id)} resolveImage={(target) => (target.asset ? assetUrls[target.asset.sha256] : undefined)} onPointerDown={(event, id) => beginObjectGesture(event, id, null)} />
+                return clip ? <g key={object.id} clipPath={`url(#${editorClipId(object.id)})`}>{view}</g> : view
+              })}
               {selectedNode && !overlay && <SelectionOverlay node={selectedNode} onHandlePointerDown={(event, handle) => beginObjectGesture(event, selectedNode.id, handle)} />}
               {selectedOverlayObject?.kind === 'path' && !overlay && <PathAnchorOverlay objectId={selectedOverlayObject.id} commands={pathPreview?.id === selectedOverlayObject.id ? pathPreview.path : objectUnitPath(selectedOverlayObject)} box={{ x: selectedOverlayObject.x, y: selectedOverlayObject.y, width: selectedOverlayObject.width, height: selectedOverlayObject.height }} rotation={selectedOverlayObject.rotation ?? 0} selectedAnchor={selectedAnchor} onAnchorPointerDown={beginPathPointGesture} onHandlePointerDown={beginPathHandleGesture} />}
               {overlay && ghost?.objects.filter((object) => object.id === ghost.addedId || object.id === ghost.changedId).map((object) => <CanvasObjectView key={`ghost-${object.id}`} object={object} selected={false} ghost resolveImage={(target) => (target.asset ? assetUrls[target.asset.sha256] : undefined)} />)}

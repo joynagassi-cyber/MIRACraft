@@ -133,6 +133,8 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
       'un cycle de masques est refusé',
       'le hit-test refuse un point hors du masque',
       'le rendu montre l’objet masqué, pas la forme qui découpe',
+      'l’éditeur ne peint pas la forme d’écrêtage, et découpe la cible',
+      'un masque caché par son groupe ne découpe pas, dans l’éditeur aussi',
       'un masque masqué ne découpe plus : la cible redevient entière',
       'la forme d’écrêtage redevient peinte quand l’objet qu’elle masque est masqué',
     ],
