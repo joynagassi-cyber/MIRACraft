@@ -28,7 +28,8 @@
     "smoke:mvp-pillars": "node scripts/smoke/mvp-pillars-browser-smoke.mjs",
     "smoke:private-beta": "node scripts/smoke/private-beta-audit.mjs",
     "verify:artboard": "node scripts/smoke/artboard-browser-smoke.mjs",
-    "verify:interaction": "node scripts/smoke/interaction-browser-smoke.mjs"
+    "verify:interaction": "node scripts/smoke/interaction-browser-smoke.mjs",
+    "verify:artboard:prod": "node scripts/smoke/artboard-browser-smoke.mjs --prod"
   },
   "dependencies": {
     "@ai-sdk/openai": "3.0.145",

@@ -79,6 +79,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Rendre l'artboard dans un vrai navigateur
         run: npm run verify:artboard
+      # Le serveur de dev n'est pas la production : `?url` du WASM, interop CommonJS et émission
+      # de la police passent par Rollup. Ce second passage exerce le bundle réel.
+      - name: Exercer le build de production dans un navigateur
+        run: npm run verify:artboard:prod
       # Contrôle par zone : sans lui, un rendu sans le moindre glyphe passait (61 693 px d'encre,
       # 548 couleurs, seuils verts). Voir ADR-039, amendements 2 et 3.
       - name: Sélectionner, déplacer, tourner, annuler dans un vrai navigateur
@@ -90,6 +94,8 @@ jobs:
           path: |
             artifacts/artboard-engine.png
             artifacts/artboard-engine.json
+            artifacts/artboard-engine-prod.png
+            artifacts/artboard-engine-prod.json
             artifacts/interaction-after.png
             artifacts/interaction.json
           if-no-files-found: warn

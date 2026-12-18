@@ -5,17 +5,38 @@
 // Échoue si le repli SVG est affiché (moteur absent) ou si le canvas ne contient rien.
 // C'est la vérification que l'environnement de développement du 2026-12-12 ne pouvait pas
 // faire : il n'avait aucun navigateur (libnspr4/libnss3 absents). En CI, ubuntu-latest en a un.
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { createServer } from 'vite'
+import { build, createServer, preview } from 'vite'
 import { launchChromium } from './chromium.mjs'
 
 const root = resolve(import.meta.dirname, '../..')
 const failures = []
 const observations = { messages: [] }
-const server = await createServer({ root, server: { port: 5199, strictPort: true, host: '127.0.0.1' }, logLevel: 'error' })
-await server.listen()
-const { port } = server.httpServer.address()
+
+// `--prod` exerce le **build de production** au lieu du serveur de développement : c'est là que
+// passent le `?url` du WASM, l'interop CommonJS de canvaskit et l'émission de la police.
+const prod = process.argv.includes('--prod')
+const configFile = resolve(root, 'scripts/smoke/artboard-prod.vite.config.mjs')
+let server
+let pageUrl
+
+if (prod) {
+  await build({ configFile, logLevel: 'error' })
+  const outDir = resolve(root, 'artifacts/artboard-prod')
+  const assets = await readdir(resolve(outDir, 'assets'))
+  observations.assets = assets
+  if (!assets.some((name) => name.endsWith('.wasm'))) failures.push('aucun WASM émis dans le build de production')
+  if (!assets.some((name) => name.endsWith('.ttf'))) failures.push('aucune police émise dans le build de production')
+  server = await preview({ configFile, preview: { port: 5198, strictPort: true, host: '127.0.0.1' }, logLevel: 'error' })
+  pageUrl = 'http://127.0.0.1:5198/artboard-check.html'
+} else {
+  server = await createServer({ root, server: { port: 5199, strictPort: true, host: '127.0.0.1' }, logLevel: 'error' })
+  await server.listen()
+  const { port } = server.httpServer.address()
+  pageUrl = `http://127.0.0.1:${port}/artboard-check.html`
+}
+
 const browser = await launchChromium()
 
 try {
@@ -30,7 +51,7 @@ try {
     if (response.status() >= 400) failures.push(`HTTP ${response.status()} sur ${response.url()}`)
   })
 
-  await page.goto(`http://127.0.0.1:${port}/artboard-check.html`, { waitUntil: 'load' })
+  await page.goto(pageUrl, { waitUntil: 'load' })
   observations.userAgent = await page.evaluate(() => navigator.userAgent)
   await page.waitForSelector('[data-artboard-mode]', { timeout: 30_000 }).catch(() => {
     failures.push('aucun élément [data-artboard-mode] : le composant n’a pas monté')
@@ -142,9 +163,10 @@ try {
     if (top === bottom) failures.push(`dégradé ${id} : même couleur en haut et en bas (${top})`)
   }
 
+  const suffix = prod ? '-prod' : ''
   await mkdir(resolve(root, 'artifacts'), { recursive: true })
-  await page.screenshot({ path: resolve(root, 'artifacts/artboard-engine.png') })
-  await writeFile(resolve(root, 'artifacts/artboard-engine.json'), JSON.stringify({ observations, failures }, null, 2))
+  await page.screenshot({ path: resolve(root, `artifacts/artboard-engine${suffix}.png`) })
+  await writeFile(resolve(root, `artifacts/artboard-engine${suffix}.json`), JSON.stringify({ mode: prod ? 'production' : 'dev', observations, failures }, null, 2))
 } finally {
   await browser.close()
   await server.close()
@@ -153,7 +175,7 @@ try {
 // Les commandes `::error::` deviennent des annotations de check : c'est le seul canal lisible
 // depuis un environnement où les logs d'Actions et les artefacts sont inaccessibles.
 for (const failure of failures) console.log(`::error::${failure.replace(/\n/g, ' ')}`.slice(0, 800))
-console.log(`Artboard navigateur : ${JSON.stringify(observations).slice(0, 4000)}`)
+console.log(`Artboard navigateur (${prod ? 'build de production' : 'serveur de dev'}) : ${JSON.stringify(observations).slice(0, 4000)}`)
 if (failures.length > 0) {
   console.error(`ÉCHEC\n- ${failures.join('\n- ')}`)
   process.exitCode = 1
