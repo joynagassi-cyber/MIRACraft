@@ -39,9 +39,27 @@ P2.3 — masques d’écrêtage (`clip`), **partiel et dit comme tel**. PR #17 o
 `vector.mask` est `proven` sur ce périmètre ; `pixel.mask` reste `planned`. Aucun panneau de masque à
 l’écran : le masque se pose par le document, pas par un outil.
 
+## Correctif de revue
+
+La revue adverse a exercé le rendu au lieu de lire le rapport. Trois renderers d'accord sur une
+image fausse : `mask.ts` calculait bien l'écrêtage, mais la forme qui découpe restait dans la liste de
+peinture. Un rectangle masqué par un carré noir affichait donc **le carré noir**, et un clic dedans
+sélectionnait le masque au lieu de l'objet masqué.
+
+- Mesure d'avant : pixel `(140,140)` = `0,0,0` (masque peint), `hitTest` → `masker`.
+- Mesure d'après : pixel `(140,140)` = `34,85,170` (la cible), `hitTest` → `target`.
+- Correctif : `paintedObjects()` dans `layers.ts` retire de la peinture les identifiants consommés
+  comme écrêtage ; `build-scene.ts` l'utilise. `pageObjects()` reste intact pour l'éditeur, qui doit
+  continuer de lister le masque.
+- Garde-fous : trois tests (forme consommée, sélection de l'objet masqué, auto-référence qui échoue).
+  Preuve négative : en revenant à `pageObjects()`, 2 tests tombent.
+
+La parité ne pouvait pas voir ce défaut : elle compare les moteurs entre eux, jamais l'image à
+l'intention. C'est l'argument le plus court contre « 0,162 % donc c'est juste ».
+
 ## Preuve
 
-- `npm test` : 381 tests, 0 échec ; `lint` 0, `tsc -b` 0, `build` 0.
+- `npm test` : 384 tests, 0 échec ; `lint` 0, `tsc -b` 0, `build` 0.
 - Parité mesurée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, **masques 0,162 %**, texte 3,044 %.
 - Capacités : **15/32 `proven`**, couverture P0 **57 %**.
 - Migration v1 → v2 : identifiants, ordre et géométrie conservés ; PNG identique au bit près.

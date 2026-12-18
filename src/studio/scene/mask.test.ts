@@ -3,7 +3,7 @@ import test from 'node:test'
 import { createDemoDocument, type ArtboardPage, type CanvasObject, type GraphicDocument } from '../../workspace/model.ts'
 import { buildScene, mapObject } from './build-scene.ts'
 import { clipContains, clipGeometry, resolveClip } from './mask.ts'
-import { hitsNode } from './hit-test.ts'
+import { hitTest, hitsNode } from './hit-test.ts'
 import { sceneToSvg } from './artboard-surface.ts'
 import { pathFromPoints } from './path.ts'
 import { SceneBuildError } from './scene.ts'
@@ -100,6 +100,26 @@ test('la scène porte l’écrêtage de l’objet masqué, et seulement de lui',
   assert.ok(masked?.clip, 'l’objet masqué doit porter un clip')
   assert.equal(masked.clip?.commands.length, 6)
   assert.equal(nodes.find((node) => node.id === 'other')?.clip, undefined)
+})
+
+test('la forme d’écrêtage est consommée, donc jamais peinte', () => {
+  const target = object({ id: 'target', x: 0, y: 0, width: 200, height: 200, fill: '#2255aa', mask: { objectId: 'mask' } })
+  const mask = object({ id: 'mask', x: 50, y: 50, width: 100, height: 100, fill: '#000000' })
+  const scene = buildScene(documentWith(pageWith([target, mask])))
+  assert.deepEqual(scene.page.nodes.map((node) => node.id), ['target'])
+})
+
+test('la forme d’écrêtage ne capte pas le clic : c’est l’objet masqué qui se sélectionne', () => {
+  const target = object({ id: 'target', x: 0, y: 0, width: 200, height: 200, mask: { objectId: 'mask' } })
+  const mask = object({ id: 'mask', x: 50, y: 50, width: 100, height: 100 })
+  const scene = buildScene(documentWith(pageWith([target, mask])))
+  assert.equal(hitTest(scene, { x: 100, y: 100 })?.id, 'target')
+  assert.equal(hitTest(scene, { x: 10, y: 10 }), null)
+})
+
+test('un masque qui se référence lui-même échoue au build au lieu de disparaître', () => {
+  const target = object({ id: 'target', x: 0, y: 0, width: 200, height: 200, mask: { objectId: 'target' } })
+  assert.throws(() => buildScene(documentWith(pageWith([target]))), SceneBuildError)
 })
 
 test('le hit-test refuse un point hors du masque', () => {

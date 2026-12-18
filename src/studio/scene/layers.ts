@@ -42,6 +42,28 @@ export function pageObjects(page: ArtboardPage): CanvasObject[] {
   return ordered
 }
 
+/**
+ * Identifiants consommés comme forme d'écrêtage. Une forme qui découpe un autre objet n'est pas
+ * peinte elle-même : sinon le masque se voit, ce qui est exactement ce qu'on ne veut pas.
+ * Une auto-référence est exclue : elle doit échouer au build, pas escamoter l'objet.
+ */
+export function maskSourceIds(objects: readonly CanvasObject[]): Set<string> {
+  const ids = new Set<string>()
+  for (const object of objects) {
+    const reference = object.mask?.objectId
+    if (reference && reference !== object.id) ids.add(reference)
+  }
+  return ids
+}
+
+/** Objets réellement peints, dans l'ordre de peinture. L'éditeur continue de voir tous les objets. */
+export function paintedObjects(page: ArtboardPage): CanvasObject[] {
+  const consumed = maskSourceIds(page.objects)
+  const ordered = pageObjects(page)
+  if (consumed.size === 0) return ordered
+  return ordered.filter((object) => !consumed.has(object.id))
+}
+
 /** Identifiants dans l'ordre de peinture, groupes masqués compris : sert à vérifier une migration. */
 export function layerObjectIds(nodes: LayerNode[]): string[] {
   const ids: string[] = []
