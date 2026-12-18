@@ -32,6 +32,22 @@ dernier était une **surface** entière, pas une ligne.
 - **Preuve navigateur permanente** : `npm run verify:editor-mask` (dans `verify:agent`) sème un
   document à masque avant chargement et mesure le vrai `StudioWorkspace` dans Chromium.
 
+## Coût de la scène, mesuré
+
+`npm run bench:scene` (min de trois passages, `artifacts/bench-scene.json`). Le build et le plan de
+peinture construisaient un index d'objets **par objet** : quadratique, visible à partir de 1 600.
+
+| Objets | `buildScene` avant | après | `paintPlan` avant | après |
+|---|---|---|---|---|
+| 400 | 13,5 ms | 7,7 ms | 4,6 ms | 0,7 ms |
+| 1 600 | 95,1 ms | 27,5 ms | 58,5 ms | 1,4 ms |
+| 3 200 | 351,8 ms | 53,4 ms | 268,9 ms | 2,2 ms |
+
+8× plus d'objets coûtait 26× avant, 5× après : la courbe est redevenue linéaire. `indexObjects()` et
+`hiddenObjectIds()` se calculent une fois par page, `resolveClipFrom()` et
+`paintedObjects(page, hidden)` les reçoivent ; `resolveClip()` et `paintedObjects(page)` restent en
+enveloppe pour les tests et les appelants isolés.
+
 ## Preuve
 
 - `npm test` : 393 tests, 0 échec ; `lint` 0, `tsc -b` 0, `build` 0 ; `state:check` cohérent.

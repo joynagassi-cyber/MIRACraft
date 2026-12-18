@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createDemoDocument } from '../../workspace/model.ts'
 import type { CanvasObject, GraphicDocument } from '../../workspace/model.ts'
+import { indexObjects } from './mask.ts'
 import { buildScene, mapObject, selectPage } from './build-scene.ts'
 import { SceneBuildError, renderScaleFor } from './scene.ts'
 
@@ -150,4 +151,10 @@ test('la scène de démonstration couvre les cinq primitives du document', () =>
     objectWith({ id: 'i', kind: 'image' }),
   ]))
   assert.deepEqual(scene.page.nodes.map((node) => node.kind), ['rect', 'ellipse', 'path', 'text', 'image'])
+})
+
+test('un index de page donne le même nœud que la liste d’objets', () => {
+  const target = { id: 'target', name: 'target', kind: 'rect', x: 0, y: 0, width: 100, height: 100, fill: '#000000', stroke: 'none', strokeWidth: 0, visible: true, locked: false, rotation: 0, opacity: 1, mask: { objectId: 'mask' } } as const
+  const mask = { ...target, id: 'mask', mask: undefined }
+  assert.deepEqual(mapObject(target, [target, mask]), mapObject(target, indexObjects([target, mask])))
 })

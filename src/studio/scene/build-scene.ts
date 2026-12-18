@@ -2,7 +2,7 @@ import { hashDocument } from '../../socle/canonical.ts'
 import type { ArtboardPage, CanvasObject, GraphicDocument, PathCommand } from '../../workspace/model.ts'
 import type { Scene, SceneNode, ScenePage, ScenePaint, SceneStop, SceneTextStyle } from './scene.ts'
 import { hiddenObjectIds, paintedObjects } from './layers.ts'
-import { resolveClip } from './mask.ts'
+import { indexObjects, resolveClipFrom } from './mask.ts'
 import { SceneBuildError } from './scene.ts'
 import { pathFromPoints, pathIsClosed, pathToBox } from './path.ts'
 
@@ -47,7 +47,15 @@ export function selectPage(document: GraphicDocument, pageId?: string): Artboard
   return document.pages.find((page) => page.mode === 'graphic') ?? document.pages[0]
 }
 
+function isObjectIndex(value: readonly CanvasObject[] | ReadonlyMap<string, CanvasObject>): value is ReadonlyMap<string, CanvasObject> {
+  return !Array.isArray(value)
+}
+
 function mapPage(page: ArtboardPage): ScenePage {
+  // Un index et un ensemble de visibilité par page : les recalculer par objet rendait le build
+  // quadratique (mesuré : 103 ms à 1 600 objets, 16,4 ms pour le seul plan de peinture à 800).
+  const hidden = hiddenObjectIds(page)
+  const index = indexObjects(page.objects)
   return {
     id: page.id,
     name: page.name,
@@ -56,11 +64,16 @@ function mapPage(page: ArtboardPage): ScenePage {
     unit: page.unit,
     dpi: page.dpi,
     background: page.background,
-    nodes: paintedObjects(page).map((object) => mapObject(object, page.objects, hiddenObjectIds(page))),
+    nodes: paintedObjects(page, hidden).map((object) => mapObject(object, index, hidden)),
   }
 }
 
-export function mapObject(object: CanvasObject, objects: readonly CanvasObject[] = [], hidden: ReadonlySet<string> = new Set()): SceneNode {
+export function mapObject(
+  object: CanvasObject,
+  objects: readonly CanvasObject[] | ReadonlyMap<string, CanvasObject> = [],
+  hidden: ReadonlySet<string> = new Set(),
+): SceneNode {
+  const index = isObjectIndex(objects) ? objects : indexObjects(objects)
   const base = {
     id: object.id,
     name: object.name,
@@ -75,7 +88,7 @@ export function mapObject(object: CanvasObject, objects: readonly CanvasObject[]
     opacity: clamp(object.opacity ?? 1, 0, 1),
     rotation: typeof object.rotation === 'number' && Number.isFinite(object.rotation) ? object.rotation : 0,
     visible: object.visible,
-    clip: resolveClip(object, objects, hidden) ?? undefined,
+    clip: resolveClipFrom(object, index, hidden) ?? undefined,
   }
 
   switch (object.kind) {

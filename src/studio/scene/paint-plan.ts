@@ -1,6 +1,6 @@
 import type { ArtboardPage, CanvasObject } from '../../workspace/model.ts'
 import { hiddenObjectIds, paintedObjects } from './layers.ts'
-import { resolveClip } from './mask.ts'
+import { indexObjects, resolveClipFrom } from './mask.ts'
 import { serializePathData } from './path.ts'
 
 /**
@@ -21,13 +21,14 @@ export type PaintPlan = {
 
 export function paintPlan(page: ArtboardPage): PaintPlan {
   const hidden = hiddenObjectIds(page)
-  const objects = paintedObjects(page)
+  const index = indexObjects(page.objects)
+  const objects = paintedObjects(page, hidden)
   const clips = new Map<string, string>()
   const errors: string[] = []
   for (const object of objects) {
     if (!object.mask) continue
     try {
-      const clip = resolveClip(object, page.objects, hidden)
+      const clip = resolveClipFrom(object, index, hidden)
       if (clip) clips.set(object.id, serializePathData(clip.commands))
     } catch (error) {
       errors.push(error instanceof Error ? error.message : String(error))

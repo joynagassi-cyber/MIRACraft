@@ -85,8 +85,8 @@ export function maskSourceIds(objects: readonly CanvasObject[], hidden: Readonly
 }
 
 /** Objets réellement peints, dans l'ordre de peinture. L'éditeur continue de voir tous les objets. */
-export function paintedObjects(page: ArtboardPage): CanvasObject[] {
-  const consumed = maskSourceIds(page.objects, hiddenObjectIds(page))
+export function paintedObjects(page: ArtboardPage, hidden: ReadonlySet<string> = hiddenObjectIds(page)): CanvasObject[] {
+  const consumed = maskSourceIds(page.objects, hidden)
   const ordered = pageObjects(page)
   if (consumed.size === 0) return ordered
   return ordered.filter((object) => !consumed.has(object.id))

@@ -89,9 +89,22 @@ export function clipGeometry(mask: CanvasObject): SceneClip {
  * Une référence cassée **échoue** au lieu de disparaître en silence : un masque perdu ne doit pas
  * ressembler à un masque appliqué.
  */
+/** Index des objets par identifiant, à construire une fois par page et non une fois par objet. */
+export function indexObjects(objects: readonly CanvasObject[]): Map<string, CanvasObject> {
+  return new Map(objects.map((object) => [object.id, object]))
+}
+
 export function resolveClip(
   target: CanvasObject,
   objects: readonly CanvasObject[],
+  hidden: ReadonlySet<string> = new Set(),
+): SceneClip | null {
+  return resolveClipFrom(target, indexObjects(objects), hidden)
+}
+
+export function resolveClipFrom(
+  target: CanvasObject,
+  byId: ReadonlyMap<string, CanvasObject>,
   hidden: ReadonlySet<string> = new Set(),
 ): SceneClip | null {
   const reference = target.mask?.objectId
@@ -99,7 +112,6 @@ export function resolveClip(
   if (reference === target.id) {
     throw new SceneBuildError('MASK_SELF', `L’objet ${target.id} se masque lui-même.`)
   }
-  const byId = new Map(objects.map((object) => [object.id, object]))
   const mask = byId.get(reference)
   if (!mask) {
     throw new SceneBuildError('MASK_MISSING', `Masque introuvable pour ${target.id} : ${reference}.`)
