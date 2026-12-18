@@ -1,4 +1,5 @@
 import type { Scene, SceneNode } from './scene.ts'
+import { flattenPath } from './path.ts'
 
 /**
  * Hit-test de la scène — qui est sous le curseur, et par quel coin on l'attrape.
@@ -46,8 +47,13 @@ export function hitsNode(node: SceneNode, point: Point, tolerance = 0): boolean 
       const dy = (local.y - (node.y + node.height / 2)) / radiusY
       return dx * dx + dy * dy <= 1
     }
-    case 'polygon':
-      return pointInPolygon(local, node.points)
+    case 'path': {
+      const subpaths = flattenPath(node.commands, 24)
+      // Un chemin tracé au trait se prend sur son trait ; un chemin rempli se prend à l'intérieur.
+      if (node.stroke) return subpaths.some((points) => distanceToPolyline(local, points) <= Math.max(tolerance, node.stroke!.width))
+      if (node.closed) return subpaths.some((points) => pointInPolygon(local, points.map((point) => [point.x, point.y] as [number, number])))
+      return subpaths.some((points) => distanceToPolyline(local, points) <= Math.max(tolerance, 4))
+    }
     default:
       // Rectangle, texte et image : la boîte fait foi (c'est aussi ce que montre l'interface).
       return true
@@ -80,6 +86,20 @@ export function pointInPolygon(point: Point, polygon: Array<[number, number]>): 
     if (intersects) inside = !inside
   }
   return inside
+}
+
+function distanceToPolyline(point: Point, polyline: Point[]): number {
+  let best = Infinity
+  for (let index = 1; index < polyline.length; index += 1) {
+    const from = polyline[index - 1]
+    const to = polyline[index]
+    const dx = to.x - from.x
+    const dy = to.y - from.y
+    const lengthSquared = dx * dx + dy * dy
+    const t = lengthSquared === 0 ? 0 : Math.min(1, Math.max(0, ((point.x - from.x) * dx + (point.y - from.y) * dy) / lengthSquared))
+    best = Math.min(best, Math.hypot(point.x - (from.x + dx * t), point.y - (from.y + dy * t)))
+  }
+  return best
 }
 
 /** Rectangle englobant non tourné, en coordonnées page : base du cadre de sélection. */

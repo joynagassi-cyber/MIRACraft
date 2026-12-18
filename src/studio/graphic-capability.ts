@@ -90,7 +90,14 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Tracés de Bézier éditables (points et poignées)',
     serves: ['poster', 'label', 'cover', 'book'],
     requires: 'kind « path » avec commandes réelles, pas un triangle implicite',
-    evidence: [],
+    evidence: [
+      'un chemin SVG se relit à l’identique, absolu, relatif et implicite compris',
+      'la boîte d’un chemin est exacte, pas l’enveloppe des poignées',
+      'déplacer un point emporte ses deux poignées, sans toucher aux autres',
+      'insérer un point sur une cubique ne change pas la courbe',
+      'un chemin se prend dans sa forme, pas dans sa boîte',
+      'parité des chemins courbes : cubiques remplies et tracées',
+    ],
   },
   {
     id: 'vector.stroke',

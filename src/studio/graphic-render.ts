@@ -1,4 +1,5 @@
-import type { CanvasObject } from '../workspace/model.ts'
+import type { CanvasObject, PathCommand } from '../workspace/model.ts'
+import { pathFromPoints, pathToBox, serializePathData } from './scene/path.ts'
 
 /**
  * Noyau de rendu vectoriel, volontairement pur.
@@ -70,6 +71,21 @@ export function objectOpacity(object: CanvasObject): number | undefined {
   const bounded = clamp(opacity, 0, 1)
   // Une opacité pleine n'émet aucun attribut : le rendu reste identique aux documents existants.
   return bounded >= 1 ? undefined : bounded
+}
+
+/**
+ * Chemin de l'objet en coordonnées **unitaires** (0–1 dans sa boîte). Un `kind:
+ * « path »` sans commandes garde son repli triangulaire, mais sous forme de
+ * chemin réel : éditable, exporté en `<path>`, identique dans les trois rendus.
+ */
+export function objectUnitPath(object: CanvasObject): PathCommand[] {
+  if (object.path && object.path.length > 0) return object.path
+  return pathFromPoints([{ x: 0, y: 1 }, { x: 0.5, y: 0 }, { x: 1, y: 1 }])
+}
+
+/** Attribut `d` du chemin d'un objet, en coordonnées document. */
+export function objectPathData(object: CanvasObject): string {
+  return serializePathData(pathToBox(objectUnitPath(object), { x: object.x, y: object.y, width: object.width, height: object.height }))
 }
 
 export function objectRenderPlan(object: CanvasObject): ObjectRenderPlan {

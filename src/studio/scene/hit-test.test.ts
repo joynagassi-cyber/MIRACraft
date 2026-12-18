@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createDemoDocument } from '../../workspace/model.ts'
-import type { CanvasObject } from '../../workspace/model.ts'
+import type { CanvasObject, PathCommand } from '../../workspace/model.ts'
+import type { ScenePathNode } from './scene.ts'
 import { buildScene } from './build-scene.ts'
 import { boundsOf, hitTest, hitsNode, hitsPage, pointInPolygon, toLocalPoint } from './hit-test.ts'
 
@@ -11,6 +12,14 @@ function sceneWith(objects: CanvasObject[]) {
     ...document,
     pages: [{ ...document.pages[1], id: 'hit', mode: 'graphic', width: 400, height: 300, dpi: 96, background: '#ffffff', objects }],
   })
+}
+
+function pathNode(commands: PathCommand[]): ScenePathNode {
+  return {
+    id: 'p', name: 'Chemin', kind: 'path', x: 0, y: 0, width: 100, height: 100,
+    paint: { kind: 'solid', color: '#000000' }, opacity: 1, rotation: 0, visible: true,
+    commands, closed: commands.some((command) => command.kind === 'close'),
+  }
 }
 
 function base(patch: Partial<CanvasObject>): CanvasObject {
@@ -36,13 +45,33 @@ test('une ellipse ne se prend pas dans ses coins', () => {
   assert.equal(hitsNode(node, { x: 50, y: 99 }), true)
 })
 
-test('un polygone se prend dans son contour, pas dans sa boîte', () => {
-  const scene = sceneWith([base({ id: 'p', kind: 'path', x: 0, y: 0, width: 100, height: 100, stroke: '#000000', strokeWidth: 2 })])
-  const node = scene.page.nodes[0]
+test('un chemin se prend dans sa forme, pas dans sa boîte', () => {
+  const triangle: PathCommand[] = [
+    { kind: 'move', to: { x: 0, y: 100 } },
+    { kind: 'line', to: { x: 50, y: 0 } },
+    { kind: 'line', to: { x: 100, y: 100 } },
+    { kind: 'close' },
+  ]
+  const node = pathNode(triangle)
   assert.equal(pointInPolygon({ x: 50, y: 80 }, [[0, 100], [50, 0], [100, 100]]), true)
   assert.equal(pointInPolygon({ x: 5, y: 5 }, [[0, 100], [50, 0], [100, 100]]), false)
-  assert.equal(hitsNode(node, { x: 50, y: 80 }), true)
-  assert.equal(hitsNode(node, { x: 4, y: 4 }), false)
+  assert.equal(hitsNode(node, { x: 50, y: 80 }), true, 'l’intérieur du triangle est atteint')
+  assert.equal(hitsNode(node, { x: 4, y: 4 }), false, 'le coin de la boîte, hors du triangle, ne l’est pas')
+
+  // Une courbe sort de la boîte de ses points d'ancrage : le test suit la géométrie réelle.
+  const curve: PathCommand[] = [
+    { kind: 'move', to: { x: 0, y: 0 } },
+    { kind: 'curve', c1: { x: 0, y: 200 }, c2: { x: 100, y: 200 }, to: { x: 100, y: 0 } },
+    { kind: 'close' },
+  ]
+  assert.equal(hitsNode(pathNode(curve), { x: 50, y: 90 }), true, 'dans le ventre de la courbe')
+  assert.equal(hitsNode(pathNode(curve), { x: 99, y: 99 }), false, 'près du coin, la courbe est déjà remontée')
+
+  // Un chemin tracé au trait se prend sur son trait, pas dans son vide.
+  const stroked = pathNode(curve)
+  stroked.stroke = { color: '#000000', width: 2 }
+  assert.equal(hitsNode(stroked, { x: 50, y: 90 }), false, 'le ventre n’est pas peint')
+  assert.equal(hitsNode(stroked, { x: 0, y: 0 }), true, 'le point de départ est sur le trait')
 })
 
 test('la rotation est défaite avant le test : on clique l’objet tourné, pas sa boîte', () => {

@@ -1,4 +1,5 @@
 import type { Scene, SceneNode } from './scene.ts'
+import { serializePathData } from './path.ts'
 
 /**
  * Surface d'artboard — la décision de rendu, isolée du React.
@@ -109,10 +110,9 @@ function nodeToSvg(node: SceneNode, defs: string[]): string {
       return `<rect x="${num(node.x)}" y="${num(node.y)}" width="${num(node.width)}" height="${num(node.height)}" fill="${fill}"${strokeAttrs(node)}${transform}${opacity}/>`
     case 'ellipse':
       return `<ellipse cx="${num(node.x + node.width / 2)}" cy="${num(node.y + node.height / 2)}" rx="${num(node.width / 2)}" ry="${num(node.height / 2)}" fill="${fill}"${strokeAttrs(node)}${transform}${opacity}/>`
-    case 'polygon': {
-      const points = node.points.map(([x, y]) => `${num(x)},${num(y)}`).join(' ')
+    case 'path': {
       const paint = node.stroke ? `fill="none"${strokeAttrs(node)}` : `fill="${fill}"`
-      return `<polygon points="${points}" ${paint}${transform}${opacity}/>`
+      return `<path d="${attr(serializePathData(node.commands))}" ${paint}${transform}${opacity}/>`
     }
     case 'text': {
       const { fontSize, lineHeight } = node.style

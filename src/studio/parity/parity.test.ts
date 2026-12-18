@@ -104,6 +104,31 @@ test('parité des dégradés : linéaire et radial', async () => {
   assert.ok(result.ratio <= PARITY_THRESHOLD.maxRatio, `parité insuffisante sur les dégradés : ${(result.ratio * 100).toFixed(3)} %`)
 })
 
+test('parité des chemins courbes : cubiques remplies et tracées', async () => {
+  const scene = sceneWith([
+    base({
+      id: 'filled', kind: 'path', x: 20, y: 20, width: 160, height: 160, fill: '#1f7a8c',
+      path: [
+        { kind: 'move', to: { x: 0, y: 1 } },
+        { kind: 'curve', c1: { x: 0.1, y: 0 }, c2: { x: 0.9, y: 0 }, to: { x: 1, y: 1 } },
+        { kind: 'close' },
+      ],
+    }),
+    base({
+      id: 'stroked', kind: 'path', x: 220, y: 20, width: 160, height: 160, fill: '#000000', stroke: '#c1121f', strokeWidth: 6,
+      path: [
+        { kind: 'move', to: { x: 0, y: 0 } },
+        { kind: 'curve', c1: { x: 0, y: 1.4 }, c2: { x: 1, y: 1.4 }, to: { x: 1, y: 0 } },
+      ],
+    }),
+  ])
+  const result = await measure('courbes', scene)
+  assert.ok(
+    result.ratio <= PARITY_THRESHOLD.maxRatio,
+    `parité insuffisante sur les courbes : ${(result.ratio * 100).toFixed(3)} % de pixels (${result.changed}/${result.total})`,
+  )
+})
+
 test('parité du texte, même police des deux côtés', async () => {
   assert.ok(existsSync(DejaVuPath), `police de comparaison absente : ${DejaVuPath}`)
   FontLibrary.use('ParitySans', DejaVuPath)

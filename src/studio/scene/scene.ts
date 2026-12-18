@@ -8,6 +8,8 @@
  * Ce fichier ne décrit que des données. Aucune fonction de dessin n'y vit.
  */
 
+import type { PathCommand } from '../../workspace/model.ts'
+
 export type SceneStop = { offset: number; color: string }
 
 export type ScenePaint =
@@ -48,11 +50,8 @@ export type SceneRectNode = SceneNodeBase & { kind: 'rect'; radius: number }
 
 export type SceneEllipseNode = SceneNodeBase & { kind: 'ellipse' }
 
-/**
- * Polygone fermé. Remplace provisoirement le `kind: 'path'` du document, qui ne
- * porte pas encore de commandes de Bézier (tâche P2.1).
- */
-export type ScenePolygonNode = SceneNodeBase & { kind: 'polygon'; points: Array<[number, number]> }
+/** Chemin vectoriel projeté dans le repère de la page (commandes absolues). */
+export type ScenePathNode = SceneNodeBase & { kind: 'path'; commands: PathCommand[]; closed: boolean }
 
 export type SceneTextNode = SceneNodeBase & {
   kind: 'text'
@@ -66,7 +65,7 @@ export type SceneImageNode = SceneNodeBase & {
   href?: string
 }
 
-export type SceneNode = SceneRectNode | SceneEllipseNode | ScenePolygonNode | SceneTextNode | SceneImageNode
+export type SceneNode = SceneRectNode | SceneEllipseNode | ScenePathNode | SceneTextNode | SceneImageNode
 
 export type ScenePage = {
   id: string

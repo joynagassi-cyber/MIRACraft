@@ -12,6 +12,20 @@ export type AssetRef = {
   bytes: number
 }
 
+export type PathPoint = { x: number; y: number }
+
+/**
+ * Commandes d'un chemin vectoriel, en coordonnées **unitaires** de la boîte de
+ * l'objet (0–1) : la géométrie reste portée par `x/y/width/height`, donc un
+ * déplacement ou un redimensionnement n'a aucune commande à réécrire.
+ */
+export type PathCommand =
+  | { kind: 'move'; to: PathPoint }
+  | { kind: 'line'; to: PathPoint }
+  | { kind: 'curve'; c1: PathPoint; c2: PathPoint; to: PathPoint }
+  | { kind: 'quad'; c: PathPoint; to: PathPoint }
+  | { kind: 'close' }
+
 export type CanvasObject = {
   id: string
   name: string
@@ -39,6 +53,8 @@ export type CanvasObject = {
   rotation?: number
   /** Opacité 0–1. Absent = 1. */
   opacity?: number
+  /** Chemin vectoriel (kind « path ») : commandes réelles, pas un triangle implicite. */
+  path?: PathCommand[]
   /** Remplissage dégradé (vecteur). Absent = `fill` uni. */
   gradient?: {
     type: 'linear' | 'radial'

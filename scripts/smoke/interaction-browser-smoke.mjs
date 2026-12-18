@@ -34,6 +34,16 @@ const GEOMETRY = () => {
   }
 }
 
+const PATH_STATE = () => {
+  const groups = [...document.querySelectorAll('[data-object-id]')]
+  const group = groups.find((candidate) => candidate.querySelector('path'))
+  return {
+    d: group?.querySelector('path')?.getAttribute('d') ?? null,
+    anchors: document.querySelectorAll('[data-path-anchor]').length,
+    polygons: group ? group.querySelectorAll('polygon').length : 0,
+  }
+}
+
 const round = (value) => Math.round(value * 100) / 100
 const same = (left, right, tolerance = 0.01) => Math.abs(left - right) <= tolerance
 
@@ -257,6 +267,39 @@ try {
   } finally {
     await touchContext.close()
   }
+
+  // 8. Chemin réel : la plume crée un chemin, ses points se déplacent, rien ne se perd.
+  await page.locator('.mc-tool-rail [aria-label="Tracé"]').click()
+  const artboard = await page.locator('svg').filter({ has: page.locator('[data-object-id]') }).first().boundingBox()
+  if (!artboard) failures.push('artboard introuvable pour la plume')
+  else {
+    await page.mouse.click(artboard.x + artboard.width * 0.72, artboard.y + artboard.height * 0.78)
+    await page.waitForTimeout(200)
+    const created = await page.evaluate(PATH_STATE)
+    observations.pathCreated = created
+    if (created.d === null) failures.push('plume : aucun chemin créé')
+    if (created.anchors !== 3) failures.push(`plume : ${created.anchors} points affichés au lieu de 3`)
+    if (created.polygons !== 0) failures.push(`plume : ${created.polygons} <polygon> exportés au lieu de <path>`)
+
+    const anchor = page.locator('[data-path-anchor="0"]').first()
+    const anchorBox = await anchor.boundingBox()
+    if (!anchorBox) failures.push('plume : point 0 introuvable')
+    else {
+      await drag(page, { x: anchorBox.x + anchorBox.width / 2, y: anchorBox.y + anchorBox.height / 2 }, { x: anchorBox.x + anchorBox.width / 2 + 36, y: anchorBox.y + anchorBox.height / 2 + 24 })
+      const edited = await page.evaluate(PATH_STATE)
+      observations.pathEdited = edited
+      if (edited.d === created.d) failures.push('plume : le point a glissé sans modifier le chemin')
+      if (edited.anchors !== 3) failures.push(`plume : ${edited.anchors} points après édition au lieu de 3`)
+      if (edited.polygons !== 0) failures.push(`plume : le chemin est redevenu un polygone`)
+    }
+  }
+  await page.keyboard.press('Control+z')
+  await page.waitForTimeout(150)
+  await page.keyboard.press('Control+z')
+  await page.waitForTimeout(200)
+  const afterUndo = await page.evaluate(PATH_STATE)
+  observations.pathRestored = afterUndo
+  if (afterUndo.d !== null) failures.push('plume : l’annulation ne retire pas le chemin créé')
 
   await mkdir(resolve(root, 'artifacts'), { recursive: true })
   await page.screenshot({ path: resolve(root, 'artifacts/interaction-after.png') })

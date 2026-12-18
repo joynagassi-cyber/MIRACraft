@@ -1,6 +1,7 @@
 import { Canvas, Image, type SkiaContext } from 'skia-canvas'
 import type { Scene, SceneNode, ScenePaint } from './scene.ts'
 import { renderScaleFor } from './scene.ts'
+import { pathSubpaths } from './path.ts'
 
 /**
  * Rendu serveur de la scène (Skia natif, `skia-canvas`, MIT — ADR-039).
@@ -40,6 +41,8 @@ export async function renderSceneToPng(scene: Scene, options: RenderOptions = {}
 export async function renderSceneAtPageDpi(scene: Scene): Promise<RenderedImage> {
   return renderSceneToPng(scene, { scale: renderScaleFor(scene.page) })
 }
+
+type CurveContext = { bezierCurveTo(c1x: number, c1y: number, c2x: number, c2y: number, x: number, y: number): void }
 
 export function drawNode(ctx: SkiaContext, node: SceneNode): void {
   if (!node.visible) return
@@ -82,12 +85,15 @@ export function drawNode(ctx: SkiaContext, node: SceneNode): void {
         ctx.stroke()
       }
       break
-    case 'polygon': {
-      if (node.points.length < 3) break
+    case 'path': {
+      if (node.commands.length === 0) break
       ctx.beginPath()
-      ctx.moveTo(node.points[0][0], node.points[0][1])
-      for (const [x, y] of node.points.slice(1)) ctx.lineTo(x, y)
-      ctx.closePath()
+      for (const subpath of pathSubpaths(node.commands)) {
+        ctx.moveTo(subpath.start.x, subpath.start.y)
+        // `SkiaContext` déclare le sous-ensemble CanvasPath sans les courbes ; le runtime les a.
+        for (const segment of subpath.segments) (ctx as unknown as CurveContext).bezierCurveTo(segment.c1.x, segment.c1.y, segment.c2.x, segment.c2.y, segment.to.x, segment.to.y)
+        if (subpath.closed) ctx.closePath()
+      }
       if (node.stroke) {
         ctx.strokeStyle = node.stroke.color
         ctx.lineWidth = node.stroke.width

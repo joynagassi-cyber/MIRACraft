@@ -21,10 +21,10 @@ Sources de vérité, dans cet ordre :
 
 ## 1. Ce qui est fait, testé, poussé
 
-État vérifié au dernier commit : **330 tests / 0 échec**, `lint` 0, `build` 0, `tsc -b` 0,
-`verify_docs_v1_7.py` 0 erreur, `sbom` conforme. **12/32 capacités `proven`**, couverture P0 **43 %**
-(objectif de sortie de phase 1 : ≥ 20/32 — **non atteint**, et rien dans cette passe ne l'approche :
-les capacités manquantes sont des fonctions de moteur P2+, pas du câblage).
+État vérifié au dernier commit : **347 tests / 0 échec**, `lint` 0, `build` 0, `tsc -b` 0,
+`verify_docs_v1_7.py` 0 erreur, `sbom` conforme. **13/32 capacités `proven`**, couverture P0 **48 %**
+(objectif de sortie de phase 1 : ≥ 20/32 — **non atteint** : les capacités manquantes sont des
+fonctions de moteur P2+, pas du câblage).
 
 Deux preuves ont été **exécutées** cette fois dans un vrai Chromium (2026-12-18) :
 `npm run verify:artboard` (rendu moteur, contrôlé par zone) et `npm run verify:interaction`
@@ -172,6 +172,44 @@ gardée parce qu'elle dit comment travailler ici :
 Règle qui en sort : **toute exception devient une annotation, et l'annotation porte l'état du DOM**
 (nombre de nœuds, `aria-expanded`, `viewBox`). Sans ça, la CI bridée ne rend qu'« exit code 1 ».
 
+### Chemins réels (P2.1) — faits le 2026-12-18
+
+Le `kind: 'path'` du document ne porte plus un triangle implicite : il porte des **commandes**.
+
+**Décision de modèle, à ne pas défaire par confort.** Les commandes sont stockées en coordonnées
+**unitaires** (0–1 dans la boîte de l'objet), pas en coordonnées document. Conséquence : déplacer ou
+redimensionner un objet ne réécrit **aucune** commande — `x/y/width/height` restent la seule vérité
+géométrique, et tous les chemins de code existants (panneau, agent, gestes) continuent de marcher sans
+être touchés. Contrepartie assumée : un point glissé hors de la boîte dépasse la boîte (elle n'est pas
+recalculée), et l'épaisseur de trait ne suit pas l'échelle de la boîte.
+
+| Élément | État | Preuve |
+|---|---|---|
+| Lecture SVG `M L H V C S Q T Z`, absolu + relatif + répétitions implicites + réflexion `S`/`T` | fait | `path.test.ts` (aller-retour identique sur 6 chemins) |
+| Arcs `A/a` | **refusés** avec position, jamais approximés | `path.test.ts` |
+| Boîte exacte (extrema de la dérivée, pas l'enveloppe des poignées) | fait | `M 0 0 C 0 200 100 200 100 0` → hauteur 150, pas 200 |
+| Quadratique → cubique | conversion exacte (élévation de degré) | écart < 1e-9 sur 5 abscisses |
+| Édition : déplacer un point, déplacer une poignée, insérer (de Casteljau), supprimer | fait, pur | `path-editor.test.ts` (7 tests) |
+| Rendu serveur / CanvasKit / SVG | les trois consomment les mêmes commandes | parité **0,000 %** sur « courbes » |
+| Hit-test | aplatit puis teste l'intérieur (chemin fermé rempli) ou la distance au trait | `hit-test.test.ts` |
+| Points à l'écran | dessinés et **glissables** | `verify:interaction` (glissement réel) |
+| Poignées de courbe à l'écran | dessinées et glissables **dans le code**, pas encore prouvées au navigateur : la plume ne produit qu'un triangle, donc aucune courbe à saisir | `path-editor.test.ts` (pur) |
+
+Mesure navigateur du 2026-12-18 (`npm run verify:interaction`, étape 8, sur la page 1920 × 1080
+laissée par l'étape des formats) : la plume crée `M 1382 1079 L 1670 841 L 1958 1079 Z` (3 points,
+**0 `<polygon>`**), le glissement du point 0 donne `M 1464.1987 1133.7991 L 1670 841 L 1958 1079 Z`
+— les deux autres points sont intacts —, et deux `Ctrl+Z` retirent le chemin.
+
+**Défaut réel trouvé en chemin, et corrigé** : les outils (forme, texte, **tracé**) ne créaient rien
+dans la page. `handleCanvasClick` exige `event.target === event.currentTarget`, or le `<rect>` de fond
+capturait le clic. Le fond est passé en `pointerEvents="none"`. Sans ce correctif, la plume était
+morte à l'écran alors que tous les tests passaient.
+
+**Ce que P2.1 ne fait pas encore** : pas d'outil plume multi-clics (la plume pose le chemin par défaut),
+pas d'import SVG dans l'interface (le lecteur existe, il n'est branché nulle part), pas d'insertion ni
+de suppression de point à l'écran (les opérations sont pures et testées, sans bouton), pas de
+`vector.stroke` (tirets, extrémités, épaisseur variable) — la capacité reste `planned`.
+
 ### Comment relancer, et ce que ça ne prouve pas
 
 ```bash
@@ -183,9 +221,9 @@ npm run verify:interaction   # Vite + Chromium → artifacts/interaction-after.p
 de Playwright sont essayés (`scripts/smoke/chromium.mjs`).
 
 Ce que ces smokes ne prouvent pas : la conformité esthétique, la parité de rendu (c'est
-`parity.test.ts`, 0,000 % / 0,000 % / 3,044 %), la rotation au doigt (le passage tactile ne rejoue
-que sélection, glissement et annulation), ni les 26 formats — le smoke couvre les **5 presets qui
-existent**, pas un catalogue qui reste à écrire.
+`parity.test.ts`, 0,000 % / 0,000 % / 0,000 % / 3,044 %), la rotation au doigt (le passage tactile ne
+rejoue que sélection, glissement et annulation), ni les 26 formats — le smoke couvre les **5 presets
+qui existent**, pas un catalogue qui reste à écrire.
 
 **Duplication connue, non résolue** : le chemin livré écrit dans le document par `updateObject`
 (historique, révision, état de sauvegarde), alors que `scene/apply-transform.ts` propose la même
@@ -203,9 +241,10 @@ L'ordre vient de `graphic-plan.ts` (`dependsOn`), pas d'une préférence. **Ne p
 1. ~~P1.3/P1.4 à l'écran~~ — **fait le 2026-12-18**, prouvé par `npm run verify:interaction`. Reste
    ouvert : le même gate sur les **26 formats** (le smoke n'en couvre qu'un), le tactile, et le clavier
    (flèches) — rien de tout cela n'est mesuré.
-2. **P2 vectoriel** — P2.1 Bézier réels (`kind: 'path'` n'a aujourd'hui que trois points), P2.2
-   calques + migration document v1→v2, P2.3 masques, P2.4 modes de fusion, P2.5 opérations booléennes
-   (aucune bibliothèque retenue : à écrire ou à arbitrer, voir `graphic-stack.ts`).
+2. **P2 vectoriel** — ~~P2.1 Bézier réels~~ **fait le 2026-12-18** (voir plus haut ; reste : plume
+   multi-clics, import SVG, insertion/suppression de point à l'écran, `vector.stroke`). P2.2 calques +
+   migration document v1→v2, P2.3 masques, P2.4 modes de fusion, P2.5 opérations booléennes (aucune
+   bibliothèque retenue : à écrire ou à arbitrer, voir `graphic-stack.ts`).
 3. **P3 typographie** — paragraphe mesuré, césure, police embarquée dans le PDF, **et la tâche qui
    doit clore ou assumer l'écart de 3,04 % sur le texte** (P3.2).
 4. **P4 image**, **P5 couleur/impression** (ICC CMJN manquant : aucun profil redistribuable inventorié,
@@ -245,6 +284,10 @@ polices, pas deux moteurs — corrigé par `fontPath`), et un faux positif ESLin
 | Playwright + relayout | une `boundingBox()` prise avant un clic qui réajuste la page est périmée : on « clique » à côté et le test échoue sans raison apparente | relire la boîte **après** l'action qui change la mise en page |
 | `skia-canvas` polices | dépend de Fontconfig ; `sans-serif` résout ici, ailleurs non | police explicite (`FontLibrary.use`) pour toute comparaison |
 | `skia-canvas` image | `new Image()` + `src = Buffer` est **synchrone** | utilisable dans un rendu sync |
+| `<rect>` de fond de l'artboard | capturait le clic : `handleCanvasClick` exige `target === currentTarget`, donc forme/texte/tracé ne créaient **rien** dans la page | `pointerEvents="none"` sur le fond |
+| `SkiaContext` (skia-canvas) | le type exporté n'inclut pas `bezierCurveTo`/`quadraticCurveTo`, le runtime si | cast structurel local (`CurveContext`), commenté |
+| CanvasKit courbes | `Path.moveTo`/`bezierCurveTo` absents en 0.42 | `MakeFromCmds([MOVE_VERB, …, CUBIC_VERB, c1x, c1y, c2x, c2y, x, y, CLOSE_VERB])` |
+| Chemins en coordonnées document | oblige à réécrire les commandes à chaque déplacement/redimensionnement, donc à instrumenter tous les points d'écriture | stocker en unitaire (0–1 dans la boîte) |
 | `node --test` | ne charge pas les `.tsx` | tester la logique pure, pas les composants |
 | Dépôt shallow | après un reset, `git push` échoue « fetch first » | `git diff --name-only origin/main <commit>` puis `--force-with-lease` |
 | `npm ci` | fonctionne (vérifié le 2026-12-12) — la consigne inverse du briefing était périmée | `npm ci` |
@@ -266,12 +309,15 @@ src/studio/
   scene/gesture.ts             session de geste : origine figée, recalcul, libellé d'historique
   scene/apply-transform.ts     geste → nouveau document, annulation = conservation
   scene/typeface.ts            police embarquée → `Typeface` CanvasKit (échec explicite)
+  scene/path.ts                lecture/écriture SVG, boîte exacte, aplatissement, projection unitaire
+  scene/path-editor.ts         points et poignées : déplacer, insérer (de Casteljau), supprimer
   parity/pixel-diff.ts         écart mesuré (pur, sans dépendance)
   parity/decode-png.server.ts  PNG → RGBA
   parity/parity.test.ts        les 3 mesures publiées à chaque exécution
   parity/parity-report.ts      rapport formats réels, verdict à trois états
 src/workspace/SceneArtboard.tsx   composant (moteur + repli SVG visible), charge la police
 src/workspace/SelectionOverlay.tsx  cadre tourné + 9 poignées (ne calcule rien)
+src/workspace/PathAnchorOverlay.tsx points d'ancrage et poignées de courbe (ne calcule rien)
 src/dev/artboard-check.tsx        page de vérification du rendu (publie les zones à contrôler)
 src/dev/interaction-check.tsx     page de vérification de l'interaction (vrai StudioWorkspace)
 scripts/smoke/artboard-browser-smoke.mjs
@@ -283,7 +329,7 @@ artboard-check.html · interaction-check.html
 
 ```bash
 npm ci                                               # le lockfile est verrouillé et à jour
-npm test                                             # 330 tests
+npm test                                             # 347 tests
 npm run lint && npx tsc -b && npm run build
 npm run check:registry && npm run sbom
 python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py

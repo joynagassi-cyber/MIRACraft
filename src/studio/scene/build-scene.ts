@@ -1,7 +1,8 @@
 import { hashDocument } from '../../socle/canonical.ts'
-import type { ArtboardPage, CanvasObject, GraphicDocument } from '../../workspace/model.ts'
+import type { ArtboardPage, CanvasObject, GraphicDocument, PathCommand } from '../../workspace/model.ts'
 import type { Scene, SceneNode, ScenePage, ScenePaint, SceneStop, SceneTextStyle } from './scene.ts'
 import { SceneBuildError } from './scene.ts'
+import { pathFromPoints, pathIsClosed, pathToBox } from './path.ts'
 
 /**
  * Document → scène. Fonction **pure** : aucun accès moteur, aucun DOM, aucune
@@ -81,8 +82,10 @@ export function mapObject(object: CanvasObject): SceneNode {
       return { ...base, kind: 'rect', radius: 0 }
     case 'image':
       return { ...base, kind: 'image', href: object.imageData }
-    case 'path':
-      return { ...base, kind: 'polygon', points: trianglePoints(object) }
+    case 'path': {
+      const commands = object.path && object.path.length > 0 ? pathToBox(object.path, base) : triangleCommands(base)
+      return { ...base, kind: 'path', commands, closed: pathIsClosed(commands) }
+    }
     case 'text':
       return { ...base, kind: 'text', lines: splitLines(object.text ?? ''), style: toTextStyle(object) }
     default:
@@ -118,13 +121,17 @@ function toTextStyle(object: CanvasObject): SceneTextStyle {
   }
 }
 
-/** Géométrie provisoire du `kind: 'path'` du document, en attendant les vrais Bézier (P2.1). */
-function trianglePoints(object: CanvasObject): Array<[number, number]> {
-  return [
-    [object.x, object.y + object.height],
-    [object.x + object.width / 2, object.y],
-    [object.x + object.width, object.y + object.height],
-  ]
+/**
+ * Repli pour les documents antérieurs au modèle de chemin : un `kind: 'path'`
+ * sans commandes reste un triangle, mais il est désormais un vrai chemin, donc
+ * éditable et exporté en `<path>`.
+ */
+function triangleCommands(box: { x: number; y: number; width: number; height: number }): PathCommand[] {
+  return pathFromPoints([
+    { x: box.x, y: box.y + box.height },
+    { x: box.x + box.width / 2, y: box.y },
+    { x: box.x + box.width, y: box.y + box.height },
+  ])
 }
 
 function splitLines(text: string): string[] {

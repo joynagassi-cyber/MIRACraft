@@ -105,10 +105,31 @@ test('les valeurs hors bornes sont ramenées, pas propagées au moteur', () => {
   assert.equal(node.rotation, 0)
   // Un objet masqué le reste : la scène ne décide pas de l'afficher quand même.
   assert.equal(mapObject(objectWith({ visible: false })).visible, false)
-  // Un rectangle devient un rectangle, un chemin devient un polygone à trois points.
-  assert.equal(mapObject(objectWith({ kind: 'path' })).kind, 'polygon')
-  if (mapObject(objectWith({ kind: 'path' })).kind === 'polygon') {
-    assert.equal((mapObject(objectWith({ kind: 'path' })) as { points: unknown[] }).points.length, 3)
+  // Un rectangle devient un rectangle ; un chemin sans commandes garde son repli triangulaire,
+  // désormais sous forme de vrai chemin (donc éditable et exporté en `<path>`).
+  const legacyPath = mapObject(objectWith({ kind: 'path' }))
+  assert.equal(legacyPath.kind, 'path')
+  if (legacyPath.kind === 'path') {
+    assert.equal(legacyPath.commands.length, 4)
+    assert.equal(legacyPath.closed, true)
+  }
+  // Un chemin porteur de commandes les projette dans la boîte de l'objet, sans les réécrire.
+  const realPath = mapObject(objectWith({
+    kind: 'path',
+    path: [
+      { kind: 'move', to: { x: 0, y: 0 } },
+      { kind: 'curve', c1: { x: 0.25, y: 1 }, c2: { x: 0.75, y: 1 }, to: { x: 1, y: 0 } },
+    ],
+  }))
+  assert.equal(realPath.kind, 'path')
+  if (realPath.kind === 'path') {
+    assert.equal(realPath.closed, false)
+    const curve = realPath.commands[1]
+    assert.equal(curve.kind, 'curve')
+    if (curve.kind === 'curve') {
+      assert.equal(curve.to.x, realPath.x + realPath.width)
+      assert.equal(curve.c1.y, realPath.y + realPath.height)
+    }
   }
 })
 
@@ -128,5 +149,5 @@ test('la scène de démonstration couvre les cinq primitives du document', () =>
     objectWith({ id: 't', kind: 'text', text: 'Titre' }),
     objectWith({ id: 'i', kind: 'image' }),
   ]))
-  assert.deepEqual(scene.page.nodes.map((node) => node.kind), ['rect', 'ellipse', 'polygon', 'text', 'image'])
+  assert.deepEqual(scene.page.nodes.map((node) => node.kind), ['rect', 'ellipse', 'path', 'text', 'image'])
 })

@@ -1,6 +1,7 @@
 import type { CanvasKit, Canvas, Font, Image, Paint, Path, Shader, Surface, Typeface } from 'canvaskit-wasm'
 import type { Scene, SceneNode, ScenePaint } from './scene.ts'
 import { renderScaleFor } from './scene.ts'
+import { pathSubpaths } from './path.ts'
 
 /**
  * Rendu navigateur de la scène — CanvasKit (WASM Skia, Apache-2.0, ADR-039).
@@ -136,13 +137,18 @@ function drawNode(
       }
       break
     }
-    case 'polygon': {
+    case 'path': {
       // CanvasKit 0.42 n'expose pas `moveTo`/`lineTo` : les contours se construisent
-      // par liste de commandes (MOVE/LINE/CLOSE), pas par appels successifs.
-      const commands: number[] = [ck.MOVE_VERB, node.points[0][0], node.points[0][1]]
-      for (const [x, y] of node.points.slice(1)) commands.push(ck.LINE_VERB, x, y)
-      commands.push(ck.CLOSE_VERB)
-      const path: Path | null = ck.Path.MakeFromCmds(commands)
+      // par liste de commandes (MOVE/CUBIC/CLOSE), pas par appels successifs.
+      const commands: number[] = []
+      for (const subpath of pathSubpaths(node.commands)) {
+        commands.push(ck.MOVE_VERB, subpath.start.x, subpath.start.y)
+        for (const segment of subpath.segments) {
+          commands.push(ck.CUBIC_VERB, segment.c1.x, segment.c1.y, segment.c2.x, segment.c2.y, segment.to.x, segment.to.y)
+        }
+        if (subpath.closed) commands.push(ck.CLOSE_VERB)
+      }
+      const path: Path | null = commands.length === 0 ? null : ck.Path.MakeFromCmds(commands)
       if (!path) throw new Error(`Contour invalide pour l’objet ${node.id}.`)
       if (node.stroke) {
         const stroke = strokePaintFor(ck, node.stroke.color, node.stroke.width, node.opacity)
