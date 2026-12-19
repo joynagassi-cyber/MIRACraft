@@ -101,9 +101,20 @@ export function sceneToSvg(scene: Scene): string {
 }
 
 function nodeToSvg(node: SceneNode, defs: string[]): string {
-  const markup = nodeMarkup(node, defs)
+  let markup = nodeMarkup(node, defs)
+  const safeId = node.id.replace(/[^a-zA-Z0-9_-]/g, '')
+  if (node.alphaMask?.href) {
+    // Masque alpha : le SVG par défaut masque par luminance, d'où `mask-type: alpha`.
+    const maskId = `mask-${safeId}`
+    defs.push(
+      `<mask id="${maskId}" maskUnits="userSpaceOnUse" x="${num(node.x)}" y="${num(node.y)}" width="${num(node.width)}" height="${num(node.height)}" style="mask-type:alpha">` +
+        `<image x="${num(node.x)}" y="${num(node.y)}" width="${num(node.width)}" height="${num(node.height)}" href="${attr(node.alphaMask.href)}" preserveAspectRatio="none"/>` +
+      `</mask>`,
+    )
+    markup = `<g mask="url(#${maskId})">${markup}</g>`
+  }
   if (!node.clip) return markup
-  const clipId = `clip-${node.id.replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const clipId = `clip-${safeId}`
   defs.push(`<clipPath id="${clipId}"><path d="${attr(serializePathData(node.clip.commands))}"/></clipPath>`)
   return `<g clip-path="url(#${clipId})">${markup}</g>`
 }

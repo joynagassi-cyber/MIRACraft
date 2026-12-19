@@ -3,7 +3,7 @@ branche: arena/71621722-poster-composition
 pr: 20
 pr-etat: OPEN
 mis-a-jour: 2026-12-19
-capacites-prouvees: 20
+capacites-prouvees: 21
 capacites-total: 32
 ---
 
@@ -19,6 +19,18 @@ Les deux champs qui comptent sont vérifiés par `src/agents/state.test.ts` : `c
 pas être fusionné.
 
 ## Dernier incrément
+
+`pixel.mask` prouvée (21/32, P0 83 %) : un calque peut porter un masque alpha, et ce masque ne découpe
+que lui.
+
+- `alphaMask` au modèle et au schéma (`{ imageData }`, étiré dans la boîte du calque). Le champ `mask`
+  existant reste le masque d'écrêtage par un autre objet : deux notions, deux noms.
+- Rendu serveur : le calque est rendu dans une surface à sa taille, le masque y est composé en
+  `destination-in`, puis la surface est composée sur la page — rotation et opacité déjà appliquées.
+- SVG : `<mask maskUnits="userSpaceOnUse" style="mask-type:alpha">` autour du calque ; sans
+  `mask-type`, le SVG masquerait par luminance.
+- Preuve au pixel : bande rouge 200 × 100, masque opaque à gauche / transparent à droite → gauche
+  rouge, droite laissée au fond (blanc, ou bleu quand un fond est dessous).
 
 `pixel.crop` prouvée (20/32, P0 78 %) — et un bug de rendu corrigé au passage : **le rendu serveur
 n'avait jamais dessiné une seule image**.

@@ -58,7 +58,23 @@ export function drawNode(ctx: SkiaContext, node: SceneNode, images?: Map<string,
     ctx.rotate((node.rotation * Math.PI) / 180)
     ctx.translate(-centerX, -centerY)
   }
+  const maskImage = node.alphaMask?.href ? images?.get(node.alphaMask.href) : undefined
+  if (maskImage) {
+    // Le masque découpe le calque seul : on le rend à part, on applique l'alpha, puis on compose.
+    const layer = new Canvas(Math.max(1, Math.ceil(node.width)), Math.max(1, Math.ceil(node.height)))
+    const layerCtx = layer.getContext('2d')
+    layerCtx.translate(-node.x, -node.y)
+    drawNodeContent(layerCtx, node, images)
+    layerCtx.globalCompositeOperation = 'destination-in'
+    layerCtx.drawImage(maskImage, node.x, node.y, node.width, node.height)
+    ctx.drawImage(layer, node.x, node.y)
+  } else {
+    drawNodeContent(ctx, node, images)
+  }
+  ctx.restore()
+}
 
+function drawNodeContent(ctx: SkiaContext, node: SceneNode, images?: Map<string, SkiaImage>): void {
   switch (node.kind) {
     case 'rect':
       ctx.fillStyle = paintFor(ctx, node.paint, node)
@@ -158,7 +174,6 @@ export function drawNode(ctx: SkiaContext, node: SceneNode, images?: Map<string,
       break
     }
   }
-  ctx.restore()
 }
 
 function applyClip(ctx: SkiaContext, clip: SceneClip): void {
@@ -210,14 +225,19 @@ function paintFor(
  */
 async function decodeImages(scene: Scene): Promise<Map<string, SkiaImage>> {
   const images = new Map<string, SkiaImage>()
+  const hrefs: string[] = []
   for (const node of scene.page.nodes) {
-    if (node.kind !== 'image' || !node.href || images.has(node.href)) continue
-    const comma = node.href.indexOf(',')
-    if (!node.href.startsWith('data:') || comma < 0 || !node.href.slice(5, comma).includes('base64')) continue
+    if (node.kind === 'image' && node.href) hrefs.push(node.href)
+    if (node.alphaMask?.href) hrefs.push(node.alphaMask.href)
+  }
+  for (const href of hrefs) {
+    if (images.has(href)) continue
+    const comma = href.indexOf(',')
+    if (!href.startsWith('data:') || comma < 0 || !href.slice(5, comma).includes('base64')) continue
     try {
-      const image = new Image(Buffer.from(node.href.slice(comma + 1), 'base64'))
+      const image = new Image(Buffer.from(href.slice(comma + 1), 'base64'))
       await image.decode()
-      images.set(node.href, image)
+      images.set(href, image)
     } catch {
       // Image illisible : absente de la table, le cadre gris le dit.
     }

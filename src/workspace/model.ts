@@ -76,6 +76,8 @@ export type CanvasObject = {
   crop?: { x: number; y: number; width: number; height: number }
   /** Comment la région gardée remplit la boîte. Absent = cover (sans déformation). */
   fit?: 'cover' | 'contain' | 'fill'
+  /** Masque alpha (data URL PNG/JPEG), étiré dans la boîte de l'objet. */
+  alphaMask?: { imageData: string }
 }
 
 export type BrandRef = {

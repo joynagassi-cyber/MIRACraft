@@ -69,6 +69,7 @@ const CanvasObjectSchema = z.object({
     })
     .optional(),
   fit: z.enum(['cover', 'contain', 'fill']).optional(),
+  alphaMask: z.object({ imageData: z.string().min(1) }).optional(),
 });
 
 const BrandRefSchema = z.object({

@@ -55,6 +55,8 @@ type SceneNodeBase = {
   visible: boolean
   /** Écrêtage par un autre objet. Absent = pas de masque. */
   clip?: SceneClip
+  /** Masque alpha appliqué au calque seul, étiré dans sa boîte. */
+  alphaMask?: { href: string }
 }
 
 export type SceneRectNode = SceneNodeBase & { kind: 'rect'; radius: number }

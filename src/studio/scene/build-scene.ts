@@ -92,6 +92,7 @@ export function mapObject(
     rotation: typeof object.rotation === 'number' && Number.isFinite(object.rotation) ? object.rotation : 0,
     visible: object.visible,
     clip: resolveClipFrom(object, index, hidden) ?? undefined,
+    ...(object.alphaMask ? { alphaMask: { href: object.alphaMask.imageData } } : {}),
   }
 
   switch (object.kind) {

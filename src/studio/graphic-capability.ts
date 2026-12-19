@@ -271,7 +271,11 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Masque de pixels (pinceau, dégradé, luminosité)',
     serves: ['photo', 'poster', 'cover'],
     requires: 'Canal alpha par calque',
-    evidence: [],
+    evidence: [
+      'un masque alpha découpe le calque, il ne teinte pas la page',
+      'le masque ne touche pas les autres calques',
+      'sans masque, le calque est peint en entier',
+    ],
   },
   {
     id: 'pixel.filters',
