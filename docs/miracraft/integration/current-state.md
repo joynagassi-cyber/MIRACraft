@@ -3,7 +3,7 @@ branche: arena/71621722-poster-composition
 pr: 20
 pr-etat: OPEN
 mis-a-jour: 2026-12-19
-capacites-prouvees: 18
+capacites-prouvees: 19
 capacites-total: 32
 ---
 
@@ -19,6 +19,17 @@ Les deux champs qui comptent sont vérifiés par `src/agents/state.test.ts` : `c
 pas être fusionné.
 
 ## Dernier incrément
+
+`pixel.import` prouvée (19/32, P0 74 %) : une image qui entre dans le document est mesurée, orientée,
+placée à sa taille naturelle — ou refusée avec son motif.
+
+- `planImageImport` (`src/studio/image/import.ts`) lit l'en-tête, applique l'orientation EXIF en
+  `rotation` (les trois renderers tournent déjà autour du centre), place l'image à sa taille
+  naturelle réduite à 80 % de la page au plus, et refuse `UNSUPPORTED_FORMAT`,
+  `MIRRORED_ORIENTATION` (orientations 2/4/5/7, que le rendu ne sait pas retourner) ou `TOO_LARGE`
+  avec les dimensions mesurées.
+- `handleImageFile` l'utilise : plus de taille arbitraire à 20 % de la page, plus d'import silencieux
+  d'un format que le moteur ne sait pas rendre.
 
 `out.dpi-guard` prouvée (18/32, P0 70 %) : un export sait dire, chiffre en main, si une image tient la
 résolution de sa taille placée — et marque non conforme l'impression qui ne la tient pas.

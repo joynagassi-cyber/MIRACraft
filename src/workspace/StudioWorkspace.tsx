@@ -20,6 +20,7 @@ import { duplicateWorkspaceDocument, ensureWorkspaceDocument, findWorkspaceDocum
 import { recoveryFileName } from './workspace-storage.ts'
 import { graphicDocumentBrandLinkWarnings } from './brand-link.ts'
 import { buildGraphicExportReport } from '../studio/graphic-export-report.ts'
+import { planImageImport } from '../studio/image/import.ts'
 import { linearGradientVector, objectRenderPlan } from '../studio/graphic-render.ts'
 import { FigcraftWasmClient, createFigcraftWorker } from '../engines/wasm/client'
 import { ImportRegistry, localStorageStore } from '../engines/import/import-registry'
@@ -1235,8 +1236,14 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     reader.onload = async () => {
       if (typeof reader.result !== 'string') { notify(t('imageReadFailed')); return }
       const dataUrl = reader.result
-      const object = newObject('image', Math.round(activePage.width * 0.2), Math.round(activePage.height * 0.2))
+      // Normalisation à l'entrée : taille naturelle, orientation EXIF appliquée, refus motivé.
+      const plan = planImageImport(dataUrl, { pageWidth: activePage.width, pageHeight: activePage.height, pageDpi: activePage.dpi })
+      if (!plan.ok) { notify(plan.message); return }
+      const object = newObject('image', plan.box.x, plan.box.y)
       object.name = file.name
+      object.width = plan.box.width
+      object.height = plan.box.height
+      if (plan.rotation) object.rotation = plan.rotation
       if (canPersistAssets) {
         try {
           const { asset } = await assetStore.putDataUrl(dataUrl, {

@@ -233,7 +233,12 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Importer une photo : orientation EXIF, profil ICC, taille réelle',
     serves: ['photo', 'poster', 'cover', 'social'],
     requires: 'Normalisation à l’entrée, pas un data-URL brut',
-    evidence: [],
+    evidence: [
+      'une image importée prend sa taille naturelle, pas une taille arbitraire',
+      'une photo mal orientée est tournée à l’import, pas laissée de travers',
+      'un format non supporté est refusé avec son motif, jamais importé en silence',
+      'une image trop grande est refusée avec ses dimensions mesurées',
+    ],
   },
   {
     id: 'pixel.adjust',
