@@ -3,33 +3,31 @@
 ## Corpus et traçabilité
 
 - 13 enregistrements PDF Drive, 12 fichiers binaires distincts après comparaison SHA-256 des deux enregistrements Albers identiques.
-- Docling a terminé le passage natif sur les 12 PDFs uniques, totalisant 1 570 pages PDFium; 12/12 fichiers ont une comptabilisation Docling complète, aucun échec d’extraction.
-- Chaque page extraite dans le fichier de travail local porte ID source, nom, empreinte SHA-256, numéro PDF, méthode et longueur de texte. Le texte brut est exclusivement sous `/tmp/miracraft-docling-native/pages.jsonl`; il contient du texte intégral de livres et ne doit pas être versionné ni partagé.
-- Le rapport de dépôt [`docling-page-coverage.json`](docling-page-coverage.json) conserve métadonnées et couverture détaillée par page, sans extraits de texte. Le résumé est [`docling-native-coverage.md`](docling-native-coverage.md).
+- Docling a terminé le passage natif sur les 12 PDFs uniques, soit 1 570 pages PDFium; 12/12 ont une comptabilisation complète, sans échec d’extraction.
+- RapidOCR/PDFium a ensuite tenté les 500 pages ayant moins de 40 caractères natifs. Le lot est terminé; aucune page admissible ne reste en attente OCR.
+- Les JSONL page-par-page contiennent le texte intégral des livres et restent uniquement sous `/tmp/miracraft-docling-complete/pages.jsonl`. Ils ne sont pas versionnés ni publiés.
+- [`docling-page-coverage.json`](docling-page-coverage.json) fournit les ID source, empreintes SHA-256, numéros de page PDF, méthodes, comptes de caractères et confiances OCR, sans contenu textuel.
 
-## Résultats de la passe native Docling
+## Résultats du passage OCR complet
 
-- 1 134 pages avec au moins un caractère texte natif.
-- 1 070 pages atteignent le seuil de 40 caractères; cela ne prouve ni précision sémantique ni complétude.
-- 64 pages contiennent moins de 40 caractères; 436 pages n’ont pas de texte natif détecté.
-- 500 pages demeurent donc à contrôler visuellement et/ou par OCR; les numéros PDF exacts sont dans le rapport détaillé.
-- Exemples de couverture nulle : Müller-Brockmann, 162/162 pages; Thinking with Type, 175/175 pages. L’absence du texte natif ne signifie pas que les pages ne contiennent pas de texte lisible.
+- 1 134 pages avaient du texte natif. Après OCR, 1 469 pages dépassent le seuil technique de 40 caractères; 85 restent sparse (<40) et 16 n’ont aucun texte détecté.
+- Parmi les 500 pages traitées par OCR : le texte OCR a été retenu comme texte final sur 443 pages; sur 41, le texte natif a été conservé après la vérification OCR; sur 16, l’OCR n’a retourné aucun texte. Aucune de ces catégories n’est une mesure de justesse sémantique.
+- 55 pages ont une confiance moyenne RapidOCR inférieure à 0,8. Les listes exactes figurent dans le rapport JSON.
+- 140 pages sont signalées pour revue visuelle en raison d’un texte sparse ou absent, ou d’une faible confiance. En outre, tout passage cité par une fiche doit être vérifié visuellement avant approbation, même si le seuil et la confiance semblent bons.
+- Deux scans entièrement sans couche texte ont maintenant produit de l’OCR sur toutes leurs pages : Müller-Brockmann, 162/162 tentées (aucune page sans texte OCR; 2 sparse), et Thinking with Type, 175/175 tentées (2 sans texte; 9 sparse). Les chiffres de caractères ne garantissent pas que chaque ligne soit correctement lue.
+- Autres cas nécessitant attention : résumé Albers, 70 pages OCR tentées, 28 avec texte OCR retenu, 13 sans résultat et 57 sparse; étude Liu Mu, 13 tentées, 8 avec OCR retenu, 1 sans résultat et 9 sparse. Les copies Albers ont une provenance/droits non vérifiés et restent exclues de toute dérivation de règles.
 
-## Test d’exécution OCR
+## Limites d’interprétation
 
-Dépendances utilisées : `docling-slim==2.159.0`, `docling-parse==7.29.1`, `rapidocr==3.4.2`, `onnxruntime==1.23.2`, `opencv-python-headless==5.1.0.95`. RapidOCR a d’abord échoué faute de `libGL.so.1` avec OpenCV non headless; l’image headless a résolu l’import. Le constructeur RapidOCR essayait également de télécharger une police de visualisation hors de l’accès réseau; l’extracteur pointe maintenant vers une police locale quand elle est disponible.
+Le seuil 40 caractères sert à repérer les pages à faible signal, pas à certifier une extraction complète. RapidOCR peut confondre lettres/chiffres, perdre accents, colonnes, tableau, légende, texte stylisé et ordre spatial. La confiance est calculée par le moteur et n’est pas un taux de précision validé par une personne. Les 140 pages signalées sont à inspecter sur l’image; une revue humaine des pages de preuve utilisées dans les fiches est nécessaire avant leur approbation. Aucun PDF brut ni texte intégral n’est livré dans Git.
 
-Échantillon de test à échelle 1.0 : PDF pp. 1–2 de deux sources scannées. Müller-Brockmann : OCR texte retenu sur 2/2 pages, confiances moyennes moteur 0,9768 et 0,9800. Thinking with Type : 2/2, 0,9117 et 0,9010. Alice, pp. 4 et 10, avait déjà du texte natif; OCR a été exécuté, mais le natif plus long a été retenu. Confiance moteur n’est pas une validation humaine. Ce test ne permet pas de déclarer le corpus OCR complet ou exact.
+## Fiches candidates
 
-Une passe OCR corpus complet à échelle 1.0 a été lancée sur les pages de moins de 40 caractères. Au moment de ce journal, elle est en cours; ses résultats non terminés restent sous `/tmp/miracraft-docling-full-ocr/` et ne sont pas fusionnés dans le rapport natif. Ce statut doit être actualisé après fin du processus `OCR complet des pages à faible couverture`. OCR lent, pages complexes, images décoratives et tableaux peuvent rester incomplets; relire visuellement les pages à enjeu.
+16 fiches restent `candidate`, `reviewed_by_owner: false`; elles comportent localisateurs PDF, portée, exceptions et vérifications proposées. Le traitement OCR complet permet maintenant de vérifier les localisateurs de sources scannées, mais chaque énoncé doit encore être comparé à l’image avant toute approbation. Les recommandations de sources secondaires restent identifiées comme telles. Les métadonnées bibliographiques et droits de plusieurs fichiers restent à confirmer.
 
-## Règles candidates
+## Contrôles et gouvernance
 
-16 fiches synthétisent des passages référencés du corpus et sont toutes marquées `candidate`, `reviewed_by_owner: false`; aucun contenu n’est approuvé. Les localisateurs sont en numéros PDF, avec folios imprimés distingués seulement lorsqu’ils ont été vérifiés. Les recommandations de sources secondaires restent identifiées comme telles. Les exceptions et essais proposés sont conservés pour revue. Il faut valider chaque citation et chaque formulation contre la page rendue avant toute approbation.
-
-## Contrôles exécutés
-
-- `py_compile` sur tous les scripts Python de la base : réussi.
-- `pip check` dans l’environnement Docling/OCR : aucun conflit détecté.
 - `validate_sources.py` : 13 sources valides, IDs uniques; 16 fiches valides et références connues; candidates uniquement.
-- Aucun embedding, vecteur, index de similarité ou écriture Supabase lancé.
+- `py_compile` sur les scripts : réussi; `pip check` : aucun conflit.
+- `merge_ocr_reports.py` fusionne des JSONL privés en un rapport de métadonnées; il vérifie l’empreinte et l’exhaustivité page par page et n’écrit jamais le texte source au rapport.
+- `export_jsonl.py` ne prend que les fiches explicitement approuvées. Aucun embedding, vecteur ou index Supabase n’a été créé.

@@ -17,9 +17,9 @@ summary: Utiliser espacements et regroupements pour distinguer les blocs et limi
   l’encombrement.
 sources:
 - source_id: 1OeaKRMp535fFg3-Kn7Oa2a5ZtCSw2Rws
-  locator: eH9xuDBuPju0PqpoQ8nFYDhJASw.pdf, PDF p. 6 (Docling natif). Les PDF pp.
-    3 et 8 sont sans texte natif et ne servent pas de preuve dans cette fiche. Le repère
-    de 25 % du vide au PDF p. 6 est pédagogique, non normatif.
+  locator: eH9xuDBuPju0PqpoQ8nFYDhJASw.pdf, PDF p. 6 (Docling natif). Cette fiche
+    s’appuie uniquement sur p. 6; le repère de 25 % du vide y est pédagogique, non
+    normatif.
   evidence: extracted
   confidence: low
 checks:
