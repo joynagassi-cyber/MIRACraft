@@ -47,11 +47,13 @@ declare module 'skia-canvas' {
   }
 
   export class SkiaImage {
-    constructor()
+    /** `Buffer` accepté en constructeur ; une `Uint8Array` nue serait convertie en chemin. */
+    constructor(source?: Uint8Array | string)
     src: Uint8Array | string
     width: number
     height: number
     complete: boolean
+    decode(): Promise<void>
   }
 
   export class Canvas {

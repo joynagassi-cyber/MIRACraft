@@ -256,7 +256,13 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Recadrage, redressement et redimensionnement dans le cadre',
     serves: ['photo', 'poster', 'cover', 'social'],
     requires: 'Cadre + transformation d’image, pas un `slice` figé',
-    evidence: [],
+    evidence: [
+      'le recadrage est exprimé dans l’image source, pas dans le cadre',
+      'une image sans recadrage remplit la boîte en cover, sans déformation',
+      'le cadrage demandé survit au changement de proportions de la boîte',
+      'un recadrage hors de l’image est refusé avec ses bornes',
+      'le rendu serveur ne peint que la région gardée, pixel par pixel',
+    ],
   },
   {
     id: 'pixel.mask',

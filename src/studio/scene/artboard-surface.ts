@@ -133,8 +133,15 @@ function nodeMarkup(node: SceneNode, defs: string[]): string {
       const spacing = letterSpacing ? ` letter-spacing="${num(letterSpacing)}"` : ''
       return `<text font-family="${attr(node.style.fontFamily)}" font-size="${num(fontSize)}" fill="${fill}" xml:space="preserve"${spacing}${transform}${opacity}>${lines}</text>`
     }
-    case 'image':
-      return `<rect x="${num(node.x)}" y="${num(node.y)}" width="${num(node.width)}" height="${num(node.height)}" fill="rgba(0,0,0,0.06)" data-image-placeholder="true"${transform}${opacity}/>`
+    case 'image': {
+      const placeholder = `<rect x="${num(node.x)}" y="${num(node.y)}" width="${num(node.width)}" height="${num(node.height)}" fill="rgba(0,0,0,0.06)" data-image-placeholder="true"${transform}${opacity}/>`
+      if (!node.href || !node.imageRect) return placeholder
+      const { image, source, destination, clip } = node.imageRect
+      const clipId = `image-${node.id.replace(/[^a-zA-Z0-9_-]/g, '_')}`
+      defs.push(`<clipPath id="${clipId}"><rect x="${num(clip.x)}" y="${num(clip.y)}" width="${num(clip.width)}" height="${num(clip.height)}"/></clipPath>`)
+      // viewBox = région gardée : le recadrage est dans l'image, la boîte ne fait que le projeter.
+      return `<g clip-path="url(#${clipId})"${transform}${opacity}><svg x="${num(destination.x)}" y="${num(destination.y)}" width="${num(destination.width)}" height="${num(destination.height)}" viewBox="${num(source.x)} ${num(source.y)} ${num(source.width)} ${num(source.height)}" preserveAspectRatio="none"><image x="0" y="0" width="${num(image.width)}" height="${num(image.height)}" href="${attr(node.href)}" preserveAspectRatio="none"/></svg></g>`
+    }
   }
 }
 

@@ -1,4 +1,4 @@
-import { Canvas, Image, type SkiaContext } from 'skia-canvas'
+import { Canvas, Image, type SkiaContext, type SkiaImage } from 'skia-canvas'
 import type { Scene, SceneNode, ScenePaint } from './scene.ts'
 import { renderScaleFor } from './scene.ts'
 import { pathSubpaths } from './path.ts'
@@ -32,7 +32,8 @@ export async function renderSceneToPng(scene: Scene, options: RenderOptions = {}
   ctx.fillStyle = scene.page.background
   ctx.fillRect(0, 0, scene.page.width, scene.page.height)
 
-  for (const node of scene.page.nodes) drawNode(ctx, node)
+  const images = await decodeImages(scene)
+  for (const node of scene.page.nodes) drawNode(ctx, node, images)
 
   const png = Buffer.from(await canvas.png)
   return { png, width, height, scale }
@@ -45,7 +46,7 @@ export async function renderSceneAtPageDpi(scene: Scene): Promise<RenderedImage>
 
 type CurveContext = { bezierCurveTo(c1x: number, c1y: number, c2x: number, c2y: number, x: number, y: number): void }
 
-export function drawNode(ctx: SkiaContext, node: SceneNode): void {
+export function drawNode(ctx: SkiaContext, node: SceneNode, images?: Map<string, SkiaImage>): void {
   if (!node.visible) return
   ctx.save()
   ctx.globalAlpha = node.opacity
@@ -127,9 +128,28 @@ export function drawNode(ctx: SkiaContext, node: SceneNode): void {
       break
     }
     case 'image': {
-      const image = decodeDataUrl(node.href)
+      const image = node.href ? images?.get(node.href) ?? null : null
       if (image) {
-        ctx.drawImage(image, node.x, node.y, node.width, node.height)
+        const rect = node.imageRect
+        if (!rect) {
+          ctx.drawImage(image, node.x, node.y, node.width, node.height)
+        } else {
+          // Recadrage par transformation : seules les primitives déjà déclarées sont utilisées.
+          const scaleX = rect.destination.width / rect.source.width
+          const scaleY = rect.destination.height / rect.source.height
+          ctx.save()
+          ctx.beginPath()
+          ctx.moveTo(rect.clip.x, rect.clip.y)
+          ctx.lineTo(rect.clip.x + rect.clip.width, rect.clip.y)
+          ctx.lineTo(rect.clip.x + rect.clip.width, rect.clip.y + rect.clip.height)
+          ctx.lineTo(rect.clip.x, rect.clip.y + rect.clip.height)
+          ctx.closePath()
+          ctx.clip()
+          ctx.translate(rect.destination.x - rect.source.x * scaleX, rect.destination.y - rect.source.y * scaleY)
+          ctx.scale(scaleX, scaleY)
+          ctx.drawImage(image, 0, 0, rect.image.width, rect.image.height)
+          ctx.restore()
+        }
       } else {
         // Pas de contenu binaire : on ne ment pas en dessinant du vide silencieux.
         ctx.fillStyle = 'rgba(0, 0, 0, 0.06)'
@@ -183,17 +203,24 @@ function paintFor(
   return gradient
 }
 
-function decodeDataUrl(href: string | undefined): InstanceType<typeof Image> | null {
-  if (!href || !href.startsWith('data:')) return null
-  const comma = href.indexOf(',')
-  if (comma < 0) return null
-  const meta = href.slice(5, comma)
-  if (!meta.includes('base64')) return null
-  try {
-    const image = new Image()
-    image.src = new Uint8Array(Buffer.from(href.slice(comma + 1), 'base64'))
-    return image.complete ? image : null
-  } catch {
-    return null
+/**
+ * Décodage des images avant la passe de dessin : `skia-canvas` charge de façon asynchrone, et un
+ * `Image` non décodé ne se dessine pas. Une image illisible reste absente de la table — le rendu
+ * affiche alors le cadre gris, jamais un succès silencieux.
+ */
+async function decodeImages(scene: Scene): Promise<Map<string, SkiaImage>> {
+  const images = new Map<string, SkiaImage>()
+  for (const node of scene.page.nodes) {
+    if (node.kind !== 'image' || !node.href || images.has(node.href)) continue
+    const comma = node.href.indexOf(',')
+    if (!node.href.startsWith('data:') || comma < 0 || !node.href.slice(5, comma).includes('base64')) continue
+    try {
+      const image = new Image(Buffer.from(node.href.slice(comma + 1), 'base64'))
+      await image.decode()
+      images.set(node.href, image)
+    } catch {
+      // Image illisible : absente de la table, le cadre gris le dit.
+    }
   }
+  return images
 }

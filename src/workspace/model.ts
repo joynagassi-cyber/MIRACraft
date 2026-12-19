@@ -72,6 +72,10 @@ export type CanvasObject = {
   align?: 'left' | 'center' | 'right'
   /** Césure aux points de césure douce (`U+00AD`) quand un mot dépasse la boîte. */
   hyphens?: boolean
+  /** Région gardée de l'image, normalisée 0–1 dans la source. Absent = image entière. */
+  crop?: { x: number; y: number; width: number; height: number }
+  /** Comment la région gardée remplit la boîte. Absent = cover (sans déformation). */
+  fit?: 'cover' | 'contain' | 'fill'
 }
 
 export type BrandRef = {

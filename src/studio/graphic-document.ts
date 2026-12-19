@@ -57,6 +57,18 @@ const CanvasObjectSchema = z.object({
   letterSpacing: z.number().finite().min(-20).max(200).optional(),
   align: z.enum(['left', 'center', 'right']).optional(),
   hyphens: z.boolean().optional(),
+  crop: z
+    .object({
+      x: z.number().finite().min(0).max(1),
+      y: z.number().finite().min(0).max(1),
+      width: z.number().finite().positive().max(1),
+      height: z.number().finite().positive().max(1),
+    })
+    .refine((rect) => rect.x + rect.width <= 1 + 1e-9 && rect.y + rect.height <= 1 + 1e-9, {
+      message: 'Le recadrage doit rester dans l’image (x + width ≤ 1, y + height ≤ 1).',
+    })
+    .optional(),
+  fit: z.enum(['cover', 'contain', 'fill']).optional(),
 });
 
 const BrandRefSchema = z.object({

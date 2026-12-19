@@ -6,6 +6,8 @@ import { indexObjects, resolveClipFrom } from './mask.ts'
 import { SceneBuildError } from './scene.ts'
 import { pathFromPoints, pathIsClosed, pathToBox } from './path.ts'
 import { layoutParagraph } from './paragraph.ts'
+import { cropGeometry } from '../image/crop.ts'
+import { readImageInfo } from '../image/ingest.ts'
 
 /**
  * Document → scène. Fonction **pure** : aucun accès moteur, aucun DOM, aucune
@@ -98,7 +100,7 @@ export function mapObject(
     case 'rect':
       return { ...base, kind: 'rect', radius: 0 }
     case 'image':
-      return { ...base, kind: 'image', href: object.imageData }
+      return { ...base, kind: 'image', href: object.imageData, imageRect: imageRectFor(object, base) }
     case 'path': {
       const commands = object.path && object.path.length > 0 ? pathToBox(object.path, base) : triangleCommands(base)
       return { ...base, kind: 'path', commands, closed: pathIsClosed(commands) }
@@ -128,6 +130,19 @@ function normalizeStops(stops: Array<{ offset: number; color: string }>): SceneS
   return stops
     .map((stop) => ({ offset: clamp(stop.offset, 0, 1), color: stop.color }))
     .sort((left, right) => left.offset - right.offset)
+}
+
+function imageRectFor(
+  object: CanvasObject,
+  box: { x: number; y: number; width: number; height: number },
+): { image: { width: number; height: number }; source: { x: number; y: number; width: number; height: number }; destination: { x: number; y: number; width: number; height: number }; clip: { x: number; y: number; width: number; height: number } } | undefined {
+  if (!object.imageData) return undefined
+  const info = readImageInfo(object.imageData)
+  if (!info) return undefined
+  const geometry = cropGeometry({ image: info, crop: object.crop, fit: object.fit, box })
+  return geometry.ok
+    ? { image: { width: info.width, height: info.height }, source: geometry.source, destination: geometry.destination, clip: geometry.clip }
+    : undefined
 }
 
 function toTextStyle(object: CanvasObject): SceneTextStyle {

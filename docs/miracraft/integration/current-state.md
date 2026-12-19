@@ -3,7 +3,7 @@ branche: arena/71621722-poster-composition
 pr: 20
 pr-etat: OPEN
 mis-a-jour: 2026-12-19
-capacites-prouvees: 19
+capacites-prouvees: 20
 capacites-total: 32
 ---
 
@@ -19,6 +19,20 @@ Les deux champs qui comptent sont vérifiés par `src/agents/state.test.ts` : `c
 pas être fusionné.
 
 ## Dernier incrément
+
+`pixel.crop` prouvée (20/32, P0 78 %) — et un bug de rendu corrigé au passage : **le rendu serveur
+n'avait jamais dessiné une seule image**.
+
+- `cropGeometry` (`src/studio/image/crop.ts`) : la région gardée est normalisée **dans l'image source**
+  ; la boîte ne fait que la projeter (`cover`, `contain`, `fill`). Changer les proportions du cadre
+  ne change plus ce qu'on garde de la photo ; un recadrage hors bornes est refusé avec ses valeurs.
+- Rendu serveur : `decodeImages` décode avant la passe de dessin (`new Image(buffer)` +
+  `await image.decode()`), puis `drawImage` sous transformation et écrêtage du cadre. Avant, un
+  `Image` non décodé était silencieusement remplacé par un cadre gris : aucune image n'était rendue,
+  dans aucun export serveur. Preuve : image témoin moitié rouge / moitié bleue, recadrée sur la
+  moitié droite, le pixel de gauche sort **bleu**.
+- SVG : `<image>` réelle sous `viewBox` = région gardée, écrêtée au cadre — le repli ne montre plus
+  des rectangles gris.
 
 `pixel.import` prouvée (19/32, P0 74 %) : une image qui entre dans le document est mesurée, orientée,
 placée à sa taille naturelle — ou refusée avec son motif.

@@ -76,6 +76,13 @@ export type SceneImageNode = SceneNodeBase & {
   kind: 'image'
   /** Absent tant que le contenu binaire n'est pas résolu par la couche asset. */
   href?: string
+  /** Source (pixels de l'image), destination (unités de page) et cadre d'écrêtage. */
+  imageRect?: {
+    image: { width: number; height: number }
+    source: { x: number; y: number; width: number; height: number }
+    destination: { x: number; y: number; width: number; height: number }
+    clip: { x: number; y: number; width: number; height: number }
+  }
 }
 
 export type SceneNode = SceneRectNode | SceneEllipseNode | ScenePathNode | SceneTextNode | SceneImageNode
