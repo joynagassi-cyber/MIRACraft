@@ -60,6 +60,30 @@ try {
 
   await page.goto(`${base}/#/studio/graphic?project=shot-graphic`, { waitUntil: 'networkidle' })
   await page.locator('.studio-workspace').waitFor({ timeout: 20000 })
+  await page.locator('#mc-agent-input').focus()
+  await page.waitForTimeout(400)
+  observations.composer = await page.evaluate(() => {
+    const composer = document.querySelector('.mc-agent-composer')
+    const field = document.querySelector('#mc-agent-input')
+    const send = document.querySelector('.mc-composer-footer .mc-send-button')
+    const ring = getComputedStyle(composer, '::before')
+    const box = composer.getBoundingClientRect()
+    const sendBox = send.getBoundingClientRect()
+    return {
+      radius: getComputedStyle(composer).borderRadius,
+      sendRadius: getComputedStyle(send).borderRadius,
+      fontSize: getComputedStyle(field).fontSize,
+      height: Math.round(box.height),
+      ringVisible: Number(ring.opacity) === 1,
+      ringMask: ring.maskComposite,
+      ringAnimatesAngle: getComputedStyle(composer).getPropertyValue('--mc-angle').trim(),
+      sendInside: sendBox.right <= box.right + 0.5 && sendBox.bottom <= box.bottom + 0.5,
+      clipped: composer.scrollHeight > composer.clientHeight + 1,
+    }
+  })
+  await shot(page, '08-composer-focus', 'champ de l’agent au focus : anneau dégradé, bouton circulaire')
+  await page.locator('#mc-agent-input').blur()
+
   await page.locator('.mc-artboard-svg').waitFor({ timeout: 20000 })
   await page.waitForTimeout(1200)
   await shot(page, '02-graphic-vide', 'studio Graphic à l’ouverture')
