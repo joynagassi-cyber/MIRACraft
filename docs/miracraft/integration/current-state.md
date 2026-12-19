@@ -1,7 +1,7 @@
 ---
-branche: arena/71621722-miracraft
-pr: 18
-pr-etat: MERGED
+branche: arena/71621722-poster-composition
+pr: 20
+pr-etat: OPEN
 mis-a-jour: 2026-12-19
 capacites-prouvees: 15
 capacites-total: 32
@@ -69,6 +69,20 @@ protège plus rien.
   titre conservé) ; à 2 000 objets, l'écriture a toujours lieu et les 2 000 objets survivent.
 - Parité mesurée inchangée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, masques 0,162 %,
   texte 3,044 %. Capacités 15/32, P0 57 %.
+- **Créer une affiche est désormais une composition mesurée** (`src/studio/poster/`, 2026-12-19) :
+  `composePoster` calcule la mise en page depuis la largeur **mesurée** du texte (table des 226 points
+  de code du TTF livré, générée par `node scripts/agents/poster-metrics.mjs`), `auditPoster` refuse
+  marge, débordement, chevauchement, contraste AA, glyphe absent et texte de remplissage.
+  `createGraphicPagesFromIntent` délègue à `composePoster` (mêmes noms d'objets, mêmes tokens, même
+  épinglage de release). Mesuré sur six demandes (`npm run proof:poster`, PNG dans
+  `artifacts/poster/`) : **25 problèmes de composition avant, 6 après**, et les 6 restants sont tous
+  `PLACEHOLDER_TEXT` — débordements, chevauchements, contrastes insuffisants : 0.
+  La table ne sous-estime jamais le Skia de référence (pire écart −0,012 %) et le surestime au plus
+  de 16,1 % sur les paires crénées (« To ») : l'erreur va dans le sens sûr, celui du retour à la
+  ligne précoce. **Piste non vérifiée** pour l'écart texte de 3,044 % : le Skia de référence crène,
+  CanvasKit `drawText` non — à mesurer avant toute conclusion.
+- **Reste à décider** : le texte de remplissage (« Date et lieu à préciser ») est *imprimé* sur
+  l'affiche. Demander la date et le lieu, ou omettre le bloc : décision produit, pas technique.
 - **L'atelier dit son état de stockage et sauve les octets** (`npm run verify:workspace-readonly`, CI) :
   contenu illisible → bandeau « Enregistrement suspendu », 42 octets d'origine intacts après un clic,
   et un lien de secours qui télécharge exactement ces 42 octets sous

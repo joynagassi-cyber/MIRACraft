@@ -1,6 +1,7 @@
 import { makeId } from '../workspace/model.ts';
-import type { ArtboardPage, CanvasObject } from '../workspace/model.ts';
+import type { ArtboardPage } from '../workspace/model.ts';
 import { findRelease, type BrandSystemV1, type BrandToken } from './brand-system.ts';
+import { composePoster } from './poster/compose.ts';
 
 export type GraphicIntent = {
   kind: 'poster' | 'social' | 'flyer';
@@ -117,87 +118,34 @@ function fontTokens(tokens: BrandToken[]): { display?: string; body?: string } {
   };
 }
 
-function text(
-  id: string,
-  name: string,
-  value: string,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  fontSize: number,
-  fill: string,
-  fontToken?: string,
-): CanvasObject {
-  return {
-    id, name, kind: 'text', x, y, width, height, fill, stroke: 'none', strokeWidth: 0,
-    text: value, fontSize, visible: true, locked: false, ...(fontToken ? { fontToken } : {}),
-  };
-}
-
-function shape(id: string, name: string, x: number, y: number, width: number, height: number, fill: string, fillToken?: string): CanvasObject {
-  return {
-    id, name, kind: 'ellipse', x, y, width, height, fill, stroke: 'none', strokeWidth: 0,
-    visible: true, locked: false, ...(fillToken ? { fillToken } : {}),
-  };
-}
-
-function wrapTitle(value: string, max = 26): string {
-  const words = value.split(/\s+/u);
-  const lines: string[] = [];
-  let current = '';
-  for (const word of words) {
-    if (!current) current = word;
-    else if (`${current} ${word}`.length <= max) current = `${current} ${word}`;
-    else { lines.push(current); current = word; }
-  }
-  if (current) lines.push(current);
-  return lines.join('\n');
-}
-
 export function createGraphicPagesFromIntent(input: GraphicIntentInput): ArtboardPage[] {
   const intent = analyzeGraphicIntent(input.request);
   const release = input.brandSystem ? findRelease(input.brandSystem, input.releaseId) : null;
   const releaseId = release?.id ?? input.releaseId ?? 'brand-release-draft';
-  const nextId = input.idFactory ?? makeId;
   const palette = PALETTES[intent.style];
   // Un document épinglé doit consommer le snapshot de sa release, jamais le
   // brouillon courant qui peut contenir des tokens non publiés.
   const tokens = release?.snapshot.tokens ?? input.brandSystem?.tokens ?? [];
   const fonts = fontTokens(tokens);
   const brandPrimary = tokens.find((token) => token.id === 'color.primary')?.value;
-  const accent = brandPrimary ?? intent.accent;
-  const accentToken = brandPrimary ? 'color.primary' : undefined;
-  const margin = Math.round(intent.width * 0.08);
-  const titleSize = Math.round(intent.height * (intent.kind === 'social' ? 0.065 : 0.05));
-  const bodySize = Math.round(intent.height * (intent.kind === 'social' ? 0.028 : 0.022));
-  const labelSize = Math.round(intent.height * 0.016);
-  const title = wrapTitle(intent.title, intent.kind === 'social' ? 15 : 17);
-  const titleLines = title.split('\n').length;
-  const titleHeight = titleSize * 1.15 * titleLines;
 
-  const objects: CanvasObject[] = [
-    text(nextId('text'), 'Surtitre', 'ÉVÉNEMENT', margin, Math.round(intent.height * 0.1), Math.round(intent.width * 0.4), labelSize * 2, labelSize, palette.muted, fonts.body),
-    text(nextId('text'), 'Titre', title, margin, Math.round(intent.height * 0.18), Math.round(intent.width * 0.62), titleHeight, titleSize, palette.ink, fonts.display),
-    shape(nextId('shape'), 'Accent de marque', Math.round(intent.width * 0.74), Math.round(intent.height * 0.1), Math.round(intent.width * 0.18), Math.round(intent.width * 0.18), accent, accentToken),
-    text(nextId('text'), 'Public', intent.audience ?? 'Public à préciser', margin, Math.round(intent.height * 0.52), Math.round(intent.width * 0.7), bodySize * 3, bodySize, palette.muted, fonts.body),
-    text(nextId('text'), 'Informations pratiques', intent.detail, margin, Math.round(intent.height * 0.82), Math.round(intent.width * 0.7), bodySize * 2, bodySize, palette.muted, fonts.body),
-    text(nextId('text'), 'Signature', input.brandSystem?.name ?? 'MIRACraft', margin, Math.round(intent.height * 0.92), Math.round(intent.width * 0.5), labelSize * 2, labelSize, palette.muted, fonts.body),
-  ];
-
-  return [{
-    id: nextId('page'),
-    name: intent.pageName,
-    mode: 'graphic',
+  const page = composePoster({
+    title: intent.title,
+    kicker: 'Événement',
+    audience: intent.audience,
+    details: [intent.detail],
+    signature: input.brandSystem?.name ?? 'MIRACraft',
     width: intent.width,
     height: intent.height,
-    unit: 'px',
-    dpi: 300,
-    background: palette.background,
+    pageName: intent.pageName,
+    palette: { background: palette.background, ink: palette.ink, muted: palette.muted, accent: brandPrimary ?? intent.accent },
+    fontTokens: fonts,
+    accentToken: brandPrimary ? 'color.primary' : undefined,
     releaseId,
     brandRef: input.brandSystem
       ? { brandSystemId: input.brandSystem.id, brandReleaseId: releaseId, mode: 'pinned' }
       : undefined,
-    objects,
-  }];
+  }, { idFactory: input.idFactory ?? makeId });
+
+  return [page];
 }
