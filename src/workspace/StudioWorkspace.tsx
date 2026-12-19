@@ -133,17 +133,27 @@ function patchedObjects(page: ArtboardPage, proposal?: AgentProposal | null): Ca
   return page.objects.map((object) => object.id === patch.objectId && !object.locked ? { ...object, ...patch.changes } : object)
 }
 
+// Deux documents qui ne diffèrent que par la révision et l'horodatage sont le même contenu :
+// committer l'un pour l'autre produirait une révision fantôme et une annulation sans effet.
+function contentKey(document: GraphicDocument) {
+  const body: Record<string, unknown> = { ...document }
+  delete body.revision
+  delete body.updatedAt
+  return JSON.stringify(body)
+}
+
 function NumberControl({ label, value, unit, onCommit, min = -16000, max = 16000, step = 1 }: NumberControlProps) {
   const [draft, setDraft] = useState(String(value))
   useEffect(() => setDraft(String(value)), [value])
   const commit = () => {
     const parsed = Number(draft)
     if (!Number.isFinite(parsed) || draft.trim() === '') { setDraft(String(value)); return }
-    onCommit(Math.max(min, Math.min(max, parsed)))
+    const next = Math.max(min, Math.min(max, parsed))
+    if (next !== value) onCommit(next)
   }
   return <label className="mc-field mc-number-field">
     <span>{label}</span>
-    <span className="mc-number-wrap"><input type="number" value={draft} min={min} max={max} step={step} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (event.key === 'Enter') { commit(); event.currentTarget.blur() } }} /><small>{unit}</small></span>
+    <span className="mc-number-wrap"><input type="number" value={draft} min={min} max={max} step={step} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }} /><small>{unit}</small></span>
   </label>
 }
 
@@ -406,8 +416,9 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   }, [])
 
   const commitDocument = useCallback((nextValue: GraphicDocument, label: string) => {
-    lastLabelRef.current = label
     const before = clone(documentRef.current)
+    if (contentKey(before) === contentKey(nextValue)) return
+    lastLabelRef.current = label
     const next = clone(nextValue)
     next.revision = before.revision + 1
     next.updatedAt = new Date().toISOString()

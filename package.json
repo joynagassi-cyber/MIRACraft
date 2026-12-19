@@ -41,7 +41,10 @@
     "shots:ui": "node scripts/agents/ui-shots.mjs",
     "audit:design": "node scripts/agents/design-audit.mjs",
     "drive": "node scripts/verify/drive.mjs",
-    "drive:composer": "node scripts/verify/drive.mjs run scripts/verify/scenarios/composer.mjs"
+    "drive:composer": "node scripts/verify/drive.mjs run scripts/verify/scenarios/composer.mjs",
+    "drive:pages": "node scripts/verify/drive.mjs run scripts/verify/scenarios/pages.mjs",
+    "drive:properties": "node scripts/verify/drive.mjs run scripts/verify/scenarios/properties.mjs",
+    "drive:export": "node scripts/verify/drive.mjs run scripts/verify/scenarios/export.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "3.0.145",

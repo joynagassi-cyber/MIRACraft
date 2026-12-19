@@ -27,6 +27,10 @@ export class FigcraftWasmClient {
     this.worker = worker;
     this.timeoutMs = timeoutMs;
     this.worker.addEventListener('message', this.onMessage);
+    // Un worker dont le module ne charge pas émet `error` et ne répondra jamais : sans ce canal,
+    // l'appelant attendrait le délai complet avant d'apprendre que le moteur est absent.
+    const channel = worker as unknown as { onerror?: (event: { message?: string }) => void };
+    channel.onerror = (event) => this.failAll(`moteur WASM indisponible : ${event?.message || 'chargement du worker refusé'}`);
   }
 
   async request(body: GatewayRequest, timeoutMs = this.timeoutMs): Promise<GatewayResponse> {
@@ -64,6 +68,14 @@ export class FigcraftWasmClient {
       });
       this.worker.postMessage({ id, operation, body });
     });
+  }
+
+  private failAll(message: string): void {
+    for (const entry of this.pending.values()) {
+      clearTimeout(entry.timer);
+      entry.reject(new Error(message));
+    }
+    this.pending.clear();
   }
 
   dispose(): void {

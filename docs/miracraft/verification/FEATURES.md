@@ -29,9 +29,9 @@ Chaque fiche `features/<zone>.md` contient exactement quatre sections :
 |---|---|---|
 | Champ de l'agent, proposition, acceptation | [agent-composer](features/agent-composer.md) | scénario existant |
 | Sélection, poignées, transformation | [canvas-selection](features/canvas-selection.md) | scénario existant (`verify:interaction`) |
-| Pages : liste, ajout, réordonnancement | — | à cartographier |
-| Panneau Propriétés / Objets | — | à cartographier |
-| Export PNG / SVG / PDF | — | à cartographier |
+| Pages : liste, ajout, réordonnancement | [pages](features/pages.md) | scénario existant (`drive:pages`) |
+| Panneau Propriétés / Objets | [properties](features/properties.md) | scénario existant (`drive:properties`) |
+| Export JSON / SVG / PNG / `.miracraft` | [export](features/export.md) | scénario existant (`drive:export`) |
 | Moteur CanvasKit et repli SVG | — | `verify:artboard` |
 | Projets, enregistrement, conflits | — | `verify:workspace-readonly` partiel |
 | Authentification et Supabase | — | `verify:supabase` |
