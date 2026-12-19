@@ -10,6 +10,8 @@ const root = resolve(import.meta.dirname, '../..')
 const outDir = resolve(root, 'artifacts/design')
 const external = process.env.SHOTS_URL
 const threshold = { contrastNormal: 4.5, contrastLarge: 3, tapTarget: 24, tapComfortable: 44 }
+// Échelle de rayons du studio : toute valeur hors de cette liste est une dérive, pas un choix.
+const radiusScale = ['4px', '8px', '12px', '16px', '28px', '999px', '50%']
 
 const server = external ? null : await createServer({ root, server: { port: 5204, strictPort: true, host: '127.0.0.1' }, logLevel: 'error' })
 if (server) await server.listen()
@@ -121,8 +123,10 @@ for (const line of worst) console.log(`  - ${line}`)
 console.log(`cibles tactiles : ${audit.smallTargets.length} sous ${threshold.tapTarget} px, ${audit.uncomfortableTargets}/${audit.targets.length} sous ${threshold.tapComfortable} px`)
 for (const item of audit.smallTargets.slice(0, 6)) console.log(`  - ${item.width}×${item.height} ${item.tag} « ${item.label} »`)
 console.log(`texte tronqué sans ellipse : ${audit.truncated.length}`)
-console.log(`rayons distincts : ${Object.keys(audit.radii).length} — ${Object.entries(audit.radii).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([value, count]) => `${value}×${count}`).join(' ')}`)
+const offScale = Object.keys(audit.radii).filter((value) => !radiusScale.includes(value))
+console.log(`rayons : ${Object.keys(audit.radii).length} valeurs — ${Object.entries(audit.radii).sort((a, b) => b[1] - a[1]).map(([value, count]) => `${value}×${count}`).join(' ')}`)
+console.log(offScale.length ? `hors échelle : ${offScale.join(', ')}` : `tous dans l'échelle ${radiusScale.join(' / ')}`)
 
-const failed = audit.contrastFailures.length > 0 || audit.smallTargets.length > 0
+const failed = audit.contrastFailures.length > 0 || audit.smallTargets.length > 0 || offScale.length > 0
 console.log(failed ? 'ÉCHEC — voir artifacts/design/design-audit.json' : 'OK — aucun texte sous le seuil, aucune cible sous 24 px')
 process.exitCode = failed ? 1 : 0
