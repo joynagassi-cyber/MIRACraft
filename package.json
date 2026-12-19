@@ -38,7 +38,8 @@
     "bench:scene": "node scripts/agents/bench-scene.mjs",
     "backlog": "node scripts/agents/backlog.mjs",
     "proof:poster": "node scripts/agents/poster-proof.mjs",
-    "shots:ui": "node scripts/agents/ui-shots.mjs"
+    "shots:ui": "node scripts/agents/ui-shots.mjs",
+    "audit:design": "node scripts/agents/design-audit.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "3.0.145",
