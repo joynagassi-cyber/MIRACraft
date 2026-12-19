@@ -16,7 +16,7 @@ import { mapObject } from '../studio/scene/build-scene.ts'
 import { beginGesture, applyGesture, gestureLabel } from '../studio/scene/gesture.ts'
 import type { Gesture } from '../studio/scene/gesture.ts'
 import type { HandleId } from '../studio/scene/handles.ts'
-import { duplicateWorkspaceDocument, ensureWorkspaceDocument, findWorkspaceDocument, saveWorkspaceDocument } from './repository'
+import { duplicateWorkspaceDocument, ensureWorkspaceDocument, findWorkspaceDocument, getWorkspaceLoadIssue, isWorkspaceWritable, saveWorkspaceDocument } from './repository'
 import { graphicDocumentBrandLinkWarnings } from './brand-link.ts'
 import { buildGraphicExportReport } from '../studio/graphic-export-report.ts'
 import { linearGradientVector, objectRenderPlan } from '../studio/graphic-render.ts'
@@ -1473,6 +1473,9 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const agentPositionNames: Position[] = ['left', 'center', 'right']
   const selectedDimension = activePage ? t('formatDimensions', { width: activePage.width, height: activePage.height, unit: activePage.unit }) : ''
   const visibleActivity = events.slice(-3)
+  // Lu une fois : l'état du stockage est décidé au chargement, il ne change pas en session.
+  const [workspaceWritable] = useState(() => isWorkspaceWritable())
+  const [workspaceIssue] = useState(() => getWorkspaceLoadIssue())
 
   const resolvedTheme = themeChoice === 'system' ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : themeChoice
   return <section className="studio-workspace" data-theme={resolvedTheme} data-text={textSize} data-contrast={highContrast ? 'high' : 'normal'} data-motion={reduceMotion ? 'reduce' : 'normal'} data-agent-state={runState} data-agent-position={currentPosition} data-agent-choice={agentPosition} data-studio={studio} aria-label={`${t(studio)} · ${t('canvas')}`}>
@@ -1696,6 +1699,11 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
         <div className="mc-dialog-actions"><button type="button" className="mc-button mc-button--secondary" onClick={() => setExportOpen(false)}>{t('close')}</button></div>
       </section></div>}
       {saveState === 'failed' && <button type="button" className="mc-save-retry" onClick={() => { void retrySave() }}>{t('saveRetryAction')}</button>}
+      {!workspaceWritable && <div className="mc-readonly-banner" role="alert" data-readonly-banner>
+        <p><strong>{t('storageReadOnlyTitle')}</strong></p>
+        <p>{t('storageReadOnlyBody')}</p>
+        {workspaceIssue && <p className="mc-readonly-issue">{workspaceIssue}</p>}
+      </div>}
       {saveState === 'conflict' && <div className="mc-save-conflict" role="alert">
         <p>{conflictRevision !== null ? t('saveConflict', { revision: conflictRevision }) : (lastSaveError || t('saveConflictStatus'))}</p>
         <div>

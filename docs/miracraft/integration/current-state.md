@@ -2,7 +2,7 @@
 branche: arena/71621722-miracraft
 pr: 18
 pr-etat: OPEN
-mis-a-jour: 2026-12-18
+mis-a-jour: 2026-12-19
 capacites-prouvees: 15
 capacites-total: 32
 ---
@@ -68,12 +68,17 @@ la page qui a annoncé « non fusionnée » après la fusion : un garde-fou loca
   titre conservé) ; à 2 000 objets, l'écriture a toujours lieu et les 2 000 objets survivent.
 - Parité mesurée inchangée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, masques 0,162 %,
   texte 3,044 %. Capacités 15/32, P0 57 %.
+- **L'atelier dit désormais son état de stockage** (`npm run verify:workspace-readonly`, CI) : contenu
+  illisible → bandeau « Enregistrement suspendu », 42 octets d'origine intacts après un clic ; contenu
+  sain → aucun bandeau et écriture réelle. Deux preuves négatives exécutées : bandeau masqué → exit 1
+  (`0 bandeau(x)`), écriture forcée → exit 1 (`6 475 octets au lieu de 42`).
 
 ## Manque
 
-- **Rien n'avertit l'utilisateur dans l'atelier** quand l'écriture est bloquée : le bandeau existe
-  dans `App.tsx`, pas dans `StudioWorkspace`. Un projet illisible reste non réparable depuis
-  l'interface : il faut un export/import de secours ou un écran de récupération.
+- Un projet illisible reste **non réparable depuis l'interface** : l'atelier l'annonce et cesse
+  d'écrire, mais il n'offre ni export des octets d'origine ni écran de récupération. C'est le
+  prochain manque réel, pas un détail : l'utilisateur sait qu'il ne doit pas fermer l'onglet, il ne
+  peut pas sauver autrement.
 - Panneau de calques et de masque, masques alpha/luminance, écrivain PDF, décision texte 3,044 %.
 
 ## Prochaine unité

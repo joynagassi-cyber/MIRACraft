@@ -30,6 +30,7 @@
     "verify:artboard": "node scripts/smoke/artboard-browser-smoke.mjs",
     "verify:interaction": "node scripts/smoke/interaction-browser-smoke.mjs",
     "verify:editor-mask": "node scripts/smoke/editor-mask-browser-smoke.mjs",
+    "verify:workspace-readonly": "node scripts/smoke/workspace-readonly-browser-smoke.mjs",
     "verify:artboard:prod": "node scripts/smoke/artboard-browser-smoke.mjs --prod",
     "verify:agent": "node scripts/agents/verify.mjs",
     "state:check": "node scripts/agents/state.mjs --check",

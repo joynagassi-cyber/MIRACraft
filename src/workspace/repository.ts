@@ -31,6 +31,11 @@ export function getWorkspaceLoadIssue(): string | null {
   return loadIssue
 }
 
+/** Faux quand le stockage existant n'a pas pu être relu : écrire détruirait ces octets. */
+export function isWorkspaceWritable(): boolean {
+  return storageWritable
+}
+
 function publish(next: GraphicDocument[]) {
   documents = next
   for (const document of next) pendingDocuments.delete(document.id)
