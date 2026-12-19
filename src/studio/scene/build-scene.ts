@@ -5,6 +5,7 @@ import { hiddenObjectIds, paintedObjects } from './layers.ts'
 import { indexObjects, resolveClipFrom } from './mask.ts'
 import { SceneBuildError } from './scene.ts'
 import { pathFromPoints, pathIsClosed, pathToBox } from './path.ts'
+import { layoutParagraph } from './paragraph.ts'
 
 /**
  * Document → scène. Fonction **pure** : aucun accès moteur, aucun DOM, aucune
@@ -102,8 +103,10 @@ export function mapObject(
       const commands = object.path && object.path.length > 0 ? pathToBox(object.path, base) : triangleCommands(base)
       return { ...base, kind: 'path', commands, closed: pathIsClosed(commands) }
     }
-    case 'text':
-      return { ...base, kind: 'text', lines: splitLines(object.text ?? ''), style: toTextStyle(object) }
+    case 'text': {
+      const style = toTextStyle(object)
+      return { ...base, kind: 'text', ...textLines(object, style), style }
+    }
     default:
       // Un type inconnu ne doit pas disparaître en silence : on le rend comme un rectangle.
       return { ...base, kind: 'rect', radius: 0 }
@@ -131,10 +134,31 @@ function toTextStyle(object: CanvasObject): SceneTextStyle {
   return {
     fontSize: object.fontSize && object.fontSize > 0 ? object.fontSize : 28,
     fontFamily: object.fontFamily ?? 'sans-serif',
-    lineHeight: DEFAULT_LINE_HEIGHT,
-    letterSpacing: 0,
-    align: 'left',
+    lineHeight: object.lineHeight ?? DEFAULT_LINE_HEIGHT,
+    letterSpacing: object.letterSpacing ?? 0,
+    align: object.align ?? 'left',
   }
+}
+
+/**
+ * Un objet sans champ de paragraphe garde exactement le rendu historique (découpe sur `\n`).
+ * Dès qu'il en déclare un, la boîte fait foi : les lignes sont mises à la mesure, et chaque ligne
+ * porte son décalage d'alignement. Le décalage est calculé ici, une fois, avec la table livrée —
+ * les trois renderers le consomment, aucun ne refait le calcul.
+ */
+function textLines(object: CanvasObject, style: SceneTextStyle): { lines: string[]; lineOffsets?: number[] } {
+  const declared = object.align !== undefined || object.lineHeight !== undefined || object.letterSpacing !== undefined || object.hyphens !== undefined
+  if (!declared) return { lines: splitLines(object.text ?? '') }
+  const layout = layoutParagraph({
+    text: object.text ?? '',
+    width: object.width,
+    fontSize: style.fontSize,
+    lineHeight: style.lineHeight,
+    letterSpacing: style.letterSpacing,
+    align: style.align,
+    hyphens: object.hyphens ?? false,
+  })
+  return { lines: layout.lines.map((line) => line.text), lineOffsets: layout.lines.map((line) => line.x) }
 }
 
 /**

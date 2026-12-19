@@ -107,13 +107,22 @@ export function drawNode(ctx: SkiaContext, node: SceneNode): void {
       break
     }
     case 'text': {
-      const { fontSize, fontFamily, lineHeight } = node.style
+      const { fontSize, fontFamily, lineHeight, letterSpacing } = node.style
       ctx.font = `${fontSize}px ${fontFamily}`
       ctx.textBaseline = 'alphabetic'
       ctx.fillStyle = node.paint.kind === 'solid' ? node.paint.color : '#000000'
       node.lines.forEach((line, index) => {
         const baseline = node.y + fontSize + index * fontSize * lineHeight
-        ctx.fillText(line, node.x, baseline)
+        const x = node.x + (node.lineOffsets?.[index] ?? 0)
+        if (!letterSpacing) {
+          ctx.fillText(line, x, baseline)
+          return
+        }
+        let pen = x
+        for (const char of line) {
+          ctx.fillText(char, pen, baseline)
+          pen += ctx.measureText(char).width + letterSpacing
+        }
       })
       break
     }

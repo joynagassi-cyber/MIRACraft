@@ -123,14 +123,15 @@ function nodeMarkup(node: SceneNode, defs: string[]): string {
       return `<path d="${attr(serializePathData(node.commands))}" ${paint}${transform}${opacity}/>`
     }
     case 'text': {
-      const { fontSize, lineHeight } = node.style
+      const { fontSize, lineHeight, letterSpacing } = node.style
       const lines = node.lines
         .map(
           (line, index) =>
-            `<tspan x="${num(node.x)}" y="${num(node.y + fontSize + index * fontSize * lineHeight)}">${escapeXml(line)}</tspan>`,
+            `<tspan x="${num(node.x + (node.lineOffsets?.[index] ?? 0))}" y="${num(node.y + fontSize + index * fontSize * lineHeight)}">${escapeXml(line)}</tspan>`,
         )
         .join('')
-      return `<text font-family="${attr(node.style.fontFamily)}" font-size="${num(fontSize)}" fill="${fill}" xml:space="preserve"${transform}${opacity}>${lines}</text>`
+      const spacing = letterSpacing ? ` letter-spacing="${num(letterSpacing)}"` : ''
+      return `<text font-family="${attr(node.style.fontFamily)}" font-size="${num(fontSize)}" fill="${fill}" xml:space="preserve"${spacing}${transform}${opacity}>${lines}</text>`
     }
     case 'image':
       return `<rect x="${num(node.x)}" y="${num(node.y)}" width="${num(node.width)}" height="${num(node.height)}" fill="rgba(0,0,0,0.06)" data-image-placeholder="true"${transform}${opacity}/>`

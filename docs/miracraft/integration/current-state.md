@@ -1,5 +1,9 @@
-
-capacites-prouvees: 16
+---
+branche: arena/71621722-poster-composition
+pr: 20
+pr-etat: OPEN
+mis-a-jour: 2026-12-19
+capacites-prouvees: 17
 capacites-total: 32
 ---
 
@@ -15,6 +19,18 @@ Les deux champs qui comptent sont vérifiés par `src/agents/state.test.ts` : `c
 pas être fusionné.
 
 ## Dernier incrément
+
+`type.paragraph` prouvée (17/32, P0 65 %) : un objet texte peut déclarer `lineHeight`, `letterSpacing`,
+`align` et `hyphens`, et **la boîte fait foi** — les lignes sont mises à la mesure, pas à l'œil.
+
+- `layoutParagraph` (`src/studio/scene/paragraph.ts`) coupe à la largeur mesurée, approche comprise,
+  aligne chaque ligne dans la boîte, et ne coupe aux césures douces (`U+00AD`) qu'en réservant la
+  largeur du trait d'union. Un mot insécable trop large est **signalé** (`overflow: true`), pas rogné.
+- `build-scene` calcule les décalages **une fois** avec la table livrée ; les trois renderers
+  (CanvasKit, SVG de l'artboard, Skia serveur) les consomment. L'approche passe par `letter-spacing`
+  en SVG et par un avancement glyphe par glyphe ailleurs.
+- Sans champ de paragraphe déclaré, le rendu historique est conservé à l'identique : parité texte
+  inchangée à 3,044 %, formes et dégradés à 0,000 %.
 
 `type.fit` prouvée (16/32, P0 61 %) : l'ajustement du texte à sa boîte est désormais **une seule
 implémentation**, testée, et elle dit son échec.

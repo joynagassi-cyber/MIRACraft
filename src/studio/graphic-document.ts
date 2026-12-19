@@ -53,6 +53,10 @@ const CanvasObjectSchema = z.object({
   opacity: z.number().finite().min(0).max(1).optional(),
   gradient: GradientSchema.optional(),
   mask: z.object({ objectId: id }).optional(),
+  lineHeight: z.number().finite().min(0.5).max(3).optional(),
+  letterSpacing: z.number().finite().min(-20).max(200).optional(),
+  align: z.enum(['left', 'center', 'right']).optional(),
+  hyphens: z.boolean().optional(),
 });
 
 const BrandRefSchema = z.object({

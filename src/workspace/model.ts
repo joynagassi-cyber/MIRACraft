@@ -64,6 +64,14 @@ export type CanvasObject = {
     angle: number
     stops: Array<{ offset: number; color: string }>
   }
+  /** Interlignage, multiple de la taille. Absent = 1,15 (valeur historique, inchangée). */
+  lineHeight?: number
+  /** Approche en pixels, négative pour serrer. Absent = 0. */
+  letterSpacing?: number
+  /** Alignement des lignes dans la largeur de l'objet. Absent = gauche. */
+  align?: 'left' | 'center' | 'right'
+  /** Césure aux points de césure douce (`U+00AD`) quand un mot dépasse la boîte. */
+  hyphens?: boolean
 }
 
 export type BrandRef = {

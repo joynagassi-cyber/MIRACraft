@@ -186,7 +186,12 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Bloc de texte : césure, interlignage, approche, alignement',
     serves: ['poster', 'card', 'book', 'cover', 'label'],
     requires: 'lineHeight, letterSpacing, align, hyphens + mesure de ligne',
-    evidence: [],
+    evidence: [
+      'un paragraphe se coupe à la mesure, approche comprise',
+      'l’alignement déplace la ligne dans sa boîte, sans changer sa largeur',
+      'la césure ne coupe qu’aux césures douces et rend le trait d’union visible',
+      'une ligne insécable trop large est signalée, pas rognée',
+    ],
   },
   {
     id: 'type.fit',

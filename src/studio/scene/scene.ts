@@ -67,6 +67,8 @@ export type ScenePathNode = SceneNodeBase & { kind: 'path'; commands: PathComman
 export type SceneTextNode = SceneNodeBase & {
   kind: 'text'
   lines: string[]
+  /** Décalage horizontal de chaque ligne dans la boîte (alignement). Absent = gauche. */
+  lineOffsets?: number[]
   style: SceneTextStyle
 }
 
