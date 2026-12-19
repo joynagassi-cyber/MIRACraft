@@ -35,7 +35,8 @@
     "verify:agent": "node scripts/agents/verify.mjs",
     "state:check": "node scripts/agents/state.mjs --check",
     "state:write": "node scripts/agents/state.mjs --write",
-    "bench:scene": "node scripts/agents/bench-scene.mjs"
+    "bench:scene": "node scripts/agents/bench-scene.mjs",
+    "backlog": "node scripts/agents/backlog.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "3.0.145",

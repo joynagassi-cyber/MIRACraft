@@ -9,7 +9,7 @@ capacites-total: 32
 
 # État courant
 
-Une seule page, pour tous les agents. Elle se lit avant toute tâche et se met à jour avant de rendre
+Une seule page, pour tous les agents. Ce qui reste à faire, dans l'ordre : `backlog.md`. Elle se lit avant toute tâche et se met à jour avant de rendre
 la main. Ce qui n'est pas ici n'engage personne : ni la passation, ni les rapports de tour, ni les
 commentaires de PR.
 
@@ -85,11 +85,14 @@ la page qui a annoncé « non fusionnée » après la fusion : un garde-fou loca
 
 ## Prochaine unité
 
-P2.4 — modes de fusion et isolation de groupe : `CanvasObject.blendMode` → `saveLayer` Skia,
-`mix-blend-mode` + `isolation: isolate` en SVG, capacité `vector.blend`, outil `edit.blend`. Gate du
-plan : un mode non séparable doit donner le même pixel des deux côtés, mesuré — et un test d'intention
-en plus, parce que la parité ne voit pas une image fausse si les trois moteurs s'accordent. Prévoir le
-même plan de peinture pour l'éditeur dès le premier jour, pas au troisième tour de revue.
+**Panneau de calques et de masque.** L'arbre affiché, visibilité et verrou cliquables, masque posé
+depuis la sélection. Gate : `verify:editor-mask` cesse de semer le document avant chargement et agit
+par l'interface.
+
+Il passe devant P2.4, qui était la prochaine unité annoncée, pour une raison mesurée sur quatre
+passes : tout ce qui a été ajouté en composition (arbre, masque, visibilité, plan de peinture) est
+prouvé dans le document et **inatteignable à l'écran**. P2.4 ajouterait une cinquième capacité dans
+cette situation. L'ordre complet est dans `backlog.md`, P2.4 y est au rang 5.
 
 ## Tenue
 
