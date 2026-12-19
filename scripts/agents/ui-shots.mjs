@@ -8,14 +8,18 @@ import { createServer } from 'vite'
 import { launchChromium } from '../smoke/chromium.mjs'
 
 const root = resolve(import.meta.dirname, '../..')
-const outDir = resolve(root, 'artifacts/ui')
+// `SHOTS_URL` sert un build déjà démarré (`npm run build && PORT=3000 npm start`) au lieu du serveur
+// de développement : ce que l'utilisateur reçoit en production, pas seulement en HMR.
+const external = process.env.SHOTS_URL
+const outDir = resolve(root, external ? 'artifacts/ui-prod' : 'artifacts/ui')
 await mkdir(outDir, { recursive: true })
 
 const REQUEST = "Crée une affiche professionnelle pour annoncer une conférence sur l'entrepreneuriat des jeunes. Style moderne et chaleureux, public cible : étudiants et jeunes entrepreneurs."
 
 const observations = { shots: [], consoleErrors: [], pageErrors: [], failedRequests: [] }
-const server = await createServer({ root, server: { port: 5203, strictPort: true, host: '127.0.0.1' }, logLevel: 'error' })
-await server.listen()
+const server = external ? null : await createServer({ root, server: { port: 5203, strictPort: true, host: '127.0.0.1' }, logLevel: 'error' })
+if (server) await server.listen()
+const base = external ?? 'http://127.0.0.1:5203'
 const browser = await launchChromium()
 
 async function shot(page, name, note) {
@@ -50,11 +54,11 @@ try {
   })
 
   console.log('étapes :')
-  await page.goto('http://127.0.0.1:5203/#/studios', { waitUntil: 'networkidle' })
+  await page.goto(`${base}/#/studios`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(600)
   await shot(page, '01-studios', 'menu des studios')
 
-  await page.goto('http://127.0.0.1:5203/#/studio/graphic?project=shot-graphic', { waitUntil: 'networkidle' })
+  await page.goto(`${base}/#/studio/graphic?project=shot-graphic`, { waitUntil: 'networkidle' })
   await page.locator('.studio-workspace').waitFor({ timeout: 20000 })
   await page.locator('.mc-artboard-svg').waitFor({ timeout: 20000 })
   await page.waitForTimeout(1200)
@@ -150,7 +154,7 @@ try {
   await shot(page, '07-mobile', 'même affiche en 420 px de large')
 } finally {
   await browser.close()
-  await server.close()
+  if (server) await server.close()
 }
 
 await writeFile(resolve(outDir, 'observations.json'), JSON.stringify(observations, null, 2))
