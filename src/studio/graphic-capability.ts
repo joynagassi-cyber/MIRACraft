@@ -337,7 +337,13 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Alerte quand une image placée passe sous 300 dpi',
     serves: ['poster', 'card', 'label', 'book', 'cover'],
     requires: 'Résolution effective = pixels / taille placée',
-    evidence: [],
+    evidence: [
+      'les dimensions sont lues dans l’en-tête PNG ou JPEG, pas devinées',
+      'une photo mal orientée arrive droite : l’orientation EXIF est lue, pas devinée',
+      'le DPI effectif se calcule à la taille placée, pas à la taille du fichier',
+      'une image sous 300 dpi pour l’impression est refusée avec son chiffre',
+      'un export sans image mesurable sort non vérifié, jamais conforme',
+    ],
   },
   {
     id: 'out.deterministic',

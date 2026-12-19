@@ -3,7 +3,7 @@ branche: arena/71621722-poster-composition
 pr: 20
 pr-etat: OPEN
 mis-a-jour: 2026-12-19
-capacites-prouvees: 17
+capacites-prouvees: 18
 capacites-total: 32
 ---
 
@@ -19,6 +19,20 @@ Les deux champs qui comptent sont vérifiés par `src/agents/state.test.ts` : `c
 pas être fusionné.
 
 ## Dernier incrément
+
+`out.dpi-guard` prouvée (18/32, P0 70 %) : un export sait dire, chiffre en main, si une image tient la
+résolution de sa taille placée — et marque non conforme l'impression qui ne la tient pas.
+
+- `src/studio/image/ingest.ts` lit les dimensions **dans l'en-tête** (PNG IHDR, JPEG SOF) et
+  l'orientation EXIF (tag 0x0112), sans décoder l'image ni ajouter de dépendance. Une photo
+  orientation 6 arrive droite : 800×600 devient 600×800.
+- `effectiveDpi(pixels, taille placée, dpi de page)` : 1 000 px posés sur 1 200 px à 300 dpi valent
+  250 dpi, pas 1 000. Le rapport d'export porte `EXP-RES-001` : conforme, refusé avec le chiffre, ou
+  **non vérifié** quand aucune image n'est mesurable — jamais « conforme » par défaut.
+- Limite dite : le document de démonstration ne place aucune image, donc l'artefact navigateur sort
+  `skipped` / `unverified` (vérifié dans `artifacts/verify/…/export.json`). Les branches conforme et
+  refusée sont prouvées par des en-têtes PNG/JPEG construits dans les tests, pas encore à l'écran —
+  cela demande `pixel.import`.
 
 `type.paragraph` prouvée (17/32, P0 65 %) : un objet texte peut déclarer `lineHeight`, `letterSpacing`,
 `align` et `hyphens`, et **la boîte fait foi** — les lignes sont mises à la mesure, pas à l'œil.
