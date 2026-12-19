@@ -1,7 +1,7 @@
 ---
 branche: arena/71621722-miracraft
 pr: 18
-pr-etat: OPEN
+pr-etat: MERGED
 mis-a-jour: 2026-12-19
 capacites-prouvees: 15
 capacites-total: 32
@@ -37,10 +37,11 @@ externe, `bc5b9fa`) et la **perte de document** qu'il a mise au jour.
 
 ## État de la PR
 
-PR #17 **fusionnée** le 2026-12-18 (`e81e979`). La branche a continué d'avancer après la fusion : le
-travail postérieur (`f348ae6`, `25e1f69`) est porté par la **PR #18**. Ce champ est vérifié contre
-l'API (`state:check` interroge `gh`, et le job `web` de la CI exécute ce contrôle avec `GH_TOKEN`). C'est
-la page qui a annoncé « non fusionnée » après la fusion : un garde-fou local n'aurait rien vu.
+PR #17 fusionnée le 2026-12-18 (`e81e979`), **PR #18 fusionnée le 2026-12-19** (`1d2d73e`). Ce champ
+est vérifié contre l'API : `state:check` interroge `gh` et le job `web` de la CI exécute ce contrôle
+avec `GH_TOKEN`. La comparaison est **désactivée sur la branche de base** : sinon `main` resterait rouge
+après chaque fusion jusqu'au correctif suivant, et un garde-fou qui crie sur une branche sans PR ne
+protège plus rien.
 
 ## Preuve
 

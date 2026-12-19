@@ -24,9 +24,22 @@ function pullRequestState(number) {
   }
 }
 
+// Sur la branche de base, il n'y a plus de PR à tenir à jour : comparer la page au dernier état
+// connu rendrait `main` rouge après chaque fusion, jusqu'à ce qu'un correctif atterrisse.
+function currentBranch() {
+  if (process.env.GITHUB_REF_NAME) return process.env.GITHUB_REF_NAME
+  try {
+    return execFileSync('git', ['branch', '--show-current'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch {
+    return ''
+  }
+}
+
 const state = readState(root)
 const measured = measureCapabilities(root)
-const prState = pullRequestState(state.fields.pr)
+const branch = currentBranch()
+const onBaseBranch = branch === '' || branch === 'main' || branch === 'master'
+const prState = onBaseBranch ? null : pullRequestState(state.fields.pr)
 
 if (mode === 'write') {
   const path = resolve(root, STATE_PATH)
@@ -53,13 +66,16 @@ if (mode !== 'write') {
   console.log(`branche   ${state.fields.branche ?? '?'} · PR #${state.fields.pr ?? '?'} · ${state.fields['mis-a-jour'] ?? '?'}`)
   console.log(`capacités ${state.fields['capacites-prouvees']}/${state.fields['capacites-total']} déclarées, ${measured.proven}/${measured.total} mesurées`)
   console.log(`prochaine ${unit || '(vide)'}`)
-  console.log(`PR        ${prState ?? 'non vérifiée (gh indisponible)'}${state.fields['pr-etat'] ? ` · page : ${state.fields['pr-etat']}` : ''}`)
+  const prLabel = onBaseBranch
+    ? `non comparée (branche ${branch || 'détachée'})`
+    : prState ?? 'non vérifiée (gh indisponible)'
+  console.log(`PR        ${prLabel}${state.fields['pr-etat'] ? ` · page : ${state.fields['pr-etat']}` : ''}`)
 }
 
 if (prState) {
   if (!state.fields['pr-etat']) problems.push(`pr-etat absent alors que GitHub répond ${prState} : lancer state:write`)
   else if (state.fields['pr-etat'] !== prState) problems.push(`la page annonce la PR ${state.fields['pr-etat']}, GitHub dit ${prState}`)
-} else if (process.env.CI) {
+} else if (process.env.CI && !onBaseBranch) {
   problems.push('état de la PR non vérifiable en CI : GH_TOKEN manquant')
 }
 
