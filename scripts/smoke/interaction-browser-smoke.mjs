@@ -74,12 +74,22 @@ try {
 
   // 1. Sélectionner.
   const ellipse = page.locator('[data-object-id] ellipse').first()
-  const box = await ellipse.boundingBox()
-  if (!box) throw new Error('ellipse sans boîte englobante : l’artboard n’est pas affiché')
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
-  await page.waitForTimeout(120)
   const handles = page.locator('.mc-selection-handles [data-handle]')
-  const handleCount = await handles.count()
+  // Coordonnées relues dans la page juste avant le clic : `boundingBox()` se périme dès qu'un
+  // panneau bouge, et un clic à côté ne sélectionne rien (mesuré en CI : 0 poignée sur 9).
+  const centreOfEllipse = () => page.evaluate(() => {
+    const rect = document.querySelector('[data-object-id] ellipse')?.closest('[data-object-id]')?.getBoundingClientRect()
+    return rect ? { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 } : null
+  })
+  let handleCount = 0
+  for (let attempt = 0; attempt < 3 && handleCount !== 9; attempt += 1) {
+    const centre = await centreOfEllipse()
+    if (!centre) throw new Error('ellipse sans boîte englobante : l’artboard n’est pas affiché')
+    await page.mouse.click(centre.x, centre.y)
+    await page.waitForTimeout(200)
+    handleCount = await handles.count()
+    observations.selectionAttempts = attempt + 1
+  }
   observations.handles = handleCount
   if (handleCount !== 9) failures.push(`sélection : ${handleCount} poignées affichées au lieu de 9`)
 
