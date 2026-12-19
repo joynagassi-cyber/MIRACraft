@@ -61,3 +61,13 @@ capacités restent `planned` par construction.
   coup ; les rangs 1 et 5 n'en donnent aucune mais rendent les autres utilisables.
 - **Les 26 formats**, la retouche photo complète et le multi-agent ne sont pas des incréments : ce sont
   des programmes. Le découpage se fait dans `graphic-studio-architecture.md`, pas ici.
+
+## 6. Réordonnancement du 2026-12-19 : la cible devient le LLM
+
+La cible datée (`creatiposter-deadline.md`) change l'ordre : ce n'est plus « rendre utilisables les
+capacités prouvées » (panneaux) mais « permettre à un LLM générique de tout produire ». Le rang 1
+devient la typographie P0 et la surface d'outils ; le panneau de calques et de masque descend en
+reportable, juste après M3 si la date tient sans lui.
+
+Ordre courant : **typographie P0** → surface d'outils → image P0 → re-layout → impression et PDF →
+P2.4 → vector P1 → le reste.

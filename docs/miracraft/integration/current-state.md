@@ -9,7 +9,8 @@ capacites-total: 32
 
 # État courant
 
-Une seule page, pour tous les agents. Ce qui reste à faire, dans l'ordre : `backlog.md`. Elle se lit avant toute tâche et se met à jour avant de rendre
+Une seule page, pour tous les agents. Ce qui reste à faire, dans l'ordre : `backlog.md`. La cible
+datée — niveau CreatiPoster avec un LLM générique, **2027-01-29** — est dans `creatiposter-deadline.md`. Elle se lit avant toute tâche et se met à jour avant de rendre
 la main. Ce qui n'est pas ici n'engage personne : ni la passation, ni les rapports de tour, ni les
 commentaires de PR.
 
@@ -86,14 +87,14 @@ protège plus rien.
 
 ## Prochaine unité
 
-**Panneau de calques et de masque.** L'arbre affiché, visibilité et verrou cliquables, masque posé
-depuis la sélection. Gate : `verify:editor-mask` cesse de semer le document avant chargement et agit
-par l'interface.
+**Typographie P0 : `type.paragraph`.** Interligne, interlettrage, alignement et césure dans le
+document, rendus par les trois moteurs. Gate : parité texte mesurée avant/après, et instruction de la
+décision n° 1 (assumer 3,044 % ou viser l'égalité).
 
-Il passe devant P2.4, qui était la prochaine unité annoncée, pour une raison mesurée sur quatre
-passes : tout ce qui a été ajouté en composition (arbre, masque, visibilité, plan de peinture) est
-prouvé dans le document et **inatteignable à l'écran**. P2.4 ajouterait une cinquième capacité dans
-cette situation. L'ordre complet est dans `backlog.md`, P2.4 y est au rang 5.
+L'objectif a changé le 2026-12-19 : un LLM générique doit produire tous les visuels. Le chemin
+critique devient donc la surface d'outils et le texte, pas les panneaux d'interface — le panneau de
+calques passe au rang 1 des « reportables » et n'est plus la prochaine unité. Calendrier et jalons :
+`creatiposter-deadline.md` (M1 au 2027-01-02).
 
 ## Tenue
 
