@@ -1,7 +1,7 @@
 ---
-branche: arena/71621722-miracraft
-pr: 18
-pr-etat: MERGED
+branche: arena/71621722-poster-composition
+pr: 20
+pr-etat: OPEN
 mis-a-jour: 2026-12-19
 capacites-prouvees: 15
 capacites-total: 32
