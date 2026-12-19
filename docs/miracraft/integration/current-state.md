@@ -1,15 +1,12 @@
----
-branche: arena/71621722-poster-composition
-pr: 20
-pr-etat: OPEN
-mis-a-jour: 2026-12-19
+
 capacites-prouvees: 16
 capacites-total: 32
 ---
 
 # État courant
 
-Une seule page, pour tous les agents. Ce qui reste à faire, dans l'ordre : `backlog.md`. Elle se lit avant toute tâche et se met à jour avant de rendre
+Une seule page, pour tous les agents. Ce qui reste à faire, dans l'ordre : `backlog.md`. La cible
+datée — niveau CreatiPoster avec un LLM générique, **2027-01-29** — est dans `creatiposter-deadline.md`. Elle se lit avant toute tâche et se met à jour avant de rendre
 la main. Ce qui n'est pas ici n'engage personne : ni la passation, ni les rapports de tour, ni les
 commentaires de PR.
 
@@ -47,7 +44,10 @@ externe, `bc5b9fa`) et la **perte de document** qu'il a mise au jour.
 
 ## État de la PR
 
-PR #17 fusionnée le 2026-12-18 (`e81e979`), **PR #18 fusionnée le 2026-12-19** (`1d2d73e`). Ce champ
+PR #17 fusionnée le 2026-12-18 (`e81e979`), PR #18 fusionnée le 2026-12-19 (`1d2d73e`),
+**PR #19** le même jour (`4a55dca`, correctif du garde-fou sur `main`) et **PR #21** (`b80ebe9`,
+la deadline du 2027-01-29). Le numéro du champ `pr` doit être le dernier, pas un ancien : le
+contrôle compare l'état de **ce** numéro, donc un numéro périmé le rend aveugle au lieu de rouge. Ce champ
 est vérifié contre l'API : `state:check` interroge `gh` et le job `web` de la CI exécute ce contrôle
 avec `GH_TOKEN`. La comparaison est **désactivée sur la branche de base** : sinon `main` resterait rouge
 après chaque fusion jusqu'au correctif suivant, et un garde-fou qui crie sur une branche sans PR ne
@@ -110,14 +110,14 @@ protège plus rien.
 
 ## Prochaine unité
 
-**Panneau de calques et de masque.** L'arbre affiché, visibilité et verrou cliquables, masque posé
-depuis la sélection. Gate : `verify:editor-mask` cesse de semer le document avant chargement et agit
-par l'interface.
+**Typographie P0 : `type.paragraph`.** Interligne, interlettrage, alignement et césure dans le
+document, rendus par les trois moteurs. Gate : parité texte mesurée avant/après, et instruction de la
+décision n° 1 (assumer 3,044 % ou viser l'égalité).
 
-Il passe devant P2.4, qui était la prochaine unité annoncée, pour une raison mesurée sur quatre
-passes : tout ce qui a été ajouté en composition (arbre, masque, visibilité, plan de peinture) est
-prouvé dans le document et **inatteignable à l'écran**. P2.4 ajouterait une cinquième capacité dans
-cette situation. L'ordre complet est dans `backlog.md`, P2.4 y est au rang 5.
+L'objectif a changé le 2026-12-19 : un LLM générique doit produire tous les visuels. Le chemin
+critique devient donc la surface d'outils et le texte, pas les panneaux d'interface — le panneau de
+calques passe au rang 1 des « reportables » et n'est plus la prochaine unité. Calendrier et jalons :
+`creatiposter-deadline.md` (M1 au 2027-01-02).
 
 ## Tenue
 
