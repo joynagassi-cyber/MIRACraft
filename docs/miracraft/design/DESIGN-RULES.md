@@ -35,10 +35,14 @@ Une nouvelle valeur de rayon est une régression : le contrôle la refuse.
 
 ## Typographie
 
-Valeurs en usage : 10, 11, 12, 13, 14, 16, 18, 20 px, plus les multiplicateurs d'accessibilité
-`1.15em` / `1.3em`. Cible : 10 / 12 / 14 / 16 / 20 px. L'écart n'est pas encore fermé parce que
-chaque changement de taille déplace la mise en page des trois panneaux et demande une vérification
-par capture ; il est mesuré, pas oublié.
+Échelle tenue : **10 / 12 / 14 / 16 / 20 px**, plus les multiplicateurs d'accessibilité
+`1.15em` / `1.3em`. Les 22 déclarations à 11 px et les 14 à 13 px ont été fusionnées vers 12 et 14.
+`18px` ne subsiste que pour les glyphes d'icônes de zoom (`.mc-icon-button`), hors échelle
+typographique. Le contrôle refuse une taille de texte d'interface hors échelle.
+
+La **scène** (`.mc-artboard-svg`, `canvas`) est exclue du contrôle : sa typographie est du contenu de
+document, décidé par l'utilisateur, pas par le système de design. Un texte d'affiche à 76 px n'est pas
+une régression.
 
 ## Règles non négociables, non automatisées
 

@@ -12,6 +12,9 @@ const external = process.env.SHOTS_URL
 const threshold = { contrastNormal: 4.5, contrastLarge: 3, tapTarget: 24, tapComfortable: 44 }
 // Échelle de rayons du studio : toute valeur hors de cette liste est une dérive, pas un choix.
 const radiusScale = ['4px', '8px', '12px', '16px', '28px', '999px', '50%']
+// Échelle typographique de l'interface. La scène (artboard, moteur) porte du contenu de document :
+// sa typographie appartient à l'utilisateur, pas au système de design.
+const typeScale = ['10px', '12px', '14px', '16px', '20px']
 
 const server = external ? null : await createServer({ root, server: { port: 5204, strictPort: true, host: '127.0.0.1' }, logLevel: 'error' })
 if (server) await server.listen()
@@ -47,6 +50,7 @@ try {
       }
       return layers.reverse().reduce((below, layer) => blend(layer, below), [0, 0, 0])
     }
+    const interfaceText = (element) => !element.closest('.mc-artboard-svg, .mc-engine-layer, canvas, .mc-icon-button')
     const visible = (element) => {
       const box = element.getBoundingClientRect()
       const style = getComputedStyle(element)
@@ -56,7 +60,7 @@ try {
 
     const contrasts = []
     for (const element of document.querySelectorAll('.studio-workspace *')) {
-      if (!visible(element)) continue
+      if (!visible(element) || !interfaceText(element)) continue
       const ownsText = [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim())
       if (!ownsText) continue
       const style = getComputedStyle(element)
@@ -100,6 +104,7 @@ try {
 
     return {
       contrasts,
+      typeSizes: Object.entries(contrasts.reduce((sizes, item) => ({ ...sizes, [`${item.size}px`]: (sizes[`${item.size}px`] || 0) + 1 }), {})).map(([size, count]) => ({ size, count })),
       targets,
       truncated,
       radii,
@@ -124,9 +129,12 @@ console.log(`cibles tactiles : ${audit.smallTargets.length} sous ${threshold.tap
 for (const item of audit.smallTargets.slice(0, 6)) console.log(`  - ${item.width}×${item.height} ${item.tag} « ${item.label} »`)
 console.log(`texte tronqué sans ellipse : ${audit.truncated.length}`)
 const offScale = Object.keys(audit.radii).filter((value) => !radiusScale.includes(value))
+const offScaleType = audit.typeSizes.filter((item) => !typeScale.includes(item.size))
+console.log(`tailles : ${audit.typeSizes.sort((a, b) => Number.parseFloat(b.size) - Number.parseFloat(a.size)).map((item) => `${item.size}×${item.count}`).join(' ')}`)
+console.log(offScaleType.length ? `tailles hors échelle : ${offScaleType.map((item) => item.size).join(', ')}` : `toutes dans l'échelle ${typeScale.join(' / ')}`)
 console.log(`rayons : ${Object.keys(audit.radii).length} valeurs — ${Object.entries(audit.radii).sort((a, b) => b[1] - a[1]).map(([value, count]) => `${value}×${count}`).join(' ')}`)
 console.log(offScale.length ? `hors échelle : ${offScale.join(', ')}` : `tous dans l'échelle ${radiusScale.join(' / ')}`)
 
-const failed = audit.contrastFailures.length > 0 || audit.smallTargets.length > 0 || offScale.length > 0
+const failed = audit.contrastFailures.length > 0 || audit.smallTargets.length > 0 || offScale.length > 0 || offScaleType.length > 0
 console.log(failed ? 'ÉCHEC — voir artifacts/design/design-audit.json' : 'OK — aucun texte sous le seuil, aucune cible sous 24 px')
 process.exitCode = failed ? 1 : 0
