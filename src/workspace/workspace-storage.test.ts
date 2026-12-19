@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createDemoDocument } from './model.ts'
-import { loadWorkspaceDocuments } from './workspace-storage.ts'
+import { loadWorkspaceDocuments, recoveryFileName } from './workspace-storage.ts'
 
 const valid = () => [{ ...createDemoDocument(), id: 'projet-relu' }]
 
@@ -39,4 +39,9 @@ test('un tableau vide reste inscriptible : il n’y a rien à perdre', () => {
   assert.equal(loaded.writable, true)
   assert.equal(loaded.documents.length, 1)
   assert.match(loaded.issue ?? '', /aucun projet exploitable/)
+})
+
+test('le nom du fichier de secours est horodaté et sans deux-points', () => {
+  const name = recoveryFileName(new Date('2026-12-18T22:31:07.123Z'))
+  assert.equal(name, 'miracraft-stockage-illisible-2026-12-18-22-31-07.json')
 })

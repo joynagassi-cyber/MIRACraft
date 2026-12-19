@@ -68,17 +68,19 @@ la page qui a annoncé « non fusionnée » après la fusion : un garde-fou loca
   titre conservé) ; à 2 000 objets, l'écriture a toujours lieu et les 2 000 objets survivent.
 - Parité mesurée inchangée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, masques 0,162 %,
   texte 3,044 %. Capacités 15/32, P0 57 %.
-- **L'atelier dit désormais son état de stockage** (`npm run verify:workspace-readonly`, CI) : contenu
-  illisible → bandeau « Enregistrement suspendu », 42 octets d'origine intacts après un clic ; contenu
-  sain → aucun bandeau et écriture réelle. Deux preuves négatives exécutées : bandeau masqué → exit 1
-  (`0 bandeau(x)`), écriture forcée → exit 1 (`6 475 octets au lieu de 42`).
+- **L'atelier dit son état de stockage et sauve les octets** (`npm run verify:workspace-readonly`, CI) :
+  contenu illisible → bandeau « Enregistrement suspendu », 42 octets d'origine intacts après un clic,
+  et un lien de secours qui télécharge exactement ces 42 octets sous
+  `miracraft-stockage-illisible-<date>.json` ; contenu sain → aucun bandeau, aucun lien, écriture
+  réelle. Trois preuves négatives exécutées : bandeau masqué → exit 1 (`0 bandeau(x)`), écriture
+  forcée → exit 1 (`6 475 octets au lieu de 42`), lien retiré → exit 1 (`0 lien(s) de secours`).
 
 ## Manque
 
-- Un projet illisible reste **non réparable depuis l'interface** : l'atelier l'annonce et cesse
-  d'écrire, mais il n'offre ni export des octets d'origine ni écran de récupération. C'est le
-  prochain manque réel, pas un détail : l'utilisateur sait qu'il ne doit pas fermer l'onglet, il ne
-  peut pas sauver autrement.
+- Un projet illisible est **téléchargeable** (`data-recovery-download`, octets identiques) mais pas
+  **réparable** : aucun import ne le reprend, aucune correction assistée ne le remet dans le schéma.
+  Télécharger déplace le problème, il ne le résout pas : le prochain sujet est un import qui accepte
+  un document refusé et pointe l'objet fautif.
 - Panneau de calques et de masque, masques alpha/luminance, écrivain PDF, décision texte 3,044 %.
 
 ## Prochaine unité

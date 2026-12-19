@@ -16,7 +16,8 @@ import { mapObject } from '../studio/scene/build-scene.ts'
 import { beginGesture, applyGesture, gestureLabel } from '../studio/scene/gesture.ts'
 import type { Gesture } from '../studio/scene/gesture.ts'
 import type { HandleId } from '../studio/scene/handles.ts'
-import { duplicateWorkspaceDocument, ensureWorkspaceDocument, findWorkspaceDocument, getWorkspaceLoadIssue, isWorkspaceWritable, saveWorkspaceDocument } from './repository'
+import { duplicateWorkspaceDocument, ensureWorkspaceDocument, findWorkspaceDocument, getWorkspaceLoadIssue, getWorkspaceRawBackup, isWorkspaceWritable, saveWorkspaceDocument } from './repository'
+import { recoveryFileName } from './workspace-storage.ts'
 import { graphicDocumentBrandLinkWarnings } from './brand-link.ts'
 import { buildGraphicExportReport } from '../studio/graphic-export-report.ts'
 import { linearGradientVector, objectRenderPlan } from '../studio/graphic-render.ts'
@@ -1476,6 +1477,12 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   // Lu une fois : l'état du stockage est décidé au chargement, il ne change pas en session.
   const [workspaceWritable] = useState(() => isWorkspaceWritable())
   const [workspaceIssue] = useState(() => getWorkspaceLoadIssue())
+  // Sans cette sortie, l'utilisateur sait qu'il ne doit pas fermer l'onglet mais ne peut rien sauver.
+  const recoveryHref = useMemo(() => {
+    const backup = workspaceWritable ? null : getWorkspaceRawBackup()
+    return backup === null ? null : URL.createObjectURL(new Blob([backup], { type: 'application/json' }))
+  }, [workspaceWritable])
+  const [recoveryName] = useState(() => recoveryFileName())
 
   const resolvedTheme = themeChoice === 'system' ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : themeChoice
   return <section className="studio-workspace" data-theme={resolvedTheme} data-text={textSize} data-contrast={highContrast ? 'high' : 'normal'} data-motion={reduceMotion ? 'reduce' : 'normal'} data-agent-state={runState} data-agent-position={currentPosition} data-agent-choice={agentPosition} data-studio={studio} aria-label={`${t(studio)} · ${t('canvas')}`}>
@@ -1703,6 +1710,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
         <p><strong>{t('storageReadOnlyTitle')}</strong></p>
         <p>{t('storageReadOnlyBody')}</p>
         {workspaceIssue && <p className="mc-readonly-issue">{workspaceIssue}</p>}
+        {recoveryHref && <p><a className="mc-readonly-download" data-recovery-download href={recoveryHref} download={recoveryName}>{t('storageReadOnlyDownload')}</a></p>}
       </div>}
       {saveState === 'conflict' && <div className="mc-save-conflict" role="alert">
         <p>{conflictRevision !== null ? t('saveConflict', { revision: conflictRevision }) : (lastSaveError || t('saveConflictStatus'))}</p>

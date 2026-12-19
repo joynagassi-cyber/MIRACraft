@@ -304,6 +304,7 @@
 .mc-readonly-banner { position:absolute; z-index:var(--mc-z-toast); top:16px; left:50%; transform:translateX(-50%); display:grid; gap:4px; max-width:min(560px, calc(100vw - 32px)); padding:10px 14px; border:1px solid var(--mc-warn, #b98900); border-radius:10px; background:var(--mc-pop); color:var(--mc-text); box-shadow:var(--mc-shadow-pop); font-size:12.5px; }
 .mc-readonly-banner p { margin:0; }
 .mc-readonly-banner .mc-readonly-issue { opacity:.8; }
+.mc-readonly-download { display:inline-block; padding:4px 10px; border:1px solid var(--mc-control); border-radius:7px; background:var(--mc-s2); color:var(--mc-text); font-size:12px; text-decoration:none; }
 .mc-toast { position:fixed; z-index:var(--mc-z-toast); bottom:calc(var(--nav-h) + 16px); left:50%; max-width:calc(100vw - 32px); padding:8px 14px; transform:translateX(-50%); border:1px solid var(--mc-pop-line); border-radius:9px; background:var(--mc-pop); color:var(--mc-text); box-shadow:var(--mc-shadow-pop); font-size:13px; text-align:center; }
 .mc-mobile-pages,.mc-mobile-toolbar { display:none; }
 

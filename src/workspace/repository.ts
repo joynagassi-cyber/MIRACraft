@@ -5,6 +5,7 @@ import { remapLayerIds } from '../studio/scene/layers.ts'
 const STORAGE_KEY = 'miracraft.workspace.documents.v1'
 let loadIssue: string | null = null
 let storageWritable = true
+let rawBackup: string | null = null
 let documents = loadDocuments()
 const pendingDocuments = new Map<string, GraphicDocument>()
 const listeners = new Set<() => void>()
@@ -21,6 +22,7 @@ function loadDocuments(): GraphicDocument[] {
   const loaded = loadWorkspaceDocuments(raw)
   loadIssue = loaded.issue
   storageWritable = loaded.writable
+  rawBackup = loaded.writable ? null : raw
   if (!raw) {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded.documents)) } catch { /* in-memory fallback */ }
   }
@@ -29,6 +31,11 @@ function loadDocuments(): GraphicDocument[] {
 
 export function getWorkspaceLoadIssue(): string | null {
   return loadIssue
+}
+
+/** Octets d'origine, tel quel, quand ils n'ont pas pu être relus. `null` sinon. */
+export function getWorkspaceRawBackup(): string | null {
+  return rawBackup
 }
 
 /** Faux quand le stockage existant n'a pas pu être relu : écrire détruirait ces octets. */

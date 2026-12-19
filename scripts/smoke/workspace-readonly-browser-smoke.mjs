@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createServer } from 'vite'
 import { createDemoDocument } from '../../src/workspace/model.ts'
@@ -55,6 +55,17 @@ try {
   observations.bannerText = observations.bannerVisible ? ((await banner.textContent()) ?? '').replace(/\s+/g, ' ').trim().slice(0, 220) : ''
   if (!observations.bannerVisible) failures.push(`stockage illisible : ${observations.bannerCount} bandeau(x) affiché(s)`)
   else if (!/Enregistrement suspendu/.test(observations.bannerText)) failures.push(`bandeau sans titre attendu : « ${observations.bannerText} »`)
+  // Sortie de secours : les octets d'origine doivent être téléchargeables, identiques.
+  const link = blocked.page.locator('[data-recovery-download]')
+  observations.recoveryLink = await link.count()
+  if (observations.recoveryLink !== 1) failures.push(`stockage illisible : ${observations.recoveryLink} lien(s) de secours au lieu de 1`)
+  else {
+    const [download] = await Promise.all([blocked.page.waitForEvent('download', { timeout: 15000 }), link.click()])
+    observations.recoveryName = download.suggestedFilename()
+    observations.recoveryBytes = (await readFile(await download.path(), 'utf8'))
+    if (!/^miracraft-stockage-illisible-.*\.json$/.test(observations.recoveryName)) failures.push(`nom de secours inattendu : ${observations.recoveryName}`)
+    if (observations.recoveryBytes !== BROKEN) failures.push(`octets de secours différents : ${String(observations.recoveryBytes).length} au lieu de ${BROKEN.length}`)
+  }
   await clickAnObject(blocked.page)
   observations.afterClick = await blocked.page.evaluate((key) => window.localStorage.getItem(key), KEY)
   if (observations.afterClick !== BROKEN) {
@@ -66,6 +77,8 @@ try {
   const valid = JSON.stringify([{ ...createDemoDocument(), id: 'projet-valide' }])
   const healthy = await open(valid)
   observations.healthyBanner = await healthy.page.locator('[data-readonly-banner]').count()
+  observations.healthyRecoveryLink = await healthy.page.locator('[data-recovery-download]').count()
+  if (observations.healthyRecoveryLink !== 0) failures.push('stockage valide : un lien de secours est proposé sans contenu bloqué')
   if (observations.healthyBanner !== 0) failures.push('stockage valide : un bandeau est affiché alors que rien n’est bloqué')
   await clickAnObject(healthy.page)
   observations.healthyAfterClick = await healthy.page.evaluate((key) => window.localStorage.getItem(key), KEY)
@@ -80,7 +93,7 @@ try {
 
 await mkdir(resolve(root, 'artifacts/workspace-readonly'), { recursive: true })
 await writeFile(resolve(root, 'artifacts/workspace-readonly/summary.json'), JSON.stringify({ observations, failures }, null, 2))
-console.log(`bandeau ${observations.bannerVisible} · octets illisibles intacts ${observations.afterClick === BROKEN} · écriture saine ${observations.healthyAfterClick !== undefined && observations.healthyAfterClick !== null}`)
+console.log(`bandeau ${observations.bannerVisible} · secours ${observations.recoveryBytes === BROKEN} (${observations.recoveryName}) · octets illisibles intacts ${observations.afterClick === BROKEN} · écriture saine ${observations.healthyAfterClick !== undefined && observations.healthyAfterClick !== null}`)
 
 if (failures.length > 0) {
   console.error(`Échec de la preuve de stockage (${failures.length}) :\n- ${failures.join('\n- ')}`)

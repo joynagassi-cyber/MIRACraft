@@ -51,3 +51,8 @@ export function loadWorkspaceDocuments(raw: string | null): WorkspaceLoad {
   }
   return { documents, issue: null, writable: true }
 }
+
+/** Nom de fichier stable : un horodatage lisible, sans deux-points (interdits sous Windows). */
+export function recoveryFileName(now: Date = new Date()): string {
+  return `miracraft-stockage-illisible-${now.toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`
+}
