@@ -76,7 +76,10 @@ try {
   const ellipse = page.locator('[data-object-id] ellipse').first()
   const handles = page.locator('.mc-selection-handles [data-handle]')
   // Coordonnées relues dans la page juste avant le clic : `boundingBox()` se périme dès qu'un
-  // panneau bouge, et un clic à côté ne sélectionne rien (mesuré en CI : 0 poignée sur 9).
+  // panneau bouge. Et les poignées n'arrivent pas dans le même tick que la sélection : l'artefact du
+  // run `50486057678` montre `handles: 0` alors que le glissement et la rotation ont réussi, donc
+  // l'objet était bien sélectionné — c'était l'assertion qui regardait trop tôt, pas le clic qui
+  // manquait sa cible.
   const centreOfEllipse = () => page.evaluate(() => {
     const rect = document.querySelector('[data-object-id] ellipse')?.closest('[data-object-id]')?.getBoundingClientRect()
     return rect ? { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 } : null
@@ -86,7 +89,7 @@ try {
     const centre = await centreOfEllipse()
     if (!centre) throw new Error('ellipse sans boîte englobante : l’artboard n’est pas affiché')
     await page.mouse.click(centre.x, centre.y)
-    await page.waitForTimeout(200)
+    await handles.first().waitFor({ timeout: 3000 }).catch(() => {})
     handleCount = await handles.count()
     observations.selectionAttempts = attempt + 1
   }
