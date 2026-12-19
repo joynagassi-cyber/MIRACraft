@@ -99,6 +99,14 @@ jobs:
       # Un contenu illisible était annoncé « conservé intact » puis écrasé par la démonstration.
       - name: Un stockage illisible est annoncé et n'est plus réécrit
         run: npm run verify:workspace-readonly
+      # Trois zones n'avaient aucune preuve de comportement (pages, propriétés, export). Chaque
+      # scénario pilote l'application réelle et laisse ses captures et son result.json ici même :
+      # sans cette exécution, ces preuves n'existeraient que sur la machine qui les a produites.
+      - name: Pages, propriétés, export pilotés dans un vrai navigateur
+        run: |
+          npm run drive:pages
+          npm run drive:properties
+          npm run drive:export
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -108,6 +116,7 @@ jobs:
             artifacts/artboard-engine.json
             artifacts/artboard-engine-prod.png
             artifacts/artboard-engine-prod.json
+            artifacts/verify/
             artifacts/interaction-after.png
             artifacts/interaction.json
           if-no-files-found: warn

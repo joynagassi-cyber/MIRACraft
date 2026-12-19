@@ -1,0 +1,40 @@
+{
+  "steps": [
+    {
+      "step": "liste initiale",
+      "ok": true,
+      "detail": "pages=2"
+    },
+    {
+      "step": "ajout",
+      "ok": true,
+      "detail": "2 → 3"
+    },
+    {
+      "step": "renommage",
+      "ok": true,
+      "detail": "« Visuel 3 » → « Annexe du scénario »"
+    },
+    {
+      "step": "réordonnancement Alt+↑",
+      "ok": true,
+      "detail": "Identité | Visuel | Annexe du scénario → Identité | Annexe du scénario | Visuel"
+    },
+    {
+      "step": "duplication",
+      "ok": true,
+      "detail": "3 → 4"
+    },
+    {
+      "step": "suppression",
+      "ok": true,
+      "detail": "4 → 3"
+    },
+    {
+      "step": "persistance après rechargement",
+      "ok": true,
+      "detail": "Identité | Annexe du scénario | Visuel"
+    }
+  ],
+  "ok": true
+}

@@ -22,6 +22,9 @@ Chaque fiche `features/<zone>.md` contient exactement quatre sections :
 - Un chemin inaccessible est nommé avec sa cause (compte, droit, environnement), et le chemin réel le
   plus proche est couvert à la place.
 - Attendre un état final observable (`waitFor` sur un sélecteur, `settle`), jamais un délai deviné.
+- Toute preuve produite est publiable : les `result.json`, captures et fichiers exportés des scénarios
+  sont versionnés dans [evidence/](evidence/README.md) et republiés à chaque run par l'artefact CI
+  `artboard-browser`. Une preuve qui n'existe que sur une machine n'existe pas.
 
 ## Zones
 

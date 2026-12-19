@@ -1,0 +1,40 @@
+{
+  "steps": [
+    {
+      "step": "sélection par l’arbre",
+      "ok": true,
+      "detail": "« Légende »"
+    },
+    {
+      "step": "déplacement par la saisie",
+      "ok": true,
+      "detail": "96 → 120"
+    },
+    {
+      "step": "annulation exacte",
+      "ok": true,
+      "detail": "120 → 96"
+    },
+    {
+      "step": "aucune révision fantôme",
+      "ok": true,
+      "detail": "historique vide après une annulation = true"
+    },
+    {
+      "step": "renommage",
+      "ok": true,
+      "detail": "« Légende » → « Objet du scénario »"
+    },
+    {
+      "step": "verrou",
+      "ok": true,
+      "detail": "aria-pressed=true"
+    },
+    {
+      "step": "persistance après rechargement",
+      "ok": true,
+      "detail": "verrou=true"
+    }
+  ],
+  "ok": true
+}
