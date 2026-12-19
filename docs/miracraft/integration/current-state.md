@@ -1,6 +1,6 @@
 ---
 branche: arena/71621722-miracraft
-pr: 18
+pr: 21
 pr-etat: MERGED
 mis-a-jour: 2026-12-19
 capacites-prouvees: 15
@@ -38,7 +38,10 @@ externe, `bc5b9fa`) et la **perte de document** qu'il a mise au jour.
 
 ## État de la PR
 
-PR #17 fusionnée le 2026-12-18 (`e81e979`), **PR #18 fusionnée le 2026-12-19** (`1d2d73e`). Ce champ
+PR #17 fusionnée le 2026-12-18 (`e81e979`), PR #18 fusionnée le 2026-12-19 (`1d2d73e`),
+**PR #19** le même jour (`4a55dca`, correctif du garde-fou sur `main`) et **PR #21** (`b80ebe9`,
+la deadline du 2027-01-29). Le numéro du champ `pr` doit être le dernier, pas un ancien : le
+contrôle compare l'état de **ce** numéro, donc un numéro périmé le rend aveugle au lieu de rouge. Ce champ
 est vérifié contre l'API : `state:check` interroge `gh` et le job `web` de la CI exécute ce contrôle
 avec `GH_TOKEN`. La comparaison est **désactivée sur la branche de base** : sinon `main` resterait rouge
 après chaque fusion jusqu'au correctif suivant, et un garde-fou qui crie sur une branche sans PR ne
