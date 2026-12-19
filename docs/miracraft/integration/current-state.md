@@ -3,7 +3,7 @@ branche: arena/71621722-poster-composition
 pr: 20
 pr-etat: OPEN
 mis-a-jour: 2026-12-19
-capacites-prouvees: 15
+capacites-prouvees: 16
 capacites-total: 32
 ---
 
@@ -18,6 +18,16 @@ Les deux champs qui comptent sont vérifiés par `src/agents/state.test.ts` : `c
 pas être fusionné.
 
 ## Dernier incrément
+
+`type.fit` prouvée (16/32, P0 61 %) : l'ajustement du texte à sa boîte est désormais **une seule
+implémentation**, testée, et elle dit son échec.
+
+- `fitText` (`src/studio/poster/text-fit.ts`) mesure la largeur glyphe par glyphe, rétrécit par pas de
+  5 % jusqu'à tenir, ou refuse avec un motif (`OVERFLOW`, `TOO_MANY_LINES`), la taille retenue et le
+  **débordement en pixels**. `composePoster` l'utilise : le message `TITLE_TOO_LONG` porte maintenant
+  la mesure au lieu d'une phrase.
+- Trois tests de capacité + un test de non-régression (boîte large : ni taille ni lignes changées).
+  Parité texte inchangée à 3,044 % : le rendu n'a pas bougé, seule la mesure a été centralisée.
 
 P2.3 toujours partiel, mais deux défauts de fond sont tombés : le coût quadratique (contre-revue
 externe, `bc5b9fa`) et la **perte de document** qu'il a mise au jour.

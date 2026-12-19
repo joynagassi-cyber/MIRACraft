@@ -195,7 +195,11 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Le texte ne déborde jamais de son cadre (ajustement mesuré)',
     serves: ['poster', 'card', 'social', 'label', 'banner', 'cover', 'book'],
     requires: 'Mesure de la largeur réelle des glyphes + réduction ou refus explicite',
-    evidence: [],
+    evidence: [
+      'la largeur d’un texte est mesurée glyphe par glyphe, pas estimée',
+      'un texte trop large rétrécit jusqu’à tenir dans sa boîte',
+      'sous la taille plancher, le refus est explicite et donne le débordement',
+    ],
   },
   {
     id: 'type.embed',

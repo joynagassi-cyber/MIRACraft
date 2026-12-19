@@ -1,5 +1,6 @@
 import type { ArtboardPage, CanvasObject } from '../../workspace/model.ts'
-import { tableMeasure, widestLine, wrapText, type TextMeasure } from './measure.ts'
+import { tableMeasure, wrapText, type TextMeasure } from './measure.ts'
+import { fitText } from './text-fit.ts'
 import { ensureContrast } from './color.ts'
 
 export type PosterPalette = { background: string; ink: string; muted: string; accent: string }
@@ -93,19 +94,19 @@ export function composePoster(brief: PosterBrief, options: ComposeOptions = {}):
   const displayToken = brief.fontTokens?.display
   const bodyToken = brief.fontTokens?.body
 
-  let titleSize = Math.round(height * 0.06)
-  const titleMin = Math.round(height * 0.025)
-  let titleLines: string[] = []
-  for (; titleSize >= titleMin; titleSize -= Math.max(1, Math.round(titleSize * 0.05))) {
-    const lines = wrapText(brief.title, titleSize, titleWidth, measure)
-    if (lines.length <= TITLE_MAX_LINES && widestLine(lines, titleSize, measure) <= titleWidth) {
-      titleLines = lines
-      break
-    }
+  const titleFit = fitText({
+    text: brief.title,
+    width: titleWidth,
+    fontSize: Math.round(height * 0.06),
+    minFontSize: Math.round(height * 0.025),
+    maxLines: TITLE_MAX_LINES,
+    measure,
+  })
+  if (!titleFit.fits) {
+    throw new PosterComposeError('TITLE_TOO_LONG', `Titre impossible à composer : « ${brief.title.slice(0, 60)}… » ne tient pas en ${TITLE_MAX_LINES} lignes à ${titleFit.fontSize} px pour ${titleWidth} px de large (${Math.round(titleFit.overflowPx)} px de trop, ${titleFit.reason}).`)
   }
-  if (titleLines.length === 0) {
-    throw new PosterComposeError('TITLE_TOO_LONG', `Titre impossible à composer : « ${brief.title.slice(0, 60)}… » ne tient pas en ${TITLE_MAX_LINES} lignes à ${titleMin} px pour ${titleWidth} px de large.`)
-  }
+  const titleSize = titleFit.fontSize
+  const titleLines = titleFit.lines
 
   const kickerSize = Math.round(height * 0.016)
   const bodySize = Math.round(height * 0.022)
