@@ -1,0 +1,159 @@
+{
+  "$schema": "./source-manifest.schema.json",
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "1OeaKRMp535fFg3-Kn7Oa2a5ZtCSw2Rws",
+      "title": "eH9xuDBuPju0PqpoQ8nFYDhJASw.pdf",
+      "fileName": "eH9xuDBuPju0PqpoQ8nFYDhJASw.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 5697559,
+      "topic": "Composition d’affiches, hiérarchie texte/image, lecture à distance",
+      "sourceKind": "document pedagogique",
+      "rightsReview": "unknown",
+      "notes": "Document non bibliographié. Les anciens candidats doivent rester à faible confiance tant qu’ils ne sont pas vérifiés contre les pages PDF; repères chiffrés contextualisés."
+    },
+    {
+      "id": "1ZrJqbR758TIlgyHhQGbN_zl07FBCUYXT",
+      "title": "L’affiche publicitaire et ses composantes",
+      "fileName": "26afffiche_et_composante.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 218827,
+      "topic": "Composantes d’affiche et communication",
+      "sourceKind": "document pedagogique",
+      "rightsReview": "unknown",
+      "notes": "Auteur et provenance non identifiés; exemples visuels à revoir."
+    },
+    {
+      "id": "16kleA63RdGNveN9bB_0dFMcDm9TH3ACR",
+      "title": "Cartographie, volume 1",
+      "fileName": "carto_vol1.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 3586805,
+      "topic": "Sémiologie graphique et conception cartographique",
+      "sourceKind": "ouvrage technique",
+      "author": "G. Weger",
+      "edition": "Volume 1, mars 1999",
+      "rightsReview": "unknown",
+      "notes": "Une règle candidate initiale sur les niveaux de lecture est bornée à la cartographie."
+    },
+    {
+      "id": "1_bo2Nm5otBp_06aagtb--j-wSrxFybFp",
+      "title": "Réussir vos compositions visuelles",
+      "fileName": "Réussir-vos-compositions-visuelles.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 840931,
+      "topic": "Conseils de composition d’affiches",
+      "sourceKind": "article secondaire",
+      "author": "Joris Tricoire",
+      "rightsReview": "secondary_article_rights_unknown",
+      "notes": "Article Original Communication reproduit dans le PDF; non un ouvrage primaire."
+    },
+    {
+      "id": "13_EqVBOE1-s7EQDeUuojCkJaBuQMv-8O",
+      "title": "Étude Liu Mu",
+      "fileName": "etude_Liu_Mu.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 5539392,
+      "topic": "Mémoire sur le design de l’affiche",
+      "sourceKind": "mémoire",
+      "author": "Liu Mu",
+      "edition": "Mémoire ENSCI, 2009/2010",
+      "rightsReview": "thesis_rights_unverified",
+      "notes": "OCR partiel de reproductions d’affiches à relire sur les pages-images; aucune règle ne doit être fondée sur du texte illisible."
+    },
+    {
+      "id": "19zyTO5GhlgXcgmjPD67o4qyFqXYNVdQf",
+      "title": "Ogilvy on Advertising (résumé Bookey)",
+      "fileName": "Ogilvy on Advertising.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 2584532,
+      "topic": "Publicité, recherche et efficacité",
+      "sourceKind": "résumé secondaire Bookey",
+      "rightsReview": "secondary_summary_rights_unknown",
+      "notes": "Ne pas confondre avec le livre primaire ni attribuer ses idées à David Ogilvy."
+    },
+    {
+      "id": "1Y6XgQgVR8q0bGvEIKkSUk3KaQCx3RWRb",
+      "title": "Grid Systems in Graphic Design",
+      "fileName": "Mueller-Brockmann_Josef_Grid_Systems_in_Graphic_Design_Raster_Systeme_fuer_die_Visuele_Gestaltung_English_German_no_OCR.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 19175256,
+      "topic": "Systèmes de grille et typographie",
+      "sourceKind": "ouvrage scanné",
+      "author": "Josef Müller-Brockmann",
+      "rightsReview": "unknown",
+      "notes": "Scan sans couche texte. OCR full corpus à contrôler visuellement; règles candidates à conserver avec localisation PDF."
+    },
+    {
+      "id": "1ljmD-6D6Ct82MeaDi3UcBZ1DiGqsAsFB",
+      "title": "L’interaction des couleurs (résumé Bookey)",
+      "fileName": "L'interaction des couleurs.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 2512918,
+      "topic": "Couleur et perception",
+      "sourceKind": "résumé secondaire Bookey",
+      "rightsReview": "secondary_summary_rights_unknown",
+      "notes": "Source secondaire et bruitée; ne pas attribuer ses formulations à Josef Albers."
+    },
+    {
+      "id": "17vtQtKGgDOm-zSPigYFOJWYCjbwY6NDb",
+      "title": "Thinking with Type",
+      "fileName": "thinkingwithtype_ellenlupton.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 48592272,
+      "topic": "Typographie",
+      "sourceKind": "ouvrage scanné",
+      "author": "Ellen Lupton",
+      "rightsReview": "copyrighted_book_rights_unverified",
+      "notes": "Scan image-only; les pages sans texte détecté sont explicitement non couvertes."
+    },
+    {
+      "id": "1yBS22MT9wPVrswODd3l_xDjNMVkbCsrd",
+      "title": "Interaction of Color — copie Drive A",
+      "fileName": "josef-albers-interaction-of-color-50th-anniversary-edition-2013-yale-university-press-libgen-li_compress.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 8588663,
+      "topic": "Couleur et perception",
+      "sourceKind": "ouvrage primaire à provenance litigieuse",
+      "author": "Josef Albers",
+      "rightsReview": "copyright_notice_detected_provenance_unverified",
+      "notes": "La copie comporte un avis Yale et un nom de fichier signalant une provenance à clarifier. Même SHA-256 que la copie Drive B; une seule extraction, zéro règle dérivée jusqu’à clarification des droits."
+    },
+    {
+      "id": "1xAoNrvsiVHrSPCJJtlUOaB62bAfUVBTy",
+      "title": "Universal Principles of Design, Revised and Updated",
+      "fileName": "Universal Principles of Design, Revised and Updated.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 11941894,
+      "topic": "Principes de design",
+      "sourceKind": "ouvrage",
+      "author": "William Lidwell; Kritina Holden; Jill Butler",
+      "rightsReview": "copyrighted_book_rights_unverified",
+      "notes": "Les fiches restent candidates et contextualisées; vérifier la couverture des pages avec peu de texte."
+    },
+    {
+      "id": "1WWwLZfwSPooHjXsIs4wSN4cxw5Urozzz",
+      "title": "Interaction of Color — copie Drive B (doublon binaire)",
+      "fileName": "josef-albers-interaction-of-color-50th-anniversary-edition-2013-yale-university-press-libgen-li_compress.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 8588663,
+      "topic": "Doublon de source couleur",
+      "sourceKind": "doublon binaire",
+      "duplicateOf": "1yBS22MT9wPVrswODd3l_xDjNMVkbCsrd",
+      "rightsReview": "copyright_notice_detected_provenance_unverified",
+      "notes": "SHA-256 comparé localement, identique à la copie A; aucune seconde extraction ni source indépendante."
+    },
+    {
+      "id": "122rw1VeiKdPT8xefmdUIo5A_3sqHCYWR",
+      "title": "Design graphique — Quelques bases pour faire de jolies présentations et identités visuelles",
+      "fileName": "alice-intro-design.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 1848510,
+      "topic": "Introduction au design et principes de conception",
+      "sourceKind": "support pédagogique d’introduction au design graphique",
+      "rightsReview": "unknown",
+      "notes": "La couverture (PDF p. 1) indique le titre ‘Design graphique — Quelques bases pour faire de jolies présentations et identités visuelles’; l’auteur, l’édition, la date et les droits restent à confirmer. PDF p. 2 définit le design graphique; p. 3 donne les sections couleur, typographie, hiérarchie, mise en page et identité visuelle. Extraction Docling native complète (42/42 pages); support pédagogique court, non traité comme ouvrage de référence universel."
+    }
+  ]
+}
