@@ -17,6 +17,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   web:
@@ -42,6 +43,10 @@ jobs:
             echo "::error::dernières lignes: $(tail -6 /tmp/tests.log | tr '\n' ' ' | cut -c1-600)"
             exit 1
           }
+      - name: État courant, capacités et PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/agents/state.mjs --check
       - name: Lint
         run: npm run lint
       - name: Build de production
@@ -91,6 +96,9 @@ jobs:
       # donc l'écran contredisait l'artboard. Preuve au DOM et au pixel, document semé avant chargement.
       - name: L'éditeur découpe par le masque, sans peindre la forme
         run: npm run verify:editor-mask
+      # Un contenu illisible était annoncé « conservé intact » puis écrasé par la démonstration.
+      - name: Un stockage illisible est annoncé et n'est plus réécrit
+        run: npm run verify:workspace-readonly
       - uses: actions/upload-artifact@v4
         if: always()
         with:

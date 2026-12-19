@@ -1,14 +1,15 @@
 ---
 branche: arena/71621722-miracraft
-pr: 17
-mis-a-jour: 2026-12-18
+pr: 18
+pr-etat: OPEN
+mis-a-jour: 2026-12-19
 capacites-prouvees: 15
 capacites-total: 32
 ---
 
 # État courant
 
-Une seule page, pour tous les agents. Elle se lit avant toute tâche et se met à jour avant de rendre
+Une seule page, pour tous les agents. Ce qui reste à faire, dans l'ordre : `backlog.md`. Elle se lit avant toute tâche et se met à jour avant de rendre
 la main. Ce qui n'est pas ici n'engage personne : ni la passation, ni les rapports de tour, ni les
 commentaires de PR.
 
@@ -18,63 +19,80 @@ pas être fusionné.
 
 ## Dernier incrément
 
-P2.3 — masques d’écrêtage (`clip`), partiel. Trois tours de contre-revue, trois défauts réels ; le
-dernier était une **surface** entière, pas une ligne.
+P2.3 toujours partiel, mais deux défauts de fond sont tombés : le coût quadratique (contre-revue
+externe, `bc5b9fa`) et la **perte de document** qu'il a mise au jour.
 
-- **La scène** (`80c32b6`, `e1ac9a2`, `12d0425`) : la forme d’écrêtage n’est plus peinte ; un masque
-  masqué ne découpe plus ; un objet non peint libère sa forme. La visibilité se lit dans l’arbre
-  (`hiddenObjectIds`), pas dans le seul drapeau `visible` : l’interface cache par les calques.
-- **L’éditeur** (ce commit) : `StudioWorkspace` a son propre rendu SVG, objet par objet. Il peignait
-  la forme d’écrêtage et ne découpait pas la cible — donc l’écran montrait autre chose que l’artboard.
-  `paintPlan(page)` (`src/studio/scene/paint-plan.ts`) donne les objets peints et le contour de chaque
-  cible ; l’éditeur le consomme. Un masque cassé ne fait pas tomber l’éditeur : il le dit dans la
-  barre du canevas, alors que l’artboard échoue bruyamment.
-- **Preuve navigateur permanente** : `npm run verify:editor-mask` (dans `verify:agent`) sème un
-  document à masque avant chargement et mesure le vrai `StudioWorkspace` dans Chromium.
+- **Coût** : `resolveClip` reconstruisait l'index des objets à chaque appel, comme `hiddenObjectIds`
+  recalculait la visibilité. Un index et un ensemble par page désormais (`indexObjects`,
+  `resolveClipFrom`, `paintedObjects(page, hidden)`), enveloppes conservées pour les appelants.
+  `npm run bench:scene` rejoue la mesure : 8× d'objets coûtaient 26×, ils coûtent 5×.
+- **Plafond du format** : le schéma refuse plus de **2 000 objets par page** (et 2 000 enfants par
+  groupe). Ce n'était écrit nulle part, l'éditeur ne s'arrêtait pas, et un document au-delà devenait
+  illisible au rechargement — puis était **remplacé** par un projet neuf : la démonstration écrasait
+  les octets du client. Constaté dans un vrai Chromium sur 2 001 objets. Corrigé : `MAX_PAGE_OBJECTS`
+  exporté par le schéma, trois points d'insertion refusent au plafond avec un message, et un contenu
+  illisible n'est **plus jamais réécrit** (`loadWorkspaceDocuments` rend `writable: false`).
+- La mesure de bench au-delà de 2 000 objets est étiquetée : elle décrit une page que le produit
+  refuse.
 
-## Coût de la scène, mesuré
+## État de la PR
 
-`npm run bench:scene` (min de trois passages, `artifacts/bench-scene.json`). Le build et le plan de
-peinture construisaient un index d'objets **par objet** : quadratique, visible à partir de 1 600.
-
-| Objets | `buildScene` avant | après | `paintPlan` avant | après |
-|---|---|---|---|---|
-| 400 | 13,5 ms | 7,7 ms | 4,6 ms | 0,7 ms |
-| 1 600 | 95,1 ms | 27,5 ms | 58,5 ms | 1,4 ms |
-| 3 200 | 351,8 ms | 53,4 ms | 268,9 ms | 2,2 ms |
-
-8× plus d'objets coûtait 26× avant, 5× après : la courbe est redevenue linéaire. `indexObjects()` et
-`hiddenObjectIds()` se calculent une fois par page, `resolveClipFrom()` et
-`paintedObjects(page, hidden)` les reçoivent ; `resolveClip()` et `paintedObjects(page)` restent en
-enveloppe pour les tests et les appelants isolés.
+PR #17 **fusionnée** le 2026-12-18 (`e81e979`). La branche a continué d'avancer après la fusion : le
+travail postérieur (`f348ae6`, `25e1f69`) est porté par la **PR #18**. Ce champ est vérifié contre
+l'API (`state:check` interroge `gh`, et le job `web` de la CI exécute ce contrôle avec `GH_TOKEN`). C'est
+la page qui a annoncé « non fusionnée » après la fusion : un garde-fou local n'aurait rien vu.
 
 ## Preuve
 
-- `npm test` : 393 tests, 0 échec ; `lint` 0, `tsc -b` 0, `build` 0 ; `state:check` cohérent.
-- Éditeur, Chromium réel : `[data-object-id="probe-masker"]` absent du DOM ; cible enveloppée dans
-  `<g clip-path="url(#mc-clip-probe-target)">` avec `M 200 200 L 400 200 L 400 400 L 200 400 Z` ;
-  pixel dans le masque `70,206,250` (couleur de la cible), hors du masque mais dans la cible
-  `251,252,255` (fond). Avec un masque caché par son groupe : aucun `clip-path`, les deux pixels
-  égaux. Preuve négative : ancien câblage → le masque est peint et la cible couvre le fond.
-- Parité mesurée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, masques 0,162 %, texte 3,044 %.
-- Capacités : **15/32 `proven`**, couverture P0 **57 %**.
+- Le coût d'un clic de sélection est mesuré, et la tâche longue de 105 ms est **retirée** : c'était
+  un artefact du serveur de développement. Même harnais, deux runtimes, 6 clics alternés :
+
+  | Clic de sélection | 3 objets | 2 000 objets | tâche longue |
+  |---|---|---|---|
+  | Vite dev (React dev, `jsxDEV`) | médiane 47 ms | médiane 47-80 ms | jusqu'à 327 ms |
+  | build Rollup (production) | médiane 30 ms | médiane 47 ms | **aucune** |
+
+  Le plancher de la sonde est le clic plus deux `requestAnimationFrame`, soit ≈ 33 ms : le coût réel
+  marginal de 2 000 objets est donc ≈ 17 ms, un budget d'image, sans à-coup. Le profil CPU en dev
+  montre 38 % de `jsxDEV` + `validateProperty` — instrumenter la production n'est pas une option,
+  c'est la seule mesure valide.
+- Mémoïser les quatre passes (`pageObjects`, `resolveGraphicObjectForRelease` ×2, `paintPlan`) a été
+  implémenté puis **retiré** : mesuré en production, 47 ms avant, 48 ms après — aucun effet. Le coût
+  est la création des éléments React par objet, pas les dérivations. La piste utile est `memo` sur
+  `CanvasObjectView`, qui exige d'abord des rappels stables (`resolveImage`, `onPointerDown`).
+- `npm test` : 400 tests, 0 échec ; `lint`, `tsc -b`, `build` 0 ; `state:check` cohérent.
+- `bench:scene` : 250 → 2 000 objets (le plafond du schéma), `buildScene` 5 → 31 ms, `paintPlan`
+  0,4 → 1,5 ms. Au-delà de 2 000, la page n'est pas relisible : `--beyond` mesure la pente et marque
+  ces lignes hors schéma.
+- Chromium réel, 2 001 objets : stockage **identique** après chargement et clic (394 825 octets,
+  titre conservé) ; à 2 000 objets, l'écriture a toujours lieu et les 2 000 objets survivent.
+- Parité mesurée inchangée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, masques 0,162 %,
+  texte 3,044 %. Capacités 15/32, P0 57 %.
+- **L'atelier dit son état de stockage et sauve les octets** (`npm run verify:workspace-readonly`, CI) :
+  contenu illisible → bandeau « Enregistrement suspendu », 42 octets d'origine intacts après un clic,
+  et un lien de secours qui télécharge exactement ces 42 octets sous
+  `miracraft-stockage-illisible-<date>.json` ; contenu sain → aucun bandeau, aucun lien, écriture
+  réelle. Trois preuves négatives exécutées : bandeau masqué → exit 1 (`0 bandeau(x)`), écriture
+  forcée → exit 1 (`6 475 octets au lieu de 42`), lien retiré → exit 1 (`0 lien(s) de secours`).
 
 ## Manque
 
-- Masques alpha et de luminance (P2.4/P4), export PDF (aucun écrivain PDF), panneaux de calques et de
-  masque. Sans panneau, le masque reste **inatteignable** : on ne peut ni le sélectionner ni le
-  désactiver à la souris, et le smoke doit semer le document avant chargement.
-- Plume multi-clics, import SVG dans l’interface, insertion/suppression de point à l’écran.
-- `vector.stroke`, typographie, image, impression non prouvés.
-- Décision humaine ouverte : assumer ou corriger les 3,044 % de parité texte.
+- Un projet illisible est **téléchargeable** (`data-recovery-download`, octets identiques) mais pas
+  **réparable** : aucun import ne le reprend, aucune correction assistée ne le remet dans le schéma.
+  Télécharger déplace le problème, il ne le résout pas : le prochain sujet est un import qui accepte
+  un document refusé et pointe l'objet fautif.
+- Panneau de calques et de masque, masques alpha/luminance, écrivain PDF, décision texte 3,044 %.
 
 ## Prochaine unité
 
-P2.4 — modes de fusion et isolation de groupe : `CanvasObject.blendMode` → `saveLayer` Skia,
-`mix-blend-mode` + `isolation: isolate` en SVG, capacité `vector.blend`, outil `edit.blend`. Gate du
-plan : un mode non séparable doit donner le même pixel des deux côtés, mesuré — et un test d’intention
-en plus, parce que la parité ne voit pas une image fausse si les trois moteurs s’accordent. Prévoir le
-même plan de peinture pour l’éditeur dès le premier jour, pas au troisième tour de revue.
+**Panneau de calques et de masque.** L'arbre affiché, visibilité et verrou cliquables, masque posé
+depuis la sélection. Gate : `verify:editor-mask` cesse de semer le document avant chargement et agit
+par l'interface.
+
+Il passe devant P2.4, qui était la prochaine unité annoncée, pour une raison mesurée sur quatre
+passes : tout ce qui a été ajouté en composition (arbre, masque, visibilité, plan de peinture) est
+prouvé dans le document et **inatteignable à l'écran**. P2.4 ajouterait une cinquième capacité dans
+cette situation. L'ordre complet est dans `backlog.md`, P2.4 y est au rang 5.
 
 ## Tenue
 

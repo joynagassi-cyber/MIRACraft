@@ -5,10 +5,15 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildScene } from '../../src/studio/scene/build-scene.ts'
+import { MAX_PAGE_OBJECTS } from '../../src/studio/graphic-document.ts'
 import { paintPlan } from '../../src/studio/scene/paint-plan.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const sizes = [400, 800, 1600, 3200]
+// Le schéma refuse plus de MAX_PAGE_OBJECTS : mesurer au-delà décrit un document que le produit
+// n'acceptera jamais. `--beyond` ajoute ces tailles pour la pente seule, marquées hors schéma.
+const sizes = process.argv.includes('--beyond')
+  ? [500, 1000, 2000, 4000, 8000]
+  : [250, 500, 1000, MAX_PAGE_OBJECTS]
 
 function object(index, maskId) {
   return {
@@ -69,6 +74,7 @@ const rows = sizes.map((count) => {
   const document = { version: 2, pages: [page(count)], activePageId: 'p' }
   return {
     objects: count,
+    withinSchema: count <= MAX_PAGE_OBJECTS,
     buildScene: fastest(() => buildScene(document, 'p')),
     paintPlan: fastest(() => paintPlan(document.pages[0])),
   }
@@ -80,5 +86,8 @@ writeFileSync(
   `${JSON.stringify({ at: new Date().toISOString(), node: process.version, rows }, null, 2)}\n`,
 )
 for (const row of rows) {
-  console.log(`${String(row.objects).padStart(5)} objets  buildScene ${String(row.buildScene).padStart(7)} ms  paintPlan ${String(row.paintPlan).padStart(6)} ms`)
+  // Au-delà du plafond, la page ne serait pas relisible : la pente reste utile, mais la ligne décrit
+  // un document que le produit refuse.
+  const beyond = row.objects > MAX_PAGE_OBJECTS ? `  (au-delà du plafond de ${MAX_PAGE_OBJECTS} objets par page)` : ''
+  console.log(`${String(row.objects).padStart(5)} objets  buildScene ${String(row.buildScene).padStart(7)} ms  paintPlan ${String(row.paintPlan).padStart(6)} ms${beyond}`)
 }

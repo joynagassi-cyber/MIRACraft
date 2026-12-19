@@ -9,13 +9,15 @@ import { SelectionOverlay } from './SelectionOverlay'
 import { PathAnchorOverlay } from './PathAnchorOverlay'
 import { pageObjects } from '../studio/scene/layers.ts'
 import { paintPlan } from '../studio/scene/paint-plan.ts'
+import { MAX_PAGE_OBJECTS } from '../studio/graphic-document.ts'
 import { moveAnchor, moveHandle } from '../studio/scene/path-editor.ts'
 import { objectPathData, objectUnitPath } from '../studio/graphic-render.ts'
 import { mapObject } from '../studio/scene/build-scene.ts'
 import { beginGesture, applyGesture, gestureLabel } from '../studio/scene/gesture.ts'
 import type { Gesture } from '../studio/scene/gesture.ts'
 import type { HandleId } from '../studio/scene/handles.ts'
-import { duplicateWorkspaceDocument, ensureWorkspaceDocument, findWorkspaceDocument, saveWorkspaceDocument } from './repository'
+import { duplicateWorkspaceDocument, ensureWorkspaceDocument, findWorkspaceDocument, getWorkspaceLoadIssue, getWorkspaceRawBackup, isWorkspaceWritable, saveWorkspaceDocument } from './repository'
+import { recoveryFileName } from './workspace-storage.ts'
 import { graphicDocumentBrandLinkWarnings } from './brand-link.ts'
 import { buildGraphicExportReport } from '../studio/graphic-export-report.ts'
 import { linearGradientVector, objectRenderPlan } from '../studio/graphic-render.ts'
@@ -727,6 +729,12 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     if (!activePage) return
     editDocument((draft) => { const page = draft.pages.find((item) => item.id === activePage.id); if (page) mutator(page) }, label)
   }
+  /** Le format refuse plus d'objets que ça : laisser grandir produirait un document illisible. */
+  function pageHasRoom(page: ArtboardPage, count = 1) {
+    if (page.objects.length + count <= MAX_PAGE_OBJECTS) return true
+    notify(t('objectLimit', { max: MAX_PAGE_OBJECTS }))
+    return false
+  }
   function updateObject(objectId: string, changes: Partial<CanvasObject>, label = t('properties')) {
     if (!activePage) return
     const object = getObject(documentRef.current, activePage.id, objectId)
@@ -759,6 +767,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     const point = screenToDocument(event)
     const objectKind = activeTool === 'text' ? 'text' : activeTool === 'path' ? 'path' : 'rect'
     const object = newObject(objectKind, point.x, point.y)
+    if (!pageHasRoom(activePage)) return
     updatePage((page) => { page.objects.push(object) }, t('objectAdded'))
     setSelectedObjectId(object.id)
     setActiveTool('select')
@@ -1115,6 +1124,12 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     } else {
       const target = patch.kind === 'update' ? getObject(documentRef.current, proposal.pageId, patch.objectId) : undefined
       if (patch.kind === 'update' && target?.locked) { notify(t('proposalLocked')); return }
+      const proposalPage = documentRef.current.pages.find((item) => item.id === proposal.pageId)
+      if (patch.kind === 'add' && proposalPage && !pageHasRoom(proposalPage)) {
+        setProposal({ ...proposal, state: 'rejected' })
+        setRunState('ready')
+        return
+      }
       editDocument((draft) => {
         const page = draft.pages.find((item) => item.id === proposal.pageId)
         if (!page) return
@@ -1225,6 +1240,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
       } else {
         object.imageData = dataUrl
       }
+      if (!pageHasRoom(activePage)) return
       updatePage((page) => page.objects.push(object), t('image'))
       setSelectedObjectId(object.id)
       notify(t('imageAdded'))
@@ -1458,6 +1474,15 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   const agentPositionNames: Position[] = ['left', 'center', 'right']
   const selectedDimension = activePage ? t('formatDimensions', { width: activePage.width, height: activePage.height, unit: activePage.unit }) : ''
   const visibleActivity = events.slice(-3)
+  // Lu une fois : l'état du stockage est décidé au chargement, il ne change pas en session.
+  const [workspaceWritable] = useState(() => isWorkspaceWritable())
+  const [workspaceIssue] = useState(() => getWorkspaceLoadIssue())
+  // Sans cette sortie, l'utilisateur sait qu'il ne doit pas fermer l'onglet mais ne peut rien sauver.
+  const recoveryHref = useMemo(() => {
+    const backup = workspaceWritable ? null : getWorkspaceRawBackup()
+    return backup === null ? null : URL.createObjectURL(new Blob([backup], { type: 'application/json' }))
+  }, [workspaceWritable])
+  const [recoveryName] = useState(() => recoveryFileName())
 
   const resolvedTheme = themeChoice === 'system' ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : themeChoice
   return <section className="studio-workspace" data-theme={resolvedTheme} data-text={textSize} data-contrast={highContrast ? 'high' : 'normal'} data-motion={reduceMotion ? 'reduce' : 'normal'} data-agent-state={runState} data-agent-position={currentPosition} data-agent-choice={agentPosition} data-studio={studio} aria-label={`${t(studio)} · ${t('canvas')}`}>
@@ -1681,6 +1706,12 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
         <div className="mc-dialog-actions"><button type="button" className="mc-button mc-button--secondary" onClick={() => setExportOpen(false)}>{t('close')}</button></div>
       </section></div>}
       {saveState === 'failed' && <button type="button" className="mc-save-retry" onClick={() => { void retrySave() }}>{t('saveRetryAction')}</button>}
+      {!workspaceWritable && <div className="mc-readonly-banner" role="alert" data-readonly-banner>
+        <p><strong>{t('storageReadOnlyTitle')}</strong></p>
+        <p>{t('storageReadOnlyBody')}</p>
+        {workspaceIssue && <p className="mc-readonly-issue">{workspaceIssue}</p>}
+        {recoveryHref && <p><a className="mc-readonly-download" data-recovery-download href={recoveryHref} download={recoveryName}>{t('storageReadOnlyDownload')}</a></p>}
+      </div>}
       {saveState === 'conflict' && <div className="mc-save-conflict" role="alert">
         <p>{conflictRevision !== null ? t('saveConflict', { revision: conflictRevision }) : (lastSaveError || t('saveConflictStatus'))}</p>
         <div>

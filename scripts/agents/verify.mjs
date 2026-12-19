@@ -18,6 +18,7 @@ const steps = [
   { name: 'artboard', command: 'node', args: ['scripts/smoke/artboard-browser-smoke.mjs'], browser: true },
   { name: 'interaction', command: 'node', args: ['scripts/smoke/interaction-browser-smoke.mjs'], browser: true },
   { name: 'editor-mask', command: 'node', args: ['scripts/smoke/editor-mask-browser-smoke.mjs'], browser: true },
+  { name: 'workspace-readonly', command: 'node', args: ['scripts/smoke/workspace-readonly-browser-smoke.mjs'], browser: true },
 ]
 
 const results = []
