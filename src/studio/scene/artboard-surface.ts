@@ -1,5 +1,7 @@
-import type { Scene, SceneNode } from './scene.ts'
+import type { Scene, SceneNode, ScenePage } from './scene.ts'
 import { serializePathData } from './path.ts'
+import type { PixelAdjustment } from '../image/adjustments.ts'
+import { toneTable } from '../image/lut.ts'
 
 /**
  * Surface d'artboard — la décision de rendu, isolée du React.
@@ -89,7 +91,7 @@ export function sceneToSvg(scene: Scene): string {
 
   for (const node of page.nodes) {
     if (!node.visible) continue
-    body.push(nodeToSvg(node, defs))
+    body.push(nodeToSvg(node, defs, page))
   }
 
   return [
@@ -100,9 +102,20 @@ export function sceneToSvg(scene: Scene): string {
   ].join('')
 }
 
-function nodeToSvg(node: SceneNode, defs: string[]): string {
-  let markup = nodeMarkup(node, defs)
+function nodeToSvg(node: SceneNode, defs: string[], page: ScenePage): string {
   const safeId = node.id.replace(/[^a-zA-Z0-9_-]/g, '')
+  let markup = nodeMarkup(node, defs)
+  if (node.adjust && node.adjust.length > 0) {
+    // Un filtre par étape, dans l'ordre de la pile : `feColorMatrix` ne mélange pas les
+    // canaux comme `feComponentTransfer`, et les tables sont celles du rendu serveur.
+    const filterId = `adjust-${safeId}`
+    defs.push(
+      `<filter id="${filterId}" filterUnits="userSpaceOnUse" x="0" y="0" width="${num(page.width)}" height="${num(page.height)}" color-interpolation-filters="sRGB">` +
+        adjustmentPrimitives(node.adjust) +
+      `</filter>`,
+    )
+    markup = `<g filter="url(#${filterId})">${markup}</g>`
+  }
   if (node.alphaMask?.href) {
     // Masque alpha : le SVG par défaut masque par luminance, d'où `mask-type: alpha`.
     const maskId = `mask-${safeId}`
@@ -117,6 +130,19 @@ function nodeToSvg(node: SceneNode, defs: string[]): string {
   const clipId = `clip-${safeId}`
   defs.push(`<clipPath id="${clipId}"><path d="${attr(serializePathData(node.clip.commands))}"/></clipPath>`)
   return `<g clip-path="url(#${clipId})">${markup}</g>`
+}
+
+function adjustmentPrimitives(adjustments: readonly PixelAdjustment[]): string {
+  return adjustments
+    .map((adjustment) => {
+      if (adjustment.kind === 'saturation') {
+        // Même luma Rec. 709 que `applyAdjustments` : le filtre SVG `saturate` la définit ainsi.
+        return `<feColorMatrix type="saturate" values="${num(1 + adjustment.amount)}"/>`
+      }
+      const table = Array.from(toneTable(adjustment)).join(' ')
+      return `<feComponentTransfer><feFuncR type="table" tableValues="${table}"/><feFuncG type="table" tableValues="${table}"/><feFuncB type="table" tableValues="${table}"/></feComponentTransfer>`
+    })
+    .join('')
 }
 
 function nodeMarkup(node: SceneNode, defs: string[]): string {

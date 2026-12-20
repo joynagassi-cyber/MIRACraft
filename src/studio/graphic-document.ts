@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { GraphicDocument } from '../workspace/model.ts';
+import { validateAdjustments } from './image/adjustments.ts';
 
 const id = z.string().min(1).max(160);
 const color = z.string().min(1).max(80);
@@ -26,6 +27,20 @@ const GradientSchema = z.object({
     .array(z.object({ offset: z.number().finite().min(0).max(1), color }))
     .min(2)
     .max(16),
+});
+
+/**
+ * Une seule implémentation de la validation (`validateAdjustments`) : le schéma
+ * l'appelle au lieu de redéclarer cinq fois les bornes. Un document accepté ici
+ * est donc exactement un document que le rendu sait appliquer.
+ */
+const AdjustmentsSchema = z.array(z.unknown()).transform((value, ctx) => {
+  const checked = validateAdjustments(value);
+  if (!checked.ok) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: checked.message });
+    return z.NEVER;
+  }
+  return checked.adjustments;
 });
 
 const CanvasObjectSchema = z.object({
@@ -70,6 +85,7 @@ const CanvasObjectSchema = z.object({
     .optional(),
   fit: z.enum(['cover', 'contain', 'fill']).optional(),
   alphaMask: z.object({ imageData: z.string().min(1) }).optional(),
+  adjust: AdjustmentsSchema.optional(),
 });
 
 const BrandRefSchema = z.object({

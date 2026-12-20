@@ -93,6 +93,7 @@ export function mapObject(
     visible: object.visible,
     clip: resolveClipFrom(object, index, hidden) ?? undefined,
     ...(object.alphaMask ? { alphaMask: { href: object.alphaMask.imageData } } : {}),
+    ...(object.adjust && object.adjust.length > 0 ? { adjust: object.adjust } : {}),
   }
 
   switch (object.kind) {

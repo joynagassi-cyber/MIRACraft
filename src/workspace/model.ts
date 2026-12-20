@@ -1,4 +1,5 @@
 import type { BrandSystemV1 } from '../studio/brand-system.ts'
+import type { PixelAdjustment } from '../studio/image/adjustments.ts'
 import { newId } from '../socle/identity.ts'
 
 export type Unit = 'px' | 'mm' | 'cm' | 'in' | 'pt'
@@ -78,6 +79,11 @@ export type CanvasObject = {
   fit?: 'cover' | 'contain' | 'fill'
   /** Masque alpha (data URL PNG/JPEG), étiré dans la boîte de l'objet. */
   alphaMask?: { imageData: string }
+  /**
+   * Pile de réglages appliquée au rendu, dans l'ordre déclaré. Les octets de
+   * `imageData` ne sont jamais réécrits : la pile est la seule source de vérité.
+   */
+  adjust?: PixelAdjustment[]
 }
 
 export type BrandRef = {

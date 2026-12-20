@@ -2,8 +2,8 @@
 branche: arena/71621722-poster-composition
 pr: 20
 pr-etat: OPEN
-mis-a-jour: 2026-12-19
-capacites-prouvees: 21
+mis-a-jour: 2026-12-20
+capacites-prouvees: 22
 capacites-total: 32
 ---
 
@@ -19,6 +19,26 @@ Les deux champs qui comptent sont vérifiés par `src/agents/state.test.ts` : `c
 pas être fusionné.
 
 ## Dernier incrément
+
+`pixel.adjust` prouvée (22/32, P0 87 %) : une pile de réglages ordonnée vit dans le document et
+s'applique au calque rastérisé, jamais aux octets de l'image.
+
+- `adjust` au modèle, au schéma et à la scène : une liste ordonnée d'étapes (`exposure`, `contrast`,
+  `saturation`, `levels`, `curve`). L'ordre est une donnée — contraste puis niveaux ne donne pas le
+  même pixel que l'inverse, et un test le mesure.
+- Mathématiques : `exposure` en lumière linéaire (une exposition est un facteur physique) ; les
+  autres étapes en sRGB encodé. Chaque étape non chromatique devient une table de 256 entrées
+  (`src/studio/image/lut.ts`), et c'est **la même table** que le filtre SVG — pas deux implémentations.
+- Rendu serveur : le calque passe par la surface déjà écrite pour le masque — dessin, réglages sur les
+  pixels du calque (`getImageData`/`putImageData`), puis masque en `destination-in`, puis composition.
+  Un réglage ne peut donc pas déborder du calque, et il ne touche pas l'alpha.
+- SVG : un `<filter color-interpolation-filters="sRGB">` par étape, `feComponentTransfer` avec les
+  tables du serveur, `feColorMatrix type="saturate"` pour la saturation (mêmes coefficients Rec. 709).
+- Validation : une seule implémentation (`validateAdjustments`), appelée par le schéma Zod. Un réglage
+  hors bornes rend le document illisible avec son motif, au lieu d'être ignoré au rendu.
+- Preuve au pixel : bande rouge sur fond bleu, saturation à −1 → la bande devient grise, le fond reste
+  bleu ; bande rouge + masque moitié + saturation à −1 → gauche grise, droite blanche. Sauvegarde JSON
+  → `parseGraphicDocument` → rendu : PNG identique octet pour octet, document non réécrit.
 
 `pixel.mask` prouvée (21/32, P0 83 %) : un calque peut porter un masque alpha, et ce masque ne découpe
 que lui.
@@ -138,14 +158,17 @@ protège plus rien.
   implémenté puis **retiré** : mesuré en production, 47 ms avant, 48 ms après — aucun effet. Le coût
   est la création des éléments React par objet, pas les dérivations. La piste utile est `memo` sur
   `CanvasObjectView`, qui exige d'abord des rappels stables (`resolveImage`, `onPointerDown`).
-- `npm test` : 400 tests, 0 échec ; `lint`, `tsc -b`, `build` 0 ; `state:check` cohérent.
+- `npm test` : 447 tests, 0 échec ; `lint`, `tsc -b` 0 ; `state:check` cohérent.
+- `npm run backlog` : 22/32 capacités prouvées, 10 ouvertes, P0 87 % ; les 3 P0 restantes sont
+  `out.multisize`, `out.print` et `type.embed`.
 - `bench:scene` : 250 → 2 000 objets (le plafond du schéma), `buildScene` 5 → 31 ms, `paintPlan`
   0,4 → 1,5 ms. Au-delà de 2 000, la page n'est pas relisible : `--beyond` mesure la pente et marque
   ces lignes hors schéma.
 - Chromium réel, 2 001 objets : stockage **identique** après chargement et clic (394 825 octets,
   titre conservé) ; à 2 000 objets, l'écriture a toujours lieu et les 2 000 objets survivent.
-- Parité mesurée inchangée : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %, masques 0,162 %,
-  texte 3,044 %. Capacités 15/32, P0 57 %.
+- Parité mesurée inchangée depuis le 2026-12-18 : formes 0,000 %, dégradés 0,000 %, courbes 0,000 %,
+  masques 0,162 %, texte 3,044 %. Les réglages n'entrent pas dans les scènes de parité : CanvasKit ne
+  les rend pas encore, et prétendre l'inverse ferait mentir la mesure.
 - **Créer une affiche est désormais une composition mesurée** (`src/studio/poster/`, 2026-12-19) :
   `composePoster` calcule la mise en page depuis la largeur **mesurée** du texte (table des 226 points
   de code du TTF livré, générée par `node scripts/agents/poster-metrics.mjs`), `auditPoster` refuse
@@ -173,13 +196,20 @@ protège plus rien.
   **réparable** : aucun import ne le reprend, aucune correction assistée ne le remet dans le schéma.
   Télécharger déplace le problème, il ne le résout pas : le prochain sujet est un import qui accepte
   un document refusé et pointe l'objet fautif.
-- Panneau de calques et de masque, masques alpha/luminance, écrivain PDF, décision texte 3,044 %.
+- Les réglages et le masque sont prouvés dans le document, au rendu serveur et dans le SVG de repli.
+  **CanvasKit ne les applique pas encore** (aperçu navigateur), et aucun panneau ni outil appelable
+  par un LLM ne pose `adjust` ou `alphaMask` : le champ existe, le geste manque des deux côtés.
+- Masque par luminance, écrivain PDF, décision texte 3,044 %.
 
 ## Prochaine unité
 
-**Typographie P0 : `type.paragraph`.** Interligne, interlettrage, alignement et césure dans le
-document, rendus par les trois moteurs. Gate : parité texte mesurée avant/après, et instruction de la
-décision n° 1 (assumer 3,044 % ou viser l'égalité).
+**Sortie P0 : `out.multisize`.** Un document → plusieurs formats, avec des ancrages relatifs au lieu
+de coordonnées absolues dupliquées. Gate : le même document rendu dans cinq formats conserve contenu
+et style, aucun texte hors cadre, et le test de parité reste inchangé.
+
+C'est le premier reste du jalon M2 (`creatiposter-deadline.md`), maintenant que les quatre capacités
+image P0 sont prouvées. `out.print` et son écrivain PDF suivent en M3 ; `type.embed` ferme la
+typographie P0.
 
 L'objectif a changé le 2026-12-19 : un LLM générique doit produire tous les visuels. Le chemin
 critique devient donc la surface d'outils et le texte, pas les panneaux d'interface — le panneau de

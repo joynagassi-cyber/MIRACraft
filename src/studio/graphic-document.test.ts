@@ -27,6 +27,17 @@ test('un document hors contrat est refusé', () => {
   assert.equal(isGraphicDocumentV1({ schema: 'miracraft.graphic/1' }), false);
 });
 
+test('un réglage hors bornes rend le document illisible, un réglage valide le laisse passer', () => {
+  const document = createDemoDocument()
+  const page = document.pages.find((candidate) => candidate.mode === 'graphic')!
+  const withAdjust = (adjust: unknown) => ({
+    ...document,
+    pages: [{ ...page, objects: [{ ...page.objects[0], adjust }] }],
+  })
+  assert.ok(parseGraphicDocument(withAdjust([{ kind: 'contrast', amount: 0.5 }]), 'reglages'))
+  assert.equal(parseGraphicDocument(withAdjust([{ kind: 'exposure', stops: 42 }]), 'reglages'), null)
+})
+
 test('le plafond d’objets par page est celui du format : 2000 relus, 2001 refusés', () => {
   const document = createDemoDocument()
   const page = document.pages.find((candidate) => candidate.mode === 'graphic')!

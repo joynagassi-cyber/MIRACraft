@@ -45,6 +45,8 @@ declare module 'skia-canvas' {
     createRadialGradient(x0: number, y0: number, r0: number, x1: number, y1: number, r1: number): SkiaGradient
     drawImage(image: SkiaImage | Canvas, x: number, y: number, width?: number, height?: number): void
     getImageData(x: number, y: number, width: number, height: number): SkiaImageData
+    /** Ignore la transformation courante : coordonnées en pixels du calque. */
+    putImageData(data: SkiaImageData, x: number, y: number): void
   }
 
   export class SkiaImage {

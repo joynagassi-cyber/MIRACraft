@@ -3,6 +3,7 @@ import type { Scene, SceneNode, ScenePaint } from './scene.ts'
 import { renderScaleFor } from './scene.ts'
 import { pathSubpaths } from './path.ts'
 import type { SceneClip } from './scene.ts'
+import { applyAdjustments } from '../image/adjustments.ts'
 
 /**
  * Rendu serveur de la scène (Skia natif, `skia-canvas`, MIT — ADR-039).
@@ -59,15 +60,27 @@ export function drawNode(ctx: SkiaContext, node: SceneNode, images?: Map<string,
     ctx.translate(-centerX, -centerY)
   }
   const maskImage = node.alphaMask?.href ? images?.get(node.alphaMask.href) : undefined
-  if (maskImage) {
-    // Le masque découpe le calque seul : on le rend à part, on applique l'alpha, puis on compose.
-    const layer = new Canvas(Math.max(1, Math.ceil(node.width)), Math.max(1, Math.ceil(node.height)))
+  const adjustments = node.adjust && node.adjust.length > 0 ? node.adjust : undefined
+  if (maskImage || adjustments) {
+    // Le calque est rendu à sa taille, réglé puis masqué, avant d'être composé :
+    // ni les réglages ni le masque ne peuvent atteindre les autres calques.
+    const width = Math.max(1, Math.ceil(node.width))
+    const height = Math.max(1, Math.ceil(node.height))
+    const layer = new Canvas(width, height)
     const layerCtx = layer.getContext('2d')
     layerCtx.translate(-node.x, -node.y)
     drawNodeContent(layerCtx, node, images)
-    layerCtx.globalCompositeOperation = 'destination-in'
-    layerCtx.drawImage(maskImage, node.x, node.y, node.width, node.height)
-    ctx.drawImage(layer, node.x, node.y)
+    if (adjustments) {
+      // `getImageData`/`putImageData` ignorent la transformation : on lit le calque en pixels.
+      const pixels = layerCtx.getImageData(0, 0, width, height)
+      applyAdjustments(pixels.data, adjustments)
+      layerCtx.putImageData(pixels, 0, 0)
+    }
+    if (maskImage) {
+      layerCtx.globalCompositeOperation = 'destination-in'
+      layerCtx.drawImage(maskImage, node.x, node.y, node.width, node.height)
+    }
+    ctx.drawImage(layer, node.x, node.y, node.width, node.height)
   } else {
     drawNodeContent(ctx, node, images)
   }

@@ -9,6 +9,7 @@
  */
 
 import type { PathCommand } from '../../workspace/model.ts'
+import type { PixelAdjustment } from '../image/adjustments.ts'
 
 export type SceneStop = { offset: number; color: string }
 
@@ -57,6 +58,8 @@ type SceneNodeBase = {
   clip?: SceneClip
   /** Masque alpha appliqué au calque seul, étiré dans sa boîte. */
   alphaMask?: { href: string }
+  /** Réglages appliqués au calque déjà rastérisé, dans cet ordre. */
+  adjust?: PixelAdjustment[]
 }
 
 export type SceneRectNode = SceneNodeBase & { kind: 'rect'; radius: number }
