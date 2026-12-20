@@ -345,7 +345,16 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Fond perdu, traits de coupe, zone de sécurité',
     serves: ['poster', 'card', 'label', 'book', 'cover'],
     requires: 'Bleed/marges/repères dans le document et à l’export',
-    evidence: [],
+    evidence: [
+      'un fond perdu hors bornes rend le document illisible, un réglage d’impression valide le laisse passer',
+      'le fond perdu agrandit la boîte, la marge de sécurité la rétrécit',
+      'les repères de coupe vivent dans le fond perdu, jamais sur le visuel',
+      'le fond perdu agrandit la toile et prolonge le fond, les repères restent dans la marge',
+      'les pixels du PDF sont ceux du rendu : masque, dégradé et chemin y survivent',
+      'les boîtes du PDF disent le format de coupe et le fond perdu, en points',
+      'les repères de coupe sont des traits vectoriels, pas des pixels',
+      'le PDF est déterministe : mêmes octets pour la même page',
+    ],
   },
   {
     id: 'out.pdfx',

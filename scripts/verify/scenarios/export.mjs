@@ -24,7 +24,7 @@ export default async function exportScenario(session) {
   await session.goto('#/studio/graphic?project=export-scenario')
   await openExport()
   const options = await page.locator('.mc-export-option').count()
-  record('dialogue d’export', options === 4, `${options} formats proposés`)
+  record('dialogue d’export', options === 6, `${options} formats proposés`)
 
   const json = await capture(() => page.getByRole('button', { name: 'Exporter en JSON' }).click(), 'export.json')
   const parsed = JSON.parse(readFileSync(json.path, 'utf8'))
@@ -44,6 +44,42 @@ export default async function exportScenario(session) {
   const head = readFileSync(png.path).subarray(0, 8)
   const signature = head.equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
   record('PNG', signature && png.size > 20000, `${png.name} · ${png.size} octets · signature=${signature}`)
+
+  // Impression : le fond perdu et les repères changent la taille du fichier, pas seulement le code.
+  const setPrint = async () => {
+    await openExport()
+    const bleed = page.locator('label.mc-field', { hasText: 'Fond perdu' }).locator('input')
+    await bleed.fill('20')
+    await bleed.blur()
+    await page.getByRole('checkbox', { name: 'Repères de coupe' }).check()
+  }
+
+  await setPrint()
+  const svgPrint = await capture(() => page.getByRole('button', { name: 'Télécharger le SVG' }).click(), 'export-print.svg')
+  const svgPrintText = readFileSync(svgPrint.path, 'utf8')
+  const markLines = (svgPrintText.match(/<line/g) ?? []).length
+  const svgWidth = Number(/<svg[^>]* width="(\d+(?:\.\d+)?)"/.exec(svgPrintText)?.[1])
+  record('SVG imprimable', svgPrintText.includes('viewBox="-20 -20') && markLines === 8, `${svgPrint.name} · ${svgPrint.size} octets · ${markLines} repère(s) · largeur=${svgWidth}`)
+
+  await openExport()
+  const pngPrint = await capture(() => page.getByRole('button', { name: 'Télécharger le PNG' }).click(), 'export-print.png')
+  const pngPrintBuffer = readFileSync(pngPrint.path)
+  const pngWidth = pngPrintBuffer.readUInt32BE(16)
+  const pngHeight = pngPrintBuffer.readUInt32BE(20)
+  record('PNG imprimable', pngWidth === svgWidth && pngHeight > 40 && pngPrint.size > 20000, `${pngPrint.name} · ${pngPrint.size} octets · ${pngWidth}×${pngHeight} px = SVG ${svgWidth}`)
+
+  await openExport()
+  const pdf = await capture(() => page.getByRole('button', { name: 'Télécharger le PDF' }).click(), 'export-print.pdf')
+  const pdfText = readFileSync(pdf.path).toString('latin1')
+  const media = /\/MediaBox \[0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)\]/.exec(pdfText)
+  const trim = /\/TrimBox \[([^\]]+)\]/.exec(pdfText)
+  const trimValues = trim ? trim[1].split(' ').map(Number) : []
+  const markStrokes = (pdfText.match(/ l S/g) ?? []).length
+  const pdfOk = Boolean(media) && trimValues.length === 4
+    && Math.abs(trimValues[0] - 20 * (Number(media[1]) / pngWidth)) < 0.01
+    && pdfText.includes('/Subtype /Image')
+    && markStrokes === 8
+  record('PDF imprimable', pdfOk, `${pdf.name} · ${pdf.size} octets · MediaBox=${media?.[1]}×${media?.[2]} pt · TrimBox=[${trimValues.join(' ')}] · ${markStrokes} trait(s) vectoriel(s) · image=${pdfText.includes('/Subtype /Image')}`)
 
   await openExport()
   const started = Date.now()

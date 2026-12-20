@@ -3,7 +3,7 @@ branche: arena/71621722-poster-composition
 pr: 20
 pr-etat: OPEN
 mis-a-jour: 2026-12-20
-capacites-prouvees: 23
+capacites-prouvees: 24
 capacites-total: 32
 ---
 
@@ -19,6 +19,32 @@ Les deux champs qui comptent sont vérifiés par `src/agents/state.test.ts` : `c
 pas être fusionné.
 
 ## Dernier incrément
+
+`out.print` prouvée (24/32, P0 96 %) : le fond perdu, la marge de sécurité et les repères de coupe
+vivent dans le document et sortent dans le SVG, le PNG et un **PDF d'impression** écrit par le dépôt.
+
+- `print` au modèle et au schéma : `bleed` (0–120 px), `margin` (0–600 px), `marks`. Hors bornes, le
+  document est refusé — un fond perdu n'est pas une note de bas de page.
+- `src/studio/print/print-spec.ts` : trois boîtes (trim, bleed, safe) et **huit** segments de repère
+  qui restent dans le fond perdu. Le fond perdu est borné au quart du plus petit côté.
+- Rendu serveur : la toile grandit du fond perdu, le fond de page le prolonge (une coupe à 3 mm ne
+  révèle pas de blanc), les repères sont dessinés dans la marge, jamais sur le visuel.
+- SVG et PNG : `viewBox` élargi, `<rect>` de fond sur le fond perdu, `<g class="mc-crop-marks">` avec
+  huit `<line>` ; le PNG prend la taille du fond perdu.
+- **Écrivain PDF** (`src/studio/print/pdf.ts`) : une page, l'image de la page déflatée + masque alpha
+  (`/SMask`), des repères **vectoriels**, et les trois boîtes en points PostScript (`MediaBox`,
+  `BleedBox`, `TrimBox`). Aucune date, aucun identifiant : deux exports de la même page sont les
+  mêmes octets.
+- Interface : fond perdu, marge et repères dans le dialogue d'export, bouton « Télécharger le PDF ».
+
+Preuve : l'image déflatée du PDF est comparée **pixel par pixel** au rendu serveur — le dégradé
+interpole, la bande masquée est découpée (droite blanche, gauche rouge), le chemin est peint ;
+MediaBox/BleedBox/TrimBox sont vérifiées en points à 72 et 300 dpi ; les huit repères sont des
+opérateurs `m`/`l`/`S`, pas des pixels ; la table `xref` pointe sur les vrais débuts d'objet. Dans
+Chromium, le scénario d'export télécharge les trois fichiers et les relit.
+
+Ce que ce PDF n'est pas : vectoriel pour le texte. La page est rasterisée à la résolution de la page,
+le texte n'est donc pas extractible — c'est exactement ce que `type.embed` doit fermer.
 
 `out.multisize` prouvée (23/32, P0 91 %) : un document ancré se décline vers les cinq formats par
 calcul, sans recopier une seule coordonnée absolue.
@@ -183,9 +209,9 @@ protège plus rien.
   implémenté puis **retiré** : mesuré en production, 47 ms avant, 48 ms après — aucun effet. Le coût
   est la création des éléments React par objet, pas les dérivations. La piste utile est `memo` sur
   `CanvasObjectView`, qui exige d'abord des rappels stables (`resolveImage`, `onPointerDown`).
-- `npm test` : 459 tests, 0 échec ; `lint`, `tsc -b` 0 ; `state:check` cohérent.
-- `npm run backlog` : 23/32 capacités prouvées, 9 ouvertes, P0 91 % ; les 2 P0 restantes sont
-  `out.print` et `type.embed`.
+- `npm test` : 472 tests, 0 échec ; `lint`, `tsc -b` 0 ; `state:check` cohérent.
+- `npm run backlog` : 24/32 capacités prouvées, 8 ouvertes, P0 96 % ; la seule P0 restante est
+  `type.embed`.
 - `bench:scene` : 250 → 2 000 objets (le plafond du schéma), `buildScene` 5 → 31 ms, `paintPlan`
   0,4 → 1,5 ms. Au-delà de 2 000, la page n'est pas relisible : `--beyond` mesure la pente et marque
   ces lignes hors schéma.
@@ -226,16 +252,17 @@ protège plus rien.
   par un LLM ne pose `adjust` ou `alphaMask` : le champ existe, le geste manque des deux côtés.
 - Un objet **sans ancrage** reste en coordonnées absolues : la déclinaison le signale hors cadre au
   lieu de le déplacer. Les 26 formats du registre n'existent toujours pas, cinq presets oui.
-- Masque par luminance, écrivain PDF, décision texte 3,044 %.
+- Masque par luminance, texte non extractible du PDF (raster), décision texte 3,044 %.
 
 ## Prochaine unité
 
-**Sortie P0 : `out.print` + l'écrivain PDF.** Fond perdu, marges et repères dans le document et dans
-le fichier produit. Gate : le masque, le dégradé et le chemin survivent au PDF, vérifiés sur le
-binaire — pas sur le code qui l'écrit.
+**`type.embed` : la dernière P0.** Un texte qui reste du texte dans le fichier produit : conversion
+en tracés depuis la police livrée (`DejaVuSans-subset.ttf`) ou sous-ensemble TrueType embarqué, au
+choix, avec une preuve sur le binaire — glyphes présents, métriques identiques à la table de mesure,
+aucun repli silencieux.
 
-C'est le dernier reste du jalon M3 (`creatiposter-deadline.md`) avec `type.embed`, qui ferme la
-typographie P0.
+Le texte du PDF d'impression est aujourd'hui une image : c'est le manque que cette unité ferme. Elle
+ferme aussi la typographie P0 du jalon M3 (`creatiposter-deadline.md`).
 
 L'objectif a changé le 2026-12-19 : un LLM générique doit produire tous les visuels. Le chemin
 critique devient donc la surface d'outils et le texte, pas les panneaux d'interface — le panneau de

@@ -4,6 +4,7 @@ import { renderScaleFor } from './scene.ts'
 import { pathSubpaths } from './path.ts'
 import type { SceneClip } from './scene.ts'
 import { applyAdjustments } from '../image/adjustments.ts'
+import { markSegments } from '../print/print-spec.ts'
 
 /**
  * Rendu serveur de la scène (Skia natif, `skia-canvas`, MIT — ADR-039).
@@ -18,26 +19,59 @@ import { applyAdjustments } from '../image/adjustments.ts'
 export type RenderOptions = {
   /** Facteur d'échelle appliqué aux dimensions de la page. */
   scale?: number
+  /** Fond perdu en unités de page : la toile est agrandie d'autant de chaque côté. */
+  bleed?: number
+  /** Repères de coupe dans le fond perdu. Sans fond perdu, ils n'ont pas de place et ne sont pas dessinés. */
+  marks?: boolean
 }
 
 export type RenderedImage = { png: Buffer; width: number; height: number; scale: number }
+export type RenderedRaster = { rgba: Uint8ClampedArray; width: number; height: number; scale: number; bleed: number }
 
-export async function renderSceneToPng(scene: Scene, options: RenderOptions = {}): Promise<RenderedImage> {
+type Painted = { canvas: Canvas; width: number; height: number; scale: number; bleed: number }
+
+async function paintScene(scene: Scene, options: RenderOptions): Promise<Painted> {
   const scale = options.scale ?? 1
-  const width = Math.max(1, Math.round(scene.page.width * scale))
-  const height = Math.max(1, Math.round(scene.page.height * scale))
+  const bleed = Math.max(0, options.bleed ?? 0)
+  const width = Math.max(1, Math.round((scene.page.width + 2 * bleed) * scale))
+  const height = Math.max(1, Math.round((scene.page.height + 2 * bleed) * scale))
   const canvas = new Canvas(width, height)
   const ctx = canvas.getContext('2d')
 
   ctx.scale(scale, scale)
+  ctx.translate(bleed, bleed)
+  // Le fond couvre le fond perdu : une coupe à 3 mm ne doit pas révéler de blanc.
   ctx.fillStyle = scene.page.background
-  ctx.fillRect(0, 0, scene.page.width, scene.page.height)
+  ctx.fillRect(-bleed, -bleed, scene.page.width + 2 * bleed, scene.page.height + 2 * bleed)
 
   const images = await decodeImages(scene)
   for (const node of scene.page.nodes) drawNode(ctx, node, images)
 
-  const png = Buffer.from(await canvas.png)
-  return { png, width, height, scale }
+  if (options.marks) {
+    ctx.strokeStyle = '#000000'
+    ctx.lineWidth = 1
+    for (const segment of markSegments(scene.page.width, scene.page.height, bleed)) {
+      ctx.beginPath()
+      ctx.moveTo(segment.x1, segment.y1)
+      ctx.lineTo(segment.x2, segment.y2)
+      ctx.stroke()
+    }
+  }
+
+  return { canvas, width, height, scale, bleed }
+}
+
+export async function renderSceneToPng(scene: Scene, options: RenderOptions = {}): Promise<RenderedImage> {
+  const painted = await paintScene(scene, options)
+  const png = Buffer.from(await painted.canvas.png)
+  return { png, width: painted.width, height: painted.height, scale: painted.scale }
+}
+
+/** Pixels RGBA du rendu, sans encodage PNG : c'est ce que le PDF embarque. */
+export async function renderSceneToRaster(scene: Scene, options: RenderOptions = {}): Promise<RenderedRaster> {
+  const painted = await paintScene(scene, options)
+  const data = painted.canvas.getContext('2d').getImageData(0, 0, painted.width, painted.height)
+  return { rgba: data.data, width: painted.width, height: painted.height, scale: painted.scale, bleed: painted.bleed }
 }
 
 /** Rendu à la résolution native de la page, déduite de son DPI. */

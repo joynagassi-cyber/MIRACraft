@@ -130,6 +130,12 @@ const LayerNodeSchema: z.ZodType<LayerNodeOutput, z.ZodTypeDef, unknown> = z.laz
   z.object({ kind: z.literal('object'), id }),
 ]))
 
+const PrintSpecSchema = z.object({
+  bleed: z.number().finite().min(0).max(120),
+  margin: z.number().finite().min(0).max(600),
+  marks: z.boolean(),
+});
+
 const ArtboardPageSchema = z.object({
   id,
   name: z.string().min(1).max(160),
@@ -141,6 +147,7 @@ const ArtboardPageSchema = z.object({
   background: color,
   releaseId: id.optional(),
   brandRef: BrandRefSchema.optional(),
+  print: PrintSpecSchema.optional(),
   objects: z.array(CanvasObjectSchema).max(MAX_PAGE_OBJECTS),
   layers: z.array(LayerNodeSchema).min(1).optional(),
 });

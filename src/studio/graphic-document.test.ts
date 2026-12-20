@@ -53,6 +53,18 @@ test('un ancrage hors bornes rend le document illisible, un ancrage valide le la
   assert.equal(parseGraphicDocument(withAnchor({ scale: 'stretch' }), 'ancrage'), null)
 })
 
+test('un fond perdu hors bornes rend le document illisible, un réglage d’impression valide le laisse passer', () => {
+  const document = createDemoDocument()
+  const page = document.pages.find((candidate) => candidate.mode === 'graphic')!
+  const withPrint = (print: unknown) => ({ ...document, pages: [{ ...page, print }] })
+  const valid = parseGraphicDocument(withPrint({ bleed: 12, margin: 40, marks: true }), 'impression')
+  assert.ok(valid)
+  assert.deepEqual(valid?.pages[0].print, { bleed: 12, margin: 40, marks: true })
+  assert.equal(parseGraphicDocument(withPrint({ bleed: 500, margin: 0, marks: true }), 'impression'), null)
+  assert.equal(parseGraphicDocument(withPrint({ bleed: 0, margin: -1, marks: false }), 'impression'), null)
+  assert.equal(parseGraphicDocument(withPrint({ bleed: 0, margin: 0, marks: 'oui' }), 'impression'), null)
+})
+
 test('le plafond d’objets par page est celui du format : 2000 relus, 2001 refusés', () => {
   const document = createDemoDocument()
   const page = document.pages.find((candidate) => candidate.mode === 'graphic')!

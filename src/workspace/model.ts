@@ -106,6 +106,16 @@ export type ObjectAnchor = {
   scale?: 'none' | 'page'
 }
 
+/**
+ * Impression : fond perdu, marge de sécurité et repères de coupe. Absent = export au format exact.
+ * Les distances sont en unités de page (px) ; la conversion en points se fait à l'export PDF.
+ */
+export type PrintSpec = {
+  bleed: number
+  margin: number
+  marks: boolean
+}
+
 export type BrandRef = {
   brandSystemId: string
   brandReleaseId: string
@@ -128,6 +138,8 @@ export type ArtboardPage = {
   height: number
   unit: Unit
   dpi: number
+  /** Réglages d'impression de la page. Absent = aucune marge, aucun repère. */
+  print?: PrintSpec
   background: string
   releaseId?: string
   brandRef?: BrandRef

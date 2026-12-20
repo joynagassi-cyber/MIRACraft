@@ -3,13 +3,15 @@ import type { ChangeEvent, CSSProperties, PointerEvent as ReactPointerEvent } fr
 import { Icon } from '../miracraft-icons'
 import messages from '../registry/studio-workspace.i18n.json'
 import { clone, convertDimension, createAgentPatch, displayDimensionInPx, formatPresets, makeId } from './model'
-import type { AgentEvent, AgentProposal, ArtboardPage, CanvasObject, GraphicDocument, HistoryEntry, PathCommand, ProposalPatch, StudioMode, ToolId, Unit } from './model'
+import type { AgentEvent, AgentProposal, ArtboardPage, CanvasObject, GraphicDocument, HistoryEntry, PathCommand, PrintSpec, ProposalPatch, StudioMode, ToolId, Unit } from './model'
 import { SceneArtboard } from './SceneArtboard'
 import { SelectionOverlay } from './SelectionOverlay'
 import { PathAnchorOverlay } from './PathAnchorOverlay'
 import { pageObjects } from '../studio/scene/layers.ts'
 import { paintPlan } from '../studio/scene/paint-plan.ts'
 import { hasAnchors, relayoutPage } from '../studio/scene/anchors.ts'
+import { cropMarkSegments, printBoxes, printSpecOf } from '../studio/print/print-spec.ts'
+import { pageToPdf } from '../studio/print/pdf.ts'
 import { MAX_PAGE_OBJECTS } from '../studio/graphic-document.ts'
 import { moveAnchor, moveHandle } from '../studio/scene/path-editor.ts'
 import { objectPathData, objectUnitPath } from '../studio/graphic-render.ts'
@@ -742,6 +744,9 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     if (!activePage) return
     editDocument((draft) => { const page = draft.pages.find((item) => item.id === activePage.id); if (page) mutator(page) }, label)
   }
+  function setPagePrint(patch: Partial<PrintSpec>) {
+    updatePage((page) => { page.print = { ...printSpecOf(page), ...patch } }, t('printTitle'))
+  }
   /** Le format refuse plus d'objets que ça : laisser grandir produirait un document illisible. */
   function pageHasRoom(page: ArtboardPage, count = 1) {
     if (page.objects.length + count <= MAX_PAGE_OBJECTS) return true
@@ -1340,15 +1345,41 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
     URL.revokeObjectURL(url)
   }
 
-  function buildExportSvg(): string | null {
+  function buildExportSvg(options: { marks?: boolean } = {}): string | null {
     const source = svgRef.current
     if (!source || !activePage) return null
     const clone = source.cloneNode(true) as SVGSVGElement
     clone.querySelectorAll('.mc-selection-outline, .is-ghost').forEach((element) => element.remove())
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
-    clone.setAttribute('width', String(activePage.width))
-    clone.setAttribute('height', String(activePage.height))
-    clone.setAttribute('viewBox', `0 0 ${activePage.width} ${activePage.height}`)
+    const boxes = printBoxes(activePage)
+    const bleed = -boxes.bleed.x
+    clone.setAttribute('width', String(boxes.bleed.width))
+    clone.setAttribute('height', String(boxes.bleed.height))
+    clone.setAttribute('viewBox', `${boxes.bleed.x} ${boxes.bleed.y} ${boxes.bleed.width} ${boxes.bleed.height}`)
+    if (bleed > 0) {
+      const background = window.document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+      background.setAttribute('x', String(boxes.bleed.x))
+      background.setAttribute('y', String(boxes.bleed.y))
+      background.setAttribute('width', String(boxes.bleed.width))
+      background.setAttribute('height', String(boxes.bleed.height))
+      background.setAttribute('fill', activePage.background)
+      clone.insertBefore(background, clone.firstChild)
+    }
+    if (options.marks) {
+      const group = window.document.createElementNS('http://www.w3.org/2000/svg', 'g')
+      group.setAttribute('class', 'mc-crop-marks')
+      group.setAttribute('stroke', '#000000')
+      group.setAttribute('stroke-width', '1')
+      for (const segment of cropMarkSegments(activePage)) {
+        const line = window.document.createElementNS('http://www.w3.org/2000/svg', 'line')
+        line.setAttribute('x1', String(segment.x1))
+        line.setAttribute('y1', String(segment.y1))
+        line.setAttribute('x2', String(segment.x2))
+        line.setAttribute('y2', String(segment.y2))
+        group.appendChild(line)
+      }
+      clone.appendChild(group)
+    }
     const replacements: Record<string, string> = {
       'var(--mc-font)': 'Inter, system-ui, sans-serif',
       'var(--mc-s1)': '#f9fafb',
@@ -1368,7 +1399,7 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   }
 
   async function exportSvg() {
-    const markup = buildExportSvg()
+    const markup = buildExportSvg({ marks: true })
     if (!markup) return
     downloadBlob(new Blob([markup], { type: 'image/svg+xml' }), safeExportName('svg'))
     setExportOpen(false)
@@ -1376,13 +1407,14 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
   }
 
   async function exportPng() {
-    const markup = buildExportSvg()
+    const markup = buildExportSvg({ marks: true })
     if (!markup || !activePage || visualExportBusy) return
     setVisualExportBusy(true)
     try {
-      const scale = Math.min(1, 4096 / Math.max(activePage.width, activePage.height))
-      const width = Math.max(1, Math.round(activePage.width * scale))
-      const height = Math.max(1, Math.round(activePage.height * scale))
+      const boxes = printBoxes(activePage)
+      const scale = Math.min(1, 4096 / Math.max(boxes.bleed.width, boxes.bleed.height))
+      const width = Math.max(1, Math.round(boxes.bleed.width * scale))
+      const height = Math.max(1, Math.round(boxes.bleed.height * scale))
       const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }))
       try {
         const image = new Image()
@@ -1400,6 +1432,44 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
         const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
         if (!blob) throw new Error('PNG non généré')
         downloadBlob(blob, safeExportName('png'))
+        setExportOpen(false)
+        notify(t('exportVisualReady'))
+      } finally {
+        URL.revokeObjectURL(url)
+      }
+    } catch {
+      notify(t('exportVisualError'))
+    } finally {
+      setVisualExportBusy(false)
+    }
+  }
+
+  async function exportPdf() {
+    const markup = buildExportSvg()
+    if (!markup || !activePage || visualExportBusy) return
+    setVisualExportBusy(true)
+    try {
+      const boxes = printBoxes(activePage)
+      const scale = Math.min(2, 8192 / Math.max(boxes.bleed.width, boxes.bleed.height))
+      const width = Math.max(1, Math.round(boxes.bleed.width * scale))
+      const height = Math.max(1, Math.round(boxes.bleed.height * scale))
+      const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }))
+      try {
+        const image = new Image()
+        await new Promise<void>((resolve, reject) => {
+          image.onload = () => resolve()
+          image.onerror = () => reject(new Error('SVG non chargé'))
+          image.src = url
+        })
+        const canvas = window.document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        const context = canvas.getContext('2d')
+        if (!context) throw new Error('Canvas 2D indisponible')
+        context.drawImage(image, 0, 0, width, height)
+        const raster = context.getImageData(0, 0, width, height)
+        const bytes = pageToPdf(activePage, { raster: { width, height, rgba: raster.data }, title: activePage.name })
+        downloadBlob(new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' }), safeExportName('pdf'))
         setExportOpen(false)
         notify(t('exportVisualReady'))
       } finally {
@@ -1718,6 +1788,20 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
           <h3>{t('exportPngTitle')}</h3>
           <p>{t('exportVisualHint')}</p>
           <button type="button" className="mc-button mc-button--secondary" onClick={() => { void exportPng() }} disabled={visualExportBusy}>{visualExportBusy ? t('exportRunning') : t('exportPngAction')}</button>
+        </div>
+        {activePage && <div className="mc-export-option">
+          <h3>{t('printTitle')}</h3>
+          <p>{t('printHint')}</p>
+          <div className="mc-dimension-grid">
+            <NumberControl label={t('printBleed')} value={printSpecOf(activePage).bleed} unit="px" min={0} max={120} onCommit={(bleed) => setPagePrint({ bleed })} />
+            <NumberControl label={t('printMargin')} value={printSpecOf(activePage).margin} unit="px" min={0} max={600} onCommit={(margin) => setPagePrint({ margin })} />
+          </div>
+          <label className="mc-check"><input type="checkbox" checked={printSpecOf(activePage).marks} onChange={(event) => setPagePrint({ marks: event.target.checked })} />{t('printMarks')}</label>
+        </div>}
+        <div className="mc-export-option">
+          <h3>{t('exportPdfTitle')}</h3>
+          <p>{t('exportPdfHint')}</p>
+          <button type="button" className="mc-button mc-button--secondary" onClick={() => { void exportPdf() }} disabled={visualExportBusy}>{visualExportBusy ? t('exportRunning') : t('exportPdfAction')}</button>
         </div>
         <div className="mc-export-option">
           <h3>{t('exportMiracraftTitle')}</h3>
