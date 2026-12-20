@@ -9,6 +9,7 @@
  */
 
 import type { PathCommand } from '../../workspace/model.ts'
+import type { PixelAdjustment } from '../image/adjustments.ts'
 
 export type SceneStop = { offset: number; color: string }
 
@@ -55,6 +56,10 @@ type SceneNodeBase = {
   visible: boolean
   /** Écrêtage par un autre objet. Absent = pas de masque. */
   clip?: SceneClip
+  /** Masque alpha appliqué au calque seul, étiré dans sa boîte. */
+  alphaMask?: { href: string }
+  /** Réglages appliqués au calque déjà rastérisé, dans cet ordre. */
+  adjust?: PixelAdjustment[]
 }
 
 export type SceneRectNode = SceneNodeBase & { kind: 'rect'; radius: number }
@@ -67,6 +72,8 @@ export type ScenePathNode = SceneNodeBase & { kind: 'path'; commands: PathComman
 export type SceneTextNode = SceneNodeBase & {
   kind: 'text'
   lines: string[]
+  /** Décalage horizontal de chaque ligne dans la boîte (alignement). Absent = gauche. */
+  lineOffsets?: number[]
   style: SceneTextStyle
 }
 
@@ -74,6 +81,13 @@ export type SceneImageNode = SceneNodeBase & {
   kind: 'image'
   /** Absent tant que le contenu binaire n'est pas résolu par la couche asset. */
   href?: string
+  /** Source (pixels de l'image), destination (unités de page) et cadre d'écrêtage. */
+  imageRect?: {
+    image: { width: number; height: number }
+    source: { x: number; y: number; width: number; height: number }
+    destination: { x: number; y: number; width: number; height: number }
+    clip: { x: number; y: number; width: number; height: number }
+  }
 }
 
 export type SceneNode = SceneRectNode | SceneEllipseNode | ScenePathNode | SceneTextNode | SceneImageNode

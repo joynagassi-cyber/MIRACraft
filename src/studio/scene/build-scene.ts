@@ -5,6 +5,9 @@ import { hiddenObjectIds, paintedObjects } from './layers.ts'
 import { indexObjects, resolveClipFrom } from './mask.ts'
 import { SceneBuildError } from './scene.ts'
 import { pathFromPoints, pathIsClosed, pathToBox } from './path.ts'
+import { layoutParagraph } from './paragraph.ts'
+import { cropGeometry } from '../image/crop.ts'
+import { readImageInfo } from '../image/ingest.ts'
 
 /**
  * Document → scène. Fonction **pure** : aucun accès moteur, aucun DOM, aucune
@@ -89,6 +92,8 @@ export function mapObject(
     rotation: typeof object.rotation === 'number' && Number.isFinite(object.rotation) ? object.rotation : 0,
     visible: object.visible,
     clip: resolveClipFrom(object, index, hidden) ?? undefined,
+    ...(object.alphaMask ? { alphaMask: { href: object.alphaMask.imageData } } : {}),
+    ...(object.adjust && object.adjust.length > 0 ? { adjust: object.adjust } : {}),
   }
 
   switch (object.kind) {
@@ -97,13 +102,15 @@ export function mapObject(
     case 'rect':
       return { ...base, kind: 'rect', radius: 0 }
     case 'image':
-      return { ...base, kind: 'image', href: object.imageData }
+      return { ...base, kind: 'image', href: object.imageData, imageRect: imageRectFor(object, base) }
     case 'path': {
       const commands = object.path && object.path.length > 0 ? pathToBox(object.path, base) : triangleCommands(base)
       return { ...base, kind: 'path', commands, closed: pathIsClosed(commands) }
     }
-    case 'text':
-      return { ...base, kind: 'text', lines: splitLines(object.text ?? ''), style: toTextStyle(object) }
+    case 'text': {
+      const style = toTextStyle(object)
+      return { ...base, kind: 'text', ...textLines(object, style), style }
+    }
     default:
       // Un type inconnu ne doit pas disparaître en silence : on le rend comme un rectangle.
       return { ...base, kind: 'rect', radius: 0 }
@@ -127,14 +134,48 @@ function normalizeStops(stops: Array<{ offset: number; color: string }>): SceneS
     .sort((left, right) => left.offset - right.offset)
 }
 
+function imageRectFor(
+  object: CanvasObject,
+  box: { x: number; y: number; width: number; height: number },
+): { image: { width: number; height: number }; source: { x: number; y: number; width: number; height: number }; destination: { x: number; y: number; width: number; height: number }; clip: { x: number; y: number; width: number; height: number } } | undefined {
+  if (!object.imageData) return undefined
+  const info = readImageInfo(object.imageData)
+  if (!info) return undefined
+  const geometry = cropGeometry({ image: info, crop: object.crop, fit: object.fit, box })
+  return geometry.ok
+    ? { image: { width: info.width, height: info.height }, source: geometry.source, destination: geometry.destination, clip: geometry.clip }
+    : undefined
+}
+
 function toTextStyle(object: CanvasObject): SceneTextStyle {
   return {
     fontSize: object.fontSize && object.fontSize > 0 ? object.fontSize : 28,
     fontFamily: object.fontFamily ?? 'sans-serif',
-    lineHeight: DEFAULT_LINE_HEIGHT,
-    letterSpacing: 0,
-    align: 'left',
+    lineHeight: object.lineHeight ?? DEFAULT_LINE_HEIGHT,
+    letterSpacing: object.letterSpacing ?? 0,
+    align: object.align ?? 'left',
   }
+}
+
+/**
+ * Un objet sans champ de paragraphe garde exactement le rendu historique (découpe sur `\n`).
+ * Dès qu'il en déclare un, la boîte fait foi : les lignes sont mises à la mesure, et chaque ligne
+ * porte son décalage d'alignement. Le décalage est calculé ici, une fois, avec la table livrée —
+ * les trois renderers le consomment, aucun ne refait le calcul.
+ */
+function textLines(object: CanvasObject, style: SceneTextStyle): { lines: string[]; lineOffsets?: number[] } {
+  const declared = object.align !== undefined || object.lineHeight !== undefined || object.letterSpacing !== undefined || object.hyphens !== undefined
+  if (!declared) return { lines: splitLines(object.text ?? '') }
+  const layout = layoutParagraph({
+    text: object.text ?? '',
+    width: object.width,
+    fontSize: style.fontSize,
+    lineHeight: style.lineHeight,
+    letterSpacing: style.letterSpacing,
+    align: style.align,
+    hyphens: object.hyphens ?? false,
+  })
+  return { lines: layout.lines.map((line) => line.text), lineOffsets: layout.lines.map((line) => line.x) }
 }
 
 /**

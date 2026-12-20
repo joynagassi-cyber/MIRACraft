@@ -1,5 +1,7 @@
-import type { Scene, SceneNode } from './scene.ts'
+import type { Scene, SceneNode, ScenePage } from './scene.ts'
 import { serializePathData } from './path.ts'
+import type { PixelAdjustment } from '../image/adjustments.ts'
+import { toneTable } from '../image/lut.ts'
 
 /**
  * Surface d'artboard — la décision de rendu, isolée du React.
@@ -89,7 +91,7 @@ export function sceneToSvg(scene: Scene): string {
 
   for (const node of page.nodes) {
     if (!node.visible) continue
-    body.push(nodeToSvg(node, defs))
+    body.push(nodeToSvg(node, defs, page))
   }
 
   return [
@@ -100,12 +102,47 @@ export function sceneToSvg(scene: Scene): string {
   ].join('')
 }
 
-function nodeToSvg(node: SceneNode, defs: string[]): string {
-  const markup = nodeMarkup(node, defs)
+function nodeToSvg(node: SceneNode, defs: string[], page: ScenePage): string {
+  const safeId = node.id.replace(/[^a-zA-Z0-9_-]/g, '')
+  let markup = nodeMarkup(node, defs)
+  if (node.adjust && node.adjust.length > 0) {
+    // Un filtre par étape, dans l'ordre de la pile : `feColorMatrix` ne mélange pas les
+    // canaux comme `feComponentTransfer`, et les tables sont celles du rendu serveur.
+    const filterId = `adjust-${safeId}`
+    defs.push(
+      `<filter id="${filterId}" filterUnits="userSpaceOnUse" x="0" y="0" width="${num(page.width)}" height="${num(page.height)}" color-interpolation-filters="sRGB">` +
+        adjustmentPrimitives(node.adjust) +
+      `</filter>`,
+    )
+    markup = `<g filter="url(#${filterId})">${markup}</g>`
+  }
+  if (node.alphaMask?.href) {
+    // Masque alpha : le SVG par défaut masque par luminance, d'où `mask-type: alpha`.
+    const maskId = `mask-${safeId}`
+    defs.push(
+      `<mask id="${maskId}" maskUnits="userSpaceOnUse" x="${num(node.x)}" y="${num(node.y)}" width="${num(node.width)}" height="${num(node.height)}" style="mask-type:alpha">` +
+        `<image x="${num(node.x)}" y="${num(node.y)}" width="${num(node.width)}" height="${num(node.height)}" href="${attr(node.alphaMask.href)}" preserveAspectRatio="none"/>` +
+      `</mask>`,
+    )
+    markup = `<g mask="url(#${maskId})">${markup}</g>`
+  }
   if (!node.clip) return markup
-  const clipId = `clip-${node.id.replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const clipId = `clip-${safeId}`
   defs.push(`<clipPath id="${clipId}"><path d="${attr(serializePathData(node.clip.commands))}"/></clipPath>`)
   return `<g clip-path="url(#${clipId})">${markup}</g>`
+}
+
+function adjustmentPrimitives(adjustments: readonly PixelAdjustment[]): string {
+  return adjustments
+    .map((adjustment) => {
+      if (adjustment.kind === 'saturation') {
+        // Même luma Rec. 709 que `applyAdjustments` : le filtre SVG `saturate` la définit ainsi.
+        return `<feColorMatrix type="saturate" values="${num(1 + adjustment.amount)}"/>`
+      }
+      const table = Array.from(toneTable(adjustment)).join(' ')
+      return `<feComponentTransfer><feFuncR type="table" tableValues="${table}"/><feFuncG type="table" tableValues="${table}"/><feFuncB type="table" tableValues="${table}"/></feComponentTransfer>`
+    })
+    .join('')
 }
 
 function nodeMarkup(node: SceneNode, defs: string[]): string {
@@ -123,17 +160,25 @@ function nodeMarkup(node: SceneNode, defs: string[]): string {
       return `<path d="${attr(serializePathData(node.commands))}" ${paint}${transform}${opacity}/>`
     }
     case 'text': {
-      const { fontSize, lineHeight } = node.style
+      const { fontSize, lineHeight, letterSpacing } = node.style
       const lines = node.lines
         .map(
           (line, index) =>
-            `<tspan x="${num(node.x)}" y="${num(node.y + fontSize + index * fontSize * lineHeight)}">${escapeXml(line)}</tspan>`,
+            `<tspan x="${num(node.x + (node.lineOffsets?.[index] ?? 0))}" y="${num(node.y + fontSize + index * fontSize * lineHeight)}">${escapeXml(line)}</tspan>`,
         )
         .join('')
-      return `<text font-family="${attr(node.style.fontFamily)}" font-size="${num(fontSize)}" fill="${fill}" xml:space="preserve"${transform}${opacity}>${lines}</text>`
+      const spacing = letterSpacing ? ` letter-spacing="${num(letterSpacing)}"` : ''
+      return `<text font-family="${attr(node.style.fontFamily)}" font-size="${num(fontSize)}" fill="${fill}" xml:space="preserve"${spacing}${transform}${opacity}>${lines}</text>`
     }
-    case 'image':
-      return `<rect x="${num(node.x)}" y="${num(node.y)}" width="${num(node.width)}" height="${num(node.height)}" fill="rgba(0,0,0,0.06)" data-image-placeholder="true"${transform}${opacity}/>`
+    case 'image': {
+      const placeholder = `<rect x="${num(node.x)}" y="${num(node.y)}" width="${num(node.width)}" height="${num(node.height)}" fill="rgba(0,0,0,0.06)" data-image-placeholder="true"${transform}${opacity}/>`
+      if (!node.href || !node.imageRect) return placeholder
+      const { image, source, destination, clip } = node.imageRect
+      const clipId = `image-${node.id.replace(/[^a-zA-Z0-9_-]/g, '_')}`
+      defs.push(`<clipPath id="${clipId}"><rect x="${num(clip.x)}" y="${num(clip.y)}" width="${num(clip.width)}" height="${num(clip.height)}"/></clipPath>`)
+      // viewBox = région gardée : le recadrage est dans l'image, la boîte ne fait que le projeter.
+      return `<g clip-path="url(#${clipId})"${transform}${opacity}><svg x="${num(destination.x)}" y="${num(destination.y)}" width="${num(destination.width)}" height="${num(destination.height)}" viewBox="${num(source.x)} ${num(source.y)} ${num(source.width)} ${num(source.height)}" preserveAspectRatio="none"><image x="0" y="0" width="${num(image.width)}" height="${num(image.height)}" href="${attr(node.href)}" preserveAspectRatio="none"/></svg></g>`
+    }
   }
 }
 

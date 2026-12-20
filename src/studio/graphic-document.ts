@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { GraphicDocument } from '../workspace/model.ts';
+import { validateAdjustments } from './image/adjustments.ts';
 
 const id = z.string().min(1).max(160);
 const color = z.string().min(1).max(80);
@@ -28,6 +29,32 @@ const GradientSchema = z.object({
     .max(16),
 });
 
+/**
+ * Une seule implémentation de la validation (`validateAdjustments`) : le schéma
+ * l'appelle au lieu de redéclarer cinq fois les bornes. Un document accepté ici
+ * est donc exactement un document que le rendu sait appliquer.
+ */
+const AdjustmentsSchema = z.array(z.unknown()).transform((value, ctx) => {
+  const checked = validateAdjustments(value);
+  if (!checked.ok) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: checked.message });
+    return z.NEVER;
+  }
+  return checked.adjustments;
+});
+
+const AnchorEdgeSchema = z.enum(['start', 'center', 'end', 'stretch'])
+const AnchorFraction = z.number().min(0).max(1)
+const AnchorSchema = z.object({
+  horizontal: AnchorEdgeSchema.optional(),
+  vertical: AnchorEdgeSchema.optional(),
+  left: AnchorFraction.optional(),
+  right: AnchorFraction.optional(),
+  top: AnchorFraction.optional(),
+  bottom: AnchorFraction.optional(),
+  scale: z.enum(['none', 'page']).optional(),
+})
+
 const CanvasObjectSchema = z.object({
   id,
   name: z.string().min(1).max(160),
@@ -53,6 +80,25 @@ const CanvasObjectSchema = z.object({
   opacity: z.number().finite().min(0).max(1).optional(),
   gradient: GradientSchema.optional(),
   mask: z.object({ objectId: id }).optional(),
+  lineHeight: z.number().finite().min(0.5).max(3).optional(),
+  letterSpacing: z.number().finite().min(-20).max(200).optional(),
+  align: z.enum(['left', 'center', 'right']).optional(),
+  hyphens: z.boolean().optional(),
+  crop: z
+    .object({
+      x: z.number().finite().min(0).max(1),
+      y: z.number().finite().min(0).max(1),
+      width: z.number().finite().positive().max(1),
+      height: z.number().finite().positive().max(1),
+    })
+    .refine((rect) => rect.x + rect.width <= 1 + 1e-9 && rect.y + rect.height <= 1 + 1e-9, {
+      message: 'Le recadrage doit rester dans l’image (x + width ≤ 1, y + height ≤ 1).',
+    })
+    .optional(),
+  fit: z.enum(['cover', 'contain', 'fill']).optional(),
+  alphaMask: z.object({ imageData: z.string().min(1) }).optional(),
+  adjust: AdjustmentsSchema.optional(),
+  anchor: AnchorSchema.optional(),
 });
 
 const BrandRefSchema = z.object({
@@ -84,6 +130,12 @@ const LayerNodeSchema: z.ZodType<LayerNodeOutput, z.ZodTypeDef, unknown> = z.laz
   z.object({ kind: z.literal('object'), id }),
 ]))
 
+const PrintSpecSchema = z.object({
+  bleed: z.number().finite().min(0).max(120),
+  margin: z.number().finite().min(0).max(600),
+  marks: z.boolean(),
+});
+
 const ArtboardPageSchema = z.object({
   id,
   name: z.string().min(1).max(160),
@@ -95,6 +147,7 @@ const ArtboardPageSchema = z.object({
   background: color,
   releaseId: id.optional(),
   brandRef: BrandRefSchema.optional(),
+  print: PrintSpecSchema.optional(),
   objects: z.array(CanvasObjectSchema).max(MAX_PAGE_OBJECTS),
   layers: z.array(LayerNodeSchema).min(1).optional(),
 });

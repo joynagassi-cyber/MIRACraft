@@ -101,3 +101,23 @@ test('un document sans page est refusé avant tout appel au moteur', () => {
   const document: GraphicDocument = { ...createDemoDocument(), pages: [] }
   assert.throws(() => buildScene(document), /aucune page/i)
 })
+
+test('le fond perdu agrandit la toile et prolonge le fond, les repères restent dans la marge', async () => {
+  const scene = sceneWith([], '#3366ff')
+  const plain = await renderSceneToPng(scene, { bleed: 20 })
+  assert.equal(plain.width, 240)
+  assert.equal(plain.height, 160)
+  const plainImage = decodePngToRgba(plain.png)
+  const plainPixel = (x: number, y: number) => Array.from(plainImage.data.slice((y * plainImage.width + x) * 4, (y * plainImage.width + x) * 4 + 4))
+  // Le fond perdu est du fond de page, pas du blanc : une coupe à 3 mm ne révèle rien.
+  assert.deepEqual(plainPixel(2, 2), [51, 102, 255, 255])
+  assert.deepEqual(plainPixel(239, 159), [51, 102, 255, 255])
+
+  const marked = await renderSceneToPng(scene, { bleed: 20, marks: true })
+  const markedImage = decodePngToRgba(marked.png)
+  const markedPixel = (x: number, y: number) => Array.from(markedImage.data.slice((y * markedImage.width + x) * 4, (y * markedImage.width + x) * 4 + 4))
+  const onMark = markedPixel(2, 20)
+  assert.ok(onMark[0] < 128 && onMark[1] < 128 && onMark[2] < 128, `repère attendu sombre, obtenu ${onMark}`)
+  // Le visuel n'est pas touché par les repères.
+  assert.deepEqual(markedPixel(120, 80), [51, 102, 255, 255])
+})

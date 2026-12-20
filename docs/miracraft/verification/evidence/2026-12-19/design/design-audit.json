@@ -1,0 +1,595 @@
+{
+  "threshold": {
+    "contrastNormal": 4.5,
+    "contrastLarge": 3,
+    "tapTarget": 24,
+    "tapComfortable": 44
+  },
+  "contrasts": [
+    {
+      "label": "Aller à l’éditeur",
+      "size": 14,
+      "ratio": 18.45,
+      "needed": 4.5
+    },
+    {
+      "label": "Projet de démonstration",
+      "size": 12,
+      "ratio": 5.78,
+      "needed": 4.5
+    },
+    {
+      "label": "Brand",
+      "size": 14,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "Graphic",
+      "size": 14,
+      "ratio": 14.66,
+      "needed": 4.5
+    },
+    {
+      "label": "1080 × 1350 px",
+      "size": 14,
+      "ratio": 17.59,
+      "needed": 4.5
+    },
+    {
+      "label": "Enregistré",
+      "size": 12,
+      "ratio": 10.37,
+      "needed": 4.5
+    },
+    {
+      "label": "Partager",
+      "size": 14,
+      "ratio": 16.71,
+      "needed": 4.5
+    },
+    {
+      "label": "Exporter",
+      "size": 14,
+      "ratio": 18.45,
+      "needed": 4.5
+    },
+    {
+      "label": "Pages",
+      "size": 14,
+      "ratio": 17.59,
+      "needed": 4.5
+    },
+    {
+      "label": "2 pages",
+      "size": 12,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "Page 1",
+      "size": 12,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "Identité",
+      "size": 12,
+      "ratio": 17.59,
+      "needed": 4.5
+    },
+    {
+      "label": "Brand",
+      "size": 10,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "Page 2",
+      "size": 12,
+      "ratio": 5.64,
+      "needed": 4.5
+    },
+    {
+      "label": "Visuel",
+      "size": 12,
+      "ratio": 15.62,
+      "needed": 4.5
+    },
+    {
+      "label": "Graphic",
+      "size": 10,
+      "ratio": 5.64,
+      "needed": 4.5
+    },
+    {
+      "label": "Ajouter une page",
+      "size": 14,
+      "ratio": 15.62,
+      "needed": 4.5
+    },
+    {
+      "label": "Glissez une page, ou Alt + ↑ ↓ pour la déplacer.",
+      "size": 12,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "Plan de travail",
+      "size": 14,
+      "ratio": 18.45,
+      "needed": 4.5
+    },
+    {
+      "label": "Visuel · 1080 × 1350 px",
+      "size": 12,
+      "ratio": 5.78,
+      "needed": 4.5
+    },
+    {
+      "label": "Révision 1",
+      "size": 12,
+      "ratio": 5.78,
+      "needed": 4.5
+    },
+    {
+      "label": "Visuel 1080 × 1350 px",
+      "size": 12,
+      "ratio": 5.78,
+      "needed": 4.5
+    },
+    {
+      "label": "1080 × 1350 px",
+      "size": 12,
+      "ratio": 5.78,
+      "needed": 4.5
+    },
+    {
+      "label": "30%",
+      "size": 12,
+      "ratio": 10.37,
+      "needed": 4.5
+    },
+    {
+      "label": "Moteur",
+      "size": 14,
+      "ratio": 18.45,
+      "needed": 4.5
+    },
+    {
+      "label": "Ajuster à la fenêtre",
+      "size": 14,
+      "ratio": 18.45,
+      "needed": 4.5
+    },
+    {
+      "label": "Cliquez sur le canvas pour ajouter un élément. L",
+      "size": 12,
+      "ratio": 5.78,
+      "needed": 4.5
+    },
+    {
+      "label": "Propriétés",
+      "size": 12,
+      "ratio": 15.62,
+      "needed": 4.5
+    },
+    {
+      "label": "Objets",
+      "size": 12,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "Kit de marque",
+      "size": 14,
+      "ratio": 17.59,
+      "needed": 4.5
+    },
+    {
+      "label": "v0.1.0",
+      "size": 12,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "Release courante : Brouillon non publié · v0.1.0",
+      "size": 12,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "color.primary#46CEFA",
+      "size": 10,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "color.primary",
+      "size": 10,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-2#2D86F9",
+      "size": 10,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-2",
+      "size": 10,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-3#415AF8",
+      "size": 10,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-3",
+      "size": 10,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-4#8445FA",
+      "size": 10,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-4",
+      "size": 10,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-5#E061FA",
+      "size": 10,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-5",
+      "size": 10,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-6#FE78C7",
+      "size": 10,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-6",
+      "size": 10,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-7#FE8280",
+      "size": 10,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-7",
+      "size": 10,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-8#FEB055",
+      "size": 10,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "color.teinte-8",
+      "size": 10,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "Typographie proposée",
+      "size": 12,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "font.displayGeist / système",
+      "size": 10,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "font.display",
+      "size": 10,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "Releases publiées · 1",
+      "size": 12,
+      "ratio": 17.59,
+      "needed": 4.5
+    },
+    {
+      "label": "v0.1.0 · Brouillon non publié",
+      "size": 12,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "3b1f25915d6f… · épinglée",
+      "size": 10,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "Propriétés",
+      "size": 16,
+      "ratio": 17.59,
+      "needed": 4.5
+    },
+    {
+      "label": "Choisissez un outil pour commencer à créer.",
+      "size": 12,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "Agent de création",
+      "size": 14,
+      "ratio": 17.59,
+      "needed": 4.5
+    },
+    {
+      "label": "Agent simulé · aucune IA ni donnée envoyée",
+      "size": 10,
+      "ratio": 5.81,
+      "needed": 4.5
+    },
+    {
+      "label": "Position de l’agent",
+      "size": 10,
+      "ratio": 5.75,
+      "needed": 4.5
+    },
+    {
+      "label": "Décrivez une modification pour préparer une prop",
+      "size": 12,
+      "ratio": 10.1,
+      "needed": 4.5
+    },
+    {
+      "label": "Simulation locale : aucune IA n’est appelée et r",
+      "size": 10,
+      "ratio": 5.75,
+      "needed": 4.5
+    }
+  ],
+  "typeSizes": [
+    {
+      "size": "14px",
+      "count": 13
+    },
+    {
+      "size": "12px",
+      "count": 23
+    },
+    {
+      "size": "10px",
+      "count": 24
+    },
+    {
+      "size": "16px",
+      "count": 1
+    }
+  ],
+  "targets": [
+    {
+      "label": "Aller à l’éditeur",
+      "tag": "a",
+      "width": 130,
+      "height": 36
+    },
+    {
+      "label": "Retour aux projets",
+      "tag": "button",
+      "width": 40,
+      "height": 40
+    },
+    {
+      "label": "INPUT",
+      "tag": "input",
+      "width": 198,
+      "height": 36
+    },
+    {
+      "label": "Brand",
+      "tag": "button",
+      "width": 59,
+      "height": 32
+    },
+    {
+      "label": "Graphic",
+      "tag": "button",
+      "width": 72,
+      "height": 32
+    },
+    {
+      "label": "Format de la page",
+      "tag": "button",
+      "width": 170,
+      "height": 36
+    },
+    {
+      "label": "Annuler",
+      "tag": "button",
+      "width": 40,
+      "height": 40
+    },
+    {
+      "label": "Rétablir",
+      "tag": "button",
+      "width": 40,
+      "height": 40
+    },
+    {
+      "label": "Objets",
+      "tag": "button",
+      "width": 40,
+      "height": 40
+    },
+    {
+      "label": "Paramètres",
+      "tag": "button",
+      "width": 40,
+      "height": 40
+    },
+    {
+      "label": "Partager",
+      "tag": "button",
+      "width": 115,
+      "height": 36
+    },
+    {
+      "label": "Exporter",
+      "tag": "button",
+      "width": 114,
+      "height": 36
+    },
+    {
+      "label": "Sélectionner la page Identité",
+      "tag": "button",
+      "width": 86,
+      "height": 154
+    },
+    {
+      "label": "Paramètres: Identité",
+      "tag": "button",
+      "width": 28,
+      "height": 28
+    },
+    {
+      "label": "Sélectionner la page Visuel",
+      "tag": "button",
+      "width": 86,
+      "height": 175
+    },
+    {
+      "label": "Paramètres: Visuel",
+      "tag": "button",
+      "width": 28,
+      "height": 28
+    },
+    {
+      "label": "Ajouter une page",
+      "tag": "button",
+      "width": 126,
+      "height": 42
+    },
+    {
+      "label": "Sélection",
+      "tag": "button",
+      "width": 40,
+      "height": 40
+    },
+    {
+      "label": "Texte",
+      "tag": "button",
+      "width": 40,
+      "height": 40
+    },
+    {
+      "label": "Forme",
+      "tag": "button",
+      "width": 40,
+      "height": 40
+    },
+    {
+      "label": "Image",
+      "tag": "button",
+      "width": 40,
+      "height": 40
+    },
+    {
+      "label": "Tracé",
+      "tag": "button",
+      "width": 40,
+      "height": 40
+    },
+    {
+      "label": "Réduire le zoom",
+      "tag": "button",
+      "width": 32,
+      "height": 32
+    },
+    {
+      "label": "Augmenter le zoom",
+      "tag": "button",
+      "width": 32,
+      "height": 32
+    },
+    {
+      "label": "Moteur",
+      "tag": "button",
+      "width": 81,
+      "height": 40
+    },
+    {
+      "label": "Ajuster à la fenêtre",
+      "tag": "button",
+      "width": 159,
+      "height": 40
+    },
+    {
+      "label": "Propriétés",
+      "tag": "button",
+      "width": 137,
+      "height": 32
+    },
+    {
+      "label": "Objets",
+      "tag": "button",
+      "width": 137,
+      "height": 32
+    },
+    {
+      "label": "Position de l’agent",
+      "tag": "button",
+      "width": 126,
+      "height": 32
+    },
+    {
+      "label": "TEXTAREA",
+      "tag": "textarea",
+      "width": 686,
+      "height": 44
+    },
+    {
+      "label": "Envoyer à l’agent",
+      "tag": "button",
+      "width": 40,
+      "height": 40
+    }
+  ],
+  "truncated": [],
+  "radii": {
+    "12px": 28,
+    "8px": 6,
+    "999px": 2,
+    "50%": 2,
+    "4px": 11,
+    "28px": 1
+  },
+  "textNodes": 61,
+  "contrastFailures": [],
+  "smallTargets": [],
+  "uncomfortableTargets": 28
+}

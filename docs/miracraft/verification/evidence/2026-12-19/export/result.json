@@ -1,0 +1,41 @@
+{
+  "steps": [
+    {
+      "step": "dialogue d’export",
+      "ok": true,
+      "detail": "4 formats proposés",
+      "measured": true
+    },
+    {
+      "step": "JSON",
+      "ok": true,
+      "detail": "nouveau-projet.json · 6848 octets · 2 page(s) · 6 objet(s) · rapport=présent",
+      "measured": true
+    },
+    {
+      "step": "SVG",
+      "ok": true,
+      "detail": "nouveau-projet-visuel.svg · 1124 octets · 2 texte(s)",
+      "measured": true
+    },
+    {
+      "step": "PNG",
+      "ok": true,
+      "detail": "nouveau-projet-visuel.png · 72884 octets · signature=true",
+      "measured": true
+    },
+    {
+      "step": ".miracraft",
+      "ok": true,
+      "detail": "non mesuré — moteur absent, erreur explicite en 0.1 s : « Import impossible : Failed to fetch dynamically imported module: http://127.0.0.1:5301/engine/pkg/mira_engine_figcraft_wasm.js. Vérifiez que le module wasm est construit (`npm run build:wasm`). »",
+      "measured": false
+    },
+    {
+      "step": "fermeture",
+      "ok": true,
+      "detail": "Échap ferme le dialogue",
+      "measured": true
+    }
+  ],
+  "ok": true
+}

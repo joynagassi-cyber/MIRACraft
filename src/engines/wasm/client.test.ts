@@ -30,6 +30,12 @@ class TestWorker implements WorkerLike {
   emit(message: WorkerResponse): void {
     for (const listener of this.listeners) listener({ data: message });
   }
+
+  onerror?: (event: { message?: string }) => void;
+
+  crash(message: string): void {
+    this.onerror?.({ message });
+  }
 }
 
 const request = parseGatewayRequest({
@@ -119,4 +125,22 @@ describe('FigcraftWasmClient', () => {
     assert.deepEqual(await families, ['DejaVu Sans']);
     client.dispose();
   });
+});
+
+describe('canal d’erreur du worker', () => {
+  it('un worker qui ne charge pas échoue sans attendre le délai', async () => {
+    const worker = new TestWorker();
+    const client = new FigcraftWasmClient(worker, 60_000);
+    const started = Date.now();
+    const pending = client.request(request);
+    worker.crash('Failed to load module script');
+    await assert.rejects(pending, (error: Error) => {
+      assert.match(error.message, /moteur WASM indisponible/);
+      assert.doesNotMatch(error.message, /pas de réponse/);
+      return true;
+    });
+    assert.ok(Date.now() - started < 1_000, 'le rejet doit être immédiat');
+    client.dispose();
+  });
+
 });

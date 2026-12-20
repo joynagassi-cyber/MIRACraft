@@ -1,0 +1,246 @@
+{
+  "schema": "miracraft.graphic/1",
+  "id": "export-scenario",
+  "title": "Nouveau projet",
+  "revision": 1,
+  "updatedAt": "2026-12-19T21:38:28.115Z",
+  "pages": [
+    {
+      "id": "page-30eb96c0-4844-4bf3-9569-8bc589445986",
+      "name": "Identité",
+      "mode": "brand",
+      "width": 1080,
+      "height": 1080,
+      "unit": "px",
+      "dpi": 300,
+      "background": "#FBFCFF",
+      "releaseId": "brand-export-scenario-release-0",
+      "brandRef": {
+        "brandSystemId": "brand-export-scenario",
+        "brandReleaseId": "brand-export-scenario-release-0",
+        "mode": "pinned"
+      },
+      "objects": [
+        {
+          "id": "object-0c10ca36-0b88-4402-9b2c-0a3c5072b35c",
+          "name": "Marque temporaire",
+          "kind": "ellipse",
+          "x": 150,
+          "y": 150,
+          "width": 180,
+          "height": 180,
+          "fill": "#000000",
+          "stroke": "#000000",
+          "strokeWidth": 0,
+          "visible": true,
+          "locked": false,
+          "fillToken": "color.primary"
+        },
+        {
+          "id": "object-0edfb371-d72f-483b-a9fb-ed4421dee702",
+          "name": "Nom provisoire",
+          "kind": "text",
+          "x": 150,
+          "y": 390,
+          "width": 760,
+          "height": 132,
+          "fill": "#000000",
+          "stroke": "none",
+          "strokeWidth": 0,
+          "text": "Votre marque",
+          "fontSize": 92,
+          "visible": true,
+          "locked": false
+        },
+        {
+          "id": "object-f8f3d9bf-c689-43c6-9389-e663b1c90740",
+          "name": "Mention de démonstration",
+          "kind": "text",
+          "x": 154,
+          "y": 560,
+          "width": 700,
+          "height": 60,
+          "fill": "#66666B",
+          "stroke": "none",
+          "strokeWidth": 0,
+          "text": "Brouillon de démonstration · à personnaliser",
+          "fontSize": 28,
+          "visible": true,
+          "locked": false
+        }
+      ]
+    },
+    {
+      "id": "page-0418bfe1-062f-47ad-9999-4c4cbb820842",
+      "name": "Visuel",
+      "mode": "graphic",
+      "width": 1080,
+      "height": 1350,
+      "unit": "px",
+      "dpi": 300,
+      "background": "#FBFCFF",
+      "releaseId": "brand-export-scenario-release-0",
+      "brandRef": {
+        "brandSystemId": "brand-export-scenario",
+        "brandReleaseId": "brand-export-scenario-release-0",
+        "mode": "pinned"
+      },
+      "objects": [
+        {
+          "id": "object-9b0b2135-6e3f-4619-959f-93be57971f74",
+          "name": "Titre",
+          "kind": "text",
+          "x": 96,
+          "y": 165,
+          "width": 820,
+          "height": 190,
+          "fill": "#000000",
+          "stroke": "none",
+          "strokeWidth": 0,
+          "text": "Une idée,\nplusieurs formats",
+          "fontSize": 76,
+          "visible": true,
+          "locked": false
+        },
+        {
+          "id": "object-12ef8cc9-7802-46db-ade2-37ae16bd475b",
+          "name": "Forme de démonstration",
+          "kind": "ellipse",
+          "x": 630,
+          "y": 500,
+          "width": 280,
+          "height": 280,
+          "fill": "#46CEFA",
+          "stroke": "none",
+          "strokeWidth": 0,
+          "visible": true,
+          "locked": false,
+          "fillToken": "color.primary"
+        },
+        {
+          "id": "object-dd86ecc0-ad60-4a6d-a26d-e61797286374",
+          "name": "Légende",
+          "kind": "text",
+          "x": 96,
+          "y": 1120,
+          "width": 880,
+          "height": 60,
+          "fill": "#55555A",
+          "stroke": "none",
+          "strokeWidth": 0,
+          "text": "Composition de démonstration · contenu modifiable",
+          "fontSize": 28,
+          "visible": true,
+          "locked": false
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "brief": "Exemple local uniquement. Aucun brief réel ni contenu personnel n’est transmis.",
+    "directions": [
+      "À définir avec la personne"
+    ],
+    "palette": [
+      {
+        "name": "Teinte 1",
+        "value": "#46CEFA",
+        "role": "Accent de démonstration"
+      },
+      {
+        "name": "Teinte 2",
+        "value": "#2D86F9",
+        "role": "Échantillon de référence"
+      },
+      {
+        "name": "Teinte 3",
+        "value": "#415AF8",
+        "role": "Échantillon de référence"
+      },
+      {
+        "name": "Teinte 4",
+        "value": "#8445FA",
+        "role": "Échantillon de référence"
+      },
+      {
+        "name": "Teinte 5",
+        "value": "#E061FA",
+        "role": "Échantillon de référence"
+      },
+      {
+        "name": "Teinte 6",
+        "value": "#FE78C7",
+        "role": "Échantillon de référence"
+      },
+      {
+        "name": "Teinte 7",
+        "value": "#FE8280",
+        "role": "Échantillon de référence"
+      },
+      {
+        "name": "Teinte 8",
+        "value": "#FEB055",
+        "role": "Échantillon de référence"
+      },
+      {
+        "name": "Teinte 9",
+        "value": "#FED268",
+        "role": "Échantillon de référence"
+      }
+    ],
+    "typography": [
+      {
+        "name": "Geist / système",
+        "role": "Proposition typographique de démonstration"
+      }
+    ],
+    "releaseId": "brand-export-scenario-release-0",
+    "releaseLabel": "Brouillon non publié"
+  },
+  "assets": {},
+  "exportReport": {
+    "id": "export-json-r1",
+    "target": "Nouveau projet (json)",
+    "targetSha256": "6ea729b76e2e74e193b0b4863c533560c9d4a48157b95b2a7f1709ded4d48aca",
+    "createdAt": "2026-12-19T21:38:29.239Z",
+    "checks": [
+      {
+        "ruleId": "EXP-STRUCT-001",
+        "label": "Structure du document",
+        "status": "pass",
+        "message": "2 page(s), 6 objet(s) exportables.",
+        "state": "conform"
+      },
+      {
+        "ruleId": "EXP-LIMIT-001",
+        "label": "Limite de 2 000 objets par page",
+        "status": "pass",
+        "message": "Chaque page reste sous la limite de 2 000 objets.",
+        "state": "conform"
+      },
+      {
+        "ruleId": "EXP-FONT-001",
+        "label": "Polices incorporées",
+        "status": "skipped",
+        "message": "Contrôle non exécuté : aucune lecture de polices incorporées dans ce build ; les polices restent non vérifiées.",
+        "state": "unverified"
+      },
+      {
+        "ruleId": "EXP-COLOR-001",
+        "label": "Profil colorimétrique de sortie",
+        "status": "skipped",
+        "message": "Contrôle non exécuté : aucun profil ICC n’est appliqué ni vérifié à l’export.",
+        "state": "unverified"
+      },
+      {
+        "ruleId": "EXP-PDFX-001",
+        "label": "Conformité PDF/X",
+        "status": "not_applicable",
+        "message": "Règle non applicable : l’export demandé n’est pas un PDF/X.",
+        "state": "unverified"
+      }
+    ],
+    "verifiedWith": null,
+    "conform": false
+  }
+}

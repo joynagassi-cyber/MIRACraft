@@ -36,7 +36,15 @@
     "state:check": "node scripts/agents/state.mjs --check",
     "state:write": "node scripts/agents/state.mjs --write",
     "bench:scene": "node scripts/agents/bench-scene.mjs",
-    "backlog": "node scripts/agents/backlog.mjs"
+    "backlog": "node scripts/agents/backlog.mjs",
+    "proof:poster": "node scripts/agents/poster-proof.mjs",
+    "shots:ui": "node scripts/agents/ui-shots.mjs",
+    "audit:design": "node scripts/agents/design-audit.mjs",
+    "drive": "node scripts/verify/drive.mjs",
+    "drive:composer": "node scripts/verify/drive.mjs run scripts/verify/scenarios/composer.mjs",
+    "drive:pages": "node scripts/verify/drive.mjs run scripts/verify/scenarios/pages.mjs",
+    "drive:properties": "node scripts/verify/drive.mjs run scripts/verify/scenarios/properties.mjs",
+    "drive:export": "node scripts/verify/drive.mjs run scripts/verify/scenarios/export.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "3.0.145",

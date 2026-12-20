@@ -186,7 +186,12 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Bloc de texte : césure, interlignage, approche, alignement',
     serves: ['poster', 'card', 'book', 'cover', 'label'],
     requires: 'lineHeight, letterSpacing, align, hyphens + mesure de ligne',
-    evidence: [],
+    evidence: [
+      'un paragraphe se coupe à la mesure, approche comprise',
+      'l’alignement déplace la ligne dans sa boîte, sans changer sa largeur',
+      'la césure ne coupe qu’aux césures douces et rend le trait d’union visible',
+      'une ligne insécable trop large est signalée, pas rognée',
+    ],
   },
   {
     id: 'type.fit',
@@ -195,7 +200,11 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Le texte ne déborde jamais de son cadre (ajustement mesuré)',
     serves: ['poster', 'card', 'social', 'label', 'banner', 'cover', 'book'],
     requires: 'Mesure de la largeur réelle des glyphes + réduction ou refus explicite',
-    evidence: [],
+    evidence: [
+      'la largeur d’un texte est mesurée glyphe par glyphe, pas estimée',
+      'un texte trop large rétrécit jusqu’à tenir dans sa boîte',
+      'sous la taille plancher, le refus est explicite et donne le débordement',
+    ],
   },
   {
     id: 'type.embed',
@@ -224,7 +233,12 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Importer une photo : orientation EXIF, profil ICC, taille réelle',
     serves: ['photo', 'poster', 'cover', 'social'],
     requires: 'Normalisation à l’entrée, pas un data-URL brut',
-    evidence: [],
+    evidence: [
+      'une image importée prend sa taille naturelle, pas une taille arbitraire',
+      'une photo mal orientée est tournée à l’import, pas laissée de travers',
+      'un format non supporté est refusé avec son motif, jamais importé en silence',
+      'une image trop grande est refusée avec ses dimensions mesurées',
+    ],
   },
   {
     id: 'pixel.adjust',
@@ -233,7 +247,18 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Réglages photo : exposition, contraste, niveaux, courbes, saturation',
     serves: ['photo', 'poster', 'cover'],
     requires: 'Pile de réglages non destructive appliquée au rendu',
-    evidence: [],
+    evidence: [
+      'l’exposition éclaircit en lumière linéaire, pas en sRGB',
+      'les niveaux ramènent le point noir à zéro et le point blanc à 255',
+      'une courbe tonale interpole entre ses points, plate au-delà',
+      'la pile de réglages est une liste ordonnée : contraste puis niveaux ≠ niveaux puis contraste',
+      'un réglage ne touche pas l’alpha : un pixel transparent reste transparent',
+      'les réglages ne touchent que leur calque, pas le fond',
+      'un réglage et un masque se composent dans le même calque, sans déborder',
+      'rouvrir le document après sauvegarde redonne exactement le même rendu',
+      'un réglage invalide est refusé avec ses valeurs',
+      'le SVG porte un filtre par étape, dans l’ordre de la pile',
+    ],
   },
   {
     id: 'pixel.crop',
@@ -242,7 +267,13 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Recadrage, redressement et redimensionnement dans le cadre',
     serves: ['photo', 'poster', 'cover', 'social'],
     requires: 'Cadre + transformation d’image, pas un `slice` figé',
-    evidence: [],
+    evidence: [
+      'le recadrage est exprimé dans l’image source, pas dans le cadre',
+      'une image sans recadrage remplit la boîte en cover, sans déformation',
+      'le cadrage demandé survit au changement de proportions de la boîte',
+      'un recadrage hors de l’image est refusé avec ses bornes',
+      'le rendu serveur ne peint que la région gardée, pixel par pixel',
+    ],
   },
   {
     id: 'pixel.mask',
@@ -251,7 +282,11 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Masque de pixels (pinceau, dégradé, luminosité)',
     serves: ['photo', 'poster', 'cover'],
     requires: 'Canal alpha par calque',
-    evidence: [],
+    evidence: [
+      'un masque alpha découpe le calque, il ne teinte pas la page',
+      'le masque ne touche pas les autres calques',
+      'sans masque, le calque est peint en entier',
+    ],
   },
   {
     id: 'pixel.filters',
@@ -310,7 +345,16 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Fond perdu, traits de coupe, zone de sécurité',
     serves: ['poster', 'card', 'label', 'book', 'cover'],
     requires: 'Bleed/marges/repères dans le document et à l’export',
-    evidence: [],
+    evidence: [
+      'un fond perdu hors bornes rend le document illisible, un réglage d’impression valide le laisse passer',
+      'le fond perdu agrandit la boîte, la marge de sécurité la rétrécit',
+      'les repères de coupe vivent dans le fond perdu, jamais sur le visuel',
+      'le fond perdu agrandit la toile et prolonge le fond, les repères restent dans la marge',
+      'les pixels du PDF sont ceux du rendu : masque, dégradé et chemin y survivent',
+      'les boîtes du PDF disent le format de coupe et le fond perdu, en points',
+      'les repères de coupe sont des traits vectoriels, pas des pixels',
+      'le PDF est déterministe : mêmes octets pour la même page',
+    ],
   },
   {
     id: 'out.pdfx',
@@ -328,7 +372,13 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Alerte quand une image placée passe sous 300 dpi',
     serves: ['poster', 'card', 'label', 'book', 'cover'],
     requires: 'Résolution effective = pixels / taille placée',
-    evidence: [],
+    evidence: [
+      'les dimensions sont lues dans l’en-tête PNG ou JPEG, pas devinées',
+      'une photo mal orientée arrive droite : l’orientation EXIF est lue, pas devinée',
+      'le DPI effectif se calcule à la taille placée, pas à la taille du fichier',
+      'une image sous 300 dpi pour l’impression est refusée avec son chiffre',
+      'un export sans image mesurable sort non vérifié, jamais conforme',
+    ],
   },
   {
     id: 'out.deterministic',
@@ -361,7 +411,14 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Un document → plusieurs formats sans redessiner',
     serves: ['social', 'banner', 'poster', 'card'],
     requires: 'Mise en page relative (ancrages) et non coordonnées absolues',
-    evidence: [],
+    evidence: [
+      'décliner une affiche composée vers les cinq formats ne produit aucun défaut',
+      'la page de démonstration se décline dans les cinq formats sans défaut',
+      'le contenu et le style traversent les formats : mêmes objets, mêmes textes, mêmes couleurs',
+      'un texte ancré est remis en lignes à sa nouvelle largeur, jamais étiré',
+      'une page sans ancrage ressort identique, et dit ce qui tombe hors cadre',
+      'un ancrage hors bornes rend le document illisible, un ancrage valide le laisse passer',
+    ],
   },
 
   // ── Boucle agent ──────────────────────────────────────────────────────────

@@ -37,7 +37,7 @@ contraste) qui remplacent le goût appris du modèle.
 | Capacités prouvées | 12 → 15 entre le 2026-12-12 et le 2026-12-18 | historique de `current-state.md` |
 | Capacités ciblées | 1 par 1,5 jour ouvré quand le travail les vise | P2.1 → P2.3, trois en quatre jours |
 | Tests | 401, 0 échec | `npm run verify:agent` |
-| Capacités restantes | 17 ouvertes, dont 10 en P0, 3 bloquées par une décision humaine | `npm run backlog` |
+| Capacités restantes | 15 ouvertes, dont 8 en P0, 3 bloquées par une décision humaine | `npm run backlog` |
 
 Le chiffre utile n'est pas le nombre de commits : c'est **1,5 jour ouvré par capacité prouvée**, quand
 la capacité est la cible du travail. Les journées à 30 commits qui n'ajoutent aucune capacité sont des
@@ -47,12 +47,16 @@ journées de correction — elles comptaient, mais elles ne se planifient pas co
 
 | Poste | Jours ouvrés | Base |
 |---|---|---|
-| 14 capacités actionnables (17 − 3 bloquées) | 21 | 1,5 jour chacune |
+| 12 capacités actionnables (15 − 3 bloquées) | 18 | 1,5 jour chacune |
 | Surface d'outils pour un LLM générique | 3 | 8 outils manquants, un par capacité |
 | Écrivain PDF | 4 | fond perdu, repères, polices sous-ensemblées |
 | Harnais d'eval, 20 briefs | 3 | script + relecture des sorties |
 | Panneaux calques et masque | 4 | **reportables**, non bloquants pour un LLM |
-| **Total** | **31 (35 avec panneaux)** | ≈ 6,2 semaines à 5 jours |
+| **Total** | **28 (32 avec panneaux)** | ≈ 5,6 semaines à 5 jours |
+
+Recalculé le 2026-12-19 après `type.fit` et `type.paragraph` (17/32, 8 P0 ouvertes) : les trois
+jours gagnés sont de la marge, la date ferme ne bouge pas — un plan qui se raccourcit parce qu'on a
+avancé ne se rallonge pas.
 
 **Date ferme : vendredi 2027-01-29.** **Date de repli : vendredi 2027-02-12**, si deux décisions
 humaines sur cinq restent ouvertes au 2027-01-09.

@@ -82,6 +82,34 @@ test('rotation, opacité, dégradé et objets masqués sont respectés', () => {
   assert.ok(!svg.includes('#00ff00'), 'un objet masqué a été rendu')
 })
 
+test('le SVG porte un filtre par étape, dans l’ordre de la pile', () => {
+  const svg = sceneToSvg(sceneWith([
+    base({
+      id: 'regle',
+      adjust: [
+        { kind: 'saturation', amount: -1 },
+        { kind: 'levels', black: 0.1, white: 0.9, gamma: 1 },
+        { kind: 'contrast', amount: 0.3 },
+      ],
+    }),
+  ]))
+  assert.match(
+    svg,
+    /<filter id="adjust-regle" filterUnits="userSpaceOnUse" x="0" y="0" width="400" height="300" color-interpolation-filters="sRGB">/,
+  )
+  assert.match(svg, /<g filter="url\(#adjust-regle\)">/)
+  const body = svg.match(/<filter id="adjust-regle"[^>]*>(.*?)<\/filter>/)?.[1] ?? ''
+  assert.match(body, /<feColorMatrix type="saturate" values="0"\/>/)
+  assert.equal(body.match(/<feComponentTransfer>/g)?.length, 2)
+  // L'ordre de la pile est l'ordre des primitives : saturation, niveaux, contraste.
+  assert.ok(body.indexOf('feColorMatrix') < body.indexOf('feComponentTransfer'))
+})
+
+test('un calque sans réglage ne porte pas de filtre', () => {
+  const svg = sceneToSvg(sceneWith([base({ id: 'nu' })]))
+  assert.ok(!svg.includes('<filter'), 'un filtre est émis sans réglage')
+})
+
 test('une scène vide produit quand même un SVG valide', () => {
   const svg = sceneToSvg(sceneWith([]))
   assert.match(svg, /^<svg /)

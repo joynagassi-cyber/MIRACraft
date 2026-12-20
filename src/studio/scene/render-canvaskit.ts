@@ -1,4 +1,5 @@
 import type { CanvasKit, Canvas, Font, Image, Paint, Path, Shader, Surface, Typeface } from 'canvaskit-wasm'
+import { tableMeasure } from '../poster/measure.ts'
 import type { Scene, SceneNode, ScenePaint } from './scene.ts'
 import { renderScaleFor } from './scene.ts'
 import { pathSubpaths } from './path.ts'
@@ -165,7 +166,7 @@ function drawNode(
     }
     case 'text': {
       if (typeface) {
-        const { fontSize, lineHeight } = node.style
+        const { fontSize, lineHeight, letterSpacing } = node.style
         const font: Font = new ck.Font(typeface, fontSize)
         // Mesuré : `None` donne l'écart le plus faible face au rendu serveur
         // (3,04 % contre 3,87 % avec le réglage par défaut) ; le reste de l'écart
@@ -177,9 +178,22 @@ function drawNode(
           colorFromCss(ck, node.paint.kind === 'solid' ? node.paint.color : '#000000', node.opacity),
         )
         node.lines.forEach((line, index) => {
-          const blob = ck.TextBlob.MakeFromText(line, font)
-          canvas.drawTextBlob(blob, node.x, node.y + fontSize + index * fontSize * lineHeight, textPaint)
-          blob.delete()
+          const x = node.x + (node.lineOffsets?.[index] ?? 0)
+          const y = node.y + fontSize + index * fontSize * lineHeight
+          if (letterSpacing === 0) {
+            const blob = ck.TextBlob.MakeFromText(line, font)
+            canvas.drawTextBlob(blob, x, y, textPaint)
+            blob.delete()
+            return
+          }
+          // L'approche n'existe pas dans l'API texte de 0.42 : on avance glyphe par glyphe.
+          let pen = x
+          for (const char of line) {
+            const blob = ck.TextBlob.MakeFromText(char, font)
+            canvas.drawTextBlob(blob, pen, y, textPaint)
+            blob.delete()
+            pen += tableMeasure(char, fontSize) + letterSpacing
+          }
         })
         font.delete()
         textPaint.delete()

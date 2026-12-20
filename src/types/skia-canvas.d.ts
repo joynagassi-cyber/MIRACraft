@@ -18,6 +18,7 @@ declare module 'skia-canvas' {
     strokeStyle: string | SkiaGradient
     lineWidth: number
     globalAlpha: number
+    globalCompositeOperation: string
     font: string
     textAlign: 'left' | 'center' | 'right'
     textBaseline: 'top' | 'middle' | 'alphabetic' | 'bottom'
@@ -42,16 +43,20 @@ declare module 'skia-canvas' {
     measureText(text: string): { width: number }
     createLinearGradient(x0: number, y0: number, x1: number, y1: number): SkiaGradient
     createRadialGradient(x0: number, y0: number, r0: number, x1: number, y1: number, r1: number): SkiaGradient
-    drawImage(image: SkiaImage, x: number, y: number, width?: number, height?: number): void
+    drawImage(image: SkiaImage | Canvas, x: number, y: number, width?: number, height?: number): void
     getImageData(x: number, y: number, width: number, height: number): SkiaImageData
+    /** Ignore la transformation courante : coordonnées en pixels du calque. */
+    putImageData(data: SkiaImageData, x: number, y: number): void
   }
 
   export class SkiaImage {
-    constructor()
+    /** `Buffer` accepté en constructeur ; une `Uint8Array` nue serait convertie en chemin. */
+    constructor(source?: Uint8Array | string)
     src: Uint8Array | string
     width: number
     height: number
     complete: boolean
+    decode(): Promise<void>
   }
 
   export class Canvas {

@@ -170,7 +170,7 @@
     "saveRetryAction": "Réessayer l’enregistrement",
     "fileName": "miracraft-projet-demo.json",
     "selectedObject": "Objet sélectionné",
-    "pageListKeyboard": "Utilisez les boutons de déplacement pour réordonner les pages.",
+    "pageListKeyboard": "Glissez une page, ou Alt + ↑ ↓ pour la déplacer.",
     "resizeReview": "Vérifiez l’effet avant d’appliquer le nouveau format.",
     "noMessagesCenter": "Le mode central affiche l’activité, pas les messages de conversation.",
     "brandSourceVersion": "Éléments de marque liés au brouillon courant",
@@ -230,7 +230,16 @@
     "exportRunning": "Génération…",
     "brandModeNotExecuted": "Mode de liaison Brand différé, non exécuté",
     "brandModeNotExecutedHint": "Le mode suit la release {release} (traité comme « pinned ») : les modes follow-latest et selective restent spécifiés mais ne sont pas implémentés en V1.",
-    "rotation": "Rotation"
+    "rotation": "Rotation",
+    "variantLayout": "Déclinaison ancrée {size} : {issues} défaut(s) de mise en page",
+    "printTitle": "Impression",
+    "printHint": "Fond perdu autour du format de coupe, marge de sécurité intérieure, repères de coupe dans le fond perdu.",
+    "printBleed": "Fond perdu (px)",
+    "printMargin": "Marge de sécurité (px)",
+    "printMarks": "Repères de coupe",
+    "exportPdfTitle": "PDF d’impression",
+    "exportPdfAction": "Télécharger le PDF",
+    "exportPdfHint": "Page rasterisée à la résolution de la page, repères vectoriels, TrimBox et BleedBox renseignées. Le texte reste une image jusqu’à type.embed."
   },
   "en": {
     "skip": "Skip to editor",
@@ -403,7 +412,7 @@
     "saveRetryAction": "Retry saving",
     "fileName": "miracraft-demo-project.json",
     "selectedObject": "Selected object",
-    "pageListKeyboard": "Use the move buttons to reorder pages.",
+    "pageListKeyboard": "Drag a page, or Alt + ↑ ↓ to move it.",
     "resizeReview": "Review the effect before applying the new format.",
     "noMessagesCenter": "Center mode shows activity, not chat messages.",
     "brandSourceVersion": "Brand elements linked to the current draft",
@@ -463,6 +472,15 @@
     "exportRunning": "Generating…",
     "brandModeNotExecuted": "Deferred Brand link mode, not executed",
     "brandModeNotExecutedHint": "The mode follows release {release} (treated as “pinned”): follow-latest and selective modes are specified but not implemented in V1.",
-    "rotation": "Rotation"
+    "rotation": "Rotation",
+    "variantLayout": "Anchored variant {size}: {issues} layout issue(s)",
+    "printTitle": "Print",
+    "printHint": "Bleed around the trim size, inner safety margin, crop marks inside the bleed.",
+    "printBleed": "Bleed (px)",
+    "printMargin": "Safety margin (px)",
+    "printMarks": "Crop marks",
+    "exportPdfTitle": "Print PDF",
+    "exportPdfAction": "Download PDF",
+    "exportPdfHint": "Page rasterised at page resolution, vector crop marks, TrimBox and BleedBox set. Text stays an image until type.embed."
   }
 }
