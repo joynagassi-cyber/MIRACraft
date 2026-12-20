@@ -402,7 +402,14 @@ export const GRAPHIC_CAPABILITIES: Capability[] = [
     label: 'Un document → plusieurs formats sans redessiner',
     serves: ['social', 'banner', 'poster', 'card'],
     requires: 'Mise en page relative (ancrages) et non coordonnées absolues',
-    evidence: [],
+    evidence: [
+      'décliner une affiche composée vers les cinq formats ne produit aucun défaut',
+      'la page de démonstration se décline dans les cinq formats sans défaut',
+      'le contenu et le style traversent les formats : mêmes objets, mêmes textes, mêmes couleurs',
+      'un texte ancré est remis en lignes à sa nouvelle largeur, jamais étiré',
+      'une page sans ancrage ressort identique, et dit ce qui tombe hors cadre',
+      'un ancrage hors bornes rend le document illisible, un ancrage valide le laisse passer',
+    ],
   },
 
   // ── Boucle agent ──────────────────────────────────────────────────────────

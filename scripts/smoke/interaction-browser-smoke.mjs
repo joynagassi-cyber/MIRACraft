@@ -245,7 +245,51 @@ try {
     observations.formats.push(result)
   }
 
-  // 7. Tactile : vrais événements de toucher via CDP, sur le contexte tactile.
+  // 7. Déclinaison ancrée : la page de démonstration porte des ancrages, donc « nouvelle
+  //    déclinaison » doit produire une page dont chaque objet reste dans le cadre. Un simple
+  //    agrandissement des coordonnées ferait sortir le titre et la légende en story.
+  observations.anchoredVariant = null
+  try {
+    const pill = page.locator('.mc-dimensions-pill').first()
+    if ((await pill.getAttribute('aria-expanded')) !== 'true') {
+      await pill.click()
+      await page.locator('.mc-dimension-popover').waitFor({ state: 'visible', timeout: 10_000 })
+    }
+    await page.locator('.mc-preset').nth(2).click()
+    await page.locator('input[name="resize-effect"]').nth(2).check()
+    await page.locator('.mc-dimension-popover .mc-button--action').click()
+    await page.getByRole('button', { name: 'Accepter' }).last().click()
+    await page.waitForTimeout(600)
+    const framed = await page.evaluate(() => {
+      const svg = document.querySelector('.mc-artboard-svg')
+      const [, , width, height] = (svg?.getAttribute('viewBox') ?? '').split(/\s+/).map(Number)
+      // `getScreenCTM` est la seule conversion juste : elle absorbe le letterboxing du viewBox,
+      // le zoom et les transformations CSS. Une règle de trois sur le rect du SVG se trompe.
+      const inverse = svg.getScreenCTM().inverse()
+      const toUser = (x, y) => new DOMPoint(x, y).matrixTransform(inverse)
+      const boxes = [...document.querySelectorAll('[data-object-id]')].map((group) => {
+        const box = group.getBoundingClientRect()
+        const topLeft = toUser(box.left, box.top)
+        const bottomRight = toUser(box.right, box.bottom)
+        return { x: topLeft.x, y: topLeft.y, width: bottomRight.x - topLeft.x, height: bottomRight.y - topLeft.y }
+      })
+      return { width, height, boxes }
+    })
+    observations.anchoredVariant = framed
+    if (framed.width !== 1080 || framed.height !== 1920) {
+      failures.push(`déclinaison : artboard ${framed.width}×${framed.height} au lieu de 1080×1920`)
+    }
+    if (framed.boxes.length < 3) failures.push(`déclinaison : ${framed.boxes.length} objets au lieu de 3`)
+    for (const box of framed.boxes) {
+      if (box.x < -2 || box.y < -2 || box.x + box.width > framed.width + 2 || box.y + box.height > framed.height + 2) {
+        failures.push(`déclinaison : objet hors cadre (${round(box.x)},${round(box.y)} → ${round(box.x + box.width)},${round(box.y + box.height)})`)
+      }
+    }
+  } catch (error) {
+    failures.push(`déclinaison : ${String(error).slice(0, 300)}`)
+  }
+
+  // 8. Tactile : vrais événements de toucher via CDP, sur le contexte tactile.
   const touchContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, hasTouch: true })
   try {
     const touchPage = await touchContext.newPage()
@@ -281,7 +325,7 @@ try {
     await touchContext.close()
   }
 
-  // 8. Chemin réel : la plume crée un chemin, ses points se déplacent, rien ne se perd.
+  // 9. Chemin réel : la plume crée un chemin, ses points se déplacent, rien ne se perd.
   await page.locator('.mc-tool-rail [aria-label="Tracé"]').click()
   const artboard = await page.locator('svg').filter({ has: page.locator('[data-object-id]') }).first().boundingBox()
   if (!artboard) failures.push('artboard introuvable pour la plume')
@@ -333,5 +377,5 @@ if (failures.length > 0) {
   console.error(`ÉCHEC\n- ${failures.join('\n- ')}`)
   process.exitCode = 1
 } else {
-  console.log('OK — sélection, déplacement, redimensionnement, rotation et annulation dans un vrai navigateur.')
+  console.log('OK — sélection, déplacement, redimensionnement, rotation, annulation et déclinaison ancrée dans un vrai navigateur.')
 }

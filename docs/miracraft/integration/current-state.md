@@ -3,7 +3,7 @@ branche: arena/71621722-poster-composition
 pr: 20
 pr-etat: OPEN
 mis-a-jour: 2026-12-20
-capacites-prouvees: 22
+capacites-prouvees: 23
 capacites-total: 32
 ---
 
@@ -19,6 +19,31 @@ Les deux champs qui comptent sont vérifiés par `src/agents/state.test.ts` : `c
 pas être fusionné.
 
 ## Dernier incrément
+
+`out.multisize` prouvée (23/32, P0 91 %) : un document ancré se décline vers les cinq formats par
+calcul, sans recopier une seule coordonnée absolue.
+
+- `anchor` au modèle et au schéma : bord horizontal/vertical (`start`, `center`, `end`, `stretch`),
+  marges en **fraction** de la page, et `scale: 'page'` pour que taille, typographie et approche
+  suivent le plus petit ratio des côtés. Fractions bornées 0–1, sinon le document est refusé.
+- `relayoutPage` (`src/studio/scene/anchors.ts`) rend la page et un **rapport** : objets déplacés,
+  redimensionnés, textes remis en lignes, et défauts mesurés (`OUT_OF_PAGE`, `TEXT_OVERFLOW`,
+  `FONT_FLOOR`). `declinePage` fait la même chose pour une liste de formats.
+- Le texte est **remis en lignes** à sa nouvelle largeur par `fitText`, puis sa hauteur est recalculée :
+  un texte ancré ne s'étire pas, il se replie. Un mot insécable trop large est signalé à la taille
+  plancher au lieu d'être réduit en silence.
+- `composePoster` émet les ancrages : tête en haut à gauche, pied étiré entre marges et accroché en
+  bas, accent au bord droit. L'ancrage est **déduit de la géométrie calculée**, jamais l'inverse.
+- Interface : l'effet « Nouvelle déclinaison » passe par `relayoutPage` quand la page est ancrée
+  (même unité), et prévient quand le rapport contient des défauts. Une page sans ancrage garde
+  l'ancien chemin, inchangé.
+
+Preuve : une affiche composée **et** la page de démonstration, déclinées vers les cinq presets,
+donnent **0 défaut** dans le rapport et **0 problème** dans `auditPoster` (marge, débordement,
+chevauchement, contraste, glyphe) ; décliner à la taille d'origine redonne la même page à ±1 px ;
+deux appels sont identiques ; les identifiants, noms, couleurs et textes traversent les formats.
+Dans Chromium, « Nouvelle déclinaison » sur la page de démonstration produit 1080 × 1920 avec trois
+objets tous dans le cadre (`artifacts/interaction.json`, clé `anchoredVariant`).
 
 `pixel.adjust` prouvée (22/32, P0 87 %) : une pile de réglages ordonnée vit dans le document et
 s'applique au calque rastérisé, jamais aux octets de l'image.
@@ -158,9 +183,9 @@ protège plus rien.
   implémenté puis **retiré** : mesuré en production, 47 ms avant, 48 ms après — aucun effet. Le coût
   est la création des éléments React par objet, pas les dérivations. La piste utile est `memo` sur
   `CanvasObjectView`, qui exige d'abord des rappels stables (`resolveImage`, `onPointerDown`).
-- `npm test` : 447 tests, 0 échec ; `lint`, `tsc -b` 0 ; `state:check` cohérent.
-- `npm run backlog` : 22/32 capacités prouvées, 10 ouvertes, P0 87 % ; les 3 P0 restantes sont
-  `out.multisize`, `out.print` et `type.embed`.
+- `npm test` : 459 tests, 0 échec ; `lint`, `tsc -b` 0 ; `state:check` cohérent.
+- `npm run backlog` : 23/32 capacités prouvées, 9 ouvertes, P0 91 % ; les 2 P0 restantes sont
+  `out.print` et `type.embed`.
 - `bench:scene` : 250 → 2 000 objets (le plafond du schéma), `buildScene` 5 → 31 ms, `paintPlan`
   0,4 → 1,5 ms. Au-delà de 2 000, la page n'est pas relisible : `--beyond` mesure la pente et marque
   ces lignes hors schéma.
@@ -199,16 +224,17 @@ protège plus rien.
 - Les réglages et le masque sont prouvés dans le document, au rendu serveur et dans le SVG de repli.
   **CanvasKit ne les applique pas encore** (aperçu navigateur), et aucun panneau ni outil appelable
   par un LLM ne pose `adjust` ou `alphaMask` : le champ existe, le geste manque des deux côtés.
+- Un objet **sans ancrage** reste en coordonnées absolues : la déclinaison le signale hors cadre au
+  lieu de le déplacer. Les 26 formats du registre n'existent toujours pas, cinq presets oui.
 - Masque par luminance, écrivain PDF, décision texte 3,044 %.
 
 ## Prochaine unité
 
-**Sortie P0 : `out.multisize`.** Un document → plusieurs formats, avec des ancrages relatifs au lieu
-de coordonnées absolues dupliquées. Gate : le même document rendu dans cinq formats conserve contenu
-et style, aucun texte hors cadre, et le test de parité reste inchangé.
+**Sortie P0 : `out.print` + l'écrivain PDF.** Fond perdu, marges et repères dans le document et dans
+le fichier produit. Gate : le masque, le dégradé et le chemin survivent au PDF, vérifiés sur le
+binaire — pas sur le code qui l'écrit.
 
-C'est le premier reste du jalon M2 (`creatiposter-deadline.md`), maintenant que les quatre capacités
-image P0 sont prouvées. `out.print` et son écrivain PDF suivent en M3 ; `type.embed` ferme la
+C'est le dernier reste du jalon M3 (`creatiposter-deadline.md`) avec `type.embed`, qui ferme la
 typographie P0.
 
 L'objectif a changé le 2026-12-19 : un LLM générique doit produire tous les visuels. Le chemin

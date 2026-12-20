@@ -84,6 +84,26 @@ export type CanvasObject = {
    * `imageData` ne sont jamais réécrits : la pile est la seule source de vérité.
    */
   adjust?: PixelAdjustment[]
+  /**
+   * Ancrage de la mise en page : la position (et, si `scale: 'page'`, la taille) se recalcule
+   * pour chaque format au lieu d'être recopiée en coordonnées absolues. Absent = géométrie fixe.
+   */
+  anchor?: ObjectAnchor
+}
+
+/** Bord de page auquel un objet s'accroche sur un axe. */
+export type AnchorEdge = 'start' | 'center' | 'end' | 'stretch'
+
+export type ObjectAnchor = {
+  horizontal?: AnchorEdge
+  vertical?: AnchorEdge
+  /** Marges en fraction de la page cible (0–1), pour les bords accrochés. */
+  left?: number
+  right?: number
+  top?: number
+  bottom?: number
+  /** `page` (défaut) : taille, typographie et approche suivent le plus petit ratio des côtés. */
+  scale?: 'none' | 'page'
 }
 
 export type BrandRef = {
@@ -190,9 +210,9 @@ export function createDemoDocument(): GraphicDocument {
     id: 'page-graphic', name: 'Visuel · brouillon', mode: 'graphic', width: 1080, height: 1350, unit: 'px', dpi: 300,
     background: '#FBFCFF', releaseId: 'brand-release-draft', brandRef,
     objects: [
-      { id: 'graphic-title', name: 'Titre', kind: 'text', x: 96, y: 165, width: 820, height: 190, fill: '#000000', stroke: 'none', strokeWidth: 0, text: 'Une idée,\nplusieurs formats', fontSize: 76, visible: true, locked: false },
-      { id: 'graphic-shape', name: 'Forme de démonstration', kind: 'ellipse', x: 630, y: 500, width: 280, height: 280, fill: butterflyStops[0], stroke: 'none', strokeWidth: 0, visible: true, locked: false, fillToken: 'color.primary' },
-      { id: 'graphic-caption', name: 'Légende', kind: 'text', x: 96, y: 1120, width: 880, height: 60, fill: '#55555A', stroke: 'none', strokeWidth: 0, text: 'Composition de démonstration · contenu modifiable', fontSize: 28, visible: true, locked: false },
+      { id: 'graphic-title', name: 'Titre', kind: 'text', x: 96, y: 165, width: 820, height: 190, fill: '#000000', stroke: 'none', strokeWidth: 0, text: 'Une idée,\nplusieurs formats', fontSize: 76, visible: true, locked: false, anchor: { horizontal: 'start', vertical: 'start', left: 0.0889, top: 0.1222, scale: 'page' } },
+      { id: 'graphic-shape', name: 'Forme de démonstration', kind: 'ellipse', x: 630, y: 500, width: 280, height: 280, fill: butterflyStops[0], stroke: 'none', strokeWidth: 0, visible: true, locked: false, fillToken: 'color.primary', anchor: { horizontal: 'end', vertical: 'start', right: 0.1574, top: 0.3704, scale: 'page' } },
+      { id: 'graphic-caption', name: 'Légende', kind: 'text', x: 96, y: 1120, width: 880, height: 60, fill: '#55555A', stroke: 'none', strokeWidth: 0, text: 'Composition de démonstration · contenu modifiable', fontSize: 28, visible: true, locked: false, anchor: { horizontal: 'stretch', vertical: 'end', left: 0.0889, right: 0.0963, bottom: 0.1259, scale: 'page' } },
     ],
   }
   return {

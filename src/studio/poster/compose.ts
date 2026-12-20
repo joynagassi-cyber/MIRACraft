@@ -1,4 +1,4 @@
-import type { ArtboardPage, CanvasObject } from '../../workspace/model.ts'
+import type { AnchorEdge, ArtboardPage, CanvasObject, ObjectAnchor } from '../../workspace/model.ts'
 import { tableMeasure, wrapText, type TextMeasure } from './measure.ts'
 import { fitText } from './text-fit.ts'
 import { ensureContrast } from './color.ts'
@@ -47,6 +47,19 @@ function defaultId(prefix: string): string {
 }
 
 type Block = { name: string; text: string; fontSize: number; fill: string; fontToken?: string; width: number }
+
+/**
+ * L'ancrage se déduit de la géométrie calculée, pas l'inverse : la page composée reste la source
+ * de vérité pour son format, et les autres formats en héritent par calcul.
+ */
+function anchorOf(object: CanvasObject, page: { width: number; height: number }, horizontal: AnchorEdge, vertical: AnchorEdge): ObjectAnchor {
+  const anchor: ObjectAnchor = { horizontal, vertical, scale: 'page' }
+  if (horizontal === 'start' || horizontal === 'stretch') anchor.left = object.x / page.width
+  if (horizontal === 'end' || horizontal === 'stretch') anchor.right = (page.width - object.x - object.width) / page.width
+  if (vertical === 'start' || vertical === 'stretch') anchor.top = object.y / page.height
+  if (vertical === 'end' || vertical === 'stretch') anchor.bottom = (page.height - object.y - object.height) / page.height
+  return anchor
+}
 
 function place(block: Block, x: number, y: number, id: string): CanvasObject {
   const lines = block.text.split('\n').length
@@ -126,10 +139,11 @@ export function composePoster(brief: PosterBrief, options: ComposeOptions = {}):
   if (brief.signature) foot.push({ name: 'Signature', text: brief.signature, fontSize: signatureSize, fill: palette.muted, fontToken: bodyToken, width: content })
 
   const objects: CanvasObject[] = []
+  const pageSize = { width, height }
   let cursor = margin
   for (const block of head) {
     const object = place(block, margin, cursor, nextId('text'))
-    objects.push(object)
+    objects.push({ ...object, anchor: anchorOf(object, pageSize, 'start', 'start') })
     cursor = object.y + object.height + gap
   }
   const footHeight = foot.reduce((total, block) => total + Math.round(block.text.split('\n').length * block.fontSize * LINE_HEIGHT), 0) + Math.max(0, foot.length - 1) * gap
@@ -139,7 +153,7 @@ export function composePoster(brief: PosterBrief, options: ComposeOptions = {}):
   }
   for (const block of foot) {
     const object = place(block, margin, footCursor, nextId('text'))
-    objects.push(object)
+    objects.push({ ...object, anchor: anchorOf(object, pageSize, 'stretch', 'end') })
     footCursor = object.y + object.height + gap
   }
 
@@ -158,6 +172,7 @@ export function composePoster(brief: PosterBrief, options: ComposeOptions = {}):
     locked: false,
     ...(brief.accentToken ? { fillToken: brief.accentToken } : {}),
   }
+  accent.anchor = anchorOf(accent, pageSize, 'end', 'start')
   objects.splice(2, 0, accent)
 
   return {

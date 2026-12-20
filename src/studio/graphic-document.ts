@@ -43,6 +43,18 @@ const AdjustmentsSchema = z.array(z.unknown()).transform((value, ctx) => {
   return checked.adjustments;
 });
 
+const AnchorEdgeSchema = z.enum(['start', 'center', 'end', 'stretch'])
+const AnchorFraction = z.number().min(0).max(1)
+const AnchorSchema = z.object({
+  horizontal: AnchorEdgeSchema.optional(),
+  vertical: AnchorEdgeSchema.optional(),
+  left: AnchorFraction.optional(),
+  right: AnchorFraction.optional(),
+  top: AnchorFraction.optional(),
+  bottom: AnchorFraction.optional(),
+  scale: z.enum(['none', 'page']).optional(),
+})
+
 const CanvasObjectSchema = z.object({
   id,
   name: z.string().min(1).max(160),
@@ -86,6 +98,7 @@ const CanvasObjectSchema = z.object({
   fit: z.enum(['cover', 'contain', 'fill']).optional(),
   alphaMask: z.object({ imageData: z.string().min(1) }).optional(),
   adjust: AdjustmentsSchema.optional(),
+  anchor: AnchorSchema.optional(),
 });
 
 const BrandRefSchema = z.object({

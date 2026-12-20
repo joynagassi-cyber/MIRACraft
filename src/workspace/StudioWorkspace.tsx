@@ -9,6 +9,7 @@ import { SelectionOverlay } from './SelectionOverlay'
 import { PathAnchorOverlay } from './PathAnchorOverlay'
 import { pageObjects } from '../studio/scene/layers.ts'
 import { paintPlan } from '../studio/scene/paint-plan.ts'
+import { hasAnchors, relayoutPage } from '../studio/scene/anchors.ts'
 import { MAX_PAGE_OBJECTS } from '../studio/graphic-document.ts'
 import { moveAnchor, moveHandle } from '../studio/scene/path-editor.ts'
 import { objectPathData, objectUnitPath } from '../studio/graphic-render.ts'
@@ -1028,7 +1029,17 @@ export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, the
         pageCopy.releaseId = brandSystem.currentReleaseId
         pageCopy.brandRef = { brandSystemId: brandSystem.id, brandReleaseId: brandSystem.currentReleaseId, mode: 'pinned' }
       }
-      pageCopy.objects = resizedContent(activePage, nextWidth, nextHeight, dimensionDraft.unit, pageCopy.dpi, true).map((object, index) => ({ ...object, id: makeId('object'), name: `${object.name} · ${index + 1}` }))
+      // Une page ancrée se décline par calcul : les coordonnées absolues ne sont recopiées nulle part.
+      // Une page sans ancrage garde l'ancien chemin (mise à l'échelle), pour ne rien changer à l'existant.
+      const anchored = dimensionDraft.unit === activePage.unit && hasAnchors(activePage)
+      const relaid = anchored
+        ? relayoutPage(activePage, { width: nextWidth, height: nextHeight })
+        : undefined
+      if (relaid && relaid.report.problems.length > 0) {
+        notify(applyTemplate(t('variantLayout'), { size: `${nextWidth}×${nextHeight}`, issues: relaid.report.problems.length }))
+      }
+      const objects = relaid?.page.objects ?? resizedContent(activePage, nextWidth, nextHeight, dimensionDraft.unit, pageCopy.dpi, true)
+      pageCopy.objects = objects.map((object, index) => ({ ...object, id: makeId('object'), name: `${object.name} · ${index + 1}` }))
       const nextProposal: AgentProposal = { id: makeId('proposal'), request: t('newVariant'), summary: t('pageVariant'), baseRevision: documentRef.current.revision, pageId: activePage.id, patch: { kind: 'variant', page: pageCopy }, state: 'awaiting_approval' }
       setProposal(nextProposal)
       setRunState('ready')

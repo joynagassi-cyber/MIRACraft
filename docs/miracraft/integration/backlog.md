@@ -1,12 +1,12 @@
 # Ce qui reste, dans l'ordre
 
 État au 2026-12-20, PR #20 ouverte, branche `arena/71621722-poster-composition`. Les chiffres de
-capacités se recalculent : `npm run backlog` (inventaire des 10 capacités ouvertes) et
-`npm run state:check` (état courant). Aucune ligne ci-dessous n'est une opinion sur ce qui serait joli : chacune débloque une
-capacité déjà déclarée dans `src/studio/graphic-capability.ts`, ou rend utilisable ce qui est déjà
-prouvé.
+capacités se recalculent : `npm run backlog` (inventaire des 9 capacités ouvertes) et
+`npm run state:check` (état courant). Aucune ligne ci-dessous n'est une opinion sur ce qui serait
+joli : chacune débloque une capacité déjà déclarée dans `src/studio/graphic-capability.ts`, ou rend
+utilisable ce qui est déjà prouvé.
 
-**Mesure de départ** : 22/32 capacités `proven`, 10 ouvertes, couverture P0 87 %, 447 tests, parité
+**Mesure de départ** : 23/32 capacités `proven`, 9 ouvertes, couverture P0 91 %, 459 tests, parité
 formes/dégradés/courbes 0,000 %, masques 0,162 %, texte 3,044 %.
 
 ## 1. Ce qui est bloqué par une décision humaine
@@ -29,7 +29,7 @@ capacités restent `planned` par construction.
 | 1 | **Panneau de calques et de masque** | rend utilisables `vector.mask`, `vector.blend`, le groupe et la visibilité | M | C'est le motif qui revient depuis quatre passes : prouvé dans le document, inatteignable à l'écran. Le masque se pose en éditant le JSON. Sans panneau, chaque nouvelle capacité de composition naît inutilisable. |
 | 2 | **Typographie P0** : `type.paragraph`, `type.fit`, `type.embed` | 3 capacités P0 d'un coup | L | Le texte est la seule chose à 3,044 % : c'est aussi le seul endroit où la parité n'est pas tenue. Traiter la typographie force à trancher la décision n° 1 avec des chiffres. |
 | 3 | **Image P0** — **fait** : `pixel.import`, `pixel.crop`, `pixel.adjust`, `pixel.mask` | 4 capacités P0 | L | Le volet image est prouvé au pixel ; il reste à l'exposer dans la surface d'outils. |
-| 4 | **Sortie P0** : `out.print`, `out.dpi-guard`, `out.multisize` + **écrivain PDF** | 3 capacités P0 et le gate « survit à l'export PNG **et** PDF » | L | Le gate du plan est tenu à moitié faute d'écrivain PDF. Une affiche qui n'a pas de fond perdu ni de repères n'est pas une affiche. |
+| 4 | **Sortie P0** — `out.dpi-guard` et `out.multisize` **faits** ; reste `out.print` + **écrivain PDF** | 1 capacité P0 et le gate « survit à l'export PNG **et** PDF » | L | Le gate du plan est tenu à moitié faute d'écrivain PDF. Une affiche qui n'a pas de fond perdu ni de repères n'est pas une affiche. |
 | 5 | **P2.4** : `vector.blend` (modes de fusion, isolation de groupe) | 1 capacité P1, et l'alpha des masques | M | Déjà spécifié comme prochaine unité dans l'état courant. Gate : un mode non séparable donne le même pixel des deux côtés, plus un test d'intention au pixel. |
 | 6 | **Vector P1** : `vector.stroke` (pointillés, bouts, jonctions), `vector.boolean` | 2 capacités P1 | M | `stroke` est le plus petit manque visible dans toute la boîte à outils vectorielle. `boolean` demande une géométrie propre, donc après `stroke`. |
 | 7 | `pixel.filters`, `pixel.cutout`, `pixel.cmyk`, `type.onpath` | 2 P1, 2 P2 | L | Tous bloqués soit par une décision humaine, soit par la pile image. À reprendre après le rang 3. |
@@ -48,12 +48,13 @@ capacités restent `planned` par construction.
 
 ## 4. Les trois prochaines unités, une phrase chacune
 
-1. **`out.multisize`** : ancrages relatifs au lieu de coordonnées absolues dupliquées, un document →
-   cinq formats. Gate : 0 texte hors cadre sur les cinq presets, parité inchangée.
-2. **`out.print` + écrivain PDF** : fond perdu, marges et repères dans le document et dans le binaire.
+1. **`out.print` + écrivain PDF** : fond perdu, marges et repères dans le document et dans le binaire.
    Gate : le masque, le dégradé et le chemin survivent au PDF, vérifié sur le fichier produit.
-3. **Surface d'outils** : rendre `pixel.adjust`, `pixel.mask` et `pixel.crop` appelables par un LLM.
-   Gate : un brief produit un document réglé et masqué sans édition manuelle du JSON.
+2. **`type.embed`** : sous-ensemble de police dans le PDF/SVG, ou conversion en tracés. Gate : le
+   fichier produit s'ouvre sur une machine sans la police, glyphes identiques.
+3. **Surface d'outils** : rendre `pixel.adjust`, `pixel.mask`, `pixel.crop` et la déclinaison
+   appelables par un LLM. Gate : un brief produit un document réglé, masqué et décliné sans édition
+   manuelle du JSON.
 
 ## 5. Ce qui n'est pas dans cette liste
 
@@ -70,5 +71,5 @@ devient la typographie P0 et la surface d'outils ; le panneau de calques et de m
 reportable, juste après M3 si la date tient sans lui.
 
 Ordre courant : typographie P0 (`type.paragraph`, `type.fit` faits ; `type.embed` reste) → surface
-d'outils → image P0 (**fait**) → re-layout (`out.multisize`, **prochaine unité**) → impression et PDF
-(`out.print` + écrivain PDF) → P2.4 → vector P1 → le reste.
+d'outils → image P0 (**fait**) → re-layout (**fait**, `out.multisize`) → impression et PDF
+(`out.print` + écrivain PDF, **prochaine unité**) → P2.4 → vector P1 → le reste.
