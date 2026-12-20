@@ -1,0 +1,2802 @@
+[
+ {
+  "id": "001",
+  "name": "三分法构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "002",
+  "name": "黄金比例构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "003",
+  "name": "黄金螺旋构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "004",
+  "name": "黄金三角构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "005",
+  "name": "对角线法构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "006",
+  "name": "矩形折入法构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "007",
+  "name": "奇数法则构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "008",
+  "name": "空间法则构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "009",
+  "name": "视线空间构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "010",
+  "name": "运动空间构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "011",
+  "name": "头部空间构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "012",
+  "name": "填满画面构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "013",
+  "name": "负空间构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "014",
+  "name": "框中框构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "015",
+  "name": "引导线构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "经典法则与空间留白",
+  "subcategory_slug": "classic-rules"
+ },
+ {
+  "id": "016",
+  "name": "居中构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "017",
+  "name": "偏心构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "018",
+  "name": "对称构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "019",
+  "name": "非对称构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "020",
+  "name": "镜像构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "021",
+  "name": "水平构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "022",
+  "name": "垂直构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "023",
+  "name": "对角线构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "024",
+  "name": "平行线构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "025",
+  "name": "汇聚线构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "026",
+  "name": "交叉线构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "027",
+  "name": "中轴构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "028",
+  "name": "偏轴构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "029",
+  "name": "双轴构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "030",
+  "name": "十字构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "重心、线条与轴线",
+  "subcategory_slug": "balance-lines-axes"
+ },
+ {
+  "id": "031",
+  "name": "X 形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "字母形与曲线",
+  "subcategory_slug": "letter-curves"
+ },
+ {
+  "id": "032",
+  "name": "T 形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "字母形与曲线",
+  "subcategory_slug": "letter-curves"
+ },
+ {
+  "id": "033",
+  "name": "L 形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "字母形与曲线",
+  "subcategory_slug": "letter-curves"
+ },
+ {
+  "id": "034",
+  "name": "V 形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "字母形与曲线",
+  "subcategory_slug": "letter-curves"
+ },
+ {
+  "id": "035",
+  "name": "Z 形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "字母形与曲线",
+  "subcategory_slug": "letter-curves"
+ },
+ {
+  "id": "036",
+  "name": "C 形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "字母形与曲线",
+  "subcategory_slug": "letter-curves"
+ },
+ {
+  "id": "037",
+  "name": "S 形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "字母形与曲线",
+  "subcategory_slug": "letter-curves"
+ },
+ {
+  "id": "038",
+  "name": "曲线构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "字母形与曲线",
+  "subcategory_slug": "letter-curves"
+ },
+ {
+  "id": "039",
+  "name": "波浪形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "字母形与曲线",
+  "subcategory_slug": "letter-curves"
+ },
+ {
+  "id": "040",
+  "name": "锯齿形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "字母形与曲线",
+  "subcategory_slug": "letter-curves"
+ },
+ {
+  "id": "041",
+  "name": "三角构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "042",
+  "name": "金字塔构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "043",
+  "name": "倒三角构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "044",
+  "name": "菱形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "045",
+  "name": "方形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "046",
+  "name": "矩形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "047",
+  "name": "圆形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "048",
+  "name": "椭圆构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "049",
+  "name": "弧形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "050",
+  "name": "环形构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "051",
+  "name": "螺旋构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "052",
+  "name": "放射式构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "053",
+  "name": "向心式构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "054",
+  "name": "离心式构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "055",
+  "name": "同心式构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "056",
+  "name": "四象限构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "几何形与放射结构",
+  "subcategory_slug": "geometry-radial"
+ },
+ {
+  "id": "057",
+  "name": "棋盘构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "阵列、层叠与组群",
+  "subcategory_slug": "pattern-grouping"
+ },
+ {
+  "id": "058",
+  "name": "阶梯构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "阵列、层叠与组群",
+  "subcategory_slug": "pattern-grouping"
+ },
+ {
+  "id": "059",
+  "name": "层叠构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "阵列、层叠与组群",
+  "subcategory_slug": "pattern-grouping"
+ },
+ {
+  "id": "060",
+  "name": "级联构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "阵列、层叠与组群",
+  "subcategory_slug": "pattern-grouping"
+ },
+ {
+  "id": "061",
+  "name": "聚类构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "阵列、层叠与组群",
+  "subcategory_slug": "pattern-grouping"
+ },
+ {
+  "id": "062",
+  "name": "分散构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "阵列、层叠与组群",
+  "subcategory_slug": "pattern-grouping"
+ },
+ {
+  "id": "063",
+  "name": "分支构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "阵列、层叠与组群",
+  "subcategory_slug": "pattern-grouping"
+ },
+ {
+  "id": "064",
+  "name": "网络构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "阵列、层叠与组群",
+  "subcategory_slug": "pattern-grouping"
+ },
+ {
+  "id": "065",
+  "name": "前中后景构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "空间层次与投影",
+  "subcategory_slug": "depth-projection"
+ },
+ {
+  "id": "066",
+  "name": "前景框架构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "空间层次与投影",
+  "subcategory_slug": "depth-projection"
+ },
+ {
+  "id": "067",
+  "name": "重叠空间构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "空间层次与投影",
+  "subcategory_slug": "depth-projection"
+ },
+ {
+  "id": "068",
+  "name": "尺度递减构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "空间层次与投影",
+  "subcategory_slug": "depth-projection"
+ },
+ {
+  "id": "069",
+  "name": "线性透视",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "空间层次与投影",
+  "subcategory_slug": "depth-projection"
+ },
+ {
+  "id": "070",
+  "name": "一点透视",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "空间层次与投影",
+  "subcategory_slug": "depth-projection"
+ },
+ {
+  "id": "071",
+  "name": "两点透视",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "空间层次与投影",
+  "subcategory_slug": "depth-projection"
+ },
+ {
+  "id": "072",
+  "name": "三点透视",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "空间层次与投影",
+  "subcategory_slug": "depth-projection"
+ },
+ {
+  "id": "073",
+  "name": "平行透视构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "空间层次与投影",
+  "subcategory_slug": "depth-projection"
+ },
+ {
+  "id": "074",
+  "name": "斜投影构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "空间层次与投影",
+  "subcategory_slug": "depth-projection"
+ },
+ {
+  "id": "075",
+  "name": "等距构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "空间层次与投影",
+  "subcategory_slug": "depth-projection"
+ },
+ {
+  "id": "076",
+  "name": "轴测构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "空间层次与投影",
+  "subcategory_slug": "depth-projection"
+ },
+ {
+  "id": "077",
+  "name": "鸟瞰构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "视点、景深与空间感",
+  "subcategory_slug": "viewpoint-focus"
+ },
+ {
+  "id": "078",
+  "name": "虫视构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "视点、景深与空间感",
+  "subcategory_slug": "viewpoint-focus"
+ },
+ {
+  "id": "079",
+  "name": "顶视构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "视点、景深与空间感",
+  "subcategory_slug": "viewpoint-focus"
+ },
+ {
+  "id": "080",
+  "name": "平视构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "视点、景深与空间感",
+  "subcategory_slug": "viewpoint-focus"
+ },
+ {
+  "id": "081",
+  "name": "强制透视构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "视点、景深与空间感",
+  "subcategory_slug": "viewpoint-focus"
+ },
+ {
+  "id": "082",
+  "name": "空气透视构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "视点、景深与空间感",
+  "subcategory_slug": "viewpoint-focus"
+ },
+ {
+  "id": "083",
+  "name": "浅景深构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "视点、景深与空间感",
+  "subcategory_slug": "viewpoint-focus"
+ },
+ {
+  "id": "084",
+  "name": "深焦构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "视点、景深与空间感",
+  "subcategory_slug": "viewpoint-focus"
+ },
+ {
+  "id": "085",
+  "name": "平面化构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "视点、景深与空间感",
+  "subcategory_slug": "viewpoint-focus"
+ },
+ {
+  "id": "086",
+  "name": "深空间构图",
+  "category": "构图逻辑",
+  "category_slug": "01-composition-logic",
+  "subcategory": "视点、景深与空间感",
+  "subcategory_slug": "viewpoint-focus"
+ },
+ {
+  "id": "087",
+  "name": "放射平衡原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "平衡、动势与焦点",
+  "subcategory_slug": "balance-focus"
+ },
+ {
+  "id": "088",
+  "name": "晶体式平衡原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "平衡、动势与焦点",
+  "subcategory_slug": "balance-focus"
+ },
+ {
+  "id": "089",
+  "name": "静态构图",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "平衡、动势与焦点",
+  "subcategory_slug": "balance-focus"
+ },
+ {
+  "id": "090",
+  "name": "动态构图",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "平衡、动势与焦点",
+  "subcategory_slug": "balance-focus"
+ },
+ {
+  "id": "091",
+  "name": "开放式构图",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "平衡、动势与焦点",
+  "subcategory_slug": "balance-focus"
+ },
+ {
+  "id": "092",
+  "name": "封闭式构图",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "平衡、动势与焦点",
+  "subcategory_slug": "balance-focus"
+ },
+ {
+  "id": "093",
+  "name": "单一焦点构图",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "平衡、动势与焦点",
+  "subcategory_slug": "balance-focus"
+ },
+ {
+  "id": "094",
+  "name": "多重焦点构图",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "平衡、动势与焦点",
+  "subcategory_slug": "balance-focus"
+ },
+ {
+  "id": "095",
+  "name": "视觉层级原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "层级、比例与对比",
+  "subcategory_slug": "hierarchy-contrast"
+ },
+ {
+  "id": "096",
+  "name": "主次关系原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "层级、比例与对比",
+  "subcategory_slug": "hierarchy-contrast"
+ },
+ {
+  "id": "097",
+  "name": "平衡原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "层级、比例与对比",
+  "subcategory_slug": "hierarchy-contrast"
+ },
+ {
+  "id": "098",
+  "name": "比例原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "层级、比例与对比",
+  "subcategory_slug": "hierarchy-contrast"
+ },
+ {
+  "id": "099",
+  "name": "尺度对比原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "层级、比例与对比",
+  "subcategory_slug": "hierarchy-contrast"
+ },
+ {
+  "id": "100",
+  "name": "明暗对比原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "层级、比例与对比",
+  "subcategory_slug": "hierarchy-contrast"
+ },
+ {
+  "id": "101",
+  "name": "色彩对比原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "层级、比例与对比",
+  "subcategory_slug": "hierarchy-contrast"
+ },
+ {
+  "id": "102",
+  "name": "形状对比原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "层级、比例与对比",
+  "subcategory_slug": "hierarchy-contrast"
+ },
+ {
+  "id": "103",
+  "name": "质感对比原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "层级、比例与对比",
+  "subcategory_slug": "hierarchy-contrast"
+ },
+ {
+  "id": "104",
+  "name": "动静对比原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "层级、比例与对比",
+  "subcategory_slug": "hierarchy-contrast"
+ },
+ {
+  "id": "105",
+  "name": "并置原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "层级、比例与对比",
+  "subcategory_slug": "hierarchy-contrast"
+ },
+ {
+  "id": "106",
+  "name": "隔离原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "层级、比例与对比",
+  "subcategory_slug": "hierarchy-contrast"
+ },
+ {
+  "id": "107",
+  "name": "重复原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "重复、图案与节奏",
+  "subcategory_slug": "repetition-rhythm"
+ },
+ {
+  "id": "108",
+  "name": "图案组织",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "重复、图案与节奏",
+  "subcategory_slug": "repetition-rhythm"
+ },
+ {
+  "id": "109",
+  "name": "节奏组织",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "重复、图案与节奏",
+  "subcategory_slug": "repetition-rhythm"
+ },
+ {
+  "id": "110",
+  "name": "渐变组织",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "重复、图案与节奏",
+  "subcategory_slug": "repetition-rhythm"
+ },
+ {
+  "id": "111",
+  "name": "交替节奏组织",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "重复、图案与节奏",
+  "subcategory_slug": "repetition-rhythm"
+ },
+ {
+  "id": "112",
+  "name": "渐进节奏组织",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "重复、图案与节奏",
+  "subcategory_slug": "repetition-rhythm"
+ },
+ {
+  "id": "113",
+  "name": "流动节奏组织",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "重复、图案与节奏",
+  "subcategory_slug": "repetition-rhythm"
+ },
+ {
+  "id": "114",
+  "name": "随机节奏组织",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "重复、图案与节奏",
+  "subcategory_slug": "repetition-rhythm"
+ },
+ {
+  "id": "115",
+  "name": "相似性原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "格式塔与组群",
+  "subcategory_slug": "gestalt-grouping"
+ },
+ {
+  "id": "116",
+  "name": "邻近性原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "格式塔与组群",
+  "subcategory_slug": "gestalt-grouping"
+ },
+ {
+  "id": "117",
+  "name": "连续性原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "格式塔与组群",
+  "subcategory_slug": "gestalt-grouping"
+ },
+ {
+  "id": "118",
+  "name": "闭合性原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "格式塔与组群",
+  "subcategory_slug": "gestalt-grouping"
+ },
+ {
+  "id": "119",
+  "name": "图底关系原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "格式塔与组群",
+  "subcategory_slug": "gestalt-grouping"
+ },
+ {
+  "id": "120",
+  "name": "共同区域原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "格式塔与组群",
+  "subcategory_slug": "gestalt-grouping"
+ },
+ {
+  "id": "121",
+  "name": "共同命运原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "格式塔与组群",
+  "subcategory_slug": "gestalt-grouping"
+ },
+ {
+  "id": "122",
+  "name": "简化构图原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "格式塔与组群",
+  "subcategory_slug": "gestalt-grouping"
+ },
+ {
+  "id": "123",
+  "name": "裁切构图",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "格式塔与组群",
+  "subcategory_slug": "gestalt-grouping"
+ },
+ {
+  "id": "124",
+  "name": "满幅构图",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "格式塔与组群",
+  "subcategory_slug": "gestalt-grouping"
+ },
+ {
+  "id": "125",
+  "name": "疏密对比原则",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "格式塔与组群",
+  "subcategory_slug": "gestalt-grouping"
+ },
+ {
+  "id": "126",
+  "name": "群组构图",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "格式塔与组群",
+  "subcategory_slug": "gestalt-grouping"
+ },
+ {
+  "id": "127",
+  "name": "F 型扫描模式",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "页面阅读模式",
+  "subcategory_slug": "reading-patterns"
+ },
+ {
+  "id": "128",
+  "name": "Z 型扫描模式",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "页面阅读模式",
+  "subcategory_slug": "reading-patterns"
+ },
+ {
+  "id": "129",
+  "name": "古腾堡图式",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "页面阅读模式",
+  "subcategory_slug": "reading-patterns"
+ },
+ {
+  "id": "130",
+  "name": "层蛋糕扫描模式",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "页面阅读模式",
+  "subcategory_slug": "reading-patterns"
+ },
+ {
+  "id": "131",
+  "name": "斑点扫描模式",
+  "category": "视觉原则与阅读模式",
+  "category_slug": "02-visual-principles",
+  "subcategory": "页面阅读模式",
+  "subcategory_slug": "reading-patterns"
+ },
+ {
+  "id": "132",
+  "name": "单栏版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "分栏、跨页与出血",
+  "subcategory_slug": "columns-spreads"
+ },
+ {
+  "id": "133",
+  "name": "双栏版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "分栏、跨页与出血",
+  "subcategory_slug": "columns-spreads"
+ },
+ {
+  "id": "134",
+  "name": "多栏版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "分栏、跨页与出血",
+  "subcategory_slug": "columns-spreads"
+ },
+ {
+  "id": "135",
+  "name": "对称跨页",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "分栏、跨页与出血",
+  "subcategory_slug": "columns-spreads"
+ },
+ {
+  "id": "136",
+  "name": "非对称跨页",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "分栏、跨页与出血",
+  "subcategory_slug": "columns-spreads"
+ },
+ {
+  "id": "137",
+  "name": "通版跨页",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "分栏、跨页与出血",
+  "subcategory_slug": "columns-spreads"
+ },
+ {
+  "id": "138",
+  "name": "满出血版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "分栏、跨页与出血",
+  "subcategory_slug": "columns-spreads"
+ },
+ {
+  "id": "139",
+  "name": "无出血版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "分栏、跨页与出血",
+  "subcategory_slug": "columns-spreads"
+ },
+ {
+  "id": "140",
+  "name": "图片主导版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "图文主导与表现型版式",
+  "subcategory_slug": "expressive-layouts"
+ },
+ {
+  "id": "141",
+  "name": "文字主导版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "图文主导与表现型版式",
+  "subcategory_slug": "expressive-layouts"
+ },
+ {
+  "id": "142",
+  "name": "大标题版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "图文主导与表现型版式",
+  "subcategory_slug": "expressive-layouts"
+ },
+ {
+  "id": "143",
+  "name": "图片窗口版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "图文主导与表现型版式",
+  "subcategory_slug": "expressive-layouts"
+ },
+ {
+  "id": "144",
+  "name": "框架版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "图文主导与表现型版式",
+  "subcategory_slug": "expressive-layouts"
+ },
+ {
+  "id": "145",
+  "name": "多面板版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "图文主导与表现型版式",
+  "subcategory_slug": "expressive-layouts"
+ },
+ {
+  "id": "146",
+  "name": "蒙德里安版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "图文主导与表现型版式",
+  "subcategory_slug": "expressive-layouts"
+ },
+ {
+  "id": "147",
+  "name": "马戏团版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "图文主导与表现型版式",
+  "subcategory_slug": "expressive-layouts"
+ },
+ {
+  "id": "148",
+  "name": "剪影版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "图文主导与表现型版式",
+  "subcategory_slug": "expressive-layouts"
+ },
+ {
+  "id": "149",
+  "name": "字母造型版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "图文主导与表现型版式",
+  "subcategory_slug": "expressive-layouts"
+ },
+ {
+  "id": "150",
+  "name": "图文谜语版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "图文主导与表现型版式",
+  "subcategory_slug": "expressive-layouts"
+ },
+ {
+  "id": "151",
+  "name": "拼贴版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "图文主导与表现型版式",
+  "subcategory_slug": "expressive-layouts"
+ },
+ {
+  "id": "152",
+  "name": "蒙太奇版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "图文主导与表现型版式",
+  "subcategory_slug": "expressive-layouts"
+ },
+ {
+  "id": "153",
+  "name": "模块化页面",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "模块、侧栏与图文关系",
+  "subcategory_slug": "modules-annotations"
+ },
+ {
+  "id": "154",
+  "name": "区块式版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "模块、侧栏与图文关系",
+  "subcategory_slug": "modules-annotations"
+ },
+ {
+  "id": "155",
+  "name": "插页式版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "模块、侧栏与图文关系",
+  "subcategory_slug": "modules-annotations"
+ },
+ {
+  "id": "156",
+  "name": "侧栏版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "模块、侧栏与图文关系",
+  "subcategory_slug": "modules-annotations"
+ },
+ {
+  "id": "157",
+  "name": "边注版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "模块、侧栏与图文关系",
+  "subcategory_slug": "modules-annotations"
+ },
+ {
+  "id": "158",
+  "name": "环绕图版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "模块、侧栏与图文关系",
+  "subcategory_slug": "modules-annotations"
+ },
+ {
+  "id": "159",
+  "name": "浮动块版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "模块、侧栏与图文关系",
+  "subcategory_slug": "modules-annotations"
+ },
+ {
+  "id": "160",
+  "name": "封面版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "出版功能页面",
+  "subcategory_slug": "editorial-pages"
+ },
+ {
+  "id": "161",
+  "name": "章节扉页",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "出版功能页面",
+  "subcategory_slug": "editorial-pages"
+ },
+ {
+  "id": "162",
+  "name": "栏目开启页",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "出版功能页面",
+  "subcategory_slug": "editorial-pages"
+ },
+ {
+  "id": "163",
+  "name": "特写跨页",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "出版功能页面",
+  "subcategory_slug": "editorial-pages"
+ },
+ {
+  "id": "164",
+  "name": "目录版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "出版功能页面",
+  "subcategory_slug": "editorial-pages"
+ },
+ {
+  "id": "165",
+  "name": "索引版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "出版功能页面",
+  "subcategory_slug": "editorial-pages"
+ },
+ {
+  "id": "166",
+  "name": "图录版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "出版功能页面",
+  "subcategory_slug": "editorial-pages"
+ },
+ {
+  "id": "167",
+  "name": "引语主导版式",
+  "category": "平面、出版与广告",
+  "category_slug": "03-editorial-advertising",
+  "subcategory": "出版功能页面",
+  "subcategory_slug": "editorial-pages"
+ },
+ {
+  "id": "168",
+  "name": "轴线系统",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "字体组织系统",
+  "subcategory_slug": "type-systems"
+ },
+ {
+  "id": "169",
+  "name": "放射系统",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "字体组织系统",
+  "subcategory_slug": "type-systems"
+ },
+ {
+  "id": "170",
+  "name": "扩张系统",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "字体组织系统",
+  "subcategory_slug": "type-systems"
+ },
+ {
+  "id": "171",
+  "name": "随机系统",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "字体组织系统",
+  "subcategory_slug": "type-systems"
+ },
+ {
+  "id": "172",
+  "name": "网格系统",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "字体组织系统",
+  "subcategory_slug": "type-systems"
+ },
+ {
+  "id": "173",
+  "name": "模块系统",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "字体组织系统",
+  "subcategory_slug": "type-systems"
+ },
+ {
+  "id": "174",
+  "name": "过渡系统",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "字体组织系统",
+  "subcategory_slug": "type-systems"
+ },
+ {
+  "id": "175",
+  "name": "双边系统",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "字体组织系统",
+  "subcategory_slug": "type-systems"
+ },
+ {
+  "id": "176",
+  "name": "左对齐右参差",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "177",
+  "name": "右对齐左参差",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "178",
+  "name": "居中排版",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "179",
+  "name": "两端对齐",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "180",
+  "name": "强制两端对齐",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "181",
+  "name": "非对称字体排版",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "182",
+  "name": "轮廓绕排",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "183",
+  "name": "矩形绕排",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "184",
+  "name": "跨栏标题",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "185",
+  "name": "悬挂缩进",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "186",
+  "name": "首行缩进",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "187",
+  "name": "凸排标点",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "188",
+  "name": "基线对齐",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "189",
+  "name": "形状文字",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "190",
+  "name": "图形诗排版",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "191",
+  "name": "路径文字",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "192",
+  "name": "垂直文字排版",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "193",
+  "name": "水平文字排版",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "对齐、缩进与文字造型",
+  "subcategory_slug": "typesetting"
+ },
+ {
+  "id": "194",
+  "name": "手稿网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "195",
+  "name": "分栏网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "196",
+  "name": "模块化网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "197",
+  "name": "层级网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "198",
+  "name": "基线网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "199",
+  "name": "复合网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "200",
+  "name": "非对称网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "201",
+  "name": "方格网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "202",
+  "name": "等距网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "203",
+  "name": "放射网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "204",
+  "name": "极坐标网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "205",
+  "name": "嵌套网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "206",
+  "name": "子网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "207",
+  "name": "固定网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "208",
+  "name": "流体网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "209",
+  "name": "响应式网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "210",
+  "name": "破格网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "211",
+  "name": "解构网格",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "网格系统",
+  "subcategory_slug": "grid-systems"
+ },
+ {
+  "id": "212",
+  "name": "横排左起",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "东亚文字与混排",
+  "subcategory_slug": "cjk-writing"
+ },
+ {
+  "id": "213",
+  "name": "横排右起",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "东亚文字与混排",
+  "subcategory_slug": "cjk-writing"
+ },
+ {
+  "id": "214",
+  "name": "直排右起",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "东亚文字与混排",
+  "subcategory_slug": "cjk-writing"
+ },
+ {
+  "id": "215",
+  "name": "直排左起",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "东亚文字与混排",
+  "subcategory_slug": "cjk-writing"
+ },
+ {
+  "id": "216",
+  "name": "横直混排",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "东亚文字与混排",
+  "subcategory_slug": "cjk-writing"
+ },
+ {
+  "id": "217",
+  "name": "纵中横排",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "东亚文字与混排",
+  "subcategory_slug": "cjk-writing"
+ },
+ {
+  "id": "218",
+  "name": "直排中西文转向",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "东亚文字与混排",
+  "subcategory_slug": "cjk-writing"
+ },
+ {
+  "id": "219",
+  "name": "直排中西文直立",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "东亚文字与混排",
+  "subcategory_slug": "cjk-writing"
+ },
+ {
+  "id": "220",
+  "name": "双向文字排版",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "东亚文字与混排",
+  "subcategory_slug": "cjk-writing"
+ },
+ {
+  "id": "221",
+  "name": "旁注（Ruby）排版",
+  "category": "字体、网格与东亚文字",
+  "category_slug": "04-type-grid-cjk",
+  "subcategory": "东亚文字与混排",
+  "subcategory_slug": "cjk-writing"
+ },
+ {
+  "id": "222",
+  "name": "普通流布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "223",
+  "name": "块级布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "224",
+  "name": "行内布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "225",
+  "name": "流根布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "226",
+  "name": "弹性盒布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "227",
+  "name": "网格布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "228",
+  "name": "子网格布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "229",
+  "name": "多栏布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "230",
+  "name": "表格布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "231",
+  "name": "浮动布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "232",
+  "name": "相对定位布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "233",
+  "name": "绝对定位布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "234",
+  "name": "固定定位布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "235",
+  "name": "粘性定位布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "236",
+  "name": "瀑布流布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "237",
+  "name": "覆盖布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "238",
+  "name": "固定宽度布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "239",
+  "name": "流体布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "240",
+  "name": "响应式布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "241",
+  "name": "自适应布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "242",
+  "name": "容器查询布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "CSS 流、定位与响应",
+  "subcategory_slug": "css-layout"
+ },
+ {
+  "id": "243",
+  "name": "堆栈",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "布局原语",
+  "subcategory_slug": "layout-primitives"
+ },
+ {
+  "id": "244",
+  "name": "盒子",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "布局原语",
+  "subcategory_slug": "layout-primitives"
+ },
+ {
+  "id": "245",
+  "name": "居中器",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "布局原语",
+  "subcategory_slug": "layout-primitives"
+ },
+ {
+  "id": "246",
+  "name": "簇群",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "布局原语",
+  "subcategory_slug": "layout-primitives"
+ },
+ {
+  "id": "247",
+  "name": "侧栏原语",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "布局原语",
+  "subcategory_slug": "layout-primitives"
+ },
+ {
+  "id": "248",
+  "name": "切换器",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "布局原语",
+  "subcategory_slug": "layout-primitives"
+ },
+ {
+  "id": "249",
+  "name": "封面原语",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "布局原语",
+  "subcategory_slug": "layout-primitives"
+ },
+ {
+  "id": "250",
+  "name": "自适应网格原语",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "布局原语",
+  "subcategory_slug": "layout-primitives"
+ },
+ {
+  "id": "251",
+  "name": "比例框",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "布局原语",
+  "subcategory_slug": "layout-primitives"
+ },
+ {
+  "id": "252",
+  "name": "横向卷轴",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "布局原语",
+  "subcategory_slug": "layout-primitives"
+ },
+ {
+  "id": "253",
+  "name": "悬浮层",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "布局原语",
+  "subcategory_slug": "layout-primitives"
+ },
+ {
+  "id": "254",
+  "name": "图标文字组合",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "布局原语",
+  "subcategory_slug": "layout-primitives"
+ },
+ {
+  "id": "255",
+  "name": "单列页面",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "256",
+  "name": "双列页面",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "257",
+  "name": "三列页面",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "258",
+  "name": "侧边栏页面",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "259",
+  "name": "分屏布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "260",
+  "name": "圣杯布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "261",
+  "name": "页眉—主体—页脚",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "262",
+  "name": "顶部导航布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "263",
+  "name": "导航抽屉布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "264",
+  "name": "底部导航布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "265",
+  "name": "标签页布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "266",
+  "name": "手风琴布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "267",
+  "name": "列表—详情布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "268",
+  "name": "辅助窗格布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "页面框架与导航",
+  "subcategory_slug": "page-navigation"
+ },
+ {
+  "id": "269",
+  "name": "信息流布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "270",
+  "name": "卡片网格布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "271",
+  "name": "瀑布流页面",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "272",
+  "name": "便当盒布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "273",
+  "name": "仪表盘布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "274",
+  "name": "数据表格布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "275",
+  "name": "画廊布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "276",
+  "name": "轮播布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "277",
+  "name": "时间线布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "278",
+  "name": "看板布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "279",
+  "name": "日历布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "280",
+  "name": "树形浏览布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "281",
+  "name": "对话布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "282",
+  "name": "地图主导布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "283",
+  "name": "画布工作区布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "284",
+  "name": "表单布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "285",
+  "name": "分步表单",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "286",
+  "name": "搜索结果布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "287",
+  "name": "设置页面布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "288",
+  "name": "媒体对象布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "289",
+  "name": "Hero 主视觉布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "290",
+  "name": "分层导航布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "内容与产品模式",
+  "subcategory_slug": "product-patterns"
+ },
+ {
+  "id": "291",
+  "name": "大体流动模式",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "响应式重排模式",
+  "subcategory_slug": "responsive-patterns"
+ },
+ {
+  "id": "292",
+  "name": "列下落模式",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "响应式重排模式",
+  "subcategory_slug": "responsive-patterns"
+ },
+ {
+  "id": "293",
+  "name": "布局切换模式",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "响应式重排模式",
+  "subcategory_slug": "responsive-patterns"
+ },
+ {
+  "id": "294",
+  "name": "微调模式",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "响应式重排模式",
+  "subcategory_slug": "responsive-patterns"
+ },
+ {
+  "id": "295",
+  "name": "画布外模式",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "响应式重排模式",
+  "subcategory_slug": "responsive-patterns"
+ },
+ {
+  "id": "296",
+  "name": "堆叠重排",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "响应式重排模式",
+  "subcategory_slug": "responsive-patterns"
+ },
+ {
+  "id": "297",
+  "name": "顺序重排",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "响应式重排模式",
+  "subcategory_slug": "responsive-patterns"
+ },
+ {
+  "id": "298",
+  "name": "折叠双窗格",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "响应式重排模式",
+  "subcategory_slug": "responsive-patterns"
+ },
+ {
+  "id": "299",
+  "name": "自适应网格",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "响应式重排模式",
+  "subcategory_slug": "responsive-patterns"
+ },
+ {
+  "id": "300",
+  "name": "组件级响应布局",
+  "category": "网页与 UI",
+  "category_slug": "05-web-ui",
+  "subcategory": "响应式重排模式",
+  "subcategory_slug": "responsive-patterns"
+ },
+ {
+  "id": "301",
+  "name": "单人构图",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "人物数量与群像",
+  "subcategory_slug": "subject-count"
+ },
+ {
+  "id": "302",
+  "name": "双人构图",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "人物数量与群像",
+  "subcategory_slug": "subject-count"
+ },
+ {
+  "id": "303",
+  "name": "三人构图",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "人物数量与群像",
+  "subcategory_slug": "subject-count"
+ },
+ {
+  "id": "304",
+  "name": "群像构图",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "人物数量与群像",
+  "subcategory_slug": "subject-count"
+ },
+ {
+  "id": "305",
+  "name": "过肩构图",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "视角与镜头覆盖",
+  "subcategory_slug": "viewpoint-coverage"
+ },
+ {
+  "id": "306",
+  "name": "主观视角构图",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "视角与镜头覆盖",
+  "subcategory_slug": "viewpoint-coverage"
+ },
+ {
+  "id": "307",
+  "name": "客观视角构图",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "视角与镜头覆盖",
+  "subcategory_slug": "viewpoint-coverage"
+ },
+ {
+  "id": "308",
+  "name": "净单人镜头",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "视角与镜头覆盖",
+  "subcategory_slug": "viewpoint-coverage"
+ },
+ {
+  "id": "309",
+  "name": "脏单人镜头",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "视角与镜头覆盖",
+  "subcategory_slug": "viewpoint-coverage"
+ },
+ {
+  "id": "310",
+  "name": "深度调度",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "场面调度与景深",
+  "subcategory_slug": "blocking-depth"
+ },
+ {
+  "id": "311",
+  "name": "平面调度",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "场面调度与景深",
+  "subcategory_slug": "blocking-depth"
+ },
+ {
+  "id": "312",
+  "name": "三角调度",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "场面调度与景深",
+  "subcategory_slug": "blocking-depth"
+ },
+ {
+  "id": "313",
+  "name": "横向调度",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "场面调度与景深",
+  "subcategory_slug": "blocking-depth"
+ },
+ {
+  "id": "314",
+  "name": "多层前景调度",
+  "category": "影视画面构图",
+  "category_slug": "06-film-frame",
+  "subcategory": "场面调度与景深",
+  "subcategory_slug": "blocking-depth"
+ },
+ {
+  "id": "315",
+  "name": "高远法",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "三远、透视与游观",
+  "subcategory_slug": "perspective-roaming"
+ },
+ {
+  "id": "316",
+  "name": "深远法",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "三远、透视与游观",
+  "subcategory_slug": "perspective-roaming"
+ },
+ {
+  "id": "317",
+  "name": "平远法",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "三远、透视与游观",
+  "subcategory_slug": "perspective-roaming"
+ },
+ {
+  "id": "318",
+  "name": "三远综合构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "三远、透视与游观",
+  "subcategory_slug": "perspective-roaming"
+ },
+ {
+  "id": "319",
+  "name": "散点透视",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "三远、透视与游观",
+  "subcategory_slug": "perspective-roaming"
+ },
+ {
+  "id": "320",
+  "name": "游观式构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "三远、透视与游观",
+  "subcategory_slug": "perspective-roaming"
+ },
+ {
+  "id": "321",
+  "name": "全景式构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "取景与景式",
+  "subcategory_slug": "scene-framing"
+ },
+ {
+  "id": "322",
+  "name": "一河两岸式",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "取景与景式",
+  "subcategory_slug": "scene-framing"
+ },
+ {
+  "id": "323",
+  "name": "边角式构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "取景与景式",
+  "subcategory_slug": "scene-framing"
+ },
+ {
+  "id": "324",
+  "name": "截景式构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "取景与景式",
+  "subcategory_slug": "scene-framing"
+ },
+ {
+  "id": "325",
+  "name": "折枝式构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "取景与景式",
+  "subcategory_slug": "scene-framing"
+ },
+ {
+  "id": "326",
+  "name": "留白构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "留白、虚实与章法",
+  "subcategory_slug": "blank-rhythm"
+ },
+ {
+  "id": "327",
+  "name": "计白当黑构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "留白、虚实与章法",
+  "subcategory_slug": "blank-rhythm"
+ },
+ {
+  "id": "328",
+  "name": "虚实相生构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "留白、虚实与章法",
+  "subcategory_slug": "blank-rhythm"
+ },
+ {
+  "id": "329",
+  "name": "疏密相间构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "留白、虚实与章法",
+  "subcategory_slug": "blank-rhythm"
+ },
+ {
+  "id": "330",
+  "name": "主宾关系构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "留白、虚实与章法",
+  "subcategory_slug": "blank-rhythm"
+ },
+ {
+  "id": "331",
+  "name": "开合构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "留白、虚实与章法",
+  "subcategory_slug": "blank-rhythm"
+ },
+ {
+  "id": "332",
+  "name": "起承转合构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "留白、虚实与章法",
+  "subcategory_slug": "blank-rhythm"
+ },
+ {
+  "id": "333",
+  "name": "藏露关系构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "留白、虚实与章法",
+  "subcategory_slug": "blank-rhythm"
+ },
+ {
+  "id": "334",
+  "name": "欹正关系构图",
+  "category": "中国传统构图",
+  "category_slug": "07-chinese-composition",
+  "subcategory": "留白、虚实与章法",
+  "subcategory_slug": "blank-rhythm"
+ },
+ {
+  "id": "335",
+  "name": "标题幻灯片幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "基础幻灯片",
+  "subcategory_slug": "core-slides"
+ },
+ {
+  "id": "336",
+  "name": "标题和内容幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "基础幻灯片",
+  "subcategory_slug": "core-slides"
+ },
+ {
+  "id": "337",
+  "name": "节标题幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "基础幻灯片",
+  "subcategory_slug": "core-slides"
+ },
+ {
+  "id": "338",
+  "name": "两项内容幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "基础幻灯片",
+  "subcategory_slug": "core-slides"
+ },
+ {
+  "id": "339",
+  "name": "比较幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "基础幻灯片",
+  "subcategory_slug": "core-slides"
+ },
+ {
+  "id": "340",
+  "name": "仅标题幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "基础幻灯片",
+  "subcategory_slug": "core-slides"
+ },
+ {
+  "id": "341",
+  "name": "空白幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "基础幻灯片",
+  "subcategory_slug": "core-slides"
+ },
+ {
+  "id": "342",
+  "name": "内容与标题说明幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "基础幻灯片",
+  "subcategory_slug": "core-slides"
+ },
+ {
+  "id": "343",
+  "name": "图片与标题说明幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "基础幻灯片",
+  "subcategory_slug": "core-slides"
+ },
+ {
+  "id": "344",
+  "name": "大数字页幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "叙事与数据页面",
+  "subcategory_slug": "story-data-slides"
+ },
+ {
+  "id": "345",
+  "name": "引语页幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "叙事与数据页面",
+  "subcategory_slug": "story-data-slides"
+ },
+ {
+  "id": "346",
+  "name": "时间线页幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "叙事与数据页面",
+  "subcategory_slug": "story-data-slides"
+ },
+ {
+  "id": "347",
+  "name": "流程页幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "叙事与数据页面",
+  "subcategory_slug": "story-data-slides"
+ },
+ {
+  "id": "348",
+  "name": "矩阵页幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "叙事与数据页面",
+  "subcategory_slug": "story-data-slides"
+ },
+ {
+  "id": "349",
+  "name": "数据图表页幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "叙事与数据页面",
+  "subcategory_slug": "story-data-slides"
+ },
+ {
+  "id": "350",
+  "name": "全图页幻灯片版式",
+  "category": "演示文稿页面",
+  "category_slug": "08-presentation",
+  "subcategory": "叙事与数据页面",
+  "subcategory_slug": "story-data-slides"
+ }
+]
